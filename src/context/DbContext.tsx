@@ -20,7 +20,7 @@ import {
 } from "../utils/migrations";
 import { log } from "../utils/logger";
 
-const initialData = require("../../assets/database.json");
+import initialData from "../data/database.json";
 
 type Account = {
   id: string;
