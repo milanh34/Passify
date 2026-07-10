@@ -10,6 +10,11 @@ import HiddenAccountsSection from "./HiddenAccountsSection";
 import { useDemoMode } from "../../context/DemoModeContext";
 import { useDb } from "../../context/DbContext";
 import ConfirmModal from "../ConfirmModal";
+import {
+  getPrivacyModeSettings,
+  PrivacyModeSettings,
+  updatePrivacyModeSettings,
+} from "../../utils/privacyMode";
 
 interface PrivacySectionProps {
   showToast: (message: string, type: "success" | "error" | "info" | "warning") => void;
@@ -21,9 +26,11 @@ export default function PrivacySection({ showToast }: PrivacySectionProps) {
   const { isDemoMode, toggleDemoMode } = useDemoMode();
   const [screenshotAllowed, setScreenshotAllowedState] = useState(false);
   const [showDemoConfirm, setShowDemoConfirm] = useState(false);
+  const [privacyMode, setPrivacyMode] = useState<PrivacyModeSettings | null>(null);
 
   useEffect(() => {
     getScreenshotAllowed().then(setScreenshotAllowedState);
+    getPrivacyModeSettings().then(setPrivacyMode);
   }, []);
 
   const handleScreenshotToggle = async (value: boolean) => {
@@ -41,6 +48,12 @@ export default function PrivacySection({ showToast }: PrivacySectionProps) {
     await toggleDemoMode();
     await refreshDatabase();
     showToast(`Demo mode ${isDemoMode ? "disabled" : "enabled"}`, "success");
+  };
+
+  const updatePrivacyToggle = async (patch: Partial<PrivacyModeSettings>) => {
+    const updated = await updatePrivacyModeSettings(patch);
+    setPrivacyMode(updated);
+    showToast("Privacy settings updated", "success");
   };
 
   const SectionCard = ({ children, style }: { children: React.ReactNode; style?: any }) => (
@@ -125,6 +138,96 @@ export default function PrivacySection({ showToast }: PrivacySectionProps) {
               onValueChange={(value) => handleScreenshotToggle(!value)}
               trackColor={{ false: theme.colors.surfaceBorder, true: theme.colors.accent + "60" }}
               thumbColor={!screenshotAllowed ? theme.colors.accent : theme.colors.surface}
+            />
+          }
+        />
+      </SectionCard>
+
+      <Text
+        style={[
+          styles.groupLabel,
+          { color: theme.colors.textSecondary, fontFamily: theme.typography.fontBold },
+        ]}
+      >
+        Maximum Privacy
+      </Text>
+      <SectionCard>
+        <SettingRow
+          icon="eye-off-outline"
+          title="Privacy Mode"
+          subtitle={privacyMode?.publicModeEnabled ? "Public view is active" : "Public view is off"}
+          rightElement={
+            <Switch
+              value={privacyMode?.publicModeEnabled || false}
+              onValueChange={(value) => updatePrivacyToggle({ publicModeEnabled: value })}
+              trackColor={{ false: theme.colors.surfaceBorder, true: theme.colors.accent + "60" }}
+              thumbColor={privacyMode?.publicModeEnabled ? theme.colors.accent : theme.colors.surface}
+            />
+          }
+        />
+        <SettingRow
+          icon="stats-chart-outline"
+          title="Hide Account Counts"
+          subtitle="Hide how many accounts are inside each platform"
+          rightElement={
+            <Switch
+              value={privacyMode?.hidePlatformAccountCounts || false}
+              onValueChange={(value) => updatePrivacyToggle({ hidePlatformAccountCounts: value })}
+              trackColor={{ false: theme.colors.surfaceBorder, true: theme.colors.accent + "60" }}
+              thumbColor={privacyMode?.hidePlatformAccountCounts ? theme.colors.accent : theme.colors.surface}
+            />
+          }
+        />
+        <SettingRow
+          icon="albums-outline"
+          title="Hide Platform Names"
+          subtitle="Show generic names on the Manage screen while privacy mode is on"
+          rightElement={
+            <Switch
+              value={privacyMode?.hidePlatformNames || false}
+              onValueChange={(value) => updatePrivacyToggle({ hidePlatformNames: value })}
+              trackColor={{ false: theme.colors.surfaceBorder, true: theme.colors.accent + "60" }}
+              thumbColor={privacyMode?.hidePlatformNames ? theme.colors.accent : theme.colors.surface}
+            />
+          }
+        />
+        <SettingRow
+          icon="person-circle-outline"
+          title="Hide Closed Card Identity"
+          subtitle="Hide account names/emails on collapsed cards"
+          rightElement={
+            <Switch
+              value={privacyMode?.hideAccountCardIdentity || false}
+              onValueChange={(value) => updatePrivacyToggle({ hideAccountCardIdentity: value })}
+              trackColor={{ false: theme.colors.surfaceBorder, true: theme.colors.accent + "60" }}
+              thumbColor={privacyMode?.hideAccountCardIdentity ? theme.colors.accent : theme.colors.surface}
+            />
+          }
+        />
+        <SettingRow
+          icon="shield-outline"
+          title="Mask Expanded Details"
+          subtitle="Mask emails, phones, notes, and other values until privacy mode is off"
+          rightElement={
+            <Switch
+              value={privacyMode?.maskExpandedDetails || false}
+              onValueChange={(value) => updatePrivacyToggle({ maskExpandedDetails: value })}
+              trackColor={{ false: theme.colors.surfaceBorder, true: theme.colors.accent + "60" }}
+              thumbColor={privacyMode?.maskExpandedDetails ? theme.colors.accent : theme.colors.surface}
+            />
+          }
+        />
+        <SettingRow
+          icon="scan-outline"
+          title="Simplify Account Cards"
+          subtitle="Reduce visible card content in public places"
+          showBorder={false}
+          rightElement={
+            <Switch
+              value={privacyMode?.blurAccountCards || false}
+              onValueChange={(value) => updatePrivacyToggle({ blurAccountCards: value })}
+              trackColor={{ false: theme.colors.surfaceBorder, true: theme.colors.accent + "60" }}
+              thumbColor={privacyMode?.blurAccountCards ? theme.colors.accent : theme.colors.surface}
             />
           }
         />

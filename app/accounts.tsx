@@ -1,7 +1,7 @@
 // src/app/accounts.tsx
 
 import React, { useEffect, useMemo, useState, useCallback, useRef } from "react";
-import { View, Text, StyleSheet, FlatList, Pressable, RefreshControl } from "react-native";
+import { View, Text, StyleSheet, FlatList, Pressable, RefreshControl, Image } from "react-native";
 import { useLocalSearchParams, useNavigation, useFocusEffect, useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { MotiView, AnimatePresence } from "moti";
@@ -33,6 +33,17 @@ import { formatPhone, getPhoneFormat, PhoneFormatOption } from "../src/utils/pho
 import { getFieldType } from "../src/utils/formValidation";
 import { log } from "@/src/utils/logger";
 import {
+  getPrivacyModeSettings,
+  PrivacyModeSettings,
+  updatePrivacyModeSettings,
+} from "../src/utils/privacyMode";
+import {
+  exportStoredImage,
+  getImageDataUri,
+  isImageField,
+  normalizeImageArray,
+} from "../src/utils/imageFields";
+import {
   getHiddenAccounts,
   HiddenAccountsMap,
   getHiddenCountForPlatform,
@@ -42,7 +53,7 @@ const ACCOUNT_SORT_PREFERENCE_KEY = "@PM:account_sort_preference";
 
 type Account = {
   id: string;
-  name: string;
+  name?: string;
   createdAt?: number;
   updatedAt?: number;
   [k: string]: any;
@@ -149,6 +160,7 @@ export default function AccountsScreen() {
   const [hiddenMap, setHiddenMap] = useState<HiddenAccountsMap>({});
   const [revealHidden, setRevealHidden] = useState(false);
   const [hasHidden, setHasHidden] = useState(false);
+  const [privacySettings, setPrivacySettings] = useState<PrivacyModeSettings | null>(null);
 
   useEffect(() => {
     nav.setOptions({
@@ -224,6 +236,7 @@ export default function AccountsScreen() {
 
       getDateFormat().then(setDateFormatState);
       getPhoneFormat().then(setPhoneFormatState);
+      getPrivacyModeSettings().then(setPrivacySettings);
 
       if (expandAccountId) {
         setExpandedCards(new Set([expandAccountId]));
@@ -529,6 +542,20 @@ export default function AccountsScreen() {
     }
   };
 
+  const togglePrivacyMode = async () => {
+    const next = await updatePrivacyModeSettings({
+      publicModeEnabled: !(privacySettings?.publicModeEnabled ?? false),
+    });
+    setPrivacySettings(next);
+    displayToast(next.publicModeEnabled ? "Privacy mode enabled" : "Privacy mode disabled", "info");
+    if (isAuthEnabled) {
+      updateActivity();
+    }
+  };
+
+  const privacyOn = privacySettings?.publicModeEnabled ?? false;
+  const maskedText = "••••••••";
+
   return (
     <View
       style={[
@@ -664,21 +691,42 @@ export default function AccountsScreen() {
               </Pressable>
             )
           ) : (
-            <Pressable
-              onPress={handleSettingsPress}
-              style={[
-                styles.headerButton,
-                {
-                  backgroundColor: theme.colors.surface,
-                  borderRadius: theme.shapes.radiusMd,
-                  borderWidth: theme.shapes.borderThin,
-                  borderColor: theme.colors.surfaceBorder,
-                },
-              ]}
-              android_ripple={{ color: theme.colors.accentMuted, borderless: false }}
-            >
-              <Ionicons name="settings-outline" size={20} color={theme.colors.textPrimary} />
-            </Pressable>
+            <>
+              <Pressable
+                onPress={togglePrivacyMode}
+                style={[
+                  styles.headerButton,
+                  {
+                    backgroundColor: privacyOn ? theme.colors.accentMuted : theme.colors.surface,
+                    borderRadius: theme.shapes.radiusMd,
+                    borderWidth: theme.shapes.borderThin,
+                    borderColor: privacyOn ? theme.colors.accent : theme.colors.surfaceBorder,
+                  },
+                ]}
+                android_ripple={{ color: theme.colors.accentMuted, borderless: false }}
+              >
+                <Ionicons
+                  name={privacyOn ? "eye-off" : "eye-outline"}
+                  size={20}
+                  color={theme.colors.accent}
+                />
+              </Pressable>
+              <Pressable
+                onPress={handleSettingsPress}
+                style={[
+                  styles.headerButton,
+                  {
+                    backgroundColor: theme.colors.surface,
+                    borderRadius: theme.shapes.radiusMd,
+                    borderWidth: theme.shapes.borderThin,
+                    borderColor: theme.colors.surfaceBorder,
+                  },
+                ]}
+                android_ripple={{ color: theme.colors.accentMuted, borderless: false }}
+              >
+                <Ionicons name="settings-outline" size={20} color={theme.colors.textPrimary} />
+              </Pressable>
+            </>
           )}
         </View>
       </View>
@@ -787,6 +835,11 @@ export default function AccountsScreen() {
           renderItem={({ item, index }) => {
             const isExpanded = expandedCards.has(item.id);
             const isHighlighted = highlightedAccountIds.has(item.id);
+            const shouldHideCardIdentity =
+              privacyOn && (privacySettings?.hideAccountCardIdentity || privacySettings?.blurAccountCards);
+            const cardTitleText = shouldHideCardIdentity
+              ? "Hidden Account"
+              : item[displayField] || item.name || "Unnamed Account";
 
             const sortedFields = sortFieldsByOrder(
               schema.filter(
@@ -857,7 +910,7 @@ export default function AccountsScreen() {
                           ]}
                           numberOfLines={2}
                         >
-                          {item[displayField] || item.name || "Unnamed Account"}
+                          {cardTitleText}
                         </Text>
                         {isHighlighted && (
                           <Text
@@ -902,12 +955,105 @@ export default function AccountsScreen() {
                             const isPwVisible = visiblePw[fieldKey];
                             const fieldType = getFieldType(fieldName);
                             const isSensitive = isSensitiveField(fieldName);
+                            const imageField = isImageField(fieldName);
+                            const fieldPrivacyMasked =
+                              privacyOn && !!privacySettings?.maskExpandedDetails;
+                            const shouldMaskField = fieldPrivacyMasked && !isPwVisible;
 
                             let displayValue = value || "—";
                             if (fieldType === "date" && value) {
                               displayValue = formatDate(value, dateFormat);
                             } else if (fieldType === "phone" && value) {
                               displayValue = formatPhone(value, phoneFormat);
+                            }
+
+                            if (imageField) {
+                              const images = normalizeImageArray(value);
+                              return (
+                                <View key={fieldName} style={styles.fieldRow}>
+                                  <View style={styles.fieldLabelRow}>
+                                    <Ionicons
+                                      name="images-outline"
+                                      size={14}
+                                      color={isSensitive ? theme.colors.accent : theme.colors.textMuted}
+                                    />
+                                    <Text
+                                      style={[
+                                        styles.fieldLabel,
+                                        {
+                                          color: theme.colors.textSecondary,
+                                          fontFamily: theme.typography.fontRegular,
+                                        },
+                                      ]}
+                                    >
+                                      {fieldName.charAt(0).toUpperCase() +
+                                        fieldName.slice(1).replace(/_/g, " ")}
+                                    </Text>
+                                  </View>
+                                  {shouldMaskField ? (
+                                    <Text
+                                      style={[
+                                        styles.fieldValue,
+                                        {
+                                          color: theme.colors.textPrimary,
+                                          fontFamily: theme.typography.fontRegular,
+                                        },
+                                      ]}
+                                    >
+                                      {maskedText}
+                                    </Text>
+                                  ) : images.length > 0 ? (
+                                    <View style={styles.imageGrid}>
+                                      {images.map((image) => (
+                                        <View
+                                          key={image.id}
+                                          style={[
+                                            styles.imageTile,
+                                            {
+                                              borderColor: theme.colors.surfaceBorder,
+                                              backgroundColor: theme.colors.background,
+                                            },
+                                          ]}
+                                        >
+                                          <Image
+                                            source={{ uri: getImageDataUri(image) }}
+                                            style={styles.imageThumb}
+                                          />
+                                          <Pressable
+                                            onPress={() =>
+                                              exportStoredImage(image, displayToast).catch(() =>
+                                                displayToast("Could not export image", "error")
+                                              )
+                                            }
+                                            style={[
+                                              styles.imageExportButton,
+                                              { backgroundColor: theme.colors.accentMuted },
+                                            ]}
+                                          >
+                                            <Ionicons
+                                              name="download-outline"
+                                              size={16}
+                                              color={theme.colors.accent}
+                                            />
+                                          </Pressable>
+                                        </View>
+                                      ))}
+                                    </View>
+                                  ) : (
+                                    <Text
+                                      style={[
+                                        styles.fieldValue,
+                                        {
+                                          color: theme.colors.textMuted,
+                                          fontFamily: theme.typography.fontRegular,
+                                        },
+                                      ]}
+                                    >
+                                      No images added
+                                    </Text>
+                                  )}
+                                </View>
+                              );
                             }
 
                             return (
@@ -952,12 +1098,16 @@ export default function AccountsScreen() {
                                         fontFamily: theme.typography.fontRegular,
                                       },
                                     ]}
-                                    selectable={!isPassword || isPwVisible}
+                                    selectable={!shouldMaskField && (!isPassword || isPwVisible)}
                                   >
-                                    {isPassword && !isPwVisible ? "••••••••" : displayValue}
+                                    {isPassword && !isPwVisible
+                                      ? maskedText
+                                      : shouldMaskField
+                                        ? maskedText
+                                        : displayValue}
                                   </Text>
                                   <View style={styles.fieldActions}>
-                                    {isPassword && (
+                                    {(isPassword || fieldPrivacyMasked) && (
                                       <Pressable
                                         onPress={() => {
                                           setVisiblePw((prev) => ({
@@ -980,7 +1130,8 @@ export default function AccountsScreen() {
                                         />
                                       </Pressable>
                                     )}
-                                    <Pressable
+                                    {!shouldMaskField && (
+                                      <Pressable
                                       onPress={() =>
                                         copyToClipboard(
                                           isPassword && !isPwVisible ? value : displayValue,
@@ -1003,7 +1154,8 @@ export default function AccountsScreen() {
                                             : theme.colors.textMuted
                                         }
                                       />
-                                    </Pressable>
+                                      </Pressable>
+                                    )}
                                   </View>
                                 </View>
                               </View>
@@ -1454,5 +1606,33 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 6,
+  },
+  imageGrid: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: 10,
+  },
+  imageTile: {
+    width: 92,
+    height: 92,
+    borderRadius: 12,
+    borderWidth: 1,
+    overflow: "hidden",
+    position: "relative",
+  },
+  imageThumb: {
+    width: "100%",
+    height: "100%",
+    resizeMode: "cover",
+  },
+  imageExportButton: {
+    position: "absolute",
+    right: 6,
+    bottom: 6,
+    width: 30,
+    height: 30,
+    borderRadius: 15,
+    alignItems: "center",
+    justifyContent: "center",
   },
 });

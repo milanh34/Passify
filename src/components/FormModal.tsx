@@ -12,6 +12,7 @@ import {
   KeyboardAvoidingView,
   Platform,
   Dimensions,
+  Image,
 } from "react-native";
 import { MotiView } from "moti";
 import { Ionicons } from "@expo/vector-icons";
@@ -22,6 +23,13 @@ import PasswordStrengthIndicator from "./PasswordStrengthIndicator";
 import DatePickerModal from "./DatePickerModal";
 import { getFieldType, validateField } from "../utils/formValidation";
 import { getDateFormat, DateFormatOption } from "../utils/dateFormat";
+import {
+  getImageDataUri,
+  isImageField,
+  normalizeImageArray,
+  pickStoredImage,
+  StoredImage,
+} from "../utils/imageFields";
 
 const { height: SCREEN_HEIGHT } = Dimensions.get("window");
 
@@ -37,7 +45,7 @@ export default function FormModal({
 }: {
   visible: boolean;
   onClose: () => void;
-  onSubmit: (data: Record<string, string>) => void;
+  onSubmit: (data: Record<string, any>) => void;
   title: string;
   fields: Field[];
   initialData?: Record<string, any>;
@@ -45,7 +53,7 @@ export default function FormModal({
   const theme = useAppTheme();
   const insets = useSafeAreaInsets();
 
-  const [data, setData] = useState<Record<string, string>>({});
+  const [data, setData] = useState<Record<string, any>>({});
   const [showPasswordGenerator, setShowPasswordGenerator] = useState(false);
   const [activePasswordField, setActivePasswordField] = useState<string | null>(null);
   const [visibleFields, setVisibleFields] = useState<Record<string, boolean>>({});
@@ -100,6 +108,27 @@ export default function FormModal({
     }
   };
 
+  const handleAddImage = async (fieldName: string) => {
+    try {
+      const image = await pickStoredImage();
+      if (!image) return;
+      setData((current) => ({
+        ...current,
+        [fieldName]: [...normalizeImageArray(current[fieldName]), image],
+      }));
+      setErrors((current) => ({ ...current, [fieldName]: "" }));
+    } catch {
+      setErrors((current) => ({ ...current, [fieldName]: "Could not add image" }));
+    }
+  };
+
+  const handleRemoveImage = (fieldName: string, imageId: string) => {
+    setData((current) => ({
+      ...current,
+      [fieldName]: normalizeImageArray(current[fieldName]).filter((image) => image.id !== imageId),
+    }));
+  };
+
   const handleFieldBlur = (fieldName: string) => {
     setTouched((t) => ({ ...t, [fieldName]: true }));
     const value = data[fieldName] || "";
@@ -121,6 +150,7 @@ export default function FormModal({
     }
 
     organizedFields.forEach((field) => {
+      if (isImageField(field.name)) return;
       const value = data[field.name] || "";
       const validation = validateField(field.name, value);
       if (!validation.isValid && validation.error) {
@@ -233,11 +263,13 @@ export default function FormModal({
 
   const renderField = (field: Field, index: number) => {
     const fieldType = getFieldType(field.name);
+    const imageField = isImageField(field.name);
     const isPassword = fieldType === "password" || field.secure;
     const isDate = fieldType === "date";
     const isVisible = visibleFields[field.name];
     const wasRecentlyGenerated = recentlyGenerated[field.name];
     const currentValue = data[field.name] ?? "";
+    const currentImages: StoredImage[] = imageField ? normalizeImageArray(currentValue) : [];
     const error = touched[field.name] ? errors[field.name] : "";
     const isRequired = field.name.toLowerCase() === "name";
 
@@ -299,7 +331,69 @@ export default function FormModal({
           )}
         </View>
 
-        {isDate ? (
+        {imageField ? (
+          <View
+            style={[
+              styles.imageFieldContainer,
+              {
+                backgroundColor: theme.colors.background,
+                borderColor: error ? theme.colors.error : theme.colors.surfaceBorder,
+                borderRadius: theme.shapes.radiusMd,
+              },
+            ]}
+          >
+            <View style={styles.imagePreviewGrid}>
+              {currentImages.map((image) => (
+                <View
+                  key={image.id}
+                  style={[
+                    styles.imagePreviewTile,
+                    {
+                      backgroundColor: theme.colors.surface,
+                      borderColor: theme.colors.surfaceBorder,
+                    },
+                  ]}
+                >
+                  <Image source={{ uri: getImageDataUri(image) }} style={styles.imagePreview} />
+                  <Pressable
+                    onPress={() => handleRemoveImage(field.name, image.id)}
+                    style={[styles.removeImageButton, { backgroundColor: theme.colors.error }]}
+                  >
+                    <Ionicons name="close" size={14} color={theme.colors.textInverse} />
+                  </Pressable>
+                </View>
+              ))}
+              <Pressable
+                onPress={() => handleAddImage(field.name)}
+                style={[
+                  styles.addImageTile,
+                  {
+                    borderColor: theme.colors.accent,
+                    backgroundColor: theme.colors.accentMuted,
+                  },
+                ]}
+              >
+                <Ionicons name="image-outline" size={22} color={theme.colors.accent} />
+                <Text
+                  style={[
+                    styles.addImageText,
+                    { color: theme.colors.accent, fontFamily: theme.typography.fontBold },
+                  ]}
+                >
+                  Add Image
+                </Text>
+              </Pressable>
+            </View>
+            <Text
+              style={[
+                styles.hint,
+                { color: theme.colors.textMuted, fontFamily: theme.typography.fontRegular },
+              ]}
+            >
+              {currentImages.length} image{currentImages.length !== 1 ? "s" : ""} attached
+            </Text>
+          </View>
+        ) : isDate ? (
           <Pressable
             onPress={() => handleOpenDatePicker(field.name)}
             style={[
@@ -806,6 +900,53 @@ const styles = StyleSheet.create({
   hint: {
     fontSize: 11,
     marginTop: 2,
+  },
+  imageFieldContainer: {
+    borderWidth: 1,
+    padding: 12,
+    gap: 10,
+  },
+  imagePreviewGrid: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: 10,
+  },
+  imagePreviewTile: {
+    width: 86,
+    height: 86,
+    borderRadius: 12,
+    borderWidth: 1,
+    overflow: "hidden",
+    position: "relative",
+  },
+  imagePreview: {
+    width: "100%",
+    height: "100%",
+    resizeMode: "cover",
+  },
+  removeImageButton: {
+    position: "absolute",
+    top: 5,
+    right: 5,
+    width: 24,
+    height: 24,
+    borderRadius: 12,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  addImageTile: {
+    width: 86,
+    height: 86,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderStyle: "dashed",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 4,
+  },
+  addImageText: {
+    fontSize: 11,
+    textAlign: "center",
   },
   infoBox: {
     flexDirection: "row",

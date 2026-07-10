@@ -20,15 +20,17 @@ import { useAuth } from "../../src/context/AuthContext";
 import { useInactivityTracker } from "../../src/utils/inactivityTracker";
 import { useAppTheme } from "../../src/themes/hooks/useAppTheme";
 import FAB from "../../src/components/FAB";
-import FormModal from "../../src/components/FormModal";
 import DeleteModal from "../../src/components/DeleteModal";
 import Toast from "../../src/components/Toast";
 import SearchBar from "../../src/components/SearchBar";
 import SortModal from "../../src/components/SortModal";
 import PlatformIcon from "../../src/components/PlatformIcon";
+import PlatformFormModal, { PlatformFormResult } from "../../src/components/PlatformFormModal";
 import { toTitleCase } from "@/src/utils/transferParser";
 import { searchPlatforms, debounce } from "../../src/utils/searchFilter";
 import { sortPlatforms, SortOption } from "../../src/utils/sortPlatforms";
+import { getPrivacyModeSettings, PrivacyModeSettings, updatePrivacyModeSettings } from "../../src/utils/privacyMode";
+import { getGroupSortOrder, getPlatformGroupLabel, PLATFORM_VIEW_MODE_KEY, PlatformViewMode } from "../../src/utils/platformGroups";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { log } from "@/src/utils/logger";
 
@@ -44,6 +46,7 @@ export default function ManageScreen() {
     isDbLoading,
     addPlatform,
     updatePlatformName,
+    updatePlatformIcon,
     deletePlatform,
   } = useDb();
   const insets = useSafeAreaInsets();
@@ -55,7 +58,7 @@ export default function ManageScreen() {
 
   const [platformModal, setPlatformModal] = useState<{
     visible: boolean;
-    editing?: { key: string; name: string };
+    editing?: { key: string; name: string; icon?: string | null; iconColor?: string | null };
   }>({ visible: false });
   const [deleteModal, setDeleteModal] = useState<{
     visible: boolean;
@@ -74,6 +77,8 @@ export default function ManageScreen() {
 
   const [sortOption, setSortOption] = useState<SortOption>("recent");
   const [sortModalVisible, setSortModalVisible] = useState(false);
+  const [privacySettings, setPrivacySettings] = useState<PrivacyModeSettings | null>(null);
+  const [viewMode, setViewMode] = useState<PlatformViewMode>("ungrouped");
 
   const [refreshing, setRefreshing] = useState(false);
 
@@ -92,6 +97,13 @@ export default function ManageScreen() {
         }
       };
       loadSortPreference();
+
+      getPrivacyModeSettings().then(setPrivacySettings);
+      AsyncStorage.getItem(PLATFORM_VIEW_MODE_KEY).then((saved) => {
+        if (saved === "grouped" || saved === "ungrouped") {
+          setViewMode(saved);
+        }
+      });
 
       setIsSelectionMode(false);
       setSelectedPlatforms(new Set());
@@ -187,6 +199,25 @@ export default function ManageScreen() {
     return sortPlatforms(platformsToSort, sortOption, platformsMetadata);
   }, [searchResults, sortOption, platformsMetadata]);
 
+  const platformRows = useMemo(() => {
+    if (viewMode === "ungrouped") {
+      return sortedPlatforms.map((platform) => ({ type: "platform" as const, platform }));
+    }
+
+    const groups = new Map<string, typeof sortedPlatforms>();
+    sortedPlatforms.forEach((platform) => {
+      const group = getPlatformGroupLabel(platform.name, platform.icon);
+      groups.set(group, [...(groups.get(group) || []), platform]);
+    });
+
+    return Array.from(groups.entries())
+      .sort(([a], [b]) => getGroupSortOrder(a) - getGroupSortOrder(b) || a.localeCompare(b))
+      .flatMap(([group, platforms]) => [
+        { type: "group" as const, group, count: platforms.length },
+        ...platforms.map((platform) => ({ type: "platform" as const, platform })),
+      ]);
+  }, [sortedPlatforms, viewMode]);
+
   const searchMatchMap = useMemo(() => {
     const map = new Map<string, { matchType: "platform" | "account"; matchedAccounts?: any[] }>();
     searchResults.forEach((result) => {
@@ -198,15 +229,36 @@ export default function ManageScreen() {
     return map;
   }, [searchResults]);
 
-  const savePlatform = (data: Record<string, any>) => {
+  const togglePrivacyMode = async () => {
+    const next = await updatePrivacyModeSettings({
+      publicModeEnabled: !(privacySettings?.publicModeEnabled ?? false),
+    });
+    setPrivacySettings(next);
+    showToastMessage(next.publicModeEnabled ? "Privacy mode enabled" : "Privacy mode disabled", "info");
+  };
+
+  const toggleViewMode = async () => {
+    const nextMode: PlatformViewMode = viewMode === "grouped" ? "ungrouped" : "grouped";
+    setViewMode(nextMode);
+    await AsyncStorage.setItem(PLATFORM_VIEW_MODE_KEY, nextMode);
+    showToastMessage(nextMode === "grouped" ? "Grouped view enabled" : "Ungrouped view enabled", "info");
+  };
+
+  const savePlatform = (data: PlatformFormResult) => {
     const name = data.name?.trim();
     if (!name) return;
 
     if (platformModal.editing) {
       updatePlatformName(platformModal.editing.key, name);
+      if (data.icon !== undefined || data.iconColor !== undefined) {
+        setTimeout(() => {
+          const newKey = name.toLowerCase().replace(/\s+/g, "_");
+          updatePlatformIcon(newKey, data.icon || null, data.iconColor || null);
+        }, 0);
+      }
       showToastMessage("Platform updated successfully");
     } else {
-      addPlatform(name);
+      addPlatform(name, name, { icon: data.icon, iconColor: data.iconColor });
       showToastMessage("Platform added successfully");
     }
     setPlatformModal({ visible: false });
@@ -470,6 +522,50 @@ export default function ManageScreen() {
               />
             </View>
             <Pressable
+              onPress={togglePrivacyMode}
+              style={[
+                styles.sortButton,
+                {
+                  backgroundColor: privacySettings?.publicModeEnabled
+                    ? theme.colors.accentMuted
+                    : theme.colors.surface,
+                  borderColor: privacySettings?.publicModeEnabled
+                    ? theme.colors.accent
+                    : theme.colors.surfaceBorder,
+                  borderRadius: theme.shapes.radiusMd,
+                  width: theme.components.input.height,
+                  height: theme.components.input.height,
+                },
+              ]}
+              android_ripple={{ color: theme.colors.accentMuted }}
+            >
+              <Ionicons
+                name={privacySettings?.publicModeEnabled ? "eye-off" : "eye-outline"}
+                size={20}
+                color={theme.colors.accent}
+              />
+            </Pressable>
+            <Pressable
+              onPress={toggleViewMode}
+              style={[
+                styles.sortButton,
+                {
+                  backgroundColor: viewMode === "grouped" ? theme.colors.accentMuted : theme.colors.surface,
+                  borderColor: viewMode === "grouped" ? theme.colors.accent : theme.colors.surfaceBorder,
+                  borderRadius: theme.shapes.radiusMd,
+                  width: theme.components.input.height,
+                  height: theme.components.input.height,
+                },
+              ]}
+              android_ripple={{ color: theme.colors.accentMuted }}
+            >
+              <Ionicons
+                name={viewMode === "grouped" ? "albums" : "albums-outline"}
+                size={20}
+                color={theme.colors.accent}
+              />
+            </Pressable>
+            <Pressable
               onPress={() => setSortModalVisible(true)}
               style={[
                 styles.sortButton,
@@ -505,8 +601,8 @@ export default function ManageScreen() {
         )}
 
         <FlatList
-          data={sortedPlatforms}
-          keyExtractor={(i) => i.key}
+          data={platformRows}
+          keyExtractor={(i) => (i.type === "group" ? `group-${i.group}` : i.platform.key)}
           contentContainerStyle={{ paddingBottom: insets.bottom + 120 }}
           showsVerticalScrollIndicator={false}
           refreshControl={
@@ -518,7 +614,38 @@ export default function ManageScreen() {
             />
           }
           renderItem={({ item, index }) => {
-            const matchInfo = searchMatchMap.get(item.key);
+            if (item.type === "group") {
+              return (
+                <View style={styles.groupHeader}>
+                  <Text
+                    style={[
+                      styles.groupTitle,
+                      {
+                        color: theme.colors.textSecondary,
+                        fontFamily: theme.typography.fontBold,
+                      },
+                    ]}
+                  >
+                    {item.group}
+                  </Text>
+                  <Text
+                    style={[
+                      styles.groupCount,
+                      {
+                        color: theme.colors.textMuted,
+                        fontFamily: theme.typography.fontRegular,
+                      },
+                    ]}
+                  >
+                    {item.count} platform{item.count !== 1 ? "s" : ""}
+                  </Text>
+                </View>
+              );
+            }
+
+            const platformItem = item.platform;
+            const privacyOn = privacySettings?.publicModeEnabled ?? false;
+            const matchInfo = searchMatchMap.get(platformItem.key);
             const showAccountMatchIndicator =
               debouncedQuery.trim() &&
               matchInfo?.matchType === "account" &&
@@ -536,18 +663,18 @@ export default function ManageScreen() {
                 }}
               >
                 <Pressable
-                  onPress={() => handlePlatformPress(item.key, item.name)}
-                  onLongPress={() => handleLongPress(item.key)}
+                  onPress={() => handlePlatformPress(platformItem.key, platformItem.name)}
+                  onLongPress={() => handleLongPress(platformItem.key)}
                   delayLongPress={500}
                   android_ripple={{ color: theme.colors.accentMuted }}
                   style={[
                     styles.card,
                     {
                       backgroundColor: theme.colors.surface,
-                      borderColor: selectedPlatforms.has(item.key)
+                      borderColor: selectedPlatforms.has(platformItem.key)
                         ? theme.colors.accent
                         : theme.colors.surfaceBorder,
-                      borderWidth: selectedPlatforms.has(item.key)
+                      borderWidth: selectedPlatforms.has(platformItem.key)
                         ? theme.shapes.borderThick
                         : theme.shapes.borderThin,
                       borderRadius: theme.components.card.radius,
@@ -560,11 +687,11 @@ export default function ManageScreen() {
                     <View style={styles.selectionIndicator}>
                       <Ionicons
                         name={
-                          selectedPlatforms.has(item.key) ? "checkmark-circle" : "ellipse-outline"
+                          selectedPlatforms.has(platformItem.key) ? "checkmark-circle" : "ellipse-outline"
                         }
                         size={24}
                         color={
-                          selectedPlatforms.has(item.key)
+                          selectedPlatforms.has(platformItem.key)
                             ? theme.colors.accent
                             : theme.colors.textMuted
                         }
@@ -575,9 +702,9 @@ export default function ManageScreen() {
                   <View style={styles.cardContent}>
                     <View style={styles.cardLeft}>
                       <PlatformIcon
-                        platformName={item.name}
-                        iconKey={item.icon}
-                        iconColor={item.iconColor}
+                        platformName={platformItem.name}
+                        iconKey={platformItem.icon}
+                        iconColor={platformItem.iconColor}
                         size={48}
                       />
                       <View style={styles.cardInfo}>
@@ -589,18 +716,20 @@ export default function ManageScreen() {
                           }}
                           numberOfLines={1}
                         >
-                          {item.name}
+                          {privacyOn && privacySettings?.hidePlatformNames ? "Hidden Platform" : platformItem.name}
                         </Text>
-                        <Text
-                          style={{
-                            color: theme.colors.textSecondary,
-                            fontFamily: theme.typography.fontRegular,
-                            fontSize: theme.typography.sizeMd,
-                            marginTop: 4,
-                          }}
-                        >
-                          {item.count} account{item.count !== 1 ? "s" : ""}
-                        </Text>
+                        {!(privacyOn && privacySettings?.hidePlatformAccountCounts) && (
+                          <Text
+                            style={{
+                              color: theme.colors.textSecondary,
+                              fontFamily: theme.typography.fontRegular,
+                              fontSize: theme.typography.sizeMd,
+                              marginTop: 4,
+                            }}
+                          >
+                            {platformItem.count} account{platformItem.count !== 1 ? "s" : ""}
+                          </Text>
+                        )}
                         {showAccountMatchIndicator && (
                           <Text
                             style={{
@@ -626,7 +755,7 @@ export default function ManageScreen() {
                             e.stopPropagation();
                             setPlatformModal({
                               visible: true,
-                              editing: item,
+                              editing: platformItem,
                             });
                             if (isAuthEnabled) {
                               updateActivity();
@@ -646,7 +775,7 @@ export default function ManageScreen() {
                             e.stopPropagation();
                             setDeleteModal({
                               visible: true,
-                              item,
+                              item: platformItem,
                             });
                             if (isAuthEnabled) {
                               updateActivity();
@@ -713,13 +842,15 @@ export default function ManageScreen() {
         </View>
       )}
 
-      <FormModal
+      <PlatformFormModal
         visible={platformModal.visible}
         onClose={() => setPlatformModal({ visible: false })}
         onSubmit={savePlatform}
         title={platformModal.editing ? "Edit Platform" : "Add Platform"}
-        fields={[{ name: "name", label: "Platform Name" }]}
-        initialData={platformModal.editing ? { name: platformModal.editing.name } : {}}
+        existingNames={platforms.map((p) => p.name)}
+        initialName={platformModal.editing?.name || ""}
+        initialIcon={platformModal.editing?.icon || null}
+        initialIconColor={platformModal.editing?.iconColor || null}
       />
       <DeleteModal
         visible={deleteModal.visible}
@@ -782,6 +913,22 @@ const styles = StyleSheet.create({
   },
   resultCount: {
     paddingHorizontal: 4,
+  },
+  groupHeader: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    paddingHorizontal: 4,
+    paddingTop: 14,
+    paddingBottom: 8,
+  },
+  groupTitle: {
+    fontSize: 13,
+    textTransform: "uppercase",
+    letterSpacing: 0.8,
+  },
+  groupCount: {
+    fontSize: 12,
   },
   card: {
     overflow: "hidden",

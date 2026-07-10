@@ -1,7 +1,7 @@
 // src/components/PlatformIcon.tsx
 
 import React from "react";
-import { View, Text, StyleSheet, ViewStyle } from "react-native";
+import { View, Text, StyleSheet, ViewStyle, Image } from "react-native";
 import {
   MaterialIcons,
   MaterialCommunityIcons,
@@ -34,7 +34,11 @@ export default function PlatformIcon({
 }: PlatformIconProps) {
   const theme = useAppTheme();
 
-  const iconMapping = iconKey ? getPlatformIcon(iconKey) : null;
+  const isImageIcon = iconKey?.startsWith("image:");
+  const isEmojiIcon = iconKey?.startsWith("emoji:");
+  const isInitialsIcon = iconKey?.startsWith("initials:");
+  const iconMapping =
+    iconKey && !isImageIcon && !isEmojiIcon && !isInitialsIcon ? getPlatformIcon(iconKey) : null;
   const displayColor = iconColor || iconMapping?.defaultColor || theme.colors.accent;
   const iconSize = Math.floor(size * 0.6);
 
@@ -108,7 +112,36 @@ export default function PlatformIcon({
 
   return (
     <View style={[styles.container, { width: size, height: size }, style]}>
-      {icon ? (
+      {isImageIcon ? (
+        <Image
+          source={{ uri: iconKey?.replace(/^image:/, "") }}
+          style={[
+            styles.imageIcon,
+            {
+              width: size,
+              height: size,
+              borderRadius: size / 2,
+              backgroundColor: theme.colors.surface,
+            },
+          ]}
+        />
+      ) : isEmojiIcon ? (
+        <View
+          style={[
+            styles.fallbackContainer,
+            {
+              width: size,
+              height: size,
+              borderRadius: size / 2,
+              backgroundColor: displayColor + "20",
+            },
+          ]}
+        >
+          <Text style={{ fontSize: Math.floor(size * 0.48) }}>
+            {iconKey?.replace(/^emoji:/, "") || "🔐"}
+          </Text>
+        </View>
+      ) : icon ? (
         <View
           style={[
             styles.iconContainer,
@@ -144,5 +177,8 @@ const styles = StyleSheet.create({
   },
   fallbackText: {
     textAlign: "center",
+  },
+  imageIcon: {
+    resizeMode: "cover",
   },
 });

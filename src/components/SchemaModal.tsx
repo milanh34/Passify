@@ -17,6 +17,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useAppTheme } from "../themes/hooks/useAppTheme";
 import { useDb } from "../context/DbContext";
+import { fuzzySearchStrings } from "../utils/fuzzySearch";
 
 type SchemaField = {
   id: string;
@@ -41,6 +42,10 @@ const SUGGESTED_FIELDS = [
   { name: "recovery_email", icon: "mail-outline", label: "Recovery Email" },
   { name: "security_question", icon: "help-circle-outline", label: "Security Question" },
   { name: "notes", icon: "document-text-outline", label: "Notes" },
+  { name: "image", icon: "images-outline", label: "Image" },
+  { name: "document_number", icon: "card-outline", label: "Document Number" },
+  { name: "expiry_date", icon: "calendar-outline", label: "Expiry Date" },
+  { name: "website", icon: "globe-outline", label: "Website" },
 ];
 
 export default function SchemaModal({
@@ -51,11 +56,12 @@ export default function SchemaModal({
   onSave,
 }: SchemaModalProps) {
   const theme = useAppTheme();
-  const { platformsMetadata, updatePlatformDisplayField } = useDb();
+  const { platformsMetadata, updatePlatformDisplayField, schemas, database } = useDb();
   const insets = useSafeAreaInsets();
   const [fields, setFields] = useState<SchemaField[]>([]);
   const [showSuggestions, setShowSuggestions] = useState(false);
   const [selectedDisplayField, setSelectedDisplayField] = useState<string>("name");
+  const [activeFieldId, setActiveFieldId] = useState<string | null>(null);
 
   useEffect(() => {
     if (visible && platformKey) {
@@ -131,6 +137,7 @@ export default function SchemaModal({
 
   const getFieldIcon = (fieldName: string): string => {
     const lower = fieldName.toLowerCase();
+    if (lower.includes("image") || lower.includes("photo")) return "images-outline";
     if (lower.includes("email") || lower.includes("mail")) return "mail-outline";
     if (lower.includes("password") || lower.includes("secret")) return "lock-closed-outline";
     if (lower.includes("phone") || lower.includes("mobile")) return "call-outline";
@@ -147,6 +154,28 @@ export default function SchemaModal({
   const availableSuggestions = SUGGESTED_FIELDS.filter(
     (suggestion) => !fields.some((f) => f.value.toLowerCase() === suggestion.name)
   );
+
+  const allFieldSuggestions = React.useMemo(() => {
+    const names = new Set<string>();
+    SUGGESTED_FIELDS.forEach((field) => names.add(field.name));
+    Object.values(schemas).forEach((schema) => schema.forEach((field) => names.add(field)));
+    Object.values(database).forEach((accounts) => {
+      accounts.forEach((account) => {
+        Object.keys(account).forEach((field) => {
+          if (!["id", "createdAt", "updatedAt"].includes(field)) names.add(field);
+        });
+      });
+    });
+    return Array.from(names).sort();
+  }, [schemas, database]);
+
+  const getFuzzySuggestions = (field: SchemaField) => {
+    const query = field.value.trim();
+    const used = new Set(fields.map((f) => f.value.trim().toLowerCase()).filter(Boolean));
+    const candidates = allFieldSuggestions.filter((candidate) => !used.has(candidate.toLowerCase()));
+    if (!query) return candidates.slice(0, 6);
+    return fuzzySearchStrings(query, candidates, 2).slice(0, 6);
+  };
 
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
@@ -332,6 +361,7 @@ export default function SchemaModal({
                       <TextInput
                         value={field.value}
                         onChangeText={(v) => updateField(field.id, v)}
+                        onFocus={() => setActiveFieldId(field.id)}
                         placeholder="Field name"
                         placeholderTextColor={theme.colors.textMuted}
                         autoCapitalize="none"
@@ -344,6 +374,42 @@ export default function SchemaModal({
                           },
                         ]}
                       />
+
+                      {activeFieldId === field.id && getFuzzySuggestions(field).length > 0 && (
+                        <View style={styles.inlineSuggestions}>
+                          {getFuzzySuggestions(field).map((suggestion) => (
+                            <Pressable
+                              key={suggestion}
+                              onPress={() => updateField(field.id, suggestion)}
+                              style={[
+                                styles.inlineSuggestionPill,
+                                {
+                                  backgroundColor: theme.colors.accentMuted,
+                                  borderColor: theme.colors.accent + "40",
+                                  borderRadius: theme.shapes.radiusSm,
+                                },
+                              ]}
+                            >
+                              <Ionicons
+                                name={getFieldIcon(suggestion) as any}
+                                size={14}
+                                color={theme.colors.accent}
+                              />
+                              <Text
+                                style={[
+                                  styles.inlineSuggestionText,
+                                  {
+                                    color: theme.colors.accent,
+                                    fontFamily: theme.typography.fontBold,
+                                  },
+                                ]}
+                              >
+                                {suggestion.replace(/_/g, " ")}
+                              </Text>
+                            </Pressable>
+                          ))}
+                        </View>
+                      )}
 
                       <View style={styles.fieldActions}>
                         <Pressable
@@ -722,6 +788,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 10,
+    flexWrap: "wrap",
   },
   fieldNumber: {
     width: 28,
@@ -743,6 +810,25 @@ const styles = StyleSheet.create({
   fieldActions: {
     flexDirection: "row",
     gap: 4,
+  },
+  inlineSuggestions: {
+    width: "100%",
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: 8,
+    paddingLeft: 72,
+  },
+  inlineSuggestionPill: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 5,
+    paddingHorizontal: 10,
+    paddingVertical: 7,
+    borderWidth: 1,
+  },
+  inlineSuggestionText: {
+    fontSize: 12,
+    textTransform: "capitalize",
   },
   actionBtn: {
     padding: 6,

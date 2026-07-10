@@ -26,7 +26,7 @@ import demoDatabase from "../data/demoDatabase.json";
 
 type Account = {
   id: string;
-  name: string;
+  name?: string;
   createdAt?: number;
   updatedAt?: number;
   [k: string]: any;
@@ -56,7 +56,11 @@ interface DbContextType {
   isDbLoading: boolean;
   dbError: string | null;
   dbVersion: number;
-  addPlatform: (key: string, displayName?: string) => void;
+  addPlatform: (
+    key: string,
+    displayName?: string,
+    iconOptions?: { icon?: string | null; iconColor?: string | null }
+  ) => void;
   updatePlatformName: (oldKey: string, newName: string) => void;
   updatePlatformIcon: (platformKey: string, icon: string | null, iconColor?: string | null) => void;
   updatePlatformDisplayField: (platformKey: string, displayField: string | null) => void;
@@ -301,7 +305,11 @@ export function DbProvider({ children }: { children: React.ReactNode }) {
     await initializeDatabase();
   }, []);
 
-  const addPlatform = useCallback((key: string, displayName?: string) => {
+  const addPlatform = useCallback((
+    key: string,
+    displayName?: string,
+    iconOptions?: { icon?: string | null; iconColor?: string | null }
+  ) => {
     const platformKey = key.toLowerCase().replace(/\s+/g, "_");
 
     setDatabase((db) => {
@@ -326,8 +334,11 @@ export function DbProvider({ children }: { children: React.ReactNode }) {
         [platformKey]: {
           createdAt: now,
           updatedAt: now,
-          icon: iconMatch?.platform || null,
-          iconColor: iconMatch?.defaultColor || null,
+          icon: iconOptions?.icon !== undefined ? iconOptions.icon : iconMatch?.platform || null,
+          iconColor:
+            iconOptions?.iconColor !== undefined
+              ? iconOptions.iconColor
+              : iconMatch?.defaultColor || null,
         },
       };
     });
