@@ -18,6 +18,8 @@ import { isOnboardingComplete } from "../src/utils/onboardingState";
 import { initializeScreenSecurity } from "../src/utils/screenSecurity";
 import { errorHandler, safeAsync } from "../src/utils/errorHandler";
 import { useAppTheme } from "../src/themes/hooks/useAppTheme";
+import { DemoModeProvider } from "../src/context/DemoModeContext";
+import DemoModeBanner from "../src/components/DemoModeBanner";
 
 LogBox.ignoreLogs(["Non-serializable values were found in the navigation state"]);
 
@@ -193,18 +195,21 @@ export default function RootLayout() {
   return (
     <ErrorBoundary>
       <GestureHandlerRootView style={{ flex: 1 }}>
-        <GlobalThemeProvider>
-          <ThemeProvider>
-            <AnimationProvider>
-              <AuthProvider>
-                <DbProvider>
-                  <StatusBar style="auto" />
-                  <RootStack />
-                </DbProvider>
-              </AuthProvider>
-            </AnimationProvider>
-          </ThemeProvider>
-        </GlobalThemeProvider>
+        <DemoModeProvider>
+          <GlobalThemeProvider>
+            <ThemeProvider>
+              <AnimationProvider>
+                <AuthProvider>
+                  <DbProvider>
+                    <StatusBar style="auto" />
+                    <RootStack />
+                    <DemoModeBanner />
+                  </DbProvider>
+                </AuthProvider>
+              </AnimationProvider>
+            </ThemeProvider>
+          </GlobalThemeProvider>
+        </DemoModeProvider>
       </GestureHandlerRootView>
     </ErrorBoundary>
   );

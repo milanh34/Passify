@@ -1,4 +1,4 @@
-// app/accounts.tsx
+// src/app/accounts.tsx
 
 import React, { useEffect, useMemo, useState, useCallback, useRef } from "react";
 import { View, Text, StyleSheet, FlatList, Pressable, RefreshControl } from "react-native";
@@ -32,6 +32,11 @@ import { formatDate, getDateFormat, DateFormatOption } from "../src/utils/dateFo
 import { formatPhone, getPhoneFormat, PhoneFormatOption } from "../src/utils/phoneFormat";
 import { getFieldType } from "../src/utils/formValidation";
 import { log } from "@/src/utils/logger";
+import {
+  getHiddenAccounts,
+  HiddenAccountsMap,
+  getHiddenCountForPlatform,
+} from "../src/utils/hiddenAccounts";
 
 const ACCOUNT_SORT_PREFERENCE_KEY = "@PM:account_sort_preference";
 
@@ -141,11 +146,37 @@ export default function AccountsScreen() {
   const [highlightedAccountIds, setHighlightedAccountIds] = useState<Set<string>>(new Set());
   const [showHighlightBanner, setShowHighlightBanner] = useState(false);
 
+  const [hiddenMap, setHiddenMap] = useState<HiddenAccountsMap>({});
+  const [revealHidden, setRevealHidden] = useState(false);
+  const [hasHidden, setHasHidden] = useState(false);
+
   useEffect(() => {
     nav.setOptions({
       headerShown: false,
     });
   }, [nav]);
+
+  useEffect(() => {
+    const loadHidden = async () => {
+      if (!platformKey) return;
+      const map = await getHiddenAccounts();
+      setHiddenMap(map);
+      const count = (map[String(platformKey)] || []).length;
+      setHasHidden(count > 0);
+    };
+    loadHidden();
+  }, [platformKey]);
+
+  const filteredAccounts = useMemo(() => {
+    const base = searchAccounts(accounts, debouncedQuery);
+    if (revealHidden || !hasHidden) return base;
+    const hiddenIds = hiddenMap[String(platformKey)] || [];
+    return base.filter((acc) => !hiddenIds.includes(acc.id));
+  }, [accounts, debouncedQuery, revealHidden, hasHidden, hiddenMap, platformKey]);
+
+  const sortedAccounts = useMemo(() => {
+    return sortAccounts(filteredAccounts, sortOption, displayField);
+  }, [filteredAccounts, sortOption, displayField]);
 
   useFocusEffect(
     useCallback(() => {
@@ -177,6 +208,7 @@ export default function AccountsScreen() {
       setVisiblePw({});
       setIsSelectionMode(false);
       setSelectedAccounts(new Set());
+      setRevealHidden(false);
 
       const loadSortPreference = async () => {
         try {
@@ -200,6 +232,9 @@ export default function AccountsScreen() {
       if (highlightAccountId) {
         setHighlightedAccountIds(new Set([highlightAccountId]));
         setShowHighlightBanner(true);
+        if (hasHidden && hiddenMap[String(platformKey)]?.includes(highlightAccountId)) {
+          setRevealHidden(true);
+        }
       } else if (matchedIdsParam && searchQueryParam) {
         try {
           const ids = JSON.parse(matchedIdsParam);
@@ -234,6 +269,9 @@ export default function AccountsScreen() {
       fromConnectedAccounts,
       isAuthEnabled,
       updateActivity,
+      hasHidden,
+      hiddenMap,
+      platformKey,
     ])
   );
 
@@ -286,6 +324,7 @@ export default function AccountsScreen() {
     setVisiblePw({});
     setHighlightedAccountIds(new Set());
     setShowHighlightBanner(false);
+    setRevealHidden(false);
     await new Promise((resolve) => setTimeout(resolve, 500));
     setRefreshing(false);
     if (isAuthEnabled) {
@@ -304,14 +343,6 @@ export default function AccountsScreen() {
       updateActivity();
     }
   };
-
-  const filteredAccounts = useMemo(() => {
-    return searchAccounts(accounts, debouncedQuery);
-  }, [accounts, debouncedQuery]);
-
-  const sortedAccounts = useMemo(() => {
-    return sortAccounts(filteredAccounts, sortOption, displayField);
-  }, [filteredAccounts, sortOption, displayField]);
 
   const displayToast = (
     message: string,
@@ -533,6 +564,29 @@ export default function AccountsScreen() {
         >
           <Ionicons name="arrow-back" size={20} color={theme.colors.textPrimary} />
         </Pressable>
+
+        {/* Eye button to toggle hidden accounts visibility */}
+        {hasHidden && !isSelectionMode && (
+          <Pressable
+            onPress={() => setRevealHidden(!revealHidden)}
+            style={[
+              styles.headerButton,
+              {
+                backgroundColor: theme.colors.surface,
+                borderRadius: theme.components.header.backButtonRadius,
+                borderWidth: theme.shapes.borderThin,
+                borderColor: theme.colors.surfaceBorder,
+              },
+            ]}
+            android_ripple={{ color: theme.colors.accentMuted, borderless: false }}
+          >
+            <Ionicons
+              name={revealHidden ? "eye" : "eye-off"}
+              size={20}
+              color={theme.colors.accent}
+            />
+          </Pressable>
+        )}
 
         <View style={styles.headerTitleContainer}>
           <PlatformIcon

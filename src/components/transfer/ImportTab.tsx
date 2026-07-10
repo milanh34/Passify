@@ -1,6 +1,6 @@
 // src/components/transfer/ImportTab.tsx
 
-import React, { useState, useRef } from "react";
+import React, { useState, useRef, useEffect } from "react";
 import {
   View,
   Text,
@@ -18,9 +18,17 @@ import { useDb } from "../../context/DbContext";
 import { useAppTheme } from "../../themes/hooks/useAppTheme";
 import { Ionicons } from "@expo/vector-icons";
 import { MotiView, AnimatePresence } from "moti";
-import { parseTransferText, toTitleCase } from "../../utils/transferParser";
 import Toast from "../Toast";
 import ConflictModal from "./ConflictModal";
+import CustomFormatModal from "../CustomFormatModal";
+import { BUILTIN_FORMATS } from "../../utils/formats/builtin";
+import {
+  getCustomFormats,
+  saveCustomFormat,
+  deleteCustomFormat,
+  parseCustomFormat,
+} from "../../utils/formats/custom";
+import { CustomFormat } from "../../utils/formats/types";
 import { log } from "@/src/utils/logger";
 
 type ConflictResolution = "update" | "skip";
@@ -46,6 +54,12 @@ export default function ImportTab() {
   const [isGuideExpanded, setIsGuideExpanded] = useState(false);
   const [toastType, setToastType] = useState<"success" | "error" | "info" | "warning">("success");
 
+  const [selectedFormatId, setSelectedFormatId] = useState<string>("passify");
+  const [showFormatPicker, setShowFormatPicker] = useState(false);
+  const [customFormats, setCustomFormats] = useState<CustomFormat[]>([]);
+  const [showCustomModal, setShowCustomModal] = useState(false);
+  const [editingCustom, setEditingCustom] = useState<CustomFormat | null>(null);
+
   const [conflictModalVisible, setConflictModalVisible] = useState(false);
   const [currentConflict, setCurrentConflict] = useState<{
     platformName: string;
@@ -60,6 +74,15 @@ export default function ImportTab() {
   const globalResolutionRef = useRef<ConflictResolution | null>(null);
   const resolutionCallbackRef = useRef<((action: ConflictResolution) => void) | null>(null);
   const scrollViewRef = useRef<ScrollView>(null);
+
+  useEffect(() => {
+    loadCustomFormats();
+  }, []);
+
+  const loadCustomFormats = async () => {
+    const formats = await getCustomFormats();
+    setCustomFormats(formats);
+  };
 
   const showToastMessage = (
     message: string,
@@ -159,6 +182,39 @@ export default function ImportTab() {
     setExpandModalVisible(false);
   };
 
+  const handleSaveCustomFormat = async (format: CustomFormat) => {
+    await saveCustomFormat(format);
+    await loadCustomFormats();
+    setShowCustomModal(false);
+    setEditingCustom(null);
+    showToastMessage("Custom format saved", "success");
+  };
+
+  const handleDeleteCustomFormat = async (id: string) => {
+    await deleteCustomFormat(id);
+    await loadCustomFormats();
+    if (selectedFormatId === id) setSelectedFormatId("passify");
+    showToastMessage("Custom format deleted", "info");
+  };
+
+  const handleEditCustomFormat = (format: CustomFormat) => {
+    setEditingCustom(format);
+    setShowCustomModal(true);
+  };
+
+  const getCurrentFormat = () => {
+    if (selectedFormatId.startsWith("custom_")) {
+      return customFormats.find((f) => f.id === selectedFormatId);
+    }
+    return BUILTIN_FORMATS.find((f) => f.id === selectedFormatId);
+  };
+
+  const getFormatGuide = () => {
+    const format = getCurrentFormat();
+    if (format?.description) return format.description;
+    return "No guide available for this format.";
+  };
+
   const handleImport = async () => {
     if (!inputText.trim()) {
       showToastMessage("Please paste some text to import", "warning");
@@ -169,11 +225,21 @@ export default function ImportTab() {
     globalResolutionRef.current = null;
 
     try {
-      const parsedData = parseTransferText(inputText);
+      let parsedData;
+      const selectedFormat = getCurrentFormat();
+
+      if (!selectedFormat) throw new Error("Unknown format");
+
+      if (selectedFormatId.startsWith("custom_")) {
+        parsedData = parseCustomFormat(inputText, selectedFormat as CustomFormat);
+      } else {
+        parsedData = selectedFormat.parse(inputText);
+      }
+
       const platformNames = Object.keys(parsedData);
 
       if (platformNames.length === 0) {
-        showToastMessage("Could not parse the text. Please check the format", "error");
+        showToastMessage("Could not parse any data. Please check the format", "error");
         setIsProcessing(false);
         return;
       }
@@ -183,7 +249,10 @@ export default function ImportTab() {
 
       for (const platformName of platformNames) {
         const accounts = parsedData[platformName];
-        const titleCaseName = toTitleCase(platformName);
+        const titleCaseName = platformName
+          .split(" ")
+          .map((w) => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase())
+          .join(" ");
         const platformId = platformName.toLowerCase().replace(/\s+/g, "_");
 
         const platformExists = !!database[platformId];
@@ -300,9 +369,9 @@ export default function ImportTab() {
       );
 
       setInputText("");
-    } catch (error) {
+    } catch (error: any) {
       log.error("Import error:", error);
-      showToastMessage("Import failed. Please try again", "error");
+      showToastMessage(error.message || "Import failed. Please try again", "error");
     } finally {
       setIsProcessing(false);
       globalResolutionRef.current = null;
@@ -312,6 +381,8 @@ export default function ImportTab() {
   const handleClear = () => {
     setInputText("");
   };
+
+  const currentFormat = getCurrentFormat();
 
   return (
     <>
@@ -335,6 +406,138 @@ export default function ImportTab() {
             Paste your formatted text below
           </Text>
         </View>
+
+        <Pressable
+          onPress={() => setShowFormatPicker(true)}
+          style={[
+            styles.formatSelector,
+            {
+              backgroundColor: theme.colors.surface,
+              borderColor: theme.colors.surfaceBorder,
+              borderRadius: theme.shapes.radiusMd,
+            },
+          ]}
+        >
+          <Text
+            style={{
+              color: theme.colors.textPrimary,
+              fontFamily: theme.typography.fontRegular,
+            }}
+          >
+            Format: {currentFormat?.name || selectedFormatId}
+          </Text>
+          <Ionicons name="chevron-down" size={20} color={theme.colors.accent} />
+        </Pressable>
+
+        <Modal visible={showFormatPicker} transparent animationType="fade">
+          <Pressable style={styles.modalOverlay} onPress={() => setShowFormatPicker(false)}>
+            <View
+              style={[
+                styles.formatModal,
+                {
+                  backgroundColor: theme.colors.surface,
+                  borderRadius: theme.components.modal.radius,
+                },
+              ]}
+            >
+              <ScrollView style={{ maxHeight: 400 }}>
+                {BUILTIN_FORMATS.map((format) => (
+                  <Pressable
+                    key={format.id}
+                    onPress={() => {
+                      setSelectedFormatId(format.id);
+                      setShowFormatPicker(false);
+                    }}
+                    style={[
+                      styles.formatOption,
+                      {
+                        backgroundColor:
+                          selectedFormatId === format.id ? theme.colors.accentMuted : "transparent",
+                      },
+                    ]}
+                  >
+                    <Text
+                      style={{
+                        color: theme.colors.textPrimary,
+                        fontFamily: theme.typography.fontRegular,
+                      }}
+                    >
+                      {format.name}
+                    </Text>
+                    {selectedFormatId === format.id && (
+                      <Ionicons name="checkmark" size={18} color={theme.colors.accent} />
+                    )}
+                  </Pressable>
+                ))}
+                {customFormats.map((format) => (
+                  <Pressable
+                    key={format.id}
+                    onPress={() => {
+                      setSelectedFormatId(format.id);
+                      setShowFormatPicker(false);
+                    }}
+                    style={[
+                      styles.formatOption,
+                      {
+                        backgroundColor:
+                          selectedFormatId === format.id ? theme.colors.accentMuted : "transparent",
+                      },
+                    ]}
+                  >
+                    <View style={{ flex: 1, flexDirection: "row", alignItems: "center", gap: 8 }}>
+                      <Text
+                        style={{
+                          color: theme.colors.textPrimary,
+                          fontFamily: theme.typography.fontRegular,
+                        }}
+                      >
+                        Custom: {format.name}
+                      </Text>
+                      <Pressable
+                        onPress={(e) => {
+                          e.stopPropagation();
+                          handleEditCustomFormat(format);
+                        }}
+                      >
+                        <Ionicons name="create-outline" size={16} color={theme.colors.accent} />
+                      </Pressable>
+                      <Pressable
+                        onPress={(e) => {
+                          e.stopPropagation();
+                          handleDeleteCustomFormat(format.id);
+                        }}
+                      >
+                        <Ionicons name="trash-outline" size={16} color={theme.colors.error} />
+                      </Pressable>
+                    </View>
+                    {selectedFormatId === format.id && (
+                      <Ionicons name="checkmark" size={18} color={theme.colors.accent} />
+                    )}
+                  </Pressable>
+                ))}
+                <Pressable
+                  onPress={() => {
+                    setShowFormatPicker(false);
+                    setEditingCustom(null);
+                    setShowCustomModal(true);
+                  }}
+                  style={[styles.formatOption, { justifyContent: "center" }]}
+                >
+                  <Ionicons name="add-circle-outline" size={20} color={theme.colors.accent} />
+                  <Text
+                    style={{
+                      color: theme.colors.accent,
+                      fontFamily: theme.typography.fontBold,
+                      marginLeft: 8,
+                    }}
+                  >
+                    Create New Custom Format
+                  </Text>
+                </Pressable>
+              </ScrollView>
+            </View>
+          </Pressable>
+        </Modal>
 
         <Pressable
           onPress={() => setIsGuideExpanded(!isGuideExpanded)}
@@ -382,45 +585,41 @@ export default function ImportTab() {
                       },
                     ]}
                   >
-                    • Platform name on first line{"\n"}• Two blank lines after platform name{"\n"}•
-                    Field lines: "Key - Value"{"\n"}• Two blank lines between accounts{"\n"}• Three
-                    blank lines between platforms
+                    {getFormatGuide()}
                   </Text>
 
-                  <View
-                    style={[
-                      styles.exampleBox,
-                      {
-                        backgroundColor: theme.colors.background,
-                        borderColor: theme.colors.accentMuted,
-                        borderRadius: theme.shapes.radiusMd,
-                      },
-                    ]}
-                  >
-                    <Text
+                  {currentFormat?.example && (
+                    <View
                       style={[
-                        styles.exampleTitle,
-                        { color: theme.colors.accent, fontFamily: theme.typography.fontBold },
-                      ]}
-                    >
-                      Example:
-                    </Text>
-                    <Text
-                      style={[
-                        styles.exampleText,
+                        styles.exampleBox,
                         {
-                          color: theme.colors.textPrimary,
-                          fontFamily: theme.typography.fontRegular,
+                          backgroundColor: theme.colors.background,
+                          borderColor: theme.colors.accentMuted,
+                          borderRadius: theme.shapes.radiusMd,
                         },
                       ]}
                     >
-                      Google{"\n\n"}Email - user@gmail.com{"\n"}Password - pass123{"\n"}DOB -
-                      01/01/2000{"\n\n"}Email - user2@gmail.com{"\n"}Password - pass456{"\n\n\n"}
-                      Instagram
-                      {"\n\n"}Username - myhandle
-                      {"\n"}Password - instapass
-                    </Text>
-                  </View>
+                      <Text
+                        style={[
+                          styles.exampleTitle,
+                          { color: theme.colors.accent, fontFamily: theme.typography.fontBold },
+                        ]}
+                      >
+                        Example:
+                      </Text>
+                      <Text
+                        style={[
+                          styles.exampleText,
+                          {
+                            color: theme.colors.textPrimary,
+                            fontFamily: theme.typography.fontRegular,
+                          },
+                        ]}
+                      >
+                        {currentFormat.example}
+                      </Text>
+                    </View>
+                  )}
                 </View>
               </MotiView>
             )}
@@ -704,6 +903,16 @@ export default function ImportTab() {
         onDecision={handleDecision}
       />
 
+      <CustomFormatModal
+        visible={showCustomModal}
+        onClose={() => {
+          setShowCustomModal(false);
+          setEditingCustom(null);
+        }}
+        onSave={handleSaveCustomFormat}
+        editing={editingCustom}
+      />
+
       <Toast message={toastMessage} visible={showToast} type={toastType} />
     </>
   );
@@ -714,6 +923,32 @@ const styles = StyleSheet.create({
   header: { alignItems: "center", marginVertical: 12, gap: 6 },
   title: { fontSize: 24, marginTop: 6 },
   subtitle: { fontSize: 13, textAlign: "center", paddingHorizontal: 20 },
+  formatSelector: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    padding: 12,
+    borderWidth: 1,
+    marginBottom: 12,
+  },
+  modalOverlay: {
+    flex: 1,
+    backgroundColor: "rgba(0,0,0,0.5)",
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  formatModal: {
+    width: 280,
+    padding: 16,
+    gap: 8,
+    maxHeight: "80%",
+  },
+  formatOption: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    padding: 12,
+  },
   guideCard: {
     marginBottom: 12,
     borderWidth: 1,
@@ -731,7 +966,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
   },
   exampleTitle: { fontSize: 13, marginBottom: 6 },
-  exampleText: { fontSize: 11, lineHeight: 16 },
+  exampleText: { fontSize: 11, lineHeight: 16, fontFamily: "monospace" },
   inputCard: {
     marginBottom: 14,
     borderWidth: 1,

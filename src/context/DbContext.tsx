@@ -19,8 +19,10 @@ import {
   needsMigration,
 } from "../utils/migrations";
 import { log } from "../utils/logger";
-
+import { isDemoMode } from "../utils/demoModeUtils";
+import { toTitleCase } from "../utils/transferParser";
 import initialData from "../data/database.json";
+import demoDatabase from "../data/demoDatabase.json";
 
 type Account = {
   id: string;
@@ -167,7 +169,42 @@ export function DbProvider({ children }: { children: React.ReactNode }) {
         metaVal = {};
       }
 
-      if (Object.keys(dbVal).length === 0) {
+      if (await isDemoMode()) {
+        if (Object.keys(dbVal).length === 0) {
+          log.info("🎭 Demo mode active, seeding demo data...");
+          dbVal = demoDatabase;
+          const now = Date.now();
+          const { findBestMatchingIcon } = require("../utils/iconLibrary");
+          const { toTitleCase } = require("../utils/transferParser");
+
+          for (const platformKey of Object.keys(dbVal)) {
+            if (!scVal[platformKey]) {
+              const firstAccount = dbVal[platformKey][0];
+              if (firstAccount) {
+                const schema = Object.keys(firstAccount).filter(
+                  (key) => !["id", "createdAt", "updatedAt"].includes(key)
+                );
+                scVal[platformKey] = schema;
+              } else {
+                scVal[platformKey] = ["name", "password"];
+              }
+            }
+
+            if (!metaVal[platformKey]) {
+              const platformName = toTitleCase(platformKey.replace(/_/g, " "));
+              const iconMatch = findBestMatchingIcon(platformName);
+              metaVal[platformKey] = {
+                createdAt: now,
+                updatedAt: now,
+                icon: iconMatch?.platform || null,
+                iconColor: iconMatch?.defaultColor || null,
+              };
+            }
+          }
+
+          await writeAllEncryptedData(dbVal, scVal, metaVal);
+        }
+      } else if (Object.keys(dbVal).length === 0) {
         log.info("📝 Empty database, loading initial data...");
         dbVal = initialData;
         scVal = defaultSchemas;

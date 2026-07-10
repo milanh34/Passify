@@ -8,7 +8,6 @@ import { useAppTheme } from "../../themes/hooks/useAppTheme";
 import { authenticateWithBiometric, getBiometricTypeName } from "../../utils/biometricAuth";
 import { storePIN, changePIN, removePIN, verifyPIN } from "../../utils/pinCode";
 import { InactivityTimeout, getTimeoutLabel } from "../../utils/inactivityTracker";
-import { getScreenshotAllowed, setScreenshotAllowed } from "../../utils/screenSecurity";
 import SettingsSection from "./SettingsSection";
 import PINInputModal from "../PINInputModal";
 import ConfirmModal from "../ConfirmModal";
@@ -34,12 +33,10 @@ export default function SecuritySection({ showToast }: SecuritySectionProps) {
   const [oldPIN, setOldPIN] = useState("");
   const [showOldPINModal, setShowOldPINModal] = useState(false);
   const [showRemovePINModal, setShowRemovePINModal] = useState(false);
-  const [screenshotAllowed, setScreenshotAllowedState] = useState(false);
 
   useEffect(() => {
     refreshBiometricCapability();
     checkPINStatus();
-    getScreenshotAllowed().then(setScreenshotAllowedState);
   }, []);
 
   const handleBiometricToggle = async (value: boolean) => {
@@ -129,12 +126,6 @@ export default function SecuritySection({ showToast }: SecuritySectionProps) {
     showToast(`Auto-lock: ${getTimeoutLabel(minutes)}`, "success");
   };
 
-  const handleScreenshotToggle = async (value: boolean) => {
-    await setScreenshotAllowed(value);
-    setScreenshotAllowedState(value);
-    showToast(value ? "Screenshots enabled" : "Screenshots blocked", value ? "warning" : "success");
-  };
-
   const SectionCard = ({ children, style }: { children: React.ReactNode; style?: any }) => (
     <View
       style={[
@@ -196,7 +187,7 @@ export default function SecuritySection({ showToast }: SecuritySectionProps) {
   );
 
   return (
-    <SettingsSection title="Security & Privacy" icon="shield-checkmark">
+    <SettingsSection title="Security" icon="shield-checkmark">
       <Text
         style={[
           styles.groupLabel,
@@ -361,31 +352,6 @@ export default function SecuritySection({ showToast }: SecuritySectionProps) {
           );
         })}
       </View>
-
-      <Text
-        style={[
-          styles.groupLabel,
-          { color: theme.colors.textSecondary, fontFamily: theme.typography.fontBold },
-        ]}
-      >
-        Privacy
-      </Text>
-      <SectionCard>
-        <SettingRow
-          icon="camera-outline"
-          title="Block Screenshots"
-          subtitle={screenshotAllowed ? "Screenshots allowed" : "Screenshots blocked"}
-          showBorder={false}
-          rightElement={
-            <Switch
-              value={!screenshotAllowed}
-              onValueChange={(value) => handleScreenshotToggle(!value)}
-              trackColor={{ false: theme.colors.surfaceBorder, true: theme.colors.accent + "60" }}
-              thumbColor={!screenshotAllowed ? theme.colors.accent : theme.colors.surface}
-            />
-          }
-        />
-      </SectionCard>
 
       <PINInputModal
         visible={showOldPINModal}

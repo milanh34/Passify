@@ -1,14 +1,31 @@
 // src/components/transfer/ExportTab.tsx
 
 import React, { useEffect, useState } from "react";
-import { View, Text, StyleSheet, ScrollView, Pressable, ActivityIndicator } from "react-native";
+import {
+  View,
+  Text,
+  StyleSheet,
+  ScrollView,
+  Pressable,
+  ActivityIndicator,
+  Modal,
+} from "react-native";
 import { useDb } from "../../context/DbContext";
 import { useAppTheme } from "../../themes/hooks/useAppTheme";
 import { Ionicons } from "@expo/vector-icons";
 import { MotiView, AnimatePresence } from "moti";
-import { generateExportText, toTitleCase } from "../../utils/transferParser";
+import { toTitleCase } from "../../utils/transferParser";
 import Toast from "../Toast";
 import * as Clipboard from "expo-clipboard";
+import CustomFormatModal from "../CustomFormatModal";
+import { BUILTIN_FORMATS } from "../../utils/formats/builtin";
+import {
+  getCustomFormats,
+  saveCustomFormat,
+  deleteCustomFormat,
+  generateFromCustomFormat,
+} from "../../utils/formats/custom";
+import { CustomFormat } from "../../utils/formats/types";
 import { log } from "@/src/utils/logger";
 
 type Selection = {
@@ -30,6 +47,12 @@ export default function ExportTab() {
   const [exportedText, setExportedText] = useState("");
   const [isLoading, setIsLoading] = useState(true);
 
+  const [selectedFormatId, setSelectedFormatId] = useState<string>("passify");
+  const [showFormatPicker, setShowFormatPicker] = useState(false);
+  const [customFormats, setCustomFormats] = useState<CustomFormat[]>([]);
+  const [showCustomModal, setShowCustomModal] = useState(false);
+  const [editingCustom, setEditingCustom] = useState<CustomFormat | null>(null);
+
   const platformIds = Object.keys(database).sort((a, b) => {
     const nameA = (database[a]?.[0]?.platform || toTitleCase(a.replace(/_/g, " "))).toLowerCase();
     const nameB = (database[b]?.[0]?.platform || toTitleCase(b.replace(/_/g, " "))).toLowerCase();
@@ -43,6 +66,15 @@ export default function ExportTab() {
     }, 300);
     return () => clearTimeout(timer);
   }, [database]);
+
+  useEffect(() => {
+    loadCustomFormats();
+  }, []);
+
+  const loadCustomFormats = async () => {
+    const formats = await getCustomFormats();
+    setCustomFormats(formats);
+  };
 
   const showToastMessage = (
     message: string,
@@ -176,7 +208,20 @@ export default function ExportTab() {
     }
 
     try {
-      const exportText = generateExportText(selectedData, schemas);
+      let exportText = "";
+      if (selectedFormatId.startsWith("custom_")) {
+        const custom = customFormats.find((f) => f.id === selectedFormatId);
+        if (custom) {
+          exportText = generateFromCustomFormat(selectedData, schemas, custom);
+        } else {
+          showToastMessage("Custom format not found", "error");
+          return;
+        }
+      } else {
+        const format = BUILTIN_FORMATS.find((f) => f.id === selectedFormatId);
+        if (!format) throw new Error("Unknown format");
+        exportText = format.generate(selectedData, schemas);
+      }
       setExportedText(exportText);
       showToastMessage("Data exported successfully!", "success");
       setSelection({});
@@ -203,6 +248,33 @@ export default function ExportTab() {
 
   const selectedCount = countSelected();
 
+  const handleSaveCustomFormat = async (format: CustomFormat) => {
+    await saveCustomFormat(format);
+    await loadCustomFormats();
+    setShowCustomModal(false);
+    setEditingCustom(null);
+    showToastMessage("Custom format saved", "success");
+  };
+
+  const handleDeleteCustomFormat = async (id: string) => {
+    await deleteCustomFormat(id);
+    await loadCustomFormats();
+    if (selectedFormatId === id) setSelectedFormatId("passify");
+    showToastMessage("Custom format deleted", "info");
+  };
+
+  const handleEditCustomFormat = (format: CustomFormat) => {
+    setEditingCustom(format);
+    setShowCustomModal(true);
+  };
+
+  const getCurrentFormat = () => {
+    if (selectedFormatId.startsWith("custom_")) {
+      return customFormats.find((f) => f.id === selectedFormatId);
+    }
+    return BUILTIN_FORMATS.find((f) => f.id === selectedFormatId);
+  };
+
   return (
     <>
       <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
@@ -225,6 +297,138 @@ export default function ExportTab() {
             Select platforms and accounts to export
           </Text>
         </View>
+
+        <Pressable
+          onPress={() => setShowFormatPicker(true)}
+          style={[
+            styles.formatSelector,
+            {
+              backgroundColor: theme.colors.surface,
+              borderColor: theme.colors.surfaceBorder,
+              borderRadius: theme.shapes.radiusMd,
+            },
+          ]}
+        >
+          <Text
+            style={{
+              color: theme.colors.textPrimary,
+              fontFamily: theme.typography.fontRegular,
+            }}
+          >
+            Format: {getCurrentFormat()?.name || selectedFormatId}
+          </Text>
+          <Ionicons name="chevron-down" size={20} color={theme.colors.accent} />
+        </Pressable>
+
+        <Modal visible={showFormatPicker} transparent animationType="fade">
+          <Pressable style={styles.modalOverlay} onPress={() => setShowFormatPicker(false)}>
+            <View
+              style={[
+                styles.formatModal,
+                {
+                  backgroundColor: theme.colors.surface,
+                  borderRadius: theme.components.modal.radius,
+                },
+              ]}
+            >
+              <ScrollView style={{ maxHeight: 400 }}>
+                {BUILTIN_FORMATS.map((format) => (
+                  <Pressable
+                    key={format.id}
+                    onPress={() => {
+                      setSelectedFormatId(format.id);
+                      setShowFormatPicker(false);
+                    }}
+                    style={[
+                      styles.formatOption,
+                      {
+                        backgroundColor:
+                          selectedFormatId === format.id ? theme.colors.accentMuted : "transparent",
+                      },
+                    ]}
+                  >
+                    <Text
+                      style={{
+                        color: theme.colors.textPrimary,
+                        fontFamily: theme.typography.fontRegular,
+                      }}
+                    >
+                      {format.name}
+                    </Text>
+                    {selectedFormatId === format.id && (
+                      <Ionicons name="checkmark" size={18} color={theme.colors.accent} />
+                    )}
+                  </Pressable>
+                ))}
+                {customFormats.map((format) => (
+                  <Pressable
+                    key={format.id}
+                    onPress={() => {
+                      setSelectedFormatId(format.id);
+                      setShowFormatPicker(false);
+                    }}
+                    style={[
+                      styles.formatOption,
+                      {
+                        backgroundColor:
+                          selectedFormatId === format.id ? theme.colors.accentMuted : "transparent",
+                      },
+                    ]}
+                  >
+                    <View style={{ flex: 1, flexDirection: "row", alignItems: "center", gap: 8 }}>
+                      <Text
+                        style={{
+                          color: theme.colors.textPrimary,
+                          fontFamily: theme.typography.fontRegular,
+                        }}
+                      >
+                        Custom: {format.name}
+                      </Text>
+                      <Pressable
+                        onPress={(e) => {
+                          e.stopPropagation();
+                          handleEditCustomFormat(format);
+                        }}
+                      >
+                        <Ionicons name="create-outline" size={16} color={theme.colors.accent} />
+                      </Pressable>
+                      <Pressable
+                        onPress={(e) => {
+                          e.stopPropagation();
+                          handleDeleteCustomFormat(format.id);
+                        }}
+                      >
+                        <Ionicons name="trash-outline" size={16} color={theme.colors.error} />
+                      </Pressable>
+                    </View>
+                    {selectedFormatId === format.id && (
+                      <Ionicons name="checkmark" size={18} color={theme.colors.accent} />
+                    )}
+                  </Pressable>
+                ))}
+                <Pressable
+                  onPress={() => {
+                    setShowFormatPicker(false);
+                    setEditingCustom(null);
+                    setShowCustomModal(true);
+                  }}
+                  style={[styles.formatOption, { justifyContent: "center" }]}
+                >
+                  <Ionicons name="add-circle-outline" size={20} color={theme.colors.accent} />
+                  <Text
+                    style={{
+                      color: theme.colors.accent,
+                      fontFamily: theme.typography.fontBold,
+                      marginLeft: 8,
+                    }}
+                  >
+                    Create New Custom Format
+                  </Text>
+                </Pressable>
+              </ScrollView>
+            </View>
+          </Pressable>
+        </Modal>
 
         <View style={styles.buttonRow}>
           <Pressable
@@ -534,6 +738,16 @@ export default function ExportTab() {
         </MotiView>
       )}
 
+      <CustomFormatModal
+        visible={showCustomModal}
+        onClose={() => {
+          setShowCustomModal(false);
+          setEditingCustom(null);
+        }}
+        onSave={handleSaveCustomFormat}
+        editing={editingCustom}
+      />
+
       <Toast message={toastMessage} visible={showToast} type={toastType} />
     </>
   );
@@ -544,6 +758,32 @@ const styles = StyleSheet.create({
   header: { alignItems: "center", marginVertical: 12, gap: 6 },
   title: { fontSize: 24, marginTop: 6 },
   subtitle: { fontSize: 13, textAlign: "center", paddingHorizontal: 20 },
+  formatSelector: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    padding: 12,
+    borderWidth: 1,
+    marginBottom: 12,
+  },
+  modalOverlay: {
+    flex: 1,
+    backgroundColor: "rgba(0,0,0,0.5)",
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  formatModal: {
+    width: 280,
+    padding: 16,
+    gap: 8,
+    maxHeight: "80%",
+  },
+  formatOption: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    padding: 12,
+  },
   buttonRow: { flexDirection: "row", gap: 10, marginBottom: 16 },
   selectButton: {
     flex: 1,

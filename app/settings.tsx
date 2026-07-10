@@ -1,7 +1,7 @@
 // app/settings.tsx
 
 import React, { useState } from "react";
-import { View, Text, StyleSheet, ScrollView, Pressable, Linking } from "react-native";
+import { View, Text, StyleSheet, ScrollView, Pressable } from "react-native";
 import { Stack, useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -10,6 +10,7 @@ import { useAppTheme } from "../src/themes/hooks/useAppTheme";
 import {
   AppearanceSection,
   SecuritySection,
+  PrivacySection,
   DisplaySection,
   TutorialSection,
   LegalSection,
@@ -89,6 +90,7 @@ export default function Settings() {
       >
         <AppearanceSection />
         <SecuritySection showToast={showToastMessage} />
+        <PrivacySection showToast={showToastMessage} />
         <DisplaySection showToast={showToastMessage} />
         <TutorialSection />
         <LegalSection />
@@ -122,15 +124,5 @@ const styles = StyleSheet.create({
   content: {
     paddingHorizontal: 16,
     paddingTop: 16,
-  },
-  footer: {
-    position: "absolute",
-    left: 0,
-    right: 0,
-    alignItems: "center",
-  },
-  footerText: {
-    fontSize: 12,
-    opacity: 0.75,
   },
 });

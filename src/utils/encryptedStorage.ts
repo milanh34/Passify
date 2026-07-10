@@ -5,14 +5,15 @@ import * as SecureStore from "expo-secure-store";
 import * as Crypto from "expo-crypto";
 import aesjs from "aes-js";
 import { log } from "./logger";
+import { isDemoMode } from "./demoModeUtils";
 
 const DEK_KEY = "Passify_database_encryption_key";
 const DEK_IV_KEY = "Passify_database_encryption_iv";
-const DB_ENCRYPTED_FLAG = "@PM:db_encrypted_flag";
 
 const ENCRYPTED_DB_KEY = "@PM:encrypted_database";
 const ENCRYPTED_SCHEMA_KEY = "@PM:encrypted_schemas";
 const ENCRYPTED_METADATA_KEY = "@PM:encrypted_metadata";
+const DB_ENCRYPTED_FLAG = "@PM:db_encrypted_flag";
 
 const LEGACY_DB_KEY = "@PM:database";
 const LEGACY_SCHEMA_KEY = "@PM:schemas";
@@ -25,6 +26,21 @@ export interface EncryptedStorageStatus {
   isEncrypted: boolean;
   hasLegacyData: boolean;
   isInitialized: boolean;
+}
+
+async function getDemoPrefix(): Promise<string> {
+  const demo = await isDemoMode();
+  return demo ? "DEMO_" : "";
+}
+
+async function getKeys() {
+  const prefix = await getDemoPrefix();
+  return {
+    DB_KEY: `${prefix}${ENCRYPTED_DB_KEY}`,
+    SCHEMA_KEY: `${prefix}${ENCRYPTED_SCHEMA_KEY}`,
+    METADATA_KEY: `${prefix}${ENCRYPTED_METADATA_KEY}`,
+    FLAG_KEY: `${prefix}${DB_ENCRYPTED_FLAG}`,
+  };
 }
 
 async function generateRandomKey(): Promise<Uint8Array> {
@@ -137,10 +153,11 @@ async function decryptData(encryptedHex: string): Promise<string> {
 
 export async function checkEncryptionStatus(): Promise<EncryptedStorageStatus> {
   try {
+    const { DB_KEY, FLAG_KEY } = await getKeys();
     const [encryptedFlag, legacyDb, encryptedDb] = await AsyncStorage.multiGet([
-      DB_ENCRYPTED_FLAG,
+      FLAG_KEY,
       LEGACY_DB_KEY,
-      ENCRYPTED_DB_KEY,
+      DB_KEY,
     ]);
 
     const isEncrypted = encryptedFlag[1] === "true";
@@ -180,7 +197,8 @@ export async function migrateLegacyToEncrypted(): Promise<boolean> {
     await writeEncryptedSchemas(schemas);
     await writeEncryptedMetadata(metadata);
 
-    await AsyncStorage.setItem(DB_ENCRYPTED_FLAG, "true");
+    const { FLAG_KEY } = await getKeys();
+    await AsyncStorage.setItem(FLAG_KEY, "true");
 
     await AsyncStorage.multiRemove([LEGACY_DB_KEY, LEGACY_SCHEMA_KEY, LEGACY_METADATA_KEY]);
 
@@ -194,7 +212,8 @@ export async function migrateLegacyToEncrypted(): Promise<boolean> {
 
 export async function readEncryptedDatabase(): Promise<Record<string, any[]>> {
   try {
-    const encrypted = await AsyncStorage.getItem(ENCRYPTED_DB_KEY);
+    const { DB_KEY } = await getKeys();
+    const encrypted = await AsyncStorage.getItem(DB_KEY);
 
     if (!encrypted) {
       return {};
@@ -210,9 +229,10 @@ export async function readEncryptedDatabase(): Promise<Record<string, any[]>> {
 
 export async function writeEncryptedDatabase(data: Record<string, any[]>): Promise<void> {
   try {
+    const { DB_KEY } = await getKeys();
     const jsonString = JSON.stringify(data);
     const encrypted = await encryptData(jsonString);
-    await AsyncStorage.setItem(ENCRYPTED_DB_KEY, encrypted);
+    await AsyncStorage.setItem(DB_KEY, encrypted);
   } catch (error) {
     log.error("❌ Failed to write encrypted database:", error);
     throw new Error("Failed to save database");
@@ -221,7 +241,8 @@ export async function writeEncryptedDatabase(data: Record<string, any[]>): Promi
 
 export async function readEncryptedSchemas(): Promise<Record<string, string[]>> {
   try {
-    const encrypted = await AsyncStorage.getItem(ENCRYPTED_SCHEMA_KEY);
+    const { SCHEMA_KEY } = await getKeys();
+    const encrypted = await AsyncStorage.getItem(SCHEMA_KEY);
 
     if (!encrypted) {
       return {};
@@ -237,9 +258,10 @@ export async function readEncryptedSchemas(): Promise<Record<string, string[]>> 
 
 export async function writeEncryptedSchemas(data: Record<string, string[]>): Promise<void> {
   try {
+    const { SCHEMA_KEY } = await getKeys();
     const jsonString = JSON.stringify(data);
     const encrypted = await encryptData(jsonString);
-    await AsyncStorage.setItem(ENCRYPTED_SCHEMA_KEY, encrypted);
+    await AsyncStorage.setItem(SCHEMA_KEY, encrypted);
   } catch (error) {
     log.error("❌ Failed to write encrypted schemas:", error);
     throw new Error("Failed to save schemas");
@@ -248,7 +270,8 @@ export async function writeEncryptedSchemas(data: Record<string, string[]>): Pro
 
 export async function readEncryptedMetadata(): Promise<Record<string, any>> {
   try {
-    const encrypted = await AsyncStorage.getItem(ENCRYPTED_METADATA_KEY);
+    const { METADATA_KEY } = await getKeys();
+    const encrypted = await AsyncStorage.getItem(METADATA_KEY);
 
     if (!encrypted) {
       return {};
@@ -264,9 +287,10 @@ export async function readEncryptedMetadata(): Promise<Record<string, any>> {
 
 export async function writeEncryptedMetadata(data: Record<string, any>): Promise<void> {
   try {
+    const { METADATA_KEY } = await getKeys();
     const jsonString = JSON.stringify(data);
     const encrypted = await encryptData(jsonString);
-    await AsyncStorage.setItem(ENCRYPTED_METADATA_KEY, encrypted);
+    await AsyncStorage.setItem(METADATA_KEY, encrypted);
   } catch (error) {
     log.error("❌ Failed to write encrypted metadata:", error);
     throw new Error("Failed to save metadata");
@@ -279,6 +303,8 @@ export async function writeAllEncryptedData(
   metadata: Record<string, any>
 ): Promise<void> {
   try {
+    const { DB_KEY, SCHEMA_KEY, METADATA_KEY, FLAG_KEY } = await getKeys();
+
     const [encryptedDb, encryptedSchemas, encryptedMetadata] = await Promise.all([
       encryptData(JSON.stringify(database)),
       encryptData(JSON.stringify(schemas)),
@@ -286,10 +312,10 @@ export async function writeAllEncryptedData(
     ]);
 
     await AsyncStorage.multiSet([
-      [ENCRYPTED_DB_KEY, encryptedDb],
-      [ENCRYPTED_SCHEMA_KEY, encryptedSchemas],
-      [ENCRYPTED_METADATA_KEY, encryptedMetadata],
-      [DB_ENCRYPTED_FLAG, "true"],
+      [DB_KEY, encryptedDb],
+      [SCHEMA_KEY, encryptedSchemas],
+      [METADATA_KEY, encryptedMetadata],
+      [FLAG_KEY, "true"],
     ]);
   } catch (error) {
     log.error("❌ Failed to write all encrypted data:", error);
@@ -301,11 +327,8 @@ export async function createEncryptedBackup(): Promise<string> {
   const backupId = `backup_${Date.now()}`;
 
   try {
-    const [db, schema, metadata] = await AsyncStorage.multiGet([
-      ENCRYPTED_DB_KEY,
-      ENCRYPTED_SCHEMA_KEY,
-      ENCRYPTED_METADATA_KEY,
-    ]);
+    const { DB_KEY, SCHEMA_KEY, METADATA_KEY } = await getKeys();
+    const [db, schema, metadata] = await AsyncStorage.multiGet([DB_KEY, SCHEMA_KEY, METADATA_KEY]);
 
     const backupData = {
       database: db[1],
@@ -334,12 +357,7 @@ export async function restoreFromBackup(backupId: string): Promise<boolean> {
     }
 
     const { database, schemas, metadata } = JSON.parse(backupData);
-
-    await AsyncStorage.multiSet([
-      [ENCRYPTED_DB_KEY, database],
-      [ENCRYPTED_SCHEMA_KEY, schemas],
-      [ENCRYPTED_METADATA_KEY, metadata],
-    ]);
+    await writeAllEncryptedData(database, schemas, metadata);
 
     log.info(`✅ Restored from backup: ${backupId}`);
     return true;
@@ -360,12 +378,8 @@ export async function deleteBackup(backupId: string): Promise<void> {
 
 export async function clearAllEncryptedData(): Promise<void> {
   try {
-    await AsyncStorage.multiRemove([
-      ENCRYPTED_DB_KEY,
-      ENCRYPTED_SCHEMA_KEY,
-      ENCRYPTED_METADATA_KEY,
-      DB_ENCRYPTED_FLAG,
-    ]);
+    const { DB_KEY, SCHEMA_KEY, METADATA_KEY, FLAG_KEY } = await getKeys();
+    await AsyncStorage.multiRemove([DB_KEY, SCHEMA_KEY, METADATA_KEY, FLAG_KEY]);
 
     await SecureStore.deleteItemAsync(DEK_KEY);
     await SecureStore.deleteItemAsync(DEK_IV_KEY);

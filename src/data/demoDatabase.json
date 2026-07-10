@@ -1,0 +1,89 @@
+{
+  "google": [
+    {
+      "id": "google_1",
+      "name": "Personal Google",
+      "email": "alice@gmail.com",
+      "password": "DemoPass123!"
+    },
+    {
+      "id": "google_2",
+      "name": "Work Google",
+      "email": "bob@work.com",
+      "password": "WorkPass456!"
+    }
+  ],
+  "github": [
+    {
+      "id": "github_1",
+      "name": "Alice GitHub",
+      "username": "alice_dev",
+      "email": "alice@gmail.com",
+      "password": "GitHubPass123!"
+    },
+    {
+      "id": "github_2",
+      "name": "Bob GitHub",
+      "username": "bob_coder",
+      "email": "bob@work.com",
+      "password": "GitHubWork456!"
+    }
+  ],
+  "instagram": [
+    {
+      "id": "insta_1",
+      "name": "Alice Insta",
+      "username": "alice_insta",
+      "email": "alice@gmail.com",
+      "password": "InstaPass123!"
+    }
+  ],
+  "facebook": [
+    {
+      "id": "fb_1",
+      "name": "Alice FB",
+      "email": "alice@gmail.com",
+      "password": "FbPass123!"
+    }
+  ],
+  "linkedin": [
+    {
+      "id": "li_1",
+      "name": "Bob LinkedIn",
+      "email": "bob@work.com",
+      "password": "LiPass456!"
+    }
+  ],
+  "twitter": [
+    {
+      "id": "tw_1",
+      "name": "Bob Twitter",
+      "email": "bob@work.com",
+      "password": "TwPass456!"
+    }
+  ],
+  "amazon": [
+    {
+      "id": "amz_1",
+      "name": "Bob Amazon",
+      "email": "bob@work.com",
+      "password": "AmzPass456!"
+    }
+  ],
+  "netflix": [
+    {
+      "id": "nf_1",
+      "name": "Charlie Netflix",
+      "email": "charlie@example.com",
+      "password": "NetflixPass789!"
+    }
+  ],
+  "spotify": [
+    {
+      "id": "sp_1",
+      "name": "Charlie Spotify",
+      "email": "charlie@example.com",
+      "password": "SpotifyPass789!"
+    }
+  ]
+}
