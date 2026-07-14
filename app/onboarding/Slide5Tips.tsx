@@ -1,4 +1,4 @@
-// app/onboarding/Slide5Tips.tsx - VERSION 2 (Professional)
+// app/onboarding/Slide5Tips.tsx
 
 import React from "react";
 import { View, Text, StyleSheet, ScrollView } from "react-native";

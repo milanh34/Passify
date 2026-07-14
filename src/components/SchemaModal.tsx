@@ -172,7 +172,9 @@ export default function SchemaModal({
   const getFuzzySuggestions = (field: SchemaField) => {
     const query = field.value.trim();
     const used = new Set(fields.map((f) => f.value.trim().toLowerCase()).filter(Boolean));
-    const candidates = allFieldSuggestions.filter((candidate) => !used.has(candidate.toLowerCase()));
+    const candidates = allFieldSuggestions.filter(
+      (candidate) => !used.has(candidate.toLowerCase())
+    );
     if (!query) return candidates.slice(0, 6);
     return fuzzySearchStrings(query, candidates, 2).slice(0, 6);
   };

@@ -161,7 +161,9 @@ export default function PrivacySection({ showToast }: PrivacySectionProps) {
               value={privacyMode?.publicModeEnabled || false}
               onValueChange={(value) => updatePrivacyToggle({ publicModeEnabled: value })}
               trackColor={{ false: theme.colors.surfaceBorder, true: theme.colors.accent + "60" }}
-              thumbColor={privacyMode?.publicModeEnabled ? theme.colors.accent : theme.colors.surface}
+              thumbColor={
+                privacyMode?.publicModeEnabled ? theme.colors.accent : theme.colors.surface
+              }
             />
           }
         />
@@ -174,7 +176,9 @@ export default function PrivacySection({ showToast }: PrivacySectionProps) {
               value={privacyMode?.hidePlatformAccountCounts || false}
               onValueChange={(value) => updatePrivacyToggle({ hidePlatformAccountCounts: value })}
               trackColor={{ false: theme.colors.surfaceBorder, true: theme.colors.accent + "60" }}
-              thumbColor={privacyMode?.hidePlatformAccountCounts ? theme.colors.accent : theme.colors.surface}
+              thumbColor={
+                privacyMode?.hidePlatformAccountCounts ? theme.colors.accent : theme.colors.surface
+              }
             />
           }
         />
@@ -187,7 +191,9 @@ export default function PrivacySection({ showToast }: PrivacySectionProps) {
               value={privacyMode?.hidePlatformNames || false}
               onValueChange={(value) => updatePrivacyToggle({ hidePlatformNames: value })}
               trackColor={{ false: theme.colors.surfaceBorder, true: theme.colors.accent + "60" }}
-              thumbColor={privacyMode?.hidePlatformNames ? theme.colors.accent : theme.colors.surface}
+              thumbColor={
+                privacyMode?.hidePlatformNames ? theme.colors.accent : theme.colors.surface
+              }
             />
           }
         />
@@ -200,7 +206,9 @@ export default function PrivacySection({ showToast }: PrivacySectionProps) {
               value={privacyMode?.hideAccountCardIdentity || false}
               onValueChange={(value) => updatePrivacyToggle({ hideAccountCardIdentity: value })}
               trackColor={{ false: theme.colors.surfaceBorder, true: theme.colors.accent + "60" }}
-              thumbColor={privacyMode?.hideAccountCardIdentity ? theme.colors.accent : theme.colors.surface}
+              thumbColor={
+                privacyMode?.hideAccountCardIdentity ? theme.colors.accent : theme.colors.surface
+              }
             />
           }
         />
@@ -208,26 +216,15 @@ export default function PrivacySection({ showToast }: PrivacySectionProps) {
           icon="shield-outline"
           title="Mask Expanded Details"
           subtitle="Mask emails, phones, notes, and other values until privacy mode is off"
+          showBorder={false}
           rightElement={
             <Switch
               value={privacyMode?.maskExpandedDetails || false}
               onValueChange={(value) => updatePrivacyToggle({ maskExpandedDetails: value })}
               trackColor={{ false: theme.colors.surfaceBorder, true: theme.colors.accent + "60" }}
-              thumbColor={privacyMode?.maskExpandedDetails ? theme.colors.accent : theme.colors.surface}
-            />
-          }
-        />
-        <SettingRow
-          icon="scan-outline"
-          title="Simplify Account Cards"
-          subtitle="Reduce visible card content in public places"
-          showBorder={false}
-          rightElement={
-            <Switch
-              value={privacyMode?.blurAccountCards || false}
-              onValueChange={(value) => updatePrivacyToggle({ blurAccountCards: value })}
-              trackColor={{ false: theme.colors.surfaceBorder, true: theme.colors.accent + "60" }}
-              thumbColor={privacyMode?.blurAccountCards ? theme.colors.accent : theme.colors.surface}
+              thumbColor={
+                privacyMode?.maskExpandedDetails ? theme.colors.accent : theme.colors.surface
+              }
             />
           }
         />

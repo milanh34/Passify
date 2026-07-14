@@ -1,4 +1,4 @@
-// app/onboarding/Slide1Welcome.tsx - VERSION 2 (Professional)
+// app/onboarding/Slide1Welcome.tsx
 
 import React from "react";
 import { View, Text, StyleSheet, Image, ScrollView, Dimensions } from "react-native";

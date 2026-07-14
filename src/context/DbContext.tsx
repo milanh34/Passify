@@ -1,6 +1,7 @@
 // src/context/DbContext.tsx
 
 import React, { createContext, useContext, useEffect, useMemo, useState, useCallback } from "react";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import {
   checkEncryptionStatus,
   migrateLegacyToEncrypted,
@@ -23,6 +24,9 @@ import { isDemoMode } from "../utils/demoModeUtils";
 import { toTitleCase } from "../utils/transferParser";
 import initialData from "../data/database.json";
 import demoDatabase from "../data/demoDatabase.json";
+import { CustomGroup } from "../utils/platformGroups";
+
+const CUSTOM_GROUPS_KEY = "@PM:custom_groups";
 
 type Account = {
   id: string;
@@ -40,6 +44,7 @@ type PlatformMetadata = {
   icon?: string | null;
   iconColor?: string | null;
   displayField?: string | null;
+  categoryOverride?: string | null;
 };
 type PlatformsMetadata = Record<string, PlatformMetadata>;
 
@@ -53,6 +58,7 @@ interface DbContextType {
   database: Database;
   schemas: Schemas;
   platformsMetadata: PlatformsMetadata;
+  customGroups: CustomGroup[];
   isDbLoading: boolean;
   dbError: string | null;
   dbVersion: number;
@@ -64,6 +70,7 @@ interface DbContextType {
   updatePlatformName: (oldKey: string, newName: string) => void;
   updatePlatformIcon: (platformKey: string, icon: string | null, iconColor?: string | null) => void;
   updatePlatformDisplayField: (platformKey: string, displayField: string | null) => void;
+  updatePlatformCategory: (platformKey: string, category: string | null) => void; // <-- NEW
   deletePlatform: (key: string) => void;
   addAccount: (
     platformKey: string,
@@ -73,6 +80,10 @@ interface DbContextType {
   deleteAccount: (platformKey: string, id: string) => void;
   updatePlatformSchema: (platformKey: string, newSchema: string[]) => void;
   refreshDatabase: () => Promise<void>;
+  addCustomGroup: (name: string) => void;
+  updateCustomGroup: (id: string, name: string) => void;
+  deleteCustomGroup: (id: string) => void;
+  assignPlatformToGroup: (platformKey: string, groupId: string | null) => void;
 }
 
 const Ctx = createContext<DbContextType | null>(null);
@@ -114,6 +125,7 @@ export function DbProvider({ children }: { children: React.ReactNode }) {
   const [database, setDatabase] = useState<Database>({});
   const [schemas, setSchemas] = useState<Schemas>({});
   const [platformsMetadata, setPlatformsMetadata] = useState<PlatformsMetadata>({});
+  const [customGroups, setCustomGroups] = useState<CustomGroup[]>([]);
   const [isDbLoading, setIsDbLoading] = useState(true);
   const [dbError, setDbError] = useState<string | null>(null);
   const [dbVersion, setDbVersion] = useState(0);
@@ -137,6 +149,15 @@ export function DbProvider({ children }: { children: React.ReactNode }) {
     setDbError(null);
 
     try {
+      try {
+        const savedGroups = await AsyncStorage.getItem(CUSTOM_GROUPS_KEY);
+        if (savedGroups) {
+          setCustomGroups(JSON.parse(savedGroups));
+        }
+      } catch (e) {
+        log.warn("⚠️ Failed to load custom groups from AsyncStorage", e);
+      }
+
       const status = await checkEncryptionStatus();
       log.info("📊 Encryption status:", status);
 
@@ -202,6 +223,7 @@ export function DbProvider({ children }: { children: React.ReactNode }) {
                 updatedAt: now,
                 icon: iconMatch?.platform || null,
                 iconColor: iconMatch?.defaultColor || null,
+                categoryOverride: null,
               };
             }
           }
@@ -235,6 +257,7 @@ export function DbProvider({ children }: { children: React.ReactNode }) {
             updatedAt: now,
             icon: iconMatch?.platform || null,
             iconColor: iconMatch?.defaultColor || null,
+            categoryOverride: null,
           };
           needsMetaUpdate = true;
         } else if (updatedMeta[key].icon === undefined) {
@@ -305,69 +328,116 @@ export function DbProvider({ children }: { children: React.ReactNode }) {
     await initializeDatabase();
   }, []);
 
-  const addPlatform = useCallback((
-    key: string,
-    displayName?: string,
-    iconOptions?: { icon?: string | null; iconColor?: string | null }
-  ) => {
-    const platformKey = key.toLowerCase().replace(/\s+/g, "_");
+  const saveCustomGroupsToStorage = async (groups: CustomGroup[]) => {
+    try {
+      await AsyncStorage.setItem(CUSTOM_GROUPS_KEY, JSON.stringify(groups));
+    } catch (e) {
+      log.error("Failed to save custom groups:", e);
+    }
+  };
 
-    setDatabase((db) => {
-      if (db[platformKey]) return db;
-      return { ...db, [platformKey]: [] };
-    });
-
-    setSchemas((s) => {
-      if (s[platformKey]) return s;
-      return { ...s, [platformKey]: ["name", "password"] };
-    });
-
-    setPlatformsMetadata((m) => {
-      if (m[platformKey]) return m;
-
-      const now = Date.now();
-      const { findBestMatchingIcon } = require("../utils/iconLibrary");
-      const iconMatch = findBestMatchingIcon(displayName || key);
-
-      return {
-        ...m,
-        [platformKey]: {
-          createdAt: now,
-          updatedAt: now,
-          icon: iconOptions?.icon !== undefined ? iconOptions.icon : iconMatch?.platform || null,
-          iconColor:
-            iconOptions?.iconColor !== undefined
-              ? iconOptions.iconColor
-              : iconMatch?.defaultColor || null,
-        },
-      };
+  const addCustomGroup = useCallback((name: string) => {
+    setCustomGroups((prev) => {
+      const newGroups = [
+        ...prev,
+        { id: `grp_${Date.now()}`, name: name.trim(), assignedPlatforms: [] },
+      ];
+      saveCustomGroupsToStorage(newGroups);
+      return newGroups;
     });
   }, []);
+
+  const updateCustomGroup = useCallback((id: string, name: string) => {
+    setCustomGroups((prev) => {
+      const newGroups = prev.map((g) => (g.id === id ? { ...g, name: name.trim() } : g));
+      saveCustomGroupsToStorage(newGroups);
+      return newGroups;
+    });
+  }, []);
+
+  const deleteCustomGroup = useCallback((id: string) => {
+    setCustomGroups((prev) => {
+      const newGroups = prev.filter((g) => g.id !== id);
+      saveCustomGroupsToStorage(newGroups);
+      return newGroups;
+    });
+  }, []);
+
+  const assignPlatformToGroup = useCallback((platformKey: string, groupId: string | null) => {
+    setCustomGroups((prev) => {
+      const cleanedGroups = prev.map((g) => ({
+        ...g,
+        assignedPlatforms: g.assignedPlatforms.filter((k) => k !== platformKey),
+      }));
+      if (groupId) {
+        const targetGroup = cleanedGroups.find((g) => g.id === groupId);
+        if (targetGroup) targetGroup.assignedPlatforms.push(platformKey);
+      }
+      saveCustomGroupsToStorage(cleanedGroups);
+      return cleanedGroups;
+    });
+  }, []);
+
+  const addPlatform = useCallback(
+    (
+      key: string,
+      displayName?: string,
+      iconOptions?: { icon?: string | null; iconColor?: string | null }
+    ) => {
+      const platformKey = key.toLowerCase().replace(/\s+/g, "_");
+
+      setDatabase((db) => {
+        if (db[platformKey]) return db;
+        return { ...db, [platformKey]: [] };
+      });
+
+      setSchemas((s) => {
+        if (s[platformKey]) return s;
+        return { ...s, [platformKey]: ["name", "password"] };
+      });
+
+      setPlatformsMetadata((m) => {
+        if (m[platformKey]) return m;
+        const now = Date.now();
+        const { findBestMatchingIcon } = require("../utils/iconLibrary");
+        const iconMatch = findBestMatchingIcon(displayName || key);
+
+        return {
+          ...m,
+          [platformKey]: {
+            createdAt: now,
+            updatedAt: now,
+            icon: iconOptions?.icon !== undefined ? iconOptions.icon : iconMatch?.platform || null,
+            iconColor:
+              iconOptions?.iconColor !== undefined
+                ? iconOptions.iconColor
+                : iconMatch?.defaultColor || null,
+            categoryOverride: null,
+          },
+        };
+      });
+    },
+    []
+  );
 
   const updatePlatformName = useCallback((oldKey: string, newName: string) => {
     const newKey = newName.toLowerCase().replace(/\s+/g, "_");
 
     setDatabase((db) => {
       if (db[newKey] || oldKey === newKey) return db;
-
       const { [oldKey]: accounts, ...rest } = db;
-      const updatedAccounts = (accounts || []).map((acc: any) => ({
-        ...acc,
-        platform: newName,
-      }));
+      const updatedAccounts = (accounts || []).map((acc: any) => ({ ...acc, platform: newName }));
       return { ...rest, [newKey]: updatedAccounts };
     });
 
     setSchemas((s) => {
       if (s[newKey] || oldKey === newKey) return s;
-
       const { [oldKey]: sch, ...rest } = s;
       return { ...rest, [newKey]: sch || ["name", "password"] };
     });
 
     setPlatformsMetadata((m) => {
       if (m[newKey] || oldKey === newKey) return m;
-
       const now = Date.now();
       const { [oldKey]: oldMeta, ...rest } = m;
       const { findBestMatchingIcon } = require("../utils/iconLibrary");
@@ -380,8 +450,25 @@ export function DbProvider({ children }: { children: React.ReactNode }) {
           updatedAt: now,
           icon: iconMatch?.platform || null,
           iconColor: iconMatch?.defaultColor || null,
+          categoryOverride: oldMeta?.categoryOverride || null,
         },
       };
+    });
+
+    setCustomGroups((prev) => {
+      let changed = false;
+      const newGroups = prev.map((g) => {
+        if (g.assignedPlatforms.includes(oldKey)) {
+          changed = true;
+          return {
+            ...g,
+            assignedPlatforms: [...g.assignedPlatforms.filter((k) => k !== oldKey), newKey],
+          };
+        }
+        return g;
+      });
+      if (changed) saveCustomGroupsToStorage(newGroups);
+      return newGroups;
     });
   }, []);
 
@@ -416,20 +503,38 @@ export function DbProvider({ children }: { children: React.ReactNode }) {
     []
   );
 
+  const updatePlatformCategory = useCallback((platformKey: string, category: string | null) => {
+    const now = Date.now();
+    setPlatformsMetadata((m) => ({
+      ...m,
+      [platformKey]: {
+        ...m[platformKey],
+        categoryOverride: category,
+        updatedAt: now,
+      },
+    }));
+  }, []);
+
   const deletePlatform = useCallback((key: string) => {
     setDatabase((db) => {
       const { [key]: _, ...rest } = db;
       return rest;
     });
-
     setSchemas((s) => {
       const { [key]: _, ...rest } = s;
       return rest;
     });
-
     setPlatformsMetadata((m) => {
       const { [key]: _, ...rest } = m;
       return rest;
+    });
+    setCustomGroups((prev) => {
+      const newGroups = prev.map((g) => ({
+        ...g,
+        assignedPlatforms: g.assignedPlatforms.filter((k) => k !== key),
+      }));
+      saveCustomGroupsToStorage(newGroups);
+      return newGroups;
     });
   }, []);
 
@@ -437,7 +542,6 @@ export function DbProvider({ children }: { children: React.ReactNode }) {
     (platformKey: string, payload: Omit<Account, "id" | "createdAt" | "updatedAt">) => {
       const now = Date.now();
       const id = `acc_${now}_${Math.floor(Math.random() * 9999)}`;
-
       setDatabase((db) => ({
         ...db,
         [platformKey]: [
@@ -445,79 +549,46 @@ export function DbProvider({ children }: { children: React.ReactNode }) {
           { id, ...payload, createdAt: now, updatedAt: now },
         ],
       }));
-
-      setPlatformsMetadata((m) => ({
-        ...m,
-        [platformKey]: {
-          ...m[platformKey],
-          updatedAt: now,
-        },
-      }));
+      setPlatformsMetadata((m) => ({ ...m, [platformKey]: { ...m[platformKey], updatedAt: now } }));
     },
     []
   );
 
   const updateAccount = useCallback((platformKey: string, id: string, updated: Account) => {
     const now = Date.now();
-
     setDatabase((db) => ({
       ...db,
       [platformKey]: (db[platformKey] || []).map((a) =>
         a.id === id ? { ...a, ...updated, id, updatedAt: now } : a
       ),
     }));
-
-    setPlatformsMetadata((m) => ({
-      ...m,
-      [platformKey]: {
-        ...m[platformKey],
-        updatedAt: now,
-      },
-    }));
+    setPlatformsMetadata((m) => ({ ...m, [platformKey]: { ...m[platformKey], updatedAt: now } }));
   }, []);
 
   const deleteAccount = useCallback((platformKey: string, id: string) => {
     const now = Date.now();
-
     setDatabase((db) => ({
       ...db,
       [platformKey]: (db[platformKey] || []).filter((a) => a.id !== id),
     }));
-
-    setPlatformsMetadata((m) => ({
-      ...m,
-      [platformKey]: {
-        ...m[platformKey],
-        updatedAt: now,
-      },
-    }));
+    setPlatformsMetadata((m) => ({ ...m, [platformKey]: { ...m[platformKey], updatedAt: now } }));
   }, []);
 
   const updatePlatformSchema = useCallback((platformKey: string, newSchema: string[]) => {
     const filtered = Array.from(new Set(newSchema.map((s) => s.trim()).filter(Boolean)));
-
-    setSchemas((s) => ({
-      ...s,
-      [platformKey]: filtered.length ? filtered : ["name", "password"],
-    }));
-
+    setSchemas((s) => ({ ...s, [platformKey]: filtered.length ? filtered : ["name", "password"] }));
     setDatabase((db) => {
       const updated = (db[platformKey] || []).map((acc) => {
         const next = { ...acc };
-
         filtered.forEach((f) => {
           if (!(f in next)) (next as any)[f] = "";
         });
-
         Object.keys(next).forEach((k) => {
-          if (k !== "id" && k !== "createdAt" && k !== "updatedAt" && !filtered.includes(k)) {
+          if (k !== "id" && k !== "createdAt" && k !== "updatedAt" && !filtered.includes(k))
             delete (next as any)[k];
-          }
         });
-
         return next;
       });
-
       return { ...db, [platformKey]: updated };
     });
   }, []);
@@ -527,6 +598,7 @@ export function DbProvider({ children }: { children: React.ReactNode }) {
       database,
       schemas,
       platformsMetadata,
+      customGroups,
       isDbLoading,
       dbError,
       dbVersion,
@@ -534,17 +606,23 @@ export function DbProvider({ children }: { children: React.ReactNode }) {
       updatePlatformName,
       updatePlatformIcon,
       updatePlatformDisplayField,
+      updatePlatformCategory,
       deletePlatform,
       addAccount,
       updateAccount,
       deleteAccount,
       updatePlatformSchema,
       refreshDatabase,
+      addCustomGroup,
+      updateCustomGroup,
+      deleteCustomGroup,
+      assignPlatformToGroup,
     }),
     [
       database,
       schemas,
       platformsMetadata,
+      customGroups,
       isDbLoading,
       dbError,
       dbVersion,
@@ -552,12 +630,17 @@ export function DbProvider({ children }: { children: React.ReactNode }) {
       updatePlatformName,
       updatePlatformIcon,
       updatePlatformDisplayField,
+      updatePlatformCategory,
       deletePlatform,
       addAccount,
       updateAccount,
       deleteAccount,
       updatePlatformSchema,
       refreshDatabase,
+      addCustomGroup,
+      updateCustomGroup,
+      deleteCustomGroup,
+      assignPlatformToGroup,
     ]
   );
 

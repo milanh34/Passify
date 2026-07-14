@@ -26,11 +26,21 @@ import SearchBar from "../../src/components/SearchBar";
 import SortModal from "../../src/components/SortModal";
 import PlatformIcon from "../../src/components/PlatformIcon";
 import PlatformFormModal, { PlatformFormResult } from "../../src/components/PlatformFormModal";
+import ManageGroupsModal from "../../src/components/ManageGroupsModal";
 import { toTitleCase } from "@/src/utils/transferParser";
 import { searchPlatforms, debounce } from "../../src/utils/searchFilter";
 import { sortPlatforms, SortOption } from "../../src/utils/sortPlatforms";
-import { getPrivacyModeSettings, PrivacyModeSettings, updatePrivacyModeSettings } from "../../src/utils/privacyMode";
-import { getGroupSortOrder, getPlatformGroupLabel, PLATFORM_VIEW_MODE_KEY, PlatformViewMode } from "../../src/utils/platformGroups";
+import {
+  getPrivacyModeSettings,
+  PrivacyModeSettings,
+  updatePrivacyModeSettings,
+} from "../../src/utils/privacyMode";
+import {
+  getGroupSortOrder,
+  getPlatformGroupLabel,
+  PLATFORM_VIEW_MODE_KEY,
+  PlatformViewMode,
+} from "../../src/utils/platformGroups";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { log } from "@/src/utils/logger";
 
@@ -43,6 +53,9 @@ export default function ManageScreen() {
   const {
     database,
     platformsMetadata,
+    customGroups,
+    assignPlatformToGroup,
+    updatePlatformCategory,
     isDbLoading,
     addPlatform,
     updatePlatformName,
@@ -64,6 +77,8 @@ export default function ManageScreen() {
     visible: boolean;
     item?: any;
   }>({ visible: false });
+
+  const [manageGroupsModalVisible, setManageGroupsModalVisible] = useState(false);
 
   const [selectedPlatforms, setSelectedPlatforms] = useState<Set<string>>(new Set());
   const [isSelectionMode, setIsSelectionMode] = useState(false);
@@ -206,17 +221,28 @@ export default function ManageScreen() {
 
     const groups = new Map<string, typeof sortedPlatforms>();
     sortedPlatforms.forEach((platform) => {
-      const group = getPlatformGroupLabel(platform.name, platform.icon);
+      const override = platformsMetadata[platform.key]?.categoryOverride;
+      const group = getPlatformGroupLabel(
+        platform.key,
+        platform.name,
+        platform.icon,
+        customGroups,
+        override
+      );
       groups.set(group, [...(groups.get(group) || []), platform]);
     });
 
     return Array.from(groups.entries())
-      .sort(([a], [b]) => getGroupSortOrder(a) - getGroupSortOrder(b) || a.localeCompare(b))
+      .sort(
+        ([a], [b]) =>
+          getGroupSortOrder(a, customGroups) - getGroupSortOrder(b, customGroups) ||
+          a.localeCompare(b)
+      )
       .flatMap(([group, platforms]) => [
         { type: "group" as const, group, count: platforms.length },
         ...platforms.map((platform) => ({ type: "platform" as const, platform })),
       ]);
-  }, [sortedPlatforms, viewMode]);
+  }, [sortedPlatforms, viewMode, customGroups, platformsMetadata]);
 
   const searchMatchMap = useMemo(() => {
     const map = new Map<string, { matchType: "platform" | "account"; matchedAccounts?: any[] }>();
@@ -234,33 +260,59 @@ export default function ManageScreen() {
       publicModeEnabled: !(privacySettings?.publicModeEnabled ?? false),
     });
     setPrivacySettings(next);
-    showToastMessage(next.publicModeEnabled ? "Privacy mode enabled" : "Privacy mode disabled", "info");
+    showToastMessage(
+      next.publicModeEnabled ? "Privacy mode enabled" : "Privacy mode disabled",
+      "info"
+    );
   };
 
   const toggleViewMode = async () => {
     const nextMode: PlatformViewMode = viewMode === "grouped" ? "ungrouped" : "grouped";
     setViewMode(nextMode);
     await AsyncStorage.setItem(PLATFORM_VIEW_MODE_KEY, nextMode);
-    showToastMessage(nextMode === "grouped" ? "Grouped view enabled" : "Ungrouped view enabled", "info");
+    showToastMessage(
+      nextMode === "grouped" ? "Grouped view enabled" : "Ungrouped view enabled",
+      "info"
+    );
   };
 
   const savePlatform = (data: PlatformFormResult) => {
     const name = data.name?.trim();
     if (!name) return;
 
+    let targetKey = "";
+
     if (platformModal.editing) {
+      targetKey = name.toLowerCase().replace(/\s+/g, "_");
       updatePlatformName(platformModal.editing.key, name);
+
       if (data.icon !== undefined || data.iconColor !== undefined) {
         setTimeout(() => {
-          const newKey = name.toLowerCase().replace(/\s+/g, "_");
-          updatePlatformIcon(newKey, data.icon || null, data.iconColor || null);
+          updatePlatformIcon(targetKey, data.icon || null, data.iconColor || null);
         }, 0);
       }
       showToastMessage("Platform updated successfully");
     } else {
+      targetKey = name.toLowerCase().replace(/\s+/g, "_");
       addPlatform(name, name, { icon: data.icon, iconColor: data.iconColor });
       showToastMessage("Platform added successfully");
     }
+
+    setTimeout(() => {
+      if (data.groupValue?.startsWith("custom:")) {
+        const grpId = data.groupValue.split(":")[1];
+        updatePlatformCategory(targetKey, null);
+        assignPlatformToGroup(targetKey, grpId);
+      } else if (data.groupValue?.startsWith("default:")) {
+        const cat = data.groupValue.split(":")[1];
+        assignPlatformToGroup(targetKey, null);
+        updatePlatformCategory(targetKey, cat);
+      } else {
+        assignPlatformToGroup(targetKey, null);
+        updatePlatformCategory(targetKey, null);
+      }
+    }, 50);
+
     setPlatformModal({ visible: false });
     if (isAuthEnabled) {
       updateActivity();
@@ -394,6 +446,20 @@ export default function ManageScreen() {
       </View>
     );
   }
+
+  const editingPlatformKey = platformModal.editing?.key;
+  const isCustomGroupAssigned = customGroups.find((g) =>
+    g.assignedPlatforms.includes(editingPlatformKey!)
+  );
+  const isCategoryOverridden = editingPlatformKey
+    ? platformsMetadata[editingPlatformKey]?.categoryOverride
+    : null;
+
+  const initialGroupValue = isCustomGroupAssigned
+    ? `custom:${isCustomGroupAssigned.id}`
+    : isCategoryOverridden
+      ? `default:${isCategoryOverridden}`
+      : null;
 
   return (
     <View
@@ -540,18 +606,40 @@ export default function ManageScreen() {
               android_ripple={{ color: theme.colors.accentMuted }}
             >
               <Ionicons
-                name={privacySettings?.publicModeEnabled ? "eye-off" : "eye-outline"}
-                size={20}
+                name={privacySettings?.publicModeEnabled ? "toggle" : "toggle-outline"}
+                size={24}
                 color={theme.colors.accent}
               />
             </Pressable>
+
+            {viewMode === "grouped" && (
+              <Pressable
+                onPress={() => setManageGroupsModalVisible(true)}
+                style={[
+                  styles.sortButton,
+                  {
+                    backgroundColor: theme.colors.surface,
+                    borderColor: theme.colors.surfaceBorder,
+                    borderRadius: theme.shapes.radiusMd,
+                    width: theme.components.input.height,
+                    height: theme.components.input.height,
+                  },
+                ]}
+                android_ripple={{ color: theme.colors.accentMuted }}
+              >
+                <Ionicons name="folder-open-outline" size={20} color={theme.colors.accent} />
+              </Pressable>
+            )}
+
             <Pressable
               onPress={toggleViewMode}
               style={[
                 styles.sortButton,
                 {
-                  backgroundColor: viewMode === "grouped" ? theme.colors.accentMuted : theme.colors.surface,
-                  borderColor: viewMode === "grouped" ? theme.colors.accent : theme.colors.surfaceBorder,
+                  backgroundColor:
+                    viewMode === "grouped" ? theme.colors.accentMuted : theme.colors.surface,
+                  borderColor:
+                    viewMode === "grouped" ? theme.colors.accent : theme.colors.surfaceBorder,
                   borderRadius: theme.shapes.radiusMd,
                   width: theme.components.input.height,
                   height: theme.components.input.height,
@@ -687,7 +775,9 @@ export default function ManageScreen() {
                     <View style={styles.selectionIndicator}>
                       <Ionicons
                         name={
-                          selectedPlatforms.has(platformItem.key) ? "checkmark-circle" : "ellipse-outline"
+                          selectedPlatforms.has(platformItem.key)
+                            ? "checkmark-circle"
+                            : "ellipse-outline"
                         }
                         size={24}
                         color={
@@ -716,7 +806,9 @@ export default function ManageScreen() {
                           }}
                           numberOfLines={1}
                         >
-                          {privacyOn && privacySettings?.hidePlatformNames ? "Hidden Platform" : platformItem.name}
+                          {privacyOn && privacySettings?.hidePlatformNames
+                            ? "Hidden Platform"
+                            : platformItem.name}
                         </Text>
                         {!(privacyOn && privacySettings?.hidePlatformAccountCounts) && (
                           <Text
@@ -851,6 +943,11 @@ export default function ManageScreen() {
         initialName={platformModal.editing?.name || ""}
         initialIcon={platformModal.editing?.icon || null}
         initialIconColor={platformModal.editing?.iconColor || null}
+        initialGroupValue={initialGroupValue}
+      />
+      <ManageGroupsModal
+        visible={manageGroupsModalVisible}
+        onClose={() => setManageGroupsModalVisible(false)}
       />
       <DeleteModal
         visible={deleteModal.visible}

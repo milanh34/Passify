@@ -1,4 +1,4 @@
-// app/onboarding/Slide3SecurityTools.tsx - VERSION 2 (Professional)
+// app/onboarding/Slide3SecurityTools.tsx
 
 import React, { useState } from "react";
 import { View, Text, StyleSheet, ScrollView } from "react-native";

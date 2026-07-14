@@ -1,4 +1,4 @@
-// app/onboarding/Slide2Tabs.tsx - VERSION 2 (Professional)
+// app/onboarding/Slide2Tabs.tsx
 
 import React from "react";
 import { View, Text, StyleSheet, ScrollView } from "react-native";

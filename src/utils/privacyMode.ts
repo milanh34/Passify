@@ -1,3 +1,5 @@
+// src/utils/privacyMode.ts
+
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { log } from "./logger";
 
@@ -9,7 +11,6 @@ export type PrivacyModeSettings = {
   hidePlatformNames: boolean;
   hideAccountCardIdentity: boolean;
   maskExpandedDetails: boolean;
-  blurAccountCards: boolean;
 };
 
 export const DEFAULT_PRIVACY_MODE_SETTINGS: PrivacyModeSettings = {
@@ -18,7 +19,6 @@ export const DEFAULT_PRIVACY_MODE_SETTINGS: PrivacyModeSettings = {
   hidePlatformNames: false,
   hideAccountCardIdentity: true,
   maskExpandedDetails: false,
-  blurAccountCards: false,
 };
 
 export async function getPrivacyModeSettings(): Promise<PrivacyModeSettings> {

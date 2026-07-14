@@ -1,4 +1,4 @@
-// app/onboarding/Slide4ManageAccounts.tsx - VERSION 2 (Professional)
+// app/onboarding/Slide4ManageAccounts.tsx
 
 import React, { useState } from "react";
 import { View, Text, StyleSheet, ScrollView } from "react-native";

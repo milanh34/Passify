@@ -1,4 +1,4 @@
-// src/app/accounts.tsx
+// app/accounts.tsx
 
 import React, { useEffect, useMemo, useState, useCallback, useRef } from "react";
 import { View, Text, StyleSheet, FlatList, Pressable, RefreshControl, Image } from "react-native";
@@ -180,10 +180,10 @@ export default function AccountsScreen() {
   }, [platformKey]);
 
   const filteredAccounts = useMemo(() => {
-    const base = searchAccounts(accounts, debouncedQuery);
+    const base = searchAccounts(accounts as any, debouncedQuery);
     if (revealHidden || !hasHidden) return base;
     const hiddenIds = hiddenMap[String(platformKey)] || [];
-    return base.filter((acc) => !hiddenIds.includes(acc.id));
+    return base.filter((acc: any) => !hiddenIds.includes(acc.id));
   }, [accounts, debouncedQuery, revealHidden, hasHidden, hiddenMap, platformKey]);
 
   const sortedAccounts = useMemo(() => {
@@ -346,7 +346,7 @@ export default function AccountsScreen() {
   };
 
   const accountNames = useMemo(() => {
-    return accounts.map((acc) => acc.name).filter((name) => name && name.trim());
+    return accounts.map((acc) => acc.name || "").filter((name) => name.trim().length > 0);
   }, [accounts]);
 
   const dismissHighlightBanner = () => {
@@ -706,8 +706,8 @@ export default function AccountsScreen() {
                 android_ripple={{ color: theme.colors.accentMuted, borderless: false }}
               >
                 <Ionicons
-                  name={privacyOn ? "eye-off" : "eye-outline"}
-                  size={20}
+                  name={privacyOn ? "toggle" : "toggle-outline"}
+                  size={24}
                   color={theme.colors.accent}
                 />
               </Pressable>
@@ -835,8 +835,9 @@ export default function AccountsScreen() {
           renderItem={({ item, index }) => {
             const isExpanded = expandedCards.has(item.id);
             const isHighlighted = highlightedAccountIds.has(item.id);
-            const shouldHideCardIdentity =
-              privacyOn && (privacySettings?.hideAccountCardIdentity || privacySettings?.blurAccountCards);
+
+            const shouldHideCardIdentity = privacyOn && privacySettings?.hideAccountCardIdentity;
+
             const cardTitleText = shouldHideCardIdentity
               ? "Hidden Account"
               : item[displayField] || item.name || "Unnamed Account";
@@ -975,7 +976,9 @@ export default function AccountsScreen() {
                                     <Ionicons
                                       name="images-outline"
                                       size={14}
-                                      color={isSensitive ? theme.colors.accent : theme.colors.textMuted}
+                                      color={
+                                        isSensitive ? theme.colors.accent : theme.colors.textMuted
+                                      }
                                     />
                                     <Text
                                       style={[
@@ -1132,28 +1135,28 @@ export default function AccountsScreen() {
                                     )}
                                     {!shouldMaskField && (
                                       <Pressable
-                                      onPress={() =>
-                                        copyToClipboard(
-                                          isPassword && !isPwVisible ? value : displayValue,
-                                          fieldKey
-                                        )
-                                      }
-                                      style={styles.iconButton}
-                                      android_ripple={{
-                                        color: theme.colors.accentMuted,
-                                      }}
-                                    >
-                                      <Ionicons
-                                        name={
-                                          copiedField === fieldKey ? "checkmark" : "copy-outline"
+                                        onPress={() =>
+                                          copyToClipboard(
+                                            isPassword && !isPwVisible ? value : displayValue,
+                                            fieldKey
+                                          )
                                         }
-                                        size={18}
-                                        color={
-                                          copiedField === fieldKey
-                                            ? theme.colors.accent
-                                            : theme.colors.textMuted
-                                        }
-                                      />
+                                        style={styles.iconButton}
+                                        android_ripple={{
+                                          color: theme.colors.accentMuted,
+                                        }}
+                                      >
+                                        <Ionicons
+                                          name={
+                                            copiedField === fieldKey ? "checkmark" : "copy-outline"
+                                          }
+                                          size={18}
+                                          color={
+                                            copiedField === fieldKey
+                                              ? theme.colors.accent
+                                              : theme.colors.textMuted
+                                          }
+                                        />
                                       </Pressable>
                                     )}
                                   </View>

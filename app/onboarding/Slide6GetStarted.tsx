@@ -1,4 +1,4 @@
-// app/onboarding/Slide6GetStarted.tsx - VERSION 2 (Professional)
+// app/onboarding/Slide6GetStarted.tsx
 
 import React from "react";
 import { View, Text, StyleSheet, ScrollView, Image } from "react-native";

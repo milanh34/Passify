@@ -34,7 +34,7 @@ export default function PlatformIcon({
 }: PlatformIconProps) {
   const theme = useAppTheme();
 
-  const isImageIcon = iconKey?.startsWith("image:");
+  const isImageIcon = iconKey?.startsWith("image:") || iconKey?.startsWith("data:image");
   const isEmojiIcon = iconKey?.startsWith("emoji:");
   const isInitialsIcon = iconKey?.startsWith("initials:");
   const iconMapping =
@@ -109,12 +109,16 @@ export default function PlatformIcon({
   };
 
   const icon = renderLibraryIcon();
+  const getImageUri = () => {
+    if (iconKey?.startsWith("data:image")) return iconKey;
+    return iconKey?.replace(/^image:/, "");
+  };
 
   return (
     <View style={[styles.container, { width: size, height: size }, style]}>
       {isImageIcon ? (
         <Image
-          source={{ uri: iconKey?.replace(/^image:/, "") }}
+          source={{ uri: getImageUri() }}
           style={[
             styles.imageIcon,
             {
