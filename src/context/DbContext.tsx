@@ -594,12 +594,13 @@ export function DbProvider({ children }: { children: React.ReactNode }) {
   const addAccount = useCallback(
     (platformKey: string, payload: Omit<Account, "id" | "createdAt" | "updatedAt">) => {
       const now = Date.now();
-      const id = `acc_${now}_${Math.floor(Math.random() * 9999)}`;
+      const newId = `acc_${now}_${Math.floor(Math.random() * 9999)}`;
+
       setDatabase((db) => ({
         ...db,
         [platformKey]: [
           ...(db[platformKey] || []),
-          { id, ...payload, createdAt: now, updatedAt: now },
+          { ...payload, id: newId, createdAt: now, updatedAt: now },
         ],
       }));
       setPlatformsMetadata((m) => ({ ...m, [platformKey]: { ...m[platformKey], updatedAt: now } }));

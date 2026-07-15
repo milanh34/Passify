@@ -416,16 +416,14 @@ export default function DecoderScreen() {
 
   const handleImportToAccounts = async () => {
     if (!decodedData) return;
-
     setLoading(true);
-
-    if (isAuthEnabled) {
-      updateActivity();
-    }
+    if (isAuthEnabled) updateActivity();
 
     try {
       let importedCount = 0;
       let updatedCount = 0;
+
+      const localTracker = JSON.parse(JSON.stringify(database));
 
       for (const [platformId, accounts] of Object.entries(decodedData.database)) {
         const platformName = toTitleCase(platformId.replace(/_/g, " "));
@@ -437,6 +435,7 @@ export default function DecoderScreen() {
           } else {
             addPlatform(platformId, platformName);
           }
+          localTracker[platformId] = [];
         }
 
         const existingSchema = schemas[platformId] || [];
@@ -448,17 +447,69 @@ export default function DecoderScreen() {
         }
 
         for (const account of accounts) {
-          const existingAccounts = database[platformId] || [];
-          const identifierField = account.email ? "email" : account.username ? "username" : null;
-          const duplicate = identifierField
-            ? existingAccounts.find((a: any) => a[identifierField] === account[identifierField])
-            : null;
+          const existingAccounts = localTracker[platformId] || [];
+
+          let duplicate = existingAccounts.find((a: any) => a.id === account.id);
+
+          if (!duplicate) {
+            const uniqueFields = [
+              "email",
+              "gmail",
+              "mail",
+              "username",
+              "user",
+              "login_id",
+              "customer_id",
+              "phone",
+              "mobile",
+              "cell",
+              "aadhaar_number",
+              "aadhaar",
+              "aadhar",
+              "pan",
+              "pan_number",
+              "uan",
+              "epfo",
+              "account_number",
+              "card_number",
+              "passport_number",
+            ];
+
+            duplicate = existingAccounts.find((a: any) => {
+              for (const field of uniqueFields) {
+                if (
+                  account[field] &&
+                  a[field] &&
+                  String(account[field]).trim().toLowerCase() ===
+                    String(a[field]).trim().toLowerCase()
+                ) {
+                  return true;
+                }
+              }
+              if (
+                account.name &&
+                a.name &&
+                String(account.name).trim().toLowerCase() === String(a.name).trim().toLowerCase()
+              ) {
+                if (account.password && a.password && account.password === a.password) return true;
+                if (account.pin && a.pin && account.pin === a.pin) return true;
+              }
+              return false;
+            });
+          }
 
           if (duplicate) {
-            updateAccount(platformId, duplicate.id, account);
+            const { id, ...accountData } = account;
+            updateAccount(platformId, duplicate.id, accountData);
+            Object.assign(duplicate, accountData);
             updatedCount++;
           } else {
-            addAccount(platformId, account);
+            const { id, ...accountData } = account;
+            addAccount(platformId, accountData);
+            localTracker[platformId].push({
+              ...accountData,
+              id: account.id || `temp_${Math.random()}`,
+            });
             importedCount++;
           }
         }
@@ -475,13 +526,8 @@ export default function DecoderScreen() {
       log.error("Import error:", error);
       showToastMessage(`Import failed: ${error.message}`, "error");
     } finally {
-      if (isMountedRef.current) {
-        setLoading(false);
-      }
-
-      if (isAuthEnabled) {
-        updateActivity();
-      }
+      if (isMountedRef.current) setLoading(false);
+      if (isAuthEnabled) updateActivity();
     }
   };
 
