@@ -498,13 +498,6 @@ const BANKING: Record<string, CompactIconDef> = {
 };
 
 const IDENTITY: Record<string, CompactIconDef> = {
-  aadhar: [
-    "MCI",
-    "card-account-details",
-    "#D32F2F",
-    "identity",
-    ["aadhar", "aadhaar", "id", "india", "identity", "uid"],
-  ],
   aadhaar: [
     "MCI",
     "card-account-details",
@@ -512,12 +505,26 @@ const IDENTITY: Record<string, CompactIconDef> = {
     "identity",
     ["aadhaar", "aadhar", "id", "india", "identity", "uid"],
   ],
-  pancard: [
+  pan: [
     "MCI",
-    "card-text",
-    "#1565C0",
+    "card-account-details",
+    "#2196F3",
     "identity",
-    ["pan", "card", "tax", "india", "identity", "income"],
+    ["pan", "pancard", "tax", "india", "id", "incometax"],
+  ],
+  uan: [
+    "MCI",
+    "briefcase-account",
+    "#4CAF50",
+    "identity",
+    ["uan", "epfo", "pf", "provident", "fund", "india", "work", "pension"],
+  ],
+  epfo: [
+    "MCI",
+    "briefcase-account",
+    "#4CAF50",
+    "identity",
+    ["uan", "epfo", "pf", "provident", "fund", "india", "work", "pension"],
   ],
   voterid: [
     "MCI",

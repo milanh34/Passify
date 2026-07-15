@@ -64,11 +64,11 @@ export default function ProgressBar({
 
   if (isTakingLong) {
     if (phase === "encrypt" || phase === "decrypt") {
-      combinedText = `Heavy cryptography... 🛡️ ${Math.round(percent)}%`;
+      combinedText = `Taking longer than usual... ${Math.round(percent)}%`;
     } else if (phase === "bundleImages" || phase === "restoreImages") {
-      combinedText = `Large media takes longer... 📸 ${Math.round(percent)}%`;
+      combinedText = `Large media takes longer... ${Math.round(percent)}%`;
     } else {
-      combinedText = `Taking longer than usual... ⏳ ${Math.round(percent)}%`;
+      combinedText = `Heavy processing going on... ${Math.round(percent)}%`;
     }
   } else if ((phase === "bundleImages" || phase === "restoreImages") && totalBytes !== undefined) {
     combinedText = `${baseText} (${processedBytes}/${totalBytes})`;
