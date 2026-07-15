@@ -9,6 +9,7 @@ import {
   FlatList,
   ActivityIndicator,
   RefreshControl,
+  Platform,
 } from "react-native";
 import { useRouter, useFocusEffect } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
@@ -94,8 +95,9 @@ export default function ManageScreen() {
   const [sortModalVisible, setSortModalVisible] = useState(false);
   const [privacySettings, setPrivacySettings] = useState<PrivacyModeSettings | null>(null);
   const [viewMode, setViewMode] = useState<PlatformViewMode>("ungrouped");
-
   const [refreshing, setRefreshing] = useState(false);
+
+  const [collapsedGroups, setCollapsedGroups] = useState<Set<string>>(new Set());
 
   useFocusEffect(
     useCallback(() => {
@@ -238,11 +240,20 @@ export default function ManageScreen() {
           getGroupSortOrder(a, customGroups) - getGroupSortOrder(b, customGroups) ||
           a.localeCompare(b)
       )
-      .flatMap(([group, platforms]) => [
-        { type: "group" as const, group, count: platforms.length },
-        ...platforms.map((platform) => ({ type: "platform" as const, platform })),
-      ]);
-  }, [sortedPlatforms, viewMode, customGroups, platformsMetadata]);
+      .flatMap(([group, platforms]) => {
+        const isCollapsed = collapsedGroups.has(group);
+        const groupHeader = { type: "group" as const, group, count: platforms.length };
+
+        if (isCollapsed) {
+          return [groupHeader];
+        }
+
+        return [
+          groupHeader,
+          ...platforms.map((platform) => ({ type: "platform" as const, platform })),
+        ];
+      });
+  }, [sortedPlatforms, viewMode, customGroups, platformsMetadata, collapsedGroups]);
 
   const searchMatchMap = useMemo(() => {
     const map = new Map<string, { matchType: "platform" | "account"; matchedAccounts?: any[] }>();
@@ -255,25 +266,49 @@ export default function ManageScreen() {
     return map;
   }, [searchResults]);
 
+  const toggleGroup = (groupName: string) => {
+    setCollapsedGroups((prev) => {
+      const next = new Set(prev);
+      if (next.has(groupName)) {
+        next.delete(groupName);
+      } else {
+        next.add(groupName);
+      }
+      return next;
+    });
+  };
+
+  const toggleAllGroups = () => {
+    if (collapsedGroups.size > 0) {
+      setCollapsedGroups(new Set());
+    } else {
+      const allGroups = new Set<string>();
+      sortedPlatforms.forEach((platform) => {
+        const override = platformsMetadata[platform.key]?.categoryOverride;
+        const group = getPlatformGroupLabel(
+          platform.key,
+          platform.name,
+          platform.icon,
+          customGroups,
+          override
+        );
+        allGroups.add(group);
+      });
+      setCollapsedGroups(allGroups);
+    }
+  };
+
   const togglePrivacyMode = async () => {
     const next = await updatePrivacyModeSettings({
       publicModeEnabled: !(privacySettings?.publicModeEnabled ?? false),
     });
     setPrivacySettings(next);
-    showToastMessage(
-      next.publicModeEnabled ? "Privacy mode enabled" : "Privacy mode disabled",
-      "info"
-    );
   };
 
   const toggleViewMode = async () => {
     const nextMode: PlatformViewMode = viewMode === "grouped" ? "ungrouped" : "grouped";
     setViewMode(nextMode);
     await AsyncStorage.setItem(PLATFORM_VIEW_MODE_KEY, nextMode);
-    showToastMessage(
-      nextMode === "grouped" ? "Grouped view enabled" : "Ungrouped view enabled",
-      "info"
-    );
   };
 
   const savePlatform = (data: PlatformFormResult) => {
@@ -551,29 +586,51 @@ export default function ManageScreen() {
               </Pressable>
             )
           ) : (
-            <Pressable
-              onPress={() => router.push("/settings")}
-              style={[
-                styles.settingsBtn,
-                {
-                  borderColor: theme.colors.surfaceBorder,
-                  backgroundColor: theme.colors.surface,
-                  borderRadius: theme.shapes.radiusMd,
-                },
-              ]}
-              android_ripple={{ color: theme.colors.accentMuted }}
-            >
-              <Ionicons name="settings-outline" size={18} color={theme.colors.accent} />
-              <Text
-                style={{
-                  color: theme.colors.accent,
-                  fontFamily: theme.typography.fontRegular,
-                  fontSize: theme.typography.sizeMd,
-                }}
+            <View style={{ flexDirection: "row", alignItems: "center" }}>
+              <Pressable
+                onPress={togglePrivacyMode}
+                style={[
+                  styles.settingsBtn,
+                  {
+                    borderColor: theme.colors.surfaceBorder,
+                    backgroundColor: theme.colors.surface,
+                    borderRadius: theme.shapes.radiusMd,
+                    marginRight: 8,
+                  },
+                ]}
+                android_ripple={{ color: theme.colors.accentMuted }}
               >
-                Settings
-              </Text>
-            </Pressable>
+                <Ionicons
+                  name={privacySettings?.publicModeEnabled ? "toggle" : "toggle-outline"}
+                  size={20}
+                  color={theme.colors.accent}
+                />
+              </Pressable>
+
+              <Pressable
+                onPress={() => router.push("/settings")}
+                style={[
+                  styles.settingsBtn,
+                  {
+                    borderColor: theme.colors.surfaceBorder,
+                    backgroundColor: theme.colors.surface,
+                    borderRadius: theme.shapes.radiusMd,
+                  },
+                ]}
+                android_ripple={{ color: theme.colors.accentMuted }}
+              >
+                <Ionicons name="settings-outline" size={18} color={theme.colors.accent} />
+                <Text
+                  style={{
+                    color: theme.colors.accent,
+                    fontFamily: theme.typography.fontRegular,
+                    fontSize: theme.typography.sizeMd,
+                  }}
+                >
+                  Settings
+                </Text>
+              </Pressable>
+            </View>
           )}
         </View>
 
@@ -587,34 +644,10 @@ export default function ManageScreen() {
                 suggestions={platforms.map((p) => p.name)}
               />
             </View>
-            <Pressable
-              onPress={togglePrivacyMode}
-              style={[
-                styles.sortButton,
-                {
-                  backgroundColor: privacySettings?.publicModeEnabled
-                    ? theme.colors.accentMuted
-                    : theme.colors.surface,
-                  borderColor: privacySettings?.publicModeEnabled
-                    ? theme.colors.accent
-                    : theme.colors.surfaceBorder,
-                  borderRadius: theme.shapes.radiusMd,
-                  width: theme.components.input.height,
-                  height: theme.components.input.height,
-                },
-              ]}
-              android_ripple={{ color: theme.colors.accentMuted }}
-            >
-              <Ionicons
-                name={privacySettings?.publicModeEnabled ? "toggle" : "toggle-outline"}
-                size={24}
-                color={theme.colors.accent}
-              />
-            </Pressable>
 
             {viewMode === "grouped" && (
               <Pressable
-                onPress={() => setManageGroupsModalVisible(true)}
+                onPress={toggleAllGroups}
                 style={[
                   styles.sortButton,
                   {
@@ -627,7 +660,11 @@ export default function ManageScreen() {
                 ]}
                 android_ripple={{ color: theme.colors.accentMuted }}
               >
-                <Ionicons name="folder-open-outline" size={20} color={theme.colors.accent} />
+                <Ionicons
+                  name={collapsedGroups.size > 0 ? "expand" : "contract"}
+                  size={20}
+                  color={theme.colors.accent}
+                />
               </Pressable>
             )}
 
@@ -653,6 +690,7 @@ export default function ManageScreen() {
                 color={theme.colors.accent}
               />
             </Pressable>
+
             <Pressable
               onPress={() => setSortModalVisible(true)}
               style={[
@@ -693,6 +731,11 @@ export default function ManageScreen() {
           keyExtractor={(i) => (i.type === "group" ? `group-${i.group}` : i.platform.key)}
           contentContainerStyle={{ paddingBottom: insets.bottom + 120 }}
           showsVerticalScrollIndicator={false}
+          /* CRITICAL FLATLIST PERFORMANCE OPTIMIZATIONS */
+          initialNumToRender={10}
+          maxToRenderPerBatch={10}
+          windowSize={5}
+          removeClippedSubviews={Platform.OS === "android"}
           refreshControl={
             <RefreshControl
               refreshing={refreshing}
@@ -703,31 +746,39 @@ export default function ManageScreen() {
           }
           renderItem={({ item, index }) => {
             if (item.type === "group") {
+              const isCollapsed = collapsedGroups.has(item.group);
               return (
-                <View style={styles.groupHeader}>
-                  <Text
-                    style={[
-                      styles.groupTitle,
-                      {
-                        color: theme.colors.textSecondary,
-                        fontFamily: theme.typography.fontBold,
-                      },
-                    ]}
-                  >
-                    {item.group}
-                  </Text>
-                  <Text
-                    style={[
-                      styles.groupCount,
-                      {
-                        color: theme.colors.textMuted,
-                        fontFamily: theme.typography.fontRegular,
-                      },
-                    ]}
-                  >
-                    {item.count} platform{item.count !== 1 ? "s" : ""}
-                  </Text>
-                </View>
+                <Pressable onPress={() => toggleGroup(item.group)} style={styles.groupHeader}>
+                  <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+                    <Text
+                      style={[
+                        styles.groupTitle,
+                        {
+                          color: theme.colors.textSecondary,
+                          fontFamily: theme.typography.fontBold,
+                        },
+                      ]}
+                    >
+                      {item.group}
+                    </Text>
+                    <Text
+                      style={[
+                        styles.groupCount,
+                        {
+                          color: theme.colors.textMuted,
+                          fontFamily: theme.typography.fontRegular,
+                        },
+                      ]}
+                    >
+                      ({item.count})
+                    </Text>
+                  </View>
+                  <Ionicons
+                    name={isCollapsed ? "chevron-down" : "chevron-up"}
+                    size={18}
+                    color={theme.colors.textMuted}
+                  />
+                </Pressable>
               );
             }
 
@@ -747,7 +798,8 @@ export default function ManageScreen() {
                 transition={{
                   type: "timing",
                   duration: theme.animations.durationNormal,
-                  delay: index * theme.animations.listItemStagger,
+                  // CAP THE DELAY AT 10 ITEMS SO IT DOESN'T FREEZE LONG LISTS
+                  delay: Math.min(index, 10) * 30,
                 }}
               >
                 <Pressable
@@ -920,18 +972,31 @@ export default function ManageScreen() {
           </View>
         </>
       ) : (
-        <View style={[styles.fabContainer, { bottom: insets.bottom + 20 }]}>
-          <FAB
-            onPress={() => {
-              setPlatformModal({ visible: true });
-              if (isAuthEnabled) {
-                updateActivity();
-              }
-            }}
-            icon="add"
-            color={theme.colors.buttonPrimary}
-          />
-        </View>
+        <>
+          {/* FIX: VERTICAL STACKING PREVENTS FAB OVERLAP */}
+          {viewMode === "grouped" && (
+            <View style={[styles.fabContainer, { bottom: insets.bottom + 90 }]}>
+              <FAB
+                onPress={() => setManageGroupsModalVisible(true)}
+                icon="folder-open"
+                color={theme.colors.accent}
+              />
+            </View>
+          )}
+
+          <View style={[styles.fabContainer, { bottom: insets.bottom + 20 }]}>
+            <FAB
+              onPress={() => {
+                setPlatformModal({ visible: true });
+                if (isAuthEnabled) {
+                  updateActivity();
+                }
+              }}
+              icon="add"
+              color={theme.colors.buttonPrimary}
+            />
+          </View>
+        </>
       )}
 
       <PlatformFormModal

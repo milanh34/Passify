@@ -26,6 +26,7 @@ export type IconCategory =
   | "crypto"
   | "banking"
   | "ai"
+  | "personal"
   | "other";
 
 export interface IconDefinition {

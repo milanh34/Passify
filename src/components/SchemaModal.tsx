@@ -56,17 +56,31 @@ export default function SchemaModal({
   onSave,
 }: SchemaModalProps) {
   const theme = useAppTheme();
-  const { platformsMetadata, updatePlatformDisplayField, schemas, database } = useDb();
+  const {
+    platformsMetadata,
+    updatePlatformDisplayField,
+    updatePlatformHiddenFields,
+    schemas,
+    database,
+  } = useDb();
   const insets = useSafeAreaInsets();
   const [fields, setFields] = useState<SchemaField[]>([]);
   const [showSuggestions, setShowSuggestions] = useState(false);
   const [selectedDisplayField, setSelectedDisplayField] = useState<string>("name");
+  const [hiddenFields, setHiddenFields] = useState<string[]>([]);
   const [activeFieldId, setActiveFieldId] = useState<string | null>(null);
 
   useEffect(() => {
     if (visible && platformKey) {
       const currentDisplayField = platformsMetadata[platformKey]?.displayField || "name";
       setSelectedDisplayField(currentDisplayField);
+
+      const savedHidden = platformsMetadata[platformKey]?.hiddenFields || [
+        "password",
+        "pin",
+        "secret",
+      ];
+      setHiddenFields(savedHidden);
     }
   }, [visible, platformKey, platformsMetadata]);
 
@@ -119,6 +133,13 @@ export default function SchemaModal({
     });
   }, []);
 
+  const toggleHiddenField = (fieldName: string) => {
+    const formatted = fieldName.trim().toLowerCase().replace(/\s+/g, "_");
+    setHiddenFields((prev) =>
+      prev.includes(formatted) ? prev.filter((f) => f !== formatted) : [...prev, formatted]
+    );
+  };
+
   const handleSave = () => {
     const validFields = fields
       .map((f) => f.value.trim().toLowerCase().replace(/\s+/g, "_"))
@@ -129,6 +150,10 @@ export default function SchemaModal({
 
     if (platformKey && selectedDisplayField) {
       updatePlatformDisplayField(platformKey, selectedDisplayField);
+    }
+
+    if (platformKey) {
+      updatePlatformHiddenFields(platformKey, hiddenFields);
     }
 
     onSave(uniqueFields);
@@ -535,6 +560,84 @@ export default function SchemaModal({
             </View>
 
             <View style={[styles.section, { gap: theme.spacing.md }]}>
+              <View style={styles.sectionHeader}>
+                <Ionicons name="shield-half-outline" size={18} color={theme.colors.accent} />
+                <Text
+                  style={[
+                    styles.sectionTitle,
+                    { color: theme.colors.textPrimary, fontFamily: theme.typography.fontBold },
+                  ]}
+                >
+                  Hidden & Sensitive Fields
+                </Text>
+              </View>
+              <Text
+                style={[
+                  styles.displayFieldHint,
+                  { color: theme.colors.textMuted, fontFamily: theme.typography.fontRegular },
+                ]}
+              >
+                Select fields to obscure with dots (••••) by default
+              </Text>
+              <View
+                style={[
+                  styles.displayFieldContainer,
+                  {
+                    backgroundColor: theme.colors.surface,
+                    borderColor: theme.colors.surfaceBorder,
+                    borderRadius: theme.shapes.radiusMd,
+                    padding: theme.spacing.sm,
+                  },
+                ]}
+              >
+                {fields
+                  .filter((f) => f.value.trim() !== "")
+                  .map((field) => {
+                    const fieldName = field.value.trim().toLowerCase().replace(/\s+/g, "_");
+                    const isHidden = hiddenFields.includes(fieldName);
+                    return (
+                      <Pressable
+                        key={`hide-${field.id}`}
+                        onPress={() => toggleHiddenField(fieldName)}
+                        style={[
+                          styles.displayFieldOption,
+                          {
+                            backgroundColor: isHidden
+                              ? theme.colors.error + "15"
+                              : theme.colors.background,
+                            borderColor: isHidden
+                              ? theme.colors.error + "80"
+                              : theme.colors.surfaceBorder,
+                            borderRadius: theme.shapes.radiusSm,
+                          },
+                        ]}
+                      >
+                        <Ionicons
+                          name={isHidden ? "eye-off-outline" : "eye-outline"}
+                          size={16}
+                          color={isHidden ? theme.colors.error : theme.colors.textMuted}
+                        />
+                        <Text
+                          style={[
+                            styles.displayFieldOptionText,
+                            {
+                              color: isHidden ? theme.colors.error : theme.colors.textPrimary,
+                              fontFamily: isHidden
+                                ? theme.typography.fontBold
+                                : theme.typography.fontRegular,
+                            },
+                          ]}
+                        >
+                          {field.value.charAt(0).toUpperCase() +
+                            field.value.slice(1).replace(/_/g, " ")}
+                        </Text>
+                      </Pressable>
+                    );
+                  })}
+              </View>
+            </View>
+
+            <View style={[styles.section, { gap: theme.spacing.md }]}>
               <Pressable
                 onPress={() => addField()}
                 style={[
@@ -713,12 +816,8 @@ export default function SchemaModal({
 }
 
 const styles = StyleSheet.create({
-  modalContainer: {
-    flex: 1,
-  },
-  keyboardView: {
-    flex: 1,
-  },
+  modalContainer: { flex: 1 },
+  keyboardView: { flex: 1 },
   header: {
     flexDirection: "row",
     alignItems: "center",
@@ -732,38 +831,23 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     borderWidth: 1,
   },
-  saveButton: {
-    borderWidth: 0,
-  },
+  saveButton: { borderWidth: 0 },
   headerCenter: {
     flex: 1,
     alignItems: "center",
     paddingHorizontal: 12,
   },
-  headerTitle: {
-    fontSize: 18,
-  },
-  headerSubtitle: {
-    fontSize: 12,
-    marginTop: 2,
-  },
-  scrollView: {
-    flex: 1,
-  },
-  scrollContent: {
-    padding: 16,
-  },
+  headerTitle: { fontSize: 18 },
+  headerSubtitle: { fontSize: 12, marginTop: 2 },
+  scrollView: { flex: 1 },
+  scrollContent: { padding: 16 },
   infoBox: {
     flexDirection: "row",
     alignItems: "flex-start",
     gap: 12,
     borderWidth: 1,
   },
-  infoText: {
-    flex: 1,
-    fontSize: 13,
-    lineHeight: 18,
-  },
+  infoText: { flex: 1, fontSize: 13, lineHeight: 18 },
   section: {},
   sectionHeader: {
     flexDirection: "row",
@@ -771,21 +855,13 @@ const styles = StyleSheet.create({
     gap: 8,
     paddingHorizontal: 4,
   },
-  sectionTitle: {
-    fontSize: 16,
-  },
+  sectionTitle: { fontSize: 16 },
   fieldsCard: {
     borderWidth: 1,
     overflow: "hidden",
   },
-  emptyState: {
-    alignItems: "center",
-    gap: 12,
-  },
-  emptyText: {
-    fontSize: 14,
-    textAlign: "center",
-  },
+  emptyState: { alignItems: "center", gap: 12 },
+  emptyText: { fontSize: 14, textAlign: "center" },
   fieldRow: {
     flexDirection: "row",
     alignItems: "center",
@@ -798,21 +874,14 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  fieldNumberText: {
-    fontSize: 12,
-  },
-  fieldIcon: {
-    width: 24,
-  },
+  fieldNumberText: { fontSize: 12 },
+  fieldIcon: { width: 24 },
   fieldInput: {
     flex: 1,
     paddingVertical: 8,
     paddingHorizontal: 12,
   },
-  fieldActions: {
-    flexDirection: "row",
-    gap: 4,
-  },
+  fieldActions: { flexDirection: "row", gap: 4 },
   inlineSuggestions: {
     width: "100%",
     flexDirection: "row",
@@ -832,9 +901,7 @@ const styles = StyleSheet.create({
     fontSize: 12,
     textTransform: "capitalize",
   },
-  actionBtn: {
-    padding: 6,
-  },
+  actionBtn: { padding: 6 },
   addButton: {
     flexDirection: "row",
     alignItems: "center",
@@ -842,37 +909,23 @@ const styles = StyleSheet.create({
     gap: 8,
     borderWidth: 1,
   },
-  addButtonText: {
-    fontSize: 15,
-  },
+  addButtonText: { fontSize: 15 },
   suggestionsToggle: {
     flexDirection: "row",
     alignItems: "center",
     gap: 10,
     borderWidth: 1,
   },
-  suggestionsToggleText: {
-    flex: 1,
-    fontSize: 14,
-  },
-  suggestionsContainer: {
-    borderWidth: 1,
-    overflow: "hidden",
-  },
+  suggestionsToggleText: { flex: 1, fontSize: 14 },
+  suggestionsContainer: { borderWidth: 1, overflow: "hidden" },
   suggestionItem: {
     flexDirection: "row",
     alignItems: "center",
     gap: 12,
     borderBottomWidth: 1,
   },
-  suggestionText: {
-    flex: 1,
-    fontSize: 14,
-  },
-  bottomBar: {
-    flexDirection: "row",
-    borderTopWidth: 1,
-  },
+  suggestionText: { flex: 1, fontSize: 14 },
+  bottomBar: { flexDirection: "row", borderTopWidth: 1 },
   bottomButton: {
     flex: 1,
     flexDirection: "row",
@@ -880,18 +933,10 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     gap: 8,
   },
-  cancelButton: {
-    borderWidth: 1,
-  },
+  cancelButton: { borderWidth: 1 },
   submitButton: {},
-  bottomButtonText: {
-    fontSize: 15,
-  },
-  displayFieldHint: {
-    fontSize: 12,
-    marginBottom: 8,
-    paddingHorizontal: 4,
-  },
+  bottomButtonText: { fontSize: 15 },
+  displayFieldHint: { fontSize: 12, marginBottom: 8, paddingHorizontal: 4 },
   displayFieldContainer: {
     borderWidth: 1,
     flexDirection: "row",
@@ -906,7 +951,5 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     borderWidth: 1,
   },
-  displayFieldOptionText: {
-    fontSize: 13,
-  },
+  displayFieldOptionText: { fontSize: 13 },
 });

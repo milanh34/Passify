@@ -69,7 +69,33 @@ export function validateRequired(value: string, fieldName: string): ValidationRe
   return { isValid: true };
 }
 
-export function getFieldType(fieldName: string): "email" | "phone" | "date" | "password" | "text" {
+export function validateAadhaar(value: string): ValidationResult {
+  if (!value || value.trim() === "") return { isValid: true };
+  if (!/^\d{12}$/.test(value.trim())) {
+    return { isValid: false, error: "Aadhaar must be exactly 12 digits" };
+  }
+  return { isValid: true };
+}
+
+export function validatePAN(value: string): ValidationResult {
+  if (!value || value.trim() === "") return { isValid: true };
+  if (!/^[A-Za-z]{5}\d{4}[A-Za-z]{1}$/.test(value.trim())) {
+    return { isValid: false, error: "PAN format must be AAAAA1111A" };
+  }
+  return { isValid: true };
+}
+
+export function validateUAN(value: string): ValidationResult {
+  if (!value || value.trim() === "") return { isValid: true };
+  if (!/^\d{12}$/.test(value.trim())) {
+    return { isValid: false, error: "UAN must be exactly 12 digits" };
+  }
+  return { isValid: true };
+}
+
+export function getFieldType(
+  fieldName: string
+): "email" | "phone" | "date" | "password" | "text" | "numeric" | "image" {
   const lower = fieldName.toLowerCase();
 
   if (lower.includes("email") || lower.includes("gmail") || lower.includes("mail")) {
@@ -89,13 +115,29 @@ export function getFieldType(fieldName: string): "email" | "phone" | "date" | "p
   if (lower.includes("password") || lower.includes("secret") || lower.includes("pin")) {
     return "password";
   }
+  if (lower.includes("image") || lower.includes("photo")) {
+    return "image";
+  }
+  if (
+    lower.includes("aadhaar") ||
+    lower.includes("aadhar") ||
+    lower === "uan" ||
+    lower.includes("uan_number")
+  ) {
+    return "numeric";
+  }
 
   return "text";
 }
 
 export function validateField(fieldName: string, value: string): ValidationResult {
-  const fieldType = getFieldType(fieldName);
+  const lower = fieldName.toLowerCase().replace(/\s+/g, "_");
 
+  if (lower.includes("aadhaar") || lower.includes("aadhar")) return validateAadhaar(value);
+  if (lower === "pan" || lower === "pan_number") return validatePAN(value);
+  if (lower === "uan" || lower === "uan_number") return validateUAN(value);
+
+  const fieldType = getFieldType(fieldName);
   switch (fieldType) {
     case "email":
       return validateEmail(value);

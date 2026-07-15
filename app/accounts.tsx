@@ -1,10 +1,19 @@
 // app/accounts.tsx
 
 import React, { useEffect, useMemo, useState, useCallback, useRef } from "react";
-import { View, Text, StyleSheet, FlatList, Pressable, RefreshControl, Image } from "react-native";
+import {
+  View,
+  Text,
+  StyleSheet,
+  FlatList,
+  Pressable,
+  RefreshControl,
+  Image,
+  Modal,
+} from "react-native";
 import { useLocalSearchParams, useNavigation, useFocusEffect, useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
-import { MotiView, AnimatePresence } from "moti";
+import { MotiView, AnimatePresence, ScrollView } from "moti";
 import * as Clipboard from "expo-clipboard";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import AsyncStorage from "@react-native-async-storage/async-storage";
@@ -24,7 +33,7 @@ import { searchAccounts, debounceSearch } from "../src/utils/searchAccounts";
 import { sortAccounts, AccountSortOption } from "../src/utils/sortAccounts";
 import {
   isPlatformSupportedForConnections,
-  getPrimaryEmail,
+  getPrimaryIdentifier,
   countConnectedPlatforms,
 } from "../src/utils/connectedAccounts";
 import { sortFieldsByOrder, isSensitiveField, isPasswordField } from "../src/utils/fieldOrder";
@@ -144,6 +153,7 @@ export default function AccountsScreen() {
   }>({ visible: false });
   const [animationKey, setAnimationKey] = useState(0);
   const [expandedCards, setExpandedCards] = useState<Set<string>>(new Set());
+  const [viewingImages, setViewingImages] = useState<any[] | null>(null);
   const [showToast, setShowToast] = useState(false);
   const [toastMessage, setToastMessage] = useState("");
   const [toastType, setToastType] = useState<"success" | "error" | "info" | "warning">("success");
@@ -522,15 +532,15 @@ export default function AccountsScreen() {
   };
 
   const handleViewConnectedPlatforms = (account: any) => {
-    const primaryEmail = getPrimaryEmail(account);
+    const primaryIdentifier = getPrimaryIdentifier(account);
 
-    if (!primaryEmail || !platformKey) return;
+    if (!primaryIdentifier || !platformKey) return;
     navigatedToConnectedRef.current = true;
 
     router.push({
       pathname: "/connected-accounts",
       params: {
-        email: primaryEmail.value,
+        email: primaryIdentifier.value,
         sourcePlatform: String(platformKey),
         sourceAccountId: account.id,
         sourceAccountName: account.name || "Account",
@@ -547,7 +557,6 @@ export default function AccountsScreen() {
       publicModeEnabled: !(privacySettings?.publicModeEnabled ?? false),
     });
     setPrivacySettings(next);
-    displayToast(next.publicModeEnabled ? "Privacy mode enabled" : "Privacy mode disabled", "info");
     if (isAuthEnabled) {
       updateActivity();
     }
@@ -592,7 +601,6 @@ export default function AccountsScreen() {
           <Ionicons name="arrow-back" size={20} color={theme.colors.textPrimary} />
         </Pressable>
 
-        {/* Eye button to toggle hidden accounts visibility */}
         {hasHidden && !isSelectionMode && (
           <Pressable
             onPress={() => setRevealHidden(!revealHidden)}
@@ -952,7 +960,18 @@ export default function AccountsScreen() {
                           {sortedFields.map((fieldName) => {
                             const value = item[fieldName];
                             const fieldKey = `${item.id}-${fieldName}`;
-                            const isPassword = isPasswordField(fieldName);
+
+                            const hiddenFieldsList = platformMeta?.hiddenFields || [
+                              "password",
+                              "pin",
+                              "secret",
+                            ];
+                            const isPassword =
+                              isPasswordField(fieldName) ||
+                              hiddenFieldsList.includes(
+                                fieldName.toLowerCase().replace(/\s+/g, "_")
+                              );
+
                             const isPwVisible = visiblePw[fieldKey];
                             const fieldType = getFieldType(fieldName);
                             const isSensitive = isSensitiveField(fieldName);
@@ -993,68 +1012,76 @@ export default function AccountsScreen() {
                                         fieldName.slice(1).replace(/_/g, " ")}
                                     </Text>
                                   </View>
-                                  {shouldMaskField ? (
-                                    <Text
-                                      style={[
-                                        styles.fieldValue,
-                                        {
-                                          color: theme.colors.textPrimary,
-                                          fontFamily: theme.typography.fontRegular,
-                                        },
-                                      ]}
-                                    >
-                                      {maskedText}
-                                    </Text>
-                                  ) : images.length > 0 ? (
-                                    <View style={styles.imageGrid}>
-                                      {images.map((image) => (
-                                        <View
-                                          key={image.id}
+
+                                  <View style={styles.fieldValueContainer}>
+                                    <View style={{ flex: 1 }}>
+                                      {shouldMaskField || (isPassword && !isPwVisible) ? (
+                                        <Text
                                           style={[
-                                            styles.imageTile,
-                                            {
-                                              borderColor: theme.colors.surfaceBorder,
-                                              backgroundColor: theme.colors.background,
-                                            },
+                                            styles.fieldValue,
+                                            { color: theme.colors.textPrimary },
                                           ]}
                                         >
-                                          <Image
-                                            source={{ uri: getImageDataUri(image) }}
-                                            style={styles.imageThumb}
-                                          />
-                                          <Pressable
-                                            onPress={() =>
-                                              exportStoredImage(image, displayToast).catch(() =>
-                                                displayToast("Could not export image", "error")
-                                              )
-                                            }
-                                            style={[
-                                              styles.imageExportButton,
-                                              { backgroundColor: theme.colors.accentMuted },
-                                            ]}
-                                          >
-                                            <Ionicons
-                                              name="download-outline"
-                                              size={16}
-                                              color={theme.colors.accent}
-                                            />
-                                          </Pressable>
+                                          {maskedText}
+                                        </Text>
+                                      ) : images.length > 0 ? (
+                                        <View style={styles.imageGrid}>
+                                          {images.map((image) => (
+                                            <Pressable
+                                              key={image.id}
+                                              onPress={(e) => {
+                                                e.stopPropagation();
+                                                setViewingImages(images);
+                                              }}
+                                              style={[
+                                                styles.imageTile,
+                                                {
+                                                  borderColor: theme.colors.surfaceBorder,
+                                                  backgroundColor: theme.colors.background,
+                                                },
+                                              ]}
+                                            >
+                                              <Image
+                                                source={{ uri: getImageDataUri(image) }}
+                                                style={styles.imageThumb}
+                                              />
+                                            </Pressable>
+                                          ))}
                                         </View>
-                                      ))}
+                                      ) : (
+                                        <Text
+                                          style={[
+                                            styles.fieldValue,
+                                            { color: theme.colors.textMuted },
+                                          ]}
+                                        >
+                                          No images added
+                                        </Text>
+                                      )}
                                     </View>
-                                  ) : (
-                                    <Text
-                                      style={[
-                                        styles.fieldValue,
-                                        {
-                                          color: theme.colors.textMuted,
-                                          fontFamily: theme.typography.fontRegular,
-                                        },
-                                      ]}
-                                    >
-                                      No images added
-                                    </Text>
-                                  )}
+
+                                    <View style={styles.fieldActions}>
+                                      {(isPassword || fieldPrivacyMasked) && (
+                                        <Pressable
+                                          onPress={() => {
+                                            setVisiblePw((prev) => ({
+                                              ...prev,
+                                              [fieldKey]: !prev[fieldKey],
+                                            }));
+                                            if (isAuthEnabled) updateActivity();
+                                          }}
+                                          style={styles.iconButton}
+                                          android_ripple={{ color: theme.colors.accentMuted }}
+                                        >
+                                          <Ionicons
+                                            name={isPwVisible ? "eye-off-outline" : "eye-outline"}
+                                            size={18}
+                                            color={theme.colors.textMuted}
+                                          />
+                                        </Pressable>
+                                      )}
+                                    </View>
+                                  </View>
                                 </View>
                               );
                             }
@@ -1232,11 +1259,11 @@ export default function AccountsScreen() {
                           </View>
                           {isConnectionSupportedPlatform &&
                             (() => {
-                              const primaryEmail = getPrimaryEmail(item);
-                              if (!primaryEmail) return null;
+                              const primaryIdentifier = getPrimaryIdentifier(item);
+                              if (!primaryIdentifier) return null;
                               const connectedCount = countConnectedPlatforms(
                                 database,
-                                primaryEmail.value,
+                                primaryIdentifier.value,
                                 String(platformKey)
                               );
                               return (
@@ -1335,6 +1362,82 @@ export default function AccountsScreen() {
             </View>
           }
         />
+        <Modal visible={viewingImages !== null} transparent animationType="fade">
+          <View style={{ flex: 1, backgroundColor: "rgba(0,0,0,0.95)" }}>
+            <View
+              style={{
+                position: "absolute",
+                top: Math.max(insets.top, 20),
+                left: 0,
+                right: 0,
+                zIndex: 10,
+                flexDirection: "row",
+                justifyContent: "space-between",
+                paddingHorizontal: 20,
+                paddingTop: 10,
+              }}
+            >
+              <Pressable
+                onPress={() => setViewingImages(null)}
+                style={{ padding: 10, backgroundColor: "rgba(255,255,255,0.2)", borderRadius: 20 }}
+              >
+                <Ionicons name="close" size={24} color="#FFF" />
+              </Pressable>
+
+              {viewingImages && viewingImages.length > 0 && (
+                <Pressable
+                  onPress={() => {
+                    exportStoredImage(viewingImages[0], displayToast).catch(() =>
+                      displayToast("Could not export image", "error")
+                    );
+                  }}
+                  style={{
+                    padding: 10,
+                    backgroundColor: "rgba(255,255,255,0.2)",
+                    borderRadius: 20,
+                    flexDirection: "row",
+                    alignItems: "center",
+                    gap: 6,
+                  }}
+                >
+                  <Ionicons name="download-outline" size={20} color="#FFF" />
+                  <Text style={{ color: "#FFF", fontFamily: theme.typography.fontBold }}>Save</Text>
+                </Pressable>
+              )}
+            </View>
+
+            <FlatList
+              data={viewingImages}
+              horizontal
+              pagingEnabled
+              showsHorizontalScrollIndicator={false}
+              keyExtractor={(item) => item.id}
+              renderItem={({ item, index }) => (
+                <ScrollView
+                  maximumZoomScale={4.0}
+                  minimumZoomScale={1.0}
+                  centerContent
+                  contentContainerStyle={{
+                    flexGrow: 1,
+                    alignItems: "center",
+                    justifyContent: "center",
+                    width: require("react-native").Dimensions.get("window").width,
+                  }}
+                >
+                  <Image
+                    source={{ uri: getImageDataUri(item) }}
+                    style={{ width: "100%", height: "80%", resizeMode: "contain" }}
+                  />
+                  <Text
+                    style={{ color: "#FFF", marginTop: 20, fontFamily: theme.typography.fontBold }}
+                  >
+                    {index + 1} of {viewingImages?.length}
+                  </Text>
+                </ScrollView>
+              )}
+            />
+          </View>
+        </Modal>
       </View>
 
       {isSelectionMode && selectedAccounts.size > 0 ? (

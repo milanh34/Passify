@@ -27,7 +27,7 @@ import {
   getImageDataUri,
   isImageField,
   normalizeImageArray,
-  pickStoredImage,
+  pickStoredImages,
   StoredImage,
 } from "../utils/imageFields";
 
@@ -110,15 +110,15 @@ export default function FormModal({
 
   const handleAddImage = async (fieldName: string) => {
     try {
-      const image = await pickStoredImage();
-      if (!image) return;
+      const images = await pickStoredImages();
+      if (!images || images.length === 0) return;
       setData((current) => ({
         ...current,
-        [fieldName]: [...normalizeImageArray(current[fieldName]), image],
+        [fieldName]: [...normalizeImageArray(current[fieldName]), ...images],
       }));
       setErrors((current) => ({ ...current, [fieldName]: "" }));
     } catch {
-      setErrors((current) => ({ ...current, [fieldName]: "Could not add image" }));
+      setErrors((current) => ({ ...current, [fieldName]: "Could not add images" }));
     }
   };
 
@@ -215,6 +215,8 @@ export default function FormModal({
         return "email-address";
       case "phone":
         return "phone-pad";
+      case "numeric":
+        return "numeric";
       default:
         return "default";
     }

@@ -45,13 +45,63 @@ type PlatformMetadata = {
   iconColor?: string | null;
   displayField?: string | null;
   categoryOverride?: string | null;
+  hiddenFields?: string[];
 };
 type PlatformsMetadata = Record<string, PlatformMetadata>;
 
 const defaultSchemas: Schemas = {
-  google: ["name", "email", "password"],
-  instagram: ["name", "username", "password"],
-  github: ["name", "username", "email", "password"],
+  google: ["name", "email", "password", "recovery_email", "recovery_phone", "backup_codes", "pin"],
+  gmail: ["name", "email", "password", "recovery_email", "recovery_phone", "backup_codes"],
+  instagram: ["name", "username", "email", "password", "phone", "backup_codes"],
+  facebook: ["name", "email", "phone", "password", "recovery_email", "dob"],
+  github: ["name", "username", "email", "password", "recovery_codes", "ssh_key_passphrase"],
+  aadhaar: ["name", "aadhaar_number", "dob", "address", "phone"],
+  aadhar: ["name", "aadhaar_number", "dob", "address", "phone"],
+  pan: ["name", "pan", "father_name", "dob"],
+  pancard: ["name", "pan", "father_name", "dob"],
+  uan: ["name", "uan", "password", "phone"],
+  epfo: ["name", "uan", "password", "phone"],
+  passport: [
+    "name",
+    "passport_number",
+    "nationality",
+    "date_of_issue",
+    "expiry_date",
+    "place_of_birth",
+    "file_number",
+  ],
+  bank: [
+    "name",
+    "account_number",
+    "ifsc_code",
+    "customer_id",
+    "login_id",
+    "password",
+    "transaction_password",
+    "pin",
+    "branch_name",
+  ],
+  credit_card: [
+    "name",
+    "card_number",
+    "expiry_date",
+    "cvv",
+    "pin",
+    "billing_zip",
+    "customer_care_number",
+  ],
+  wifi: [
+    "name",
+    "network_name_ssid",
+    "password",
+    "router_ip",
+    "router_admin_user",
+    "router_admin_password",
+  ],
+  contact: ["name", "phone", "email", "address", "company", "dob", "notes"],
+  address: ["name", "street", "city", "state", "zip_code", "country", "landmark"],
+  microsoft: ["name", "email", "password", "recovery_email", "recovery_phone", "pin"],
+  outlook: ["name", "email", "password", "recovery_email"],
 };
 
 interface DbContextType {
@@ -70,7 +120,8 @@ interface DbContextType {
   updatePlatformName: (oldKey: string, newName: string) => void;
   updatePlatformIcon: (platformKey: string, icon: string | null, iconColor?: string | null) => void;
   updatePlatformDisplayField: (platformKey: string, displayField: string | null) => void;
-  updatePlatformCategory: (platformKey: string, category: string | null) => void; // <-- NEW
+  updatePlatformCategory: (platformKey: string, category: string | null) => void;
+  updatePlatformHiddenFields: (platformKey: string, hiddenFields: string[]) => void;
   deletePlatform: (key: string) => void;
   addAccount: (
     platformKey: string,
@@ -224,6 +275,7 @@ export function DbProvider({ children }: { children: React.ReactNode }) {
                 icon: iconMatch?.platform || null,
                 iconColor: iconMatch?.defaultColor || null,
                 categoryOverride: null,
+                hiddenFields: [],
               };
             }
           }
@@ -258,21 +310,7 @@ export function DbProvider({ children }: { children: React.ReactNode }) {
             icon: iconMatch?.platform || null,
             iconColor: iconMatch?.defaultColor || null,
             categoryOverride: null,
-          };
-          needsMetaUpdate = true;
-        } else if (updatedMeta[key].icon === undefined) {
-          const accounts = dbVal[key] || [];
-          const platformName =
-            accounts.length > 0 && accounts[0].platform
-              ? accounts[0].platform
-              : key.replace(/_/g, " ");
-
-          const iconMatch = findBestMatchingIcon(platformName);
-
-          updatedMeta[key] = {
-            ...updatedMeta[key],
-            icon: iconMatch?.platform || null,
-            iconColor: iconMatch?.defaultColor || null,
+            hiddenFields: [],
           };
           needsMetaUpdate = true;
         }
@@ -294,12 +332,6 @@ export function DbProvider({ children }: { children: React.ReactNode }) {
         });
       });
 
-      Object.keys(dbVal).forEach((key) => {
-        if (!scVal[key]) {
-          scVal[key] = ["name", "password"];
-        }
-      });
-
       setDatabase(dbVal);
       setSchemas(scVal);
       setPlatformsMetadata(updatedMeta);
@@ -314,7 +346,6 @@ export function DbProvider({ children }: { children: React.ReactNode }) {
     } catch (error: any) {
       log.error("❌ Database initialization failed:", error);
       setDbError(error.message || "Failed to initialize database");
-
       setDatabase({});
       setSchemas({});
       setPlatformsMetadata({});
@@ -393,6 +424,14 @@ export function DbProvider({ children }: { children: React.ReactNode }) {
 
       setSchemas((s) => {
         if (s[platformKey]) return s;
+        if (defaultSchemas[platformKey])
+          return { ...s, [platformKey]: defaultSchemas[platformKey] };
+
+        const fuzzyMatch = Object.keys(defaultSchemas).find(
+          (k) => platformKey.includes(k) || k.includes(platformKey)
+        );
+        if (fuzzyMatch) return { ...s, [platformKey]: defaultSchemas[fuzzyMatch] };
+
         return { ...s, [platformKey]: ["name", "password"] };
       });
 
@@ -413,6 +452,7 @@ export function DbProvider({ children }: { children: React.ReactNode }) {
                 ? iconOptions.iconColor
                 : iconMatch?.defaultColor || null,
             categoryOverride: null,
+            hiddenFields: [],
           },
         };
       });
@@ -451,6 +491,7 @@ export function DbProvider({ children }: { children: React.ReactNode }) {
           icon: iconMatch?.platform || null,
           iconColor: iconMatch?.defaultColor || null,
           categoryOverride: oldMeta?.categoryOverride || null,
+          hiddenFields: oldMeta?.hiddenFields || [],
         },
       };
     });
@@ -510,6 +551,18 @@ export function DbProvider({ children }: { children: React.ReactNode }) {
       [platformKey]: {
         ...m[platformKey],
         categoryOverride: category,
+        updatedAt: now,
+      },
+    }));
+  }, []);
+
+  const updatePlatformHiddenFields = useCallback((platformKey: string, hiddenFields: string[]) => {
+    const now = Date.now();
+    setPlatformsMetadata((m) => ({
+      ...m,
+      [platformKey]: {
+        ...m[platformKey],
+        hiddenFields,
         updatedAt: now,
       },
     }));
@@ -607,6 +660,7 @@ export function DbProvider({ children }: { children: React.ReactNode }) {
       updatePlatformIcon,
       updatePlatformDisplayField,
       updatePlatformCategory,
+      updatePlatformHiddenFields,
       deletePlatform,
       addAccount,
       updateAccount,
@@ -631,6 +685,7 @@ export function DbProvider({ children }: { children: React.ReactNode }) {
       updatePlatformIcon,
       updatePlatformDisplayField,
       updatePlatformCategory,
+      updatePlatformHiddenFields,
       deletePlatform,
       addAccount,
       updateAccount,

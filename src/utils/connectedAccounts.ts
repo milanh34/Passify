@@ -28,16 +28,32 @@ export interface ConnectedAccountsResult {
   platforms: ConnectedPlatform[];
 }
 
-const EMAIL_IDENTIFIER_FIELDS = [
+const CONNECTION_IDENTIFIER_FIELDS = [
   "email",
   "gmail",
   "mail",
   "recovery_email",
   "recoveryemail",
   "recovery email",
+  "phone",
+  "mobile",
+  "cell",
+  "telephone",
+  "phone_number",
+  "contact",
+  "number",
+  "whatsapp",
 ];
 
-export const SUPPORTED_PLATFORMS_FOR_CONNECTIONS = ["google", "gmail", "microsoft", "outlook"];
+export const SUPPORTED_PLATFORMS_FOR_CONNECTIONS = [
+  "google",
+  "gmail",
+  "microsoft",
+  "outlook",
+  "contact",
+  "address",
+  "phonenumber",
+];
 
 export function isPlatformSupportedForConnections(platformKey: string): boolean {
   const normalized = platformKey.toLowerCase().replace(/\s+/g, "");
@@ -46,24 +62,27 @@ export function isPlatformSupportedForConnections(platformKey: string): boolean 
   );
 }
 
-export function isEmailIdentifierField(fieldName: string): boolean {
+export function isConnectionIdentifierField(fieldName: string): boolean {
   const normalized = fieldName.toLowerCase().replace(/[_\s]/g, "");
-  return EMAIL_IDENTIFIER_FIELDS.some(
+  return CONNECTION_IDENTIFIER_FIELDS.some(
     (f) =>
       normalized.includes(f.replace(/[_\s]/g, "")) || f.replace(/[_\s]/g, "").includes(normalized)
   );
 }
 
-export function getEmailFieldsFromAccount(account: any): { field: string; value: string }[] {
-  const emailFields: { field: string; value: string }[] = [];
+export function getConnectionFieldsFromAccount(account: any): { field: string; value: string }[] {
+  const fields: { field: string; value: string }[] = [];
 
   for (const [key, value] of Object.entries(account)) {
-    if (isEmailIdentifierField(key) && value && typeof value === "string" && value.includes("@")) {
-      emailFields.push({ field: key, value: value.trim() });
+    if (isConnectionIdentifierField(key) && value && typeof value === "string") {
+      const val = value.trim();
+      if (val.includes("@") || val.replace(/\D/g, "").length >= 7) {
+        fields.push({ field: key, value: val });
+      }
     }
   }
 
-  return emailFields;
+  return fields;
 }
 
 export function findConnectedAccounts(
@@ -74,16 +93,17 @@ export function findConnectedAccounts(
   currentAccountId?: string
 ): ConnectedAccountsResult {
   const normalizedValue = identifierValue.toLowerCase().trim();
+  const isPhone = normalizedValue.replace(/\D/g, "").length >= 7;
 
   const result: ConnectedAccountsResult = {
     identifier: identifierValue,
-    identifierType: "Email",
+    identifierType: isPhone && !normalizedValue.includes("@") ? "Phone" : "Email",
     totalPlatforms: 0,
     totalAccounts: 0,
     platforms: [],
   };
 
-  if (!normalizedValue || !normalizedValue.includes("@")) {
+  if (!normalizedValue) {
     return result;
   }
 
@@ -91,9 +111,9 @@ export function findConnectedAccounts(
     const matchingAccounts: ConnectedAccount[] = [];
 
     for (const account of accounts) {
-      const emailFields = getEmailFieldsFromAccount(account);
+      const connFields = getConnectionFieldsFromAccount(account);
 
-      for (const { field, value } of emailFields) {
+      for (const { field, value } of connFields) {
         if (value.toLowerCase().trim() === normalizedValue) {
           matchingAccounts.push({
             platformKey,
@@ -143,41 +163,33 @@ export function countConnectedPlatforms(
   excludePlatformKey: string
 ): number {
   const normalizedValue = identifierValue.toLowerCase().trim();
-
-  if (!normalizedValue || !normalizedValue.includes("@")) {
-    return 0;
-  }
+  if (!normalizedValue) return 0;
 
   let platformCount = 0;
 
   for (const [platformKey, accounts] of Object.entries(database)) {
     if (platformKey === excludePlatformKey) continue;
-
     let foundInThisPlatform = false;
 
     for (const account of accounts) {
       if (foundInThisPlatform) break;
-
-      const emailFields = getEmailFieldsFromAccount(account);
-      for (const { value } of emailFields) {
+      const connFields = getConnectionFieldsFromAccount(account);
+      for (const { value } of connFields) {
         if (value.toLowerCase().trim() === normalizedValue) {
           foundInThisPlatform = true;
           break;
         }
       }
     }
-
-    if (foundInThisPlatform) {
-      platformCount++;
-    }
+    if (foundInThisPlatform) platformCount++;
   }
 
   return platformCount;
 }
 
-export function getPrimaryEmail(account: any): { field: string; value: string } | null {
-  const emailFields = getEmailFieldsFromAccount(account);
-  return emailFields.length > 0 ? emailFields[0] : null;
+export function getPrimaryIdentifier(account: any): { field: string; value: string } | null {
+  const fields = getConnectionFieldsFromAccount(account);
+  return fields.length > 0 ? fields[0] : null;
 }
 
 export function formatIdentifierType(field: string): string {
@@ -187,10 +199,16 @@ export function formatIdentifierType(field: string): string {
     mail: "Email",
     recovery_email: "Recovery Email",
     recoveryemail: "Recovery Email",
+    phone: "Phone",
+    mobile: "Mobile",
+    contact: "Contact",
+    number: "Number",
+    telephone: "Telephone",
+    cell: "Mobile",
   };
 
   const normalized = field.toLowerCase().replace(/[_\s]/g, "");
-  return mappings[normalized] || "Email";
+  return mappings[normalized] || "Contact Detail";
 }
 
 export function toTitleCase(str: string): string {

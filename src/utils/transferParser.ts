@@ -1,5 +1,7 @@
 // src/utils/transferParser.ts
 
+import { isImageField } from "./imageFields";
+
 export const toTitleCase = (str: string): string => {
   return str
     .toLowerCase()
@@ -45,7 +47,6 @@ export const parseTransferText = (text: string): Record<string, any[]> => {
       result[platformName] = accounts;
     }
   }
-
   return result;
 };
 
@@ -53,27 +54,30 @@ export const generateExportText = (
   data: Record<string, any[]>,
   schemas: Record<string, string[]>
 ): string => {
-  const platforms = Object.keys(data);
+  const platforms = Object.keys(data).sort((a, b) => a.localeCompare(b));
   const platformTexts: string[] = [];
 
   for (const platformName of platforms) {
     const accounts = data[platformName];
     const platformId = platformName.toLowerCase().replace(/\s+/g, "_");
     const schema = schemas[platformId] || ["name", "password"];
-
     const accountTexts: string[] = [];
 
     for (const account of accounts) {
       const fieldLines: string[] = [];
-
       for (const fieldName of schema) {
         const value = account[fieldName];
+
         if (value !== undefined && value !== null && value !== "") {
           const displayName = toTitleCase(fieldName.replace(/_/g, " "));
-          fieldLines.push(`${displayName} - ${value}`);
+
+          if (isImageField(fieldName) && Array.isArray(value)) {
+            fieldLines.push(`${displayName} - [${value.length} Attachment(s)]`);
+          } else if (typeof value !== "object") {
+            fieldLines.push(`${displayName} - ${value}`);
+          }
         }
       }
-
       if (fieldLines.length > 0) {
         accountTexts.push(fieldLines.join("\n"));
       }
@@ -85,5 +89,5 @@ export const generateExportText = (
     }
   }
 
-  return platformTexts.join("\n\n\n");
+  return platformTexts.join("\n\n\n") + "\n\n\n";
 };

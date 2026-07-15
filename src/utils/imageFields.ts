@@ -8,7 +8,7 @@ export type StoredImage = {
   id: string;
   name: string;
   mimeType: string;
-  base64: string;
+  uri: string;
   createdAt: number;
 };
 
@@ -26,54 +26,117 @@ export function normalizeImageArray(value: unknown): StoredImage[] {
   return [];
 }
 
-export async function pickStoredImage(): Promise<StoredImage | null> {
+export async function pickStoredImages(): Promise<StoredImage[]> {
   const result = await DocumentPicker.getDocumentAsync({
     type: "image/*",
-    multiple: false,
-    copyToCacheDirectory: true,
+    multiple: true,
+    copyToCacheDirectory: false,
   });
 
-  if (result.canceled || !result.assets?.[0]) return null;
+  if (result.canceled || !result.assets?.length) return [];
 
-  const asset = result.assets[0];
+  const images: StoredImage[] = [];
+  for (const asset of result.assets) {
+    const id = `img_${Date.now()}_${Math.floor(Math.random() * 9999)}`;
+    const ext = asset.mimeType?.includes("png")
+      ? "png"
+      : asset.mimeType?.includes("webp")
+        ? "webp"
+        : "jpg";
+    const localUri = `${FileSystem.documentDirectory}${id}.${ext}`;
 
-  const base64 = await FileSystem.readAsStringAsync(asset.uri, {
-    encoding: FileSystem.EncodingType.Base64,
-  });
+    await FileSystem.copyAsync({ from: asset.uri, to: localUri });
 
-  return {
-    id: `img_${Date.now()}_${Math.floor(Math.random() * 9999)}`,
-    name: asset.name || `image_${Date.now()}`,
-    mimeType: asset.mimeType || "image/jpeg",
-    base64,
-    createdAt: Date.now(),
-  };
+    images.push({
+      id,
+      name: asset.name || `image_${Date.now()}`,
+      mimeType: asset.mimeType || "image/jpeg",
+      uri: localUri,
+      createdAt: Date.now(),
+    });
+  }
+  return images;
 }
 
 export function getImageDataUri(image: StoredImage): string {
-  return `data:${image.mimeType || "image/jpeg"};base64,${image.base64}`;
-}
-
-export async function writeStoredImageToCache(image: StoredImage): Promise<string> {
-  const extension = image.mimeType?.includes("png")
-    ? "png"
-    : image.mimeType?.includes("webp")
-      ? "webp"
-      : "jpg";
-  const safeName = (image.name || `passify_image.${extension}`)
-    .replace(/[^\w.\-]+/g, "_")
-    .replace(/\.(jpeg|jpg|png|webp)$/i, "");
-  const uri = `${FileSystem.cacheDirectory}${safeName}_${Date.now()}.${extension}`;
-  await FileSystem.writeAsStringAsync(uri, image.base64, {
-    encoding: FileSystem.EncodingType.Base64,
-  });
-  return uri;
+  return image.uri;
 }
 
 export async function exportStoredImage(
   image: StoredImage,
   onMessage?: (message: string, type: "success" | "error" | "info" | "warning") => void
 ): Promise<boolean> {
-  const uri = await writeStoredImageToCache(image);
-  return shareFile(uri, image.mimeType || "image/jpeg", onMessage);
+  return shareFile(image.uri, image.mimeType || "image/jpeg", onMessage);
+}
+
+export async function bundleImagesForExport(
+  database: Record<string, any[]>,
+  onProgress?: (phase: string, processed: number, total: number) => void
+): Promise<Record<string, string>> {
+  const bundled: Record<string, string> = {};
+  let totalImages = 0;
+
+  for (const platformId of Object.keys(database)) {
+    for (const account of database[platformId]) {
+      for (const key of Object.keys(account)) {
+        if (isImageField(key) && Array.isArray(account[key])) {
+          totalImages += account[key].length;
+        }
+      }
+    }
+  }
+
+  let processed = 0;
+  for (const platformId of Object.keys(database)) {
+    for (const account of database[platformId]) {
+      for (const key of Object.keys(account)) {
+        if (isImageField(key) && Array.isArray(account[key])) {
+          for (const img of account[key] as StoredImage[]) {
+            try {
+              bundled[img.id] = await FileSystem.readAsStringAsync(img.uri, {
+                encoding: FileSystem.EncodingType.Base64,
+              });
+            } catch (e) {
+              console.warn(`Could not bundle image ${img.id}`);
+            }
+            processed++;
+            if (onProgress) onProgress("bundleImages", processed, totalImages);
+          }
+        }
+      }
+    }
+  }
+  return bundled;
+}
+
+export async function restoreImagesFromImport(
+  bundledImages: Record<string, string>,
+  database: Record<string, any[]>,
+  onProgress?: (phase: string, processed: number, total: number) => void
+): Promise<void> {
+  const imageIds = Object.keys(bundledImages);
+  const totalImages = imageIds.length;
+  let processed = 0;
+
+  for (const platformId of Object.keys(database)) {
+    for (const account of database[platformId]) {
+      for (const key of Object.keys(account)) {
+        if (isImageField(key) && Array.isArray(account[key])) {
+          const images = account[key] as StoredImage[];
+          for (const img of images) {
+            if (bundledImages[img.id]) {
+              const ext = img.mimeType?.includes("png") ? "png" : "jpg";
+              const newUri = `${FileSystem.documentDirectory}${img.id}.${ext}`;
+              await FileSystem.writeAsStringAsync(newUri, bundledImages[img.id], {
+                encoding: FileSystem.EncodingType.Base64,
+              });
+              img.uri = newUri;
+              processed++;
+              if (onProgress) onProgress("restoreImages", processed, totalImages);
+            }
+          }
+        }
+      }
+    }
+  }
 }

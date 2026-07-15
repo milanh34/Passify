@@ -714,6 +714,48 @@ const TRAVEL: Record<string, CompactIconDef> = {
   rapido: ["MCI", "motorbike", "#FEDA00", "travel", ["rapido", "ride", "bike", "india"]],
 };
 
+const PERSONAL: Record<string, CompactIconDef> = {
+  address: [
+    "MCI",
+    "map-marker",
+    "#FF5252",
+    "personal",
+    ["address", "home", "location", "personal"],
+  ],
+  contact: [
+    "MCI",
+    "card-account-phone",
+    "#448AFF",
+    "personal",
+    ["contact", "person", "phone", "book"],
+  ],
+  phonenumber: ["MCI", "phone", "#00C853", "personal", ["phone", "mobile", "number", "contact"]],
+  emergency: [
+    "MCI",
+    "ambulance",
+    "#D50000",
+    "personal",
+    ["emergency", "hospital", "doctor", "health"],
+  ],
+  wifi: ["MCI", "wifi", "#0091EA", "personal", ["wifi", "router", "network", "internet"]],
+  server: ["MCI", "server-network", "#37474F", "personal", ["server", "host", "network", "nas"]],
+  softwarekey: [
+    "MCI",
+    "key-variant",
+    "#F57C00",
+    "personal",
+    ["software", "key", "license", "product"],
+  ],
+  employeeid: ["MCI", "badge-account", "#607D8B", "personal", ["employee", "work", "id", "badge"]],
+  healthinsurance: [
+    "MCI",
+    "hospital-box",
+    "#00BFA5",
+    "personal",
+    ["health", "insurance", "medical", "policy"],
+  ],
+};
+
 const OTHER: Record<string, CompactIconDef> = {
   samsung: ["MCI", "cellphone", "#1428A0", "other", ["samsung", "phone", "galaxy", "account"]],
   marvelinsider: [
@@ -767,6 +809,7 @@ export const COMPACT_PLATFORM_ICONS: Record<string, CompactIconDef> = {
   ...EDUCATION,
   ...SHOPPING,
   ...TRAVEL,
+  ...PERSONAL,
   ...OTHER,
 };
 
@@ -786,5 +829,6 @@ export const ICON_CATEGORIES_LIST = [
   { id: "education", label: "Education", icon: "school" },
   { id: "shopping", label: "Shopping & Food", icon: "cart" },
   { id: "travel", label: "Travel", icon: "airplane" },
+  { id: "personal", label: "Personal & Network", icon: "home" },
   { id: "other", label: "Other", icon: "apps" },
 ] as const;

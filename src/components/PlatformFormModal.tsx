@@ -100,6 +100,7 @@ export default function PlatformFormModal({
   const [icon, setIcon] = useState<string | null>(initialIcon);
   const [iconColor, setIconColor] = useState<string | null>(initialIconColor);
   const [groupValue, setGroupValue] = useState<string | null>(initialGroupValue);
+  const [selectedIconType, setSelectedIconType] = useState<"default" | "custom">("default");
   const [error, setError] = useState("");
   const [isUploading, setIsUploading] = useState(false);
 
@@ -301,62 +302,118 @@ export default function PlatformFormModal({
               </Text>
 
               <View style={styles.iconRow}>
-                <View
-                  style={[
-                    styles.currentIconBox,
-                    {
-                      backgroundColor: theme.colors.background,
-                      borderColor: theme.colors.surfaceBorder,
-                      borderRadius: theme.shapes.radiusLg,
-                    },
-                  ]}
-                >
-                  {icon && icon.startsWith("data:image") ? (
-                    <Image source={{ uri: icon }} style={styles.uploadedIcon} />
-                  ) : icon && COMPACT_PLATFORM_ICONS[icon] ? (
-                    renderVectorIcon(
-                      COMPACT_PLATFORM_ICONS[icon][0],
-                      COMPACT_PLATFORM_ICONS[icon][1],
-                      iconColor || COMPACT_PLATFORM_ICONS[icon][2],
-                      40
-                    )
-                  ) : icon ? (
-                    <Ionicons
-                      name={icon as any}
-                      size={40}
-                      color={iconColor || theme.colors.textPrimary}
-                    />
-                  ) : (
-                    <Ionicons name="layers-outline" size={40} color={theme.colors.textMuted} />
-                  )}
-                </View>
-
                 <Pressable
-                  onPress={handlePickImage}
-                  style={[
-                    styles.uploadButton,
-                    {
-                      backgroundColor: theme.colors.accentMuted,
-                      borderColor: theme.colors.accent,
-                      borderRadius: theme.components.button.radius,
-                    },
-                  ]}
+                  onPress={() => {
+                    setSelectedIconType("default");
+                    setIcon(initialIcon);
+                    setIconColor(initialIconColor);
+                  }}
+                  style={styles.iconHalf}
                 >
-                  {isUploading ? (
-                    <ActivityIndicator size="small" color={theme.colors.accent} />
-                  ) : (
-                    <>
-                      <Ionicons name="image-outline" size={18} color={theme.colors.accent} />
+                  <Text
+                    style={[
+                      styles.iconHalfLabel,
+                      { color: theme.colors.textMuted, fontFamily: theme.typography.fontRegular },
+                    ]}
+                  >
+                    Default
+                  </Text>
+                  <View
+                    style={[
+                      styles.currentIconBox,
+                      {
+                        backgroundColor: theme.colors.background,
+                        borderColor:
+                          selectedIconType === "default"
+                            ? theme.colors.accent
+                            : theme.colors.surfaceBorder,
+                        borderWidth: selectedIconType === "default" ? 2 : 1,
+                        borderRadius: theme.shapes.radiusLg,
+                      },
+                    ]}
+                  >
+                    {icon && COMPACT_PLATFORM_ICONS[icon] && selectedIconType === "default" ? (
+                      renderVectorIcon(
+                        COMPACT_PLATFORM_ICONS[icon][0],
+                        COMPACT_PLATFORM_ICONS[icon][1],
+                        iconColor || COMPACT_PLATFORM_ICONS[icon][2],
+                        36
+                      )
+                    ) : (
                       <Text
                         style={{
-                          color: theme.colors.accent,
+                          fontSize: 24,
                           fontFamily: theme.typography.fontBold,
+                          color: theme.colors.textMuted,
                         }}
                       >
-                        Select Image
+                        {name ? name.substring(0, 2).toUpperCase() : "?"}
                       </Text>
-                    </>
-                  )}
+                    )}
+                  </View>
+                </Pressable>
+
+                <Pressable
+                  onPress={() => {
+                    setSelectedIconType("custom");
+                    handlePickImage();
+                  }}
+                  style={styles.iconHalf}
+                >
+                  <Text
+                    style={[
+                      styles.iconHalfLabel,
+                      { color: theme.colors.textMuted, fontFamily: theme.typography.fontRegular },
+                    ]}
+                  >
+                    Custom
+                  </Text>
+                  <View
+                    style={[
+                      styles.currentIconBox,
+                      {
+                        backgroundColor: theme.colors.background,
+                        borderColor:
+                          selectedIconType === "custom"
+                            ? theme.colors.accent
+                            : theme.colors.surfaceBorder,
+                        borderWidth: selectedIconType === "custom" ? 2 : 1,
+                        borderRadius: theme.shapes.radiusLg,
+                        overflow: "hidden",
+                      },
+                    ]}
+                  >
+                    {icon && icon.startsWith("data:image") && selectedIconType === "custom" ? (
+                      <Image source={{ uri: icon }} style={styles.uploadedIcon} />
+                    ) : isUploading ? (
+                      <ActivityIndicator size="small" color={theme.colors.accent} />
+                    ) : (
+                      <>
+                        <Ionicons
+                          name="image-outline"
+                          size={24}
+                          color={
+                            selectedIconType === "custom"
+                              ? theme.colors.accent
+                              : theme.colors.textMuted
+                          }
+                        />
+                        <Text
+                          style={{
+                            color:
+                              selectedIconType === "custom"
+                                ? theme.colors.accent
+                                : theme.colors.textMuted,
+                            fontFamily: theme.typography.fontBold,
+                            fontSize: 10,
+                            marginTop: 4,
+                          }}
+                        >
+                          Select
+                        </Text>
+                      </>
+                    )}
+                  </View>
                 </Pressable>
               </View>
             </View>
@@ -371,7 +428,6 @@ export default function PlatformFormModal({
                 Assign to Group
               </Text>
               <View style={styles.chipGrid}>
-                {/* Auto-Detect Chip */}
                 <Pressable
                   onPress={() => setGroupValue(null)}
                   style={[
@@ -538,7 +594,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   iconSection: { marginTop: 10 },
-  iconRow: { flexDirection: "row", alignItems: "center", gap: 16 },
+  iconRow: { flexDirection: "row", alignItems: "center", gap: 12 },
   currentIconBox: {
     width: 76,
     height: 76,
@@ -559,4 +615,6 @@ const styles = StyleSheet.create({
   },
   footer: { flexDirection: "row", gap: 12 },
   button: { flex: 1, alignItems: "center", justifyContent: "center", paddingVertical: 16 },
+  iconHalf: { alignItems: "center", flex: 1 },
+  iconHalfLabel: { fontSize: 12, marginBottom: 8 },
 });

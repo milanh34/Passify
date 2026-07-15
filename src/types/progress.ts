@@ -11,6 +11,9 @@ export type ProgressPhase =
   | "unpack"
   | "decrypt"
   | "parseJSON"
+  | "bundleImages"
+  | "restoreImages"
+  | "deriveKeys"
   | "done";
 
 export interface ProgressUpdate {

@@ -1,6 +1,6 @@
 // src/components/ProgressBar.tsx
 
-import React, { useEffect, useRef } from "react";
+import React, { useEffect, useState, useRef } from "react";
 import { View, Text, StyleSheet, Animated } from "react-native";
 import { useAppTheme } from "../themes/hooks/useAppTheme";
 import { ProgressPhase } from "../types/progress";
@@ -13,25 +13,22 @@ interface ProgressBarProps {
   visible: boolean;
 }
 
-const PHASE_LABELS: Record<ProgressPhase, string> = {
-  stringify: "Serializing data",
+const PHASE_LABELS: Record<string, string> = {
+  bundleImages: "Preparing Attachments",
+  stringify: "Packaging Vault",
+  deriveKeys: "Securing Keys",
   encrypt: "Encrypting",
-  pack: "Packing into pixels",
-  encodePNG: "Encoding PNG image",
-  writeFile: "Writing file",
-  readFile: "Reading file",
-  decodePNG: "Decoding PNG image",
-  unpack: "Extracting pixel data",
+  pack: "Preparing Blocks",
+  encodePNG: "Generating Image",
+  writeFile: "Saving File",
+  readFile: "Reading File",
+  decodePNG: "Extracting Blocks",
+  unpack: "Verifying Integrity",
   decrypt: "Decrypting",
-  parseJSON: "Parsing data",
-  done: "Complete ✓",
+  parseJSON: "Parsing Vault",
+  restoreImages: "Extracting Images",
+  done: "Complete",
 };
-
-function formatBytes(bytes: number): string {
-  if (bytes < 1024) return `${bytes} B`;
-  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
-  return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
-}
 
 export default function ProgressBar({
   percent,
@@ -41,132 +38,103 @@ export default function ProgressBar({
   visible,
 }: ProgressBarProps) {
   const theme = useAppTheme();
-  const progressAnim = useRef(new Animated.Value(0)).current;
+  const progressWidth = `${Math.min(Math.max(percent, 0), 100)}%` as any;
+
+  const [isTakingLong, setIsTakingLong] = useState(false);
+  const currentPhaseRef = useRef(phase);
 
   useEffect(() => {
-    Animated.timing(progressAnim, {
-      toValue: percent,
-      duration: 150,
-      useNativeDriver: false,
-    }).start();
-  }, [percent]);
+    if (phase !== currentPhaseRef.current) {
+      currentPhaseRef.current = phase;
+      setIsTakingLong(false);
+    }
+
+    if (percent > 0 && percent < 100) {
+      const timer = setTimeout(() => {
+        setIsTakingLong(true);
+      }, 5000);
+      return () => clearTimeout(timer);
+    }
+  }, [percent, phase]);
 
   if (!visible) return null;
 
-  const progressWidth = progressAnim.interpolate({
-    inputRange: [0, 100],
-    outputRange: ["0%", "100%"],
-  });
+  let baseText = PHASE_LABELS[phase as string] || "Processing";
+  let combinedText = `${baseText}... ${Math.round(percent)}%`;
 
-  const phaseLabel = PHASE_LABELS[phase] || "Processing";
-  const showBytes = processedBytes !== undefined && totalBytes !== undefined && totalBytes > 0;
+  if (isTakingLong) {
+    if (phase === "encrypt" || phase === "decrypt") {
+      combinedText = `Heavy cryptography... 🛡️ ${Math.round(percent)}%`;
+    } else if (phase === "bundleImages" || phase === "restoreImages") {
+      combinedText = `Large media takes longer... 📸 ${Math.round(percent)}%`;
+    } else {
+      combinedText = `Taking longer than usual... ⏳ ${Math.round(percent)}%`;
+    }
+  } else if ((phase === "bundleImages" || phase === "restoreImages") && totalBytes !== undefined) {
+    combinedText = `${baseText} (${processedBytes}/${totalBytes})`;
+  }
 
   return (
-    <View
-      style={[
-        styles.container,
-        {
-          backgroundColor: theme.colors.surface,
-          borderColor: theme.colors.surfaceBorder,
-          borderWidth: theme.shapes.borderThin,
-          borderRadius: theme.components.card.radius,
-          padding: theme.spacing.lg,
-        },
-      ]}
-      accessible
-      accessibilityRole="progressbar"
-      accessibilityValue={{ min: 0, max: 100, now: Math.round(percent) }}
-      accessibilityLabel={`${phaseLabel}: ${Math.round(percent)}%`}
-    >
-      <View style={styles.header}>
-        <Text
-          style={[
-            styles.phase,
-            {
-              color: theme.colors.textPrimary,
-              fontFamily: theme.typography.fontRegular,
-              fontSize: theme.typography.sizeMd,
-            },
-          ]}
-        >
-          {phaseLabel}
-        </Text>
-        <Text
-          style={[
-            styles.percentage,
-            {
-              color: theme.colors.accent,
-              fontFamily: theme.typography.fontBold,
-              fontSize: theme.typography.sizeLg,
-            },
-          ]}
-        >
-          {Math.round(percent)}%
-        </Text>
-      </View>
-
+    <View style={styles.container}>
       <View
         style={[
           styles.progressTrack,
           {
-            backgroundColor: theme.colors.background,
-            borderRadius: theme.shapes.radiusSm,
+            backgroundColor: theme.colors.surfaceBorder,
+            borderRadius: theme.shapes.radiusMd,
+            height: 38,
+            overflow: "hidden",
+            justifyContent: "center",
           },
         ]}
       >
         <Animated.View
           style={[
-            styles.progressFill,
             {
               backgroundColor: theme.colors.accent,
               width: progressWidth,
-              borderRadius: theme.shapes.radiusSm,
+              borderRadius: theme.shapes.radiusMd,
+              height: "100%",
+              position: "absolute",
+              left: 0,
+              top: 0,
             },
           ]}
         />
-      </View>
-
-      {showBytes && (
         <Text
           style={[
-            styles.bytes,
+            styles.overlayText,
             {
-              color: theme.colors.textMuted,
-              fontFamily: theme.typography.fontRegular,
-              fontSize: theme.typography.sizeSm,
+              color: percent > 45 ? theme.colors.textInverse : theme.colors.textPrimary,
+              fontFamily: theme.typography.fontBold,
+              fontSize: 13,
+              textShadowColor: percent > 45 ? "rgba(0, 0, 0, 0.4)" : "transparent",
+              textShadowOffset: { width: 0, height: 1 },
+              textShadowRadius: 3,
             },
           ]}
+          numberOfLines={1}
+          adjustsFontSizeToFit={true}
+          minimumFontScale={0.75}
         >
-          {formatBytes(processedBytes!)} / {formatBytes(totalBytes!)}
+          {combinedText}
         </Text>
-      )}
+      </View>
+      <Text
+        style={[
+          styles.noteText,
+          { color: theme.colors.textMuted, fontFamily: theme.typography.fontRegular },
+        ]}
+      >
+        Note: Heavily encrypted images take extra time and will increase output size.
+      </Text>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    gap: 8,
-  },
-  header: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-  },
-  phase: {
-    flex: 1,
-  },
-  percentage: {
-    marginLeft: 8,
-  },
-  progressTrack: {
-    height: 8,
-    overflow: "hidden",
-  },
-  progressFill: {
-    height: "100%",
-  },
-  bytes: {
-    textAlign: "right",
-  },
+  container: { gap: 8, width: "100%" },
+  progressTrack: { width: "100%", position: "relative" },
+  overlayText: { textAlign: "center", width: "100%", zIndex: 10, paddingHorizontal: 10 },
+  noteText: { fontSize: 11, textAlign: "center", marginTop: 2 },
 });

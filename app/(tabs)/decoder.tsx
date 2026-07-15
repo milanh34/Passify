@@ -25,6 +25,7 @@ import DecodedDataDisplay from "../../src/components/DecodedDataDisplay";
 import * as DocumentPicker from "expo-document-picker";
 import * as Clipboard from "expo-clipboard";
 import { decryptData } from "../../src/utils/crypto";
+import { restoreImagesFromImport } from "../../src/utils/imageFields";
 import {
   unpackHeader,
   calculateChecksum,
@@ -39,6 +40,8 @@ import { log } from "@/src/utils/logger";
 interface DecodedData {
   database: Record<string, any[]>;
   schemas: Record<string, string[]>;
+  platformsMetadata?: Record<string, any>;
+  bundledImages?: Record<string, string>;
 }
 
 export default function DecoderScreen() {
@@ -343,6 +346,21 @@ export default function DecoderScreen() {
           throw new Error("Invalid data format");
         }
 
+        if (parsed.bundledImages) {
+          await restoreImagesFromImport(
+            parsed.bundledImages,
+            parsed.database,
+            (phase, processed, total) => {
+              safeProgressUpdate({
+                phase: phase as any,
+                processedBytes: processed,
+                totalBytes: total,
+                percent: total > 0 ? (processed / total) * 100 : 100,
+              });
+            }
+          );
+        }
+
         safeProgressUpdate({
           phase: "parseJSON",
           processedBytes: decryptedJson.length,
@@ -370,12 +388,16 @@ export default function DecoderScreen() {
         showToastMessage("Successfully decoded!", "success");
       }
     } catch (error: any) {
+      log.error("Decoding error:", error);
       if (isMountedRef.current && isProcessingRef.current) {
-        log.error("🔴 Decoding error:", error);
-        const errorMessage = error.message || "An unexpected error occurred during decoding";
+        let errorMessage = error.message || "An unexpected error occurred during decoding";
+
+        if (errorMessage.includes("Data integrity check failed")) {
+          errorMessage =
+            "Integrity check failed. This usually means the image was compressed by a messaging app (like WhatsApp) or cloud storage. Please transfer the image as an 'Uncompressed Document' or 'File' to preserve the data inside.";
+        }
+
         showToastMessage(errorMessage, "error");
-        setDecodedData(null);
-        setExportText("");
       }
     } finally {
       cleanup();
@@ -409,7 +431,12 @@ export default function DecoderScreen() {
         const platformName = toTitleCase(platformId.replace(/_/g, " "));
 
         if (!database[platformId]) {
-          addPlatform(platformId, platformName);
+          const meta = decodedData.platformsMetadata?.[platformId];
+          if (meta) {
+            addPlatform(platformId, platformName, { icon: meta.icon, iconColor: meta.iconColor });
+          } else {
+            addPlatform(platformId, platformName);
+          }
         }
 
         const existingSchema = schemas[platformId] || [];
@@ -487,6 +514,27 @@ export default function DecoderScreen() {
     setViewMode("formatted");
     if (isAuthEnabled) {
       updateActivity();
+    }
+  };
+
+  const getPhaseText = (phase: string, processed: number, total: number) => {
+    switch (phase) {
+      case "readFile":
+        return "Reading Image File...";
+      case "decodePNG":
+        return "Extracting Data Blocks...";
+      case "unpack":
+        return "Verifying Data Integrity...";
+      case "deriveKeys":
+        return "Verifying Password...";
+      case "decrypt":
+        return "Decrypting Vault...";
+      case "parseJSON":
+        return "Parsing Vault Data...";
+      case "restoreImages":
+        return `Extracting Images: ${processed} / ${total}`;
+      default:
+        return "Processing...";
     }
   };
 
@@ -647,13 +695,15 @@ export default function DecoderScreen() {
           </View>
 
           {showProgress && (
-            <ProgressBar
-              percent={progressUpdate.percent}
-              phase={progressUpdate.phase}
-              processedBytes={progressUpdate.processedBytes}
-              totalBytes={progressUpdate.totalBytes}
-              visible={showProgress}
-            />
+            <View style={{ marginBottom: theme.spacing.lg, width: "100%" }}>
+              <ProgressBar
+                percent={progressUpdate.percent}
+                phase={progressUpdate.phase}
+                processedBytes={progressUpdate.processedBytes}
+                totalBytes={progressUpdate.totalBytes}
+                visible={showProgress}
+              />
+            </View>
           )}
 
           <Pressable

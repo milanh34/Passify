@@ -14,6 +14,7 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useFocusEffect } from "expo-router";
+import * as FileSystem from "expo-file-system/legacy";
 import { useDb } from "../../src/context/DbContext";
 import { useAuth } from "../../src/context/AuthContext";
 import { useInactivityTracker } from "../../src/utils/inactivityTracker";
@@ -31,6 +32,7 @@ import {
   BLOCK_CONSTANTS,
 } from "../../src/utils/blocks";
 import { savePixelsAsPNG, getBase64FromUri } from "../../src/utils/image";
+import { bundleImagesForExport } from "../../src/utils/imageFields";
 import { saveFileWithSAF, shareFile } from "../../src/utils/safFileManager";
 import { ThrottledProgress, ProgressUpdate } from "../../src/types/progress";
 import { Platform } from "react-native";
@@ -38,7 +40,7 @@ import { log } from "@/src/utils/logger";
 
 export default function EncoderScreen() {
   const theme = useAppTheme();
-  const { database, schemas } = useDb();
+  const { database, schemas, platformsMetadata } = useDb();
   const insets = useSafeAreaInsets();
   const { isAuthEnabled } = useAuth();
   const { updateActivity } = useInactivityTracker(isAuthEnabled);
@@ -48,6 +50,7 @@ export default function EncoderScreen() {
   const [showPassword, setShowPassword] = useState(false);
   const [imageUri, setImageUri] = useState("");
   const [filename, setFilename] = useState("");
+  const [fileSize, setFileSize] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
 
@@ -170,9 +173,26 @@ export default function EncoderScreen() {
     try {
       let dataToEncrypt: string;
       try {
-        dataToEncrypt = JSON.stringify({ database, schemas });
         onProgress({
-          phase: "stringify",
+          phase: "stringify" as any,
+          processedBytes: 0,
+          totalBytes: 100,
+          percent: 0,
+        });
+
+        const bundledImages = await bundleImagesForExport(database, (phase, processed, total) => {
+          onProgress({
+            phase: phase as any,
+            processedBytes: processed,
+            totalBytes: total,
+            percent: total > 0 ? (processed / total) * 100 : 100,
+          });
+        });
+
+        dataToEncrypt = JSON.stringify({ database, schemas, platformsMetadata, bundledImages });
+
+        onProgress({
+          phase: "stringify" as any,
           processedBytes: dataToEncrypt.length,
           totalBytes: dataToEncrypt.length,
           percent: 100,
@@ -268,7 +288,12 @@ export default function EncoderScreen() {
           percent: 100,
         });
 
-        showToastMessage("Image generated successfully! Use Download or Share to save.", "success");
+        const fileInfo = await FileSystem.getInfoAsync(cacheUri);
+        const sizeMb = fileInfo.exists
+          ? ((fileInfo as any).size / (1024 * 1024)).toFixed(2)
+          : "Unknown";
+        setFileSize(sizeMb);
+        showToastMessage(`Image generated! Size: ${sizeMb} MB. Use Download to save.`, "success");
       }
     } catch (error: any) {
       log.error("Encoding error:", error);
@@ -328,6 +353,27 @@ export default function EncoderScreen() {
       showToastMessage(error.message || "Failed to save file", "error");
     } finally {
       setLoading(false);
+    }
+  };
+
+  const getPhaseText = (phase: string, processed: number, total: number) => {
+    switch (phase) {
+      case "bundleImages":
+        return `Preparing Attachments: ${processed} / ${total}`;
+      case "stringify":
+        return "Packaging Vault Data...";
+      case "deriveKeys":
+        return "Securing Encryption Keys...";
+      case "encrypt":
+        return "Encrypting Vault...";
+      case "pack":
+        return "Preparing Image Blocks...";
+      case "encodePNG":
+        return "Generating Backup Image...";
+      case "writeFile":
+        return "Saving Image File...";
+      default:
+        return "Processing...";
     }
   };
 
@@ -541,7 +587,7 @@ export default function EncoderScreen() {
                   },
                 ]}
               >
-                {filename}
+                {filename} {fileSize ? `(${fileSize} MB)` : ""}
               </Text>
 
               <View
