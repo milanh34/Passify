@@ -21,7 +21,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { MotiView } from "moti";
 import Toast from "../../src/components/Toast";
 import ProgressBar from "../../src/components/ProgressBar";
-import DecodedDataDisplay from "../../src/components/DecodedDataDisplay";
+import DecodedDataDisplay, { DecodeSelection } from "../../src/components/DecodedDataDisplay";
 import * as DocumentPicker from "expo-document-picker";
 import * as Clipboard from "expo-clipboard";
 import { decryptData } from "../../src/utils/crypto";
@@ -68,6 +68,8 @@ export default function DecoderScreen() {
 
   const [viewMode, setViewMode] = useState<"formatted" | "text">("formatted");
   const [exportText, setExportText] = useState("");
+
+  const [selection, setSelection] = useState<DecodeSelection>({});
 
   const [progressUpdate, setProgressUpdate] = useState<ProgressUpdate>({
     phase: "readFile",
@@ -132,7 +134,7 @@ export default function DecoderScreen() {
 
   const handleRefresh = async () => {
     if (isProcessingRef.current) {
-      log.info("🛑 Cancelling ongoing decode...");
+      log.info("Cancelling ongoing decode...");
       cleanup();
     }
 
@@ -140,6 +142,7 @@ export default function DecoderScreen() {
     setImageUri("");
     setPassword("");
     setDecodedData(null);
+    setSelection({});
     setExportText("");
     setViewMode("formatted");
     setLoading(false);
@@ -184,7 +187,6 @@ export default function DecoderScreen() {
 
   const safeProgressUpdate = (update: ProgressUpdate) => {
     if (isMountedRef.current && isProcessingRef.current) {
-      log.info(`📊 Progress: ${update.phase} - ${Math.round(update.percent)}%`);
       setProgressUpdate(update);
     }
   };
@@ -378,6 +380,17 @@ export default function DecoderScreen() {
         setDecodedData(parsed);
         setViewMode("formatted");
 
+        const initialSelection: DecodeSelection = {};
+        for (const pId of Object.keys(parsed.database)) {
+          const accs = parsed.database[pId];
+          const accSel: { [key: string]: boolean } = {};
+          accs.forEach((a: any, i: number) => {
+            accSel[a.id || i] = true;
+          });
+          initialSelection[pId] = { selected: true, accounts: accSel };
+        }
+        setSelection(initialSelection);
+
         safeProgressUpdate({
           phase: "done",
           processedBytes: 100,
@@ -398,6 +411,8 @@ export default function DecoderScreen() {
         }
 
         showToastMessage(errorMessage, "error");
+        setDecodedData(null);
+        setExportText("");
       }
     } finally {
       cleanup();
@@ -426,6 +441,15 @@ export default function DecoderScreen() {
       const localTracker = JSON.parse(JSON.stringify(database));
 
       for (const [platformId, accounts] of Object.entries(decodedData.database)) {
+        const platformSelection = selection[platformId];
+        if (!platformSelection) continue;
+
+        const selectedAccounts = accounts.filter(
+          (acc: any, index: number) => platformSelection.accounts[acc.id || index]
+        );
+
+        if (selectedAccounts.length === 0) continue;
+
         const platformName = toTitleCase(platformId.replace(/_/g, " "));
 
         if (!database[platformId]) {
@@ -446,7 +470,7 @@ export default function DecoderScreen() {
           updatePlatformSchema(platformId, mergedSchema);
         }
 
-        for (const account of accounts) {
+        for (const account of selectedAccounts) {
           const existingAccounts = localTracker[platformId] || [];
 
           let duplicate = existingAccounts.find((a: any) => a.id === account.id);
@@ -482,9 +506,8 @@ export default function DecoderScreen() {
                   a[field] &&
                   String(account[field]).trim().toLowerCase() ===
                     String(a[field]).trim().toLowerCase()
-                ) {
+                )
                   return true;
-                }
               }
               if (
                 account.name &&
@@ -513,6 +536,11 @@ export default function DecoderScreen() {
             importedCount++;
           }
         }
+      }
+
+      if (importedCount === 0 && updatedCount === 0) {
+        showToastMessage("No accounts were selected for import.", "warning");
+        return;
       }
 
       showToastMessage(`Import complete! ${importedCount} new, ${updatedCount} updated`, "success");
@@ -560,27 +588,6 @@ export default function DecoderScreen() {
     setViewMode("formatted");
     if (isAuthEnabled) {
       updateActivity();
-    }
-  };
-
-  const getPhaseText = (phase: string, processed: number, total: number) => {
-    switch (phase) {
-      case "readFile":
-        return "Reading Image File...";
-      case "decodePNG":
-        return "Extracting Data Blocks...";
-      case "unpack":
-        return "Verifying Data Integrity...";
-      case "deriveKeys":
-        return "Verifying Password...";
-      case "decrypt":
-        return "Decrypting Vault...";
-      case "parseJSON":
-        return "Parsing Vault Data...";
-      case "restoreImages":
-        return `Extracting Images: ${processed} / ${total}`;
-      default:
-        return "Processing...";
     }
   };
 
@@ -742,6 +749,18 @@ export default function DecoderScreen() {
 
           {showProgress && (
             <View style={{ marginBottom: theme.spacing.lg, width: "100%" }}>
+              {(progressUpdate.phase as string) === "restoreImages" && (
+                <Text
+                  style={{
+                    color: theme.colors.accent,
+                    textAlign: "center",
+                    marginBottom: 8,
+                    fontFamily: theme.typography.fontBold,
+                  }}
+                >
+                  Extracting Images: {progressUpdate.processedBytes} / {progressUpdate.totalBytes}
+                </Text>
+              )}
               <ProgressBar
                 percent={progressUpdate.percent}
                 phase={progressUpdate.phase}
@@ -851,7 +870,12 @@ export default function DecoderScreen() {
                           color: theme.colors.textInverse,
                         }}
                       >
-                        Import to Accounts
+                        Import{" "}
+                        {Object.values(selection).reduce(
+                          (acc, curr) => acc + Object.values(curr.accounts).filter(Boolean).length,
+                          0
+                        )}{" "}
+                        Accounts
                       </Text>
                     </>
                   )}
@@ -911,10 +935,81 @@ export default function DecoderScreen() {
               </View>
 
               {viewMode === "formatted" ? (
-                <DecodedDataDisplay
-                  decodedData={decodedData}
-                  onCopyField={(value) => showToastMessage("Copied to clipboard", "info")}
-                />
+                <View style={{ marginBottom: 60 }}>
+                  <View style={[styles.buttonRow, { marginBottom: theme.spacing.lg }]}>
+                    <Pressable
+                      onPress={() => {
+                        const newSelection: DecodeSelection = {};
+                        for (const pId of Object.keys(decodedData.database)) {
+                          const accs = decodedData.database[pId];
+                          const accSel: { [key: string]: boolean } = {};
+                          accs.forEach((a: any, i: number) => {
+                            accSel[a.id || i] = true;
+                          });
+                          newSelection[pId] = { selected: true, accounts: accSel };
+                        }
+                        setSelection(newSelection);
+                      }}
+                      style={[
+                        styles.buttonHalf,
+                        {
+                          backgroundColor: theme.colors.surface,
+                          borderWidth: 1,
+                          borderColor: theme.colors.accent,
+                          borderRadius: theme.shapes.radiusMd,
+                        },
+                      ]}
+                    >
+                      <Text
+                        style={{
+                          color: theme.colors.accent,
+                          fontFamily: theme.typography.fontBold,
+                        }}
+                      >
+                        Select All
+                      </Text>
+                    </Pressable>
+                    <Pressable
+                      onPress={() => {
+                        const newSelection: DecodeSelection = {};
+                        for (const pId of Object.keys(decodedData.database)) {
+                          const accs = decodedData.database[pId];
+                          const accSel: { [key: string]: boolean } = {};
+                          accs.forEach((a: any, i: number) => {
+                            accSel[a.id || i] = false;
+                          });
+                          newSelection[pId] = { selected: false, accounts: accSel };
+                        }
+                        setSelection(newSelection);
+                      }}
+                      style={[
+                        styles.buttonHalf,
+                        {
+                          backgroundColor: theme.colors.surface,
+                          borderWidth: 1,
+                          borderColor: theme.colors.accent,
+                          borderRadius: theme.shapes.radiusMd,
+                        },
+                      ]}
+                    >
+                      <Text
+                        style={{
+                          color: theme.colors.accent,
+                          fontFamily: theme.typography.fontBold,
+                        }}
+                      >
+                        Deselect All
+                      </Text>
+                    </Pressable>
+                  </View>
+
+                  <DecodedDataDisplay
+                    decodedData={decodedData}
+                    onCopyField={(value) => showToastMessage("Copied to clipboard", "info")}
+                    selection={selection}
+                    setSelection={setSelection}
+                  />
+                </View>
               ) : (
                 <View style={[styles.section, { gap: theme.spacing.sm }]}>
                   <View style={styles.labelRow}>
@@ -983,7 +1078,9 @@ const styles = StyleSheet.create({
   },
   content: {},
   title: {},
+  subtitle: {},
   section: {},
+  label: {},
   inputContainer: {
     flexDirection: "row",
     alignItems: "center",
@@ -1001,6 +1098,29 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     gap: 8,
+  },
+  buttonText: {},
+  buttonRow: {
+    flexDirection: "row",
+  },
+  buttonHalf: {
+    flex: 1,
+    paddingVertical: 14,
+    alignItems: "center",
+    flexDirection: "row",
+    justifyContent: "center",
+  },
+  imagePreview: {
+    width: "100%",
+    height: 300,
+    marginTop: 8,
+  },
+  fileInfo: {
+    fontStyle: "italic",
+  },
+  infoText: {
+    textAlign: "center",
+    paddingHorizontal: 16,
   },
   successCard: {
     alignItems: "center",

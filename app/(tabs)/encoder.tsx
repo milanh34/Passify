@@ -1,6 +1,6 @@
 // app/(tabs)/encoder.tsx
 
-import React, { useState, useRef, useEffect } from "react";
+import React, { useState, useRef, useEffect, useMemo } from "react";
 import {
   View,
   Text,
@@ -11,6 +11,7 @@ import {
   ActivityIndicator,
   Image,
   RefreshControl,
+  Platform,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useFocusEffect } from "expo-router";
@@ -22,7 +23,7 @@ import { useAppTheme } from "../../src/themes/hooks/useAppTheme";
 import ProgressBar from "../../src/components/ProgressBar";
 import Toast from "../../src/components/Toast";
 import { Ionicons } from "@expo/vector-icons";
-import { MotiView } from "moti";
+import { MotiView, AnimatePresence } from "moti";
 import { encryptData } from "../../src/utils/crypto";
 import {
   calculateDimensions,
@@ -35,8 +36,15 @@ import { savePixelsAsPNG, getBase64FromUri } from "../../src/utils/image";
 import { bundleImagesForExport } from "../../src/utils/imageFields";
 import { saveFileWithSAF, shareFile } from "../../src/utils/safFileManager";
 import { ThrottledProgress, ProgressUpdate } from "../../src/types/progress";
-import { Platform } from "react-native";
 import { log } from "@/src/utils/logger";
+import { toTitleCase } from "../../src/utils/transferParser";
+
+type Selection = {
+  [platformId: string]: {
+    selected: boolean;
+    accounts: { [accountId: string]: boolean };
+  };
+};
 
 export default function EncoderScreen() {
   const theme = useAppTheme();
@@ -66,6 +74,10 @@ export default function EncoderScreen() {
   });
   const [showProgress, setShowProgress] = useState(false);
 
+  const [selection, setSelection] = useState<Selection>({});
+  const [expandedPlatforms, setExpandedPlatforms] = useState<Set<string>>(new Set());
+  const [isSelectionListExpanded, setIsSelectionListExpanded] = useState(true);
+
   const isMountedRef = useRef(true);
   const isProcessingRef = useRef(false);
 
@@ -75,6 +87,30 @@ export default function EncoderScreen() {
       isProcessingRef.current = false;
     };
   }, []);
+
+  const platformIds = useMemo(() => {
+    return Object.keys(database).sort((a, b) => {
+      const nameA = (database[a]?.[0]?.platform || toTitleCase(a.replace(/_/g, " "))).toLowerCase();
+      const nameB = (database[b]?.[0]?.platform || toTitleCase(b.replace(/_/g, " "))).toLowerCase();
+      return nameA.localeCompare(nameB);
+    });
+  }, [database]);
+
+  useEffect(() => {
+    const newSelection: Selection = {};
+    platformIds.forEach((platformId) => {
+      const accounts = database[platformId] || [];
+      const accountSelection: { [key: string]: boolean } = {};
+      accounts.forEach((acc: any) => {
+        accountSelection[acc.id] = true;
+      });
+      newSelection[platformId] = {
+        selected: true,
+        accounts: accountSelection,
+      };
+    });
+    setSelection(newSelection);
+  }, [platformIds, database]);
 
   useFocusEffect(
     React.useCallback(() => {
@@ -146,12 +182,109 @@ export default function EncoderScreen() {
 
   const onProgress = (update: ProgressUpdate) => {
     if (isMountedRef.current && isProcessingRef.current) {
-      log.info(`Progress: ${update.phase} - ${Math.round(update.percent)}%`);
       setProgressUpdate(update);
     }
   };
 
+  const togglePlatform = (platformId: string) => {
+    setSelection((prev) => {
+      const newSelection = { ...prev };
+      const isSelected = prev[platformId]?.selected || false;
+
+      if (!newSelection[platformId]) {
+        newSelection[platformId] = { selected: false, accounts: {} };
+      }
+
+      newSelection[platformId].selected = !isSelected;
+
+      const accounts = database[platformId] || [];
+      accounts.forEach((acc: any) => {
+        newSelection[platformId].accounts[acc.id] = !isSelected;
+      });
+
+      return newSelection;
+    });
+  };
+
+  const toggleAccount = (platformId: string, accountId: string) => {
+    setSelection((prev) => {
+      const newSelection = { ...prev };
+
+      if (!newSelection[platformId]) {
+        newSelection[platformId] = { selected: false, accounts: {} };
+      }
+
+      const isSelected = prev[platformId]?.accounts[accountId] || false;
+      newSelection[platformId].accounts[accountId] = !isSelected;
+
+      const accounts = database[platformId] || [];
+      const allSelected = accounts.every((acc: any) => newSelection[platformId].accounts[acc.id]);
+      newSelection[platformId].selected = allSelected;
+
+      return newSelection;
+    });
+  };
+
+  const toggleExpanded = (platformId: string) => {
+    setExpandedPlatforms((prev) => {
+      const newSet = new Set(prev);
+      if (newSet.has(platformId)) {
+        newSet.delete(platformId);
+      } else {
+        newSet.add(platformId);
+      }
+      return newSet;
+    });
+  };
+
+  const selectAll = () => {
+    const newSelection: Selection = {};
+    platformIds.forEach((platformId) => {
+      const accounts = database[platformId] || [];
+      const accountSelection: { [key: string]: boolean } = {};
+      accounts.forEach((acc: any) => {
+        accountSelection[acc.id] = true;
+      });
+      newSelection[platformId] = {
+        selected: true,
+        accounts: accountSelection,
+      };
+    });
+    setSelection(newSelection);
+  };
+
+  const deselectAll = () => {
+    const newSelection: Selection = {};
+    platformIds.forEach((platformId) => {
+      const accounts = database[platformId] || [];
+      const accountSelection: { [key: string]: boolean } = {};
+      accounts.forEach((acc: any) => {
+        accountSelection[acc.id] = false;
+      });
+      newSelection[platformId] = {
+        selected: false,
+        accounts: accountSelection,
+      };
+    });
+    setSelection(newSelection);
+  };
+
+  const countSelected = () => {
+    let count = 0;
+    Object.values(selection).forEach((platform) => {
+      count += Object.values(platform.accounts).filter(Boolean).length;
+    });
+    return count;
+  };
+
+  const selectedCount = countSelected();
+
   const handleEncode = async () => {
+    if (selectedCount === 0) {
+      showToastMessage("Please select at least one account to encode", "warning");
+      return;
+    }
+
     if (!password.trim()) {
       showToastMessage("Please enter a password", "error");
       return;
@@ -180,16 +313,38 @@ export default function EncoderScreen() {
           percent: 0,
         });
 
-        const bundledImages = await bundleImagesForExport(database, (phase, processed, total) => {
-          onProgress({
-            phase: phase as any,
-            processedBytes: processed,
-            totalBytes: total,
-            percent: total > 0 ? (processed / total) * 100 : 100,
-          });
-        });
+        const filteredDatabase: Record<string, any[]> = {};
+        for (const platformId of platformIds) {
+          const platformSelection = selection[platformId];
+          if (!platformSelection) continue;
 
-        dataToEncrypt = JSON.stringify({ database, schemas, platformsMetadata, bundledImages });
+          const selectedAccounts = (database[platformId] || []).filter(
+            (acc: any) => platformSelection.accounts[acc.id]
+          );
+
+          if (selectedAccounts.length > 0) {
+            filteredDatabase[platformId] = selectedAccounts;
+          }
+        }
+
+        const bundledImages = await bundleImagesForExport(
+          filteredDatabase,
+          (phase, processed, total) => {
+            onProgress({
+              phase: phase as any,
+              processedBytes: processed,
+              totalBytes: total,
+              percent: total > 0 ? (processed / total) * 100 : 100,
+            });
+          }
+        );
+
+        dataToEncrypt = JSON.stringify({
+          database: filteredDatabase,
+          schemas,
+          platformsMetadata,
+          bundledImages,
+        });
 
         onProgress({
           phase: "stringify" as any,
@@ -281,6 +436,8 @@ export default function EncoderScreen() {
         setImageUri(cacheUri);
         setFilename(generatedFilename);
 
+        setIsSelectionListExpanded(false);
+
         onProgress({
           phase: "done",
           processedBytes: 100,
@@ -356,27 +513,6 @@ export default function EncoderScreen() {
     }
   };
 
-  const getPhaseText = (phase: string, processed: number, total: number) => {
-    switch (phase) {
-      case "bundleImages":
-        return `Preparing Attachments: ${processed} / ${total}`;
-      case "stringify":
-        return "Packaging Vault Data...";
-      case "deriveKeys":
-        return "Securing Encryption Keys...";
-      case "encrypt":
-        return "Encrypting Vault...";
-      case "pack":
-        return "Preparing Image Blocks...";
-      case "encodePNG":
-        return "Generating Backup Image...";
-      case "writeFile":
-        return "Saving Image File...";
-      default:
-        return "Processing...";
-    }
-  };
-
   return (
     <View style={[styles.container, { backgroundColor: theme.colors.background }]}>
       <MotiView
@@ -427,7 +563,7 @@ export default function EncoderScreen() {
                 color: theme.colors.textMuted,
                 fontFamily: theme.typography.fontRegular,
                 fontSize: theme.typography.sizeLg,
-                marginBottom: theme.spacing.xxl,
+                marginBottom: theme.spacing.xl,
               },
             ]}
           >
@@ -440,8 +576,8 @@ export default function EncoderScreen() {
                 styles.label,
                 {
                   color: theme.colors.textPrimary,
-                  fontFamily: theme.typography.fontRegular,
-                  fontSize: theme.typography.sizeLg,
+                  fontFamily: theme.typography.fontBold,
+                  fontSize: theme.typography.sizeMd,
                   marginBottom: theme.spacing.sm,
                 },
               ]}
@@ -500,7 +636,7 @@ export default function EncoderScreen() {
           </View>
 
           {showProgress && (
-            <View style={{ marginBottom: theme.spacing.lg }}>
+            <View style={{ marginBottom: theme.spacing.lg, width: "100%" }}>
               <ProgressBar
                 percent={progressUpdate.percent}
                 phase={progressUpdate.phase}
@@ -513,15 +649,16 @@ export default function EncoderScreen() {
 
           <Pressable
             onPress={handleEncode}
-            disabled={loading || !password.trim()}
+            disabled={loading || !password.trim() || selectedCount === 0}
             style={({ pressed }) => [
               styles.button,
               {
                 backgroundColor: theme.colors.buttonPrimary,
-                opacity: loading || !password.trim() ? 0.5 : pressed ? 0.8 : 1,
+                opacity:
+                  loading || !password.trim() || selectedCount === 0 ? 0.5 : pressed ? 0.8 : 1,
                 borderRadius: theme.components.button.radius,
                 height: theme.components.button.height,
-                marginBottom: theme.spacing.lg,
+                marginBottom: theme.spacing.xl,
               },
             ]}
           >
@@ -540,9 +677,256 @@ export default function EncoderScreen() {
                 },
               ]}
             >
-              Generate Encrypted Image
+              Encode {selectedCount} Account{selectedCount !== 1 ? "s" : ""}
             </Text>
           </Pressable>
+
+          <View style={[styles.section, { marginBottom: theme.spacing.lg }]}>
+            <Pressable
+              onPress={() => setIsSelectionListExpanded(!isSelectionListExpanded)}
+              style={[
+                styles.masterToggleHeader,
+                {
+                  backgroundColor: theme.colors.surface,
+                  borderColor: theme.colors.surfaceBorder,
+                  borderRadius: theme.shapes.radiusMd,
+                },
+              ]}
+              android_ripple={{ color: theme.colors.accentMuted }}
+            >
+              <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
+                <Ionicons name="list" size={20} color={theme.colors.accent} />
+                <Text
+                  style={{
+                    color: theme.colors.textPrimary,
+                    fontFamily: theme.typography.fontBold,
+                    fontSize: 16,
+                  }}
+                >
+                  Select Accounts ({selectedCount})
+                </Text>
+              </View>
+              <Ionicons
+                name={isSelectionListExpanded ? "chevron-up" : "chevron-down"}
+                size={20}
+                color={theme.colors.textMuted}
+              />
+            </Pressable>
+
+            <AnimatePresence>
+              {isSelectionListExpanded && (
+                <MotiView
+                  from={{ opacity: 0, height: 0 }}
+                  animate={{ opacity: 1, height: "auto" }}
+                  exit={{ opacity: 0, height: 0 }}
+                  transition={{ type: "timing", duration: theme.animations.durationNormal }}
+                >
+                  <View style={styles.buttonRow}>
+                    <Pressable
+                      onPress={selectAll}
+                      style={[
+                        styles.selectButton,
+                        {
+                          backgroundColor: theme.colors.surface,
+                          borderColor: theme.colors.accent,
+                          borderRadius: theme.shapes.radiusMd,
+                        },
+                      ]}
+                    >
+                      <Ionicons name="checkmark-done" size={16} color={theme.colors.accent} />
+                      <Text
+                        style={[
+                          styles.selectButtonText,
+                          { color: theme.colors.accent, fontFamily: theme.typography.fontBold },
+                        ]}
+                      >
+                        Select All
+                      </Text>
+                    </Pressable>
+
+                    <Pressable
+                      onPress={deselectAll}
+                      style={[
+                        styles.selectButton,
+                        {
+                          backgroundColor: theme.colors.surface,
+                          borderColor: theme.colors.accent,
+                          borderRadius: theme.shapes.radiusMd,
+                        },
+                      ]}
+                    >
+                      <Ionicons name="close-circle" size={16} color={theme.colors.accent} />
+                      <Text
+                        style={[
+                          styles.selectButtonText,
+                          { color: theme.colors.accent, fontFamily: theme.typography.fontBold },
+                        ]}
+                      >
+                        Deselect All
+                      </Text>
+                    </Pressable>
+                  </View>
+
+                  <View style={styles.selectionList}>
+                    {platformIds.map((platformId) => {
+                      const rawAccounts = database[platformId] || [];
+                      const platformName =
+                        rawAccounts[0]?.platform || toTitleCase(platformId.replace(/_/g, " "));
+                      const isExpanded = expandedPlatforms.has(platformId);
+                      const isPlatformSelected = selection[platformId]?.selected || false;
+                      const displayField = platformsMetadata[platformId]?.displayField || "name";
+
+                      if (rawAccounts.length === 0) return null;
+
+                      return (
+                        <MotiView
+                          key={platformId}
+                          style={[
+                            styles.platformCard,
+                            {
+                              backgroundColor: theme.colors.surface,
+                              borderColor: isPlatformSelected
+                                ? theme.colors.accent
+                                : theme.colors.surfaceBorder,
+                              borderRadius: theme.components.card.radius,
+                              padding: theme.components.card.padding,
+                            },
+                          ]}
+                        >
+                          <Pressable
+                            onPress={() => toggleExpanded(platformId)}
+                            style={styles.platformHeader}
+                          >
+                            <View style={styles.platformLeft}>
+                              <Pressable
+                                onPress={() => togglePlatform(platformId)}
+                                style={[
+                                  styles.checkbox,
+                                  {
+                                    borderColor: theme.colors.accent,
+                                    backgroundColor: isPlatformSelected
+                                      ? theme.colors.accent
+                                      : "transparent",
+                                    borderRadius: theme.shapes.radiusSm,
+                                  },
+                                ]}
+                              >
+                                {isPlatformSelected && (
+                                  <Ionicons
+                                    name="checkmark"
+                                    size={16}
+                                    color={theme.colors.textInverse}
+                                  />
+                                )}
+                              </Pressable>
+
+                              <View>
+                                <Text
+                                  style={[
+                                    styles.platformName,
+                                    {
+                                      color: theme.colors.textPrimary,
+                                      fontFamily: theme.typography.fontBold,
+                                    },
+                                  ]}
+                                >
+                                  {platformName}
+                                </Text>
+                                <Text
+                                  style={[
+                                    styles.platformCount,
+                                    {
+                                      color: theme.colors.textSecondary,
+                                      fontFamily: theme.typography.fontRegular,
+                                    },
+                                  ]}
+                                >
+                                  {rawAccounts.length} account{rawAccounts.length !== 1 ? "s" : ""}
+                                </Text>
+                              </View>
+                            </View>
+
+                            <Ionicons
+                              name={isExpanded ? "chevron-up" : "chevron-down"}
+                              size={20}
+                              color={theme.colors.accent}
+                            />
+                          </Pressable>
+
+                          <AnimatePresence>
+                            {isExpanded && (
+                              <MotiView
+                                from={{ opacity: 0, height: 0 }}
+                                animate={{ opacity: 1, height: "auto" }}
+                                exit={{ opacity: 0, height: 0 }}
+                                transition={{
+                                  type: "timing",
+                                  duration: theme.animations.durationFast,
+                                }}
+                              >
+                                <View style={styles.accountsList}>
+                                  {rawAccounts.map((account: any) => {
+                                    const isSelected =
+                                      selection[platformId]?.accounts[account.id] || false;
+                                    const accountName =
+                                      account[displayField] || account.name || "Unnamed";
+
+                                    return (
+                                      <Pressable
+                                        key={account.id}
+                                        onPress={() => toggleAccount(platformId, account.id)}
+                                        style={styles.accountItem}
+                                      >
+                                        <Pressable
+                                          onPress={() => toggleAccount(platformId, account.id)}
+                                          style={[
+                                            styles.checkbox,
+                                            styles.accountCheckbox,
+                                            {
+                                              borderColor: theme.colors.accent,
+                                              backgroundColor: isSelected
+                                                ? theme.colors.accent
+                                                : "transparent",
+                                              borderRadius: theme.shapes.radiusSm,
+                                            },
+                                          ]}
+                                        >
+                                          {isSelected && (
+                                            <Ionicons
+                                              name="checkmark"
+                                              size={14}
+                                              color={theme.colors.textInverse}
+                                            />
+                                          )}
+                                        </Pressable>
+
+                                        <Text
+                                          style={[
+                                            styles.accountName,
+                                            {
+                                              color: theme.colors.textPrimary,
+                                              fontFamily: theme.typography.fontRegular,
+                                            },
+                                          ]}
+                                          numberOfLines={1}
+                                        >
+                                          {accountName}
+                                        </Text>
+                                      </Pressable>
+                                    );
+                                  })}
+                                </View>
+                              </MotiView>
+                            )}
+                          </AnimatePresence>
+                        </MotiView>
+                      );
+                    })}
+                  </View>
+                </MotiView>
+              )}
+            </AnimatePresence>
+          </View>
 
           {imageUri && !loading && (
             <MotiView
@@ -556,8 +940,8 @@ export default function EncoderScreen() {
                   styles.label,
                   {
                     color: theme.colors.textPrimary,
-                    fontFamily: theme.typography.fontRegular,
-                    fontSize: theme.typography.sizeLg,
+                    fontFamily: theme.typography.fontBold,
+                    fontSize: theme.typography.sizeMd,
                     marginBottom: theme.spacing.sm,
                   },
                 ]}
@@ -674,36 +1058,26 @@ export default function EncoderScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-  },
+  container: { flex: 1 },
   content: {},
   title: {},
   subtitle: {},
   section: {},
   label: {},
-  inputContainer: {
+  masterToggleHeader: {
     flexDirection: "row",
+    justifyContent: "space-between",
     alignItems: "center",
-    paddingHorizontal: 16,
+    padding: 16,
+    borderWidth: 1,
+    marginBottom: 12,
   },
-  input: {
-    flex: 1,
-    paddingVertical: 10,
-  },
-  eyeIcon: {
-    paddingLeft: 12,
-  },
-  button: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 8,
-  },
+  inputContainer: { flexDirection: "row", alignItems: "center", paddingHorizontal: 16 },
+  input: { flex: 1, paddingVertical: 10 },
+  eyeIcon: { paddingLeft: 12 },
+  button: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8 },
   buttonText: {},
-  buttonRow: {
-    flexDirection: "row",
-  },
+  buttonRow: { flexDirection: "row", gap: 10, marginBottom: 12 },
   buttonHalf: {
     flex: 1,
     paddingVertical: 14,
@@ -711,16 +1085,36 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     justifyContent: "center",
   },
-  imagePreview: {
-    width: "100%",
-    height: 300,
-    marginTop: 8,
+  selectButton: {
+    flex: 1,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    paddingVertical: 10,
+    gap: 6,
+    borderWidth: 1,
   },
-  fileInfo: {
-    fontStyle: "italic",
+  selectButtonText: { fontSize: 13 },
+  selectionList: {
+    marginBottom: 12,
   },
-  infoText: {
-    textAlign: "center",
-    paddingHorizontal: 16,
+  platformCard: { marginBottom: 10, borderWidth: 1 },
+  platformHeader: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
+  platformLeft: { flexDirection: "row", alignItems: "center", gap: 12, flex: 1 },
+  checkbox: {
+    width: 24,
+    height: 24,
+    borderWidth: 2,
+    alignItems: "center",
+    justifyContent: "center",
   },
+  platformName: { fontSize: 16 },
+  platformCount: { fontSize: 12, marginTop: 2 },
+  accountsList: { marginTop: 12, gap: 8 },
+  accountItem: { flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 6 },
+  accountCheckbox: { width: 20, height: 20 },
+  accountName: { fontSize: 14, flex: 1 },
+  imagePreview: { width: "100%", height: 300, marginTop: 8 },
+  fileInfo: { fontStyle: "italic" },
+  infoText: { textAlign: "center", paddingHorizontal: 16 },
 });

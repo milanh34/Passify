@@ -1,6 +1,6 @@
 // src/components/DecodedDataDisplay.tsx
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import {
   View,
   Text,
@@ -12,7 +12,7 @@ import {
   Dimensions,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
-import { MotiView } from "moti";
+import { MotiView, AnimatePresence } from "moti";
 import { useAppTheme } from "../themes/hooks/useAppTheme";
 import { toTitleCase } from "../utils/transferParser";
 import * as Clipboard from "expo-clipboard";
@@ -20,15 +20,29 @@ import { isImageField, getImageDataUri, StoredImage } from "../utils/imageFields
 
 const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get("window");
 
+export type DecodeSelection = {
+  [platformId: string]: {
+    selected: boolean;
+    accounts: { [accountId: string]: boolean };
+  };
+};
+
 interface DecodedDataDisplayProps {
   decodedData: {
     database: Record<string, any[]>;
     schemas: Record<string, string[]>;
   };
   onCopyField?: (value: string) => void;
+  selection: DecodeSelection;
+  setSelection: React.Dispatch<React.SetStateAction<DecodeSelection>>;
 }
 
-export default function DecodedDataDisplay({ decodedData, onCopyField }: DecodedDataDisplayProps) {
+export default function DecodedDataDisplay({
+  decodedData,
+  onCopyField,
+  selection,
+  setSelection,
+}: DecodedDataDisplayProps) {
   const theme = useAppTheme();
   const [expandedPlatforms, setExpandedPlatforms] = useState<Set<string>>(new Set());
   const [expandedAccounts, setExpandedAccounts] = useState<Set<string>>(new Set());
@@ -37,7 +51,7 @@ export default function DecodedDataDisplay({ decodedData, onCopyField }: Decoded
 
   const [viewingImages, setViewingImages] = useState<StoredImage[] | null>(null);
 
-  const togglePlatform = (platformId: string) => {
+  const togglePlatformExpand = (platformId: string) => {
     setExpandedPlatforms((prev) => {
       const newSet = new Set(prev);
       if (newSet.has(platformId)) newSet.delete(platformId);
@@ -46,12 +60,53 @@ export default function DecodedDataDisplay({ decodedData, onCopyField }: Decoded
     });
   };
 
-  const toggleAccount = (accountId: string) => {
+  const toggleAccountExpand = (accountId: string) => {
     setExpandedAccounts((prev) => {
       const newSet = new Set(prev);
       if (newSet.has(accountId)) newSet.delete(accountId);
       else newSet.add(accountId);
       return newSet;
+    });
+  };
+
+  const togglePlatformSelection = (platformId: string) => {
+    setSelection((prev) => {
+      const newSelection = { ...prev };
+      const isSelected = prev[platformId]?.selected || false;
+
+      if (!newSelection[platformId]) {
+        newSelection[platformId] = { selected: false, accounts: {} };
+      }
+
+      newSelection[platformId].selected = !isSelected;
+
+      const accounts = decodedData.database[platformId] || [];
+      accounts.forEach((acc: any, index: number) => {
+        newSelection[platformId].accounts[acc.id || index] = !isSelected;
+      });
+
+      return newSelection;
+    });
+  };
+
+  const toggleAccountSelection = (platformId: string, accountId: string) => {
+    setSelection((prev) => {
+      const newSelection = { ...prev };
+
+      if (!newSelection[platformId]) {
+        newSelection[platformId] = { selected: false, accounts: {} };
+      }
+
+      const isSelected = prev[platformId]?.accounts[accountId] || false;
+      newSelection[platformId].accounts[accountId] = !isSelected;
+
+      const accounts = decodedData.database[platformId] || [];
+      const allSelected = accounts.every(
+        (acc: any, index: number) => newSelection[platformId].accounts[acc.id || index]
+      );
+      newSelection[platformId].selected = allSelected;
+
+      return newSelection;
     });
   };
 
@@ -77,20 +132,12 @@ export default function DecodedDataDisplay({ decodedData, onCopyField }: Decoded
 
   return (
     <View style={styles.container}>
-      <Text
-        style={[
-          styles.sectionTitle,
-          { color: theme.colors.textPrimary, fontFamily: theme.typography.fontBold },
-        ]}
-      >
-        Decoded Accounts
-      </Text>
-
       {sortedPlatforms.map((platformId, platformIndex) => {
         const accounts = decodedData.database[platformId];
         const platformName = toTitleCase(platformId.replace(/_/g, " "));
         const isPlatformExpanded = expandedPlatforms.has(platformId);
         const schema = decodedData.schemas[platformId] || ["name", "password"];
+        const isPlatformSelected = selection[platformId]?.selected || false;
 
         return (
           <MotiView
@@ -103,22 +150,40 @@ export default function DecodedDataDisplay({ decodedData, onCopyField }: Decoded
               delay: platformIndex * 50,
             }}
           >
-            <Pressable
-              onPress={() => togglePlatform(platformId)}
+            <View
               style={[
                 styles.platformCard,
                 {
                   backgroundColor: theme.colors.surface,
-                  borderColor: theme.colors.surfaceBorder,
+                  borderColor: isPlatformSelected
+                    ? theme.colors.accent
+                    : theme.colors.surfaceBorder,
                   borderRadius: theme.components.card.radius,
                   padding: theme.components.card.padding,
                 },
               ]}
-              android_ripple={{ color: theme.colors.accentMuted }}
             >
-              <View style={styles.platformHeader}>
+              <Pressable
+                onPress={() => togglePlatformExpand(platformId)}
+                style={styles.platformHeader}
+                android_ripple={{ color: theme.colors.accentMuted }}
+              >
                 <View style={styles.platformLeft}>
-                  <Ionicons name="folder" size={24} color={theme.colors.accent} />
+                  <Pressable
+                    onPress={() => togglePlatformSelection(platformId)}
+                    style={[
+                      styles.checkbox,
+                      {
+                        borderColor: theme.colors.accent,
+                        backgroundColor: isPlatformSelected ? theme.colors.accent : "transparent",
+                        borderRadius: theme.shapes.radiusSm,
+                      },
+                    ]}
+                  >
+                    {isPlatformSelected && (
+                      <Ionicons name="checkmark" size={16} color={theme.colors.textInverse} />
+                    )}
+                  </Pressable>
                   <View style={styles.platformInfo}>
                     <Text
                       style={[
@@ -143,189 +208,234 @@ export default function DecodedDataDisplay({ decodedData, onCopyField }: Decoded
                   size={20}
                   color={theme.colors.textMuted}
                 />
-              </View>
+              </Pressable>
 
-              {isPlatformExpanded && (
-                <View style={styles.accountsList}>
-                  {accounts.map((account: any, accountIndex: number) => {
-                    const accountKey = `${platformId}-${account.id || accountIndex}`;
-                    const isAccountExpanded = expandedAccounts.has(accountKey);
+              <AnimatePresence>
+                {isPlatformExpanded && (
+                  <MotiView
+                    from={{ opacity: 0, height: 0 }}
+                    animate={{ opacity: 1, height: "auto" }}
+                    exit={{ opacity: 0, height: 0 }}
+                    transition={{ type: "timing", duration: theme.animations.durationFast }}
+                  >
+                    <View style={styles.accountsList}>
+                      {accounts.map((account: any, accountIndex: number) => {
+                        const accountId = account.id || accountIndex;
+                        const accountKey = `${platformId}-${accountId}`;
+                        const isAccountExpanded = expandedAccounts.has(accountKey);
+                        const isSelected = selection[platformId]?.accounts[accountId] || false;
 
-                    return (
-                      <View
-                        key={accountKey}
-                        style={[
-                          styles.accountCard,
-                          {
-                            backgroundColor: theme.colors.background,
-                            borderColor: theme.colors.surfaceBorder,
-                            borderRadius: theme.shapes.radiusMd,
-                          },
-                        ]}
-                      >
-                        <Pressable
-                          onPress={() => toggleAccount(accountKey)}
-                          style={styles.accountHeader}
-                          android_ripple={{ color: theme.colors.accentMuted }}
-                        >
-                          <Text
+                        return (
+                          <View
+                            key={accountKey}
                             style={[
-                              styles.accountName,
+                              styles.accountCard,
                               {
-                                color: theme.colors.textPrimary,
-                                fontFamily: theme.typography.fontBold,
+                                backgroundColor: theme.colors.background,
+                                borderColor: theme.colors.surfaceBorder,
+                                borderRadius: theme.shapes.radiusMd,
                               },
                             ]}
                           >
-                            {account.name || `Account ${accountIndex + 1}`}
-                          </Text>
-                          <Ionicons
-                            name={isAccountExpanded ? "chevron-up" : "chevron-down"}
-                            size={18}
-                            color={theme.colors.textMuted}
-                          />
-                        </Pressable>
+                            <View style={styles.accountHeader}>
+                              <Pressable
+                                onPress={() => toggleAccountSelection(platformId, accountId)}
+                                style={[
+                                  styles.checkbox,
+                                  styles.accountCheckbox,
+                                  {
+                                    borderColor: theme.colors.accent,
+                                    backgroundColor: isSelected
+                                      ? theme.colors.accent
+                                      : "transparent",
+                                    borderRadius: theme.shapes.radiusSm,
+                                    marginRight: 10,
+                                  },
+                                ]}
+                              >
+                                {isSelected && (
+                                  <Ionicons
+                                    name="checkmark"
+                                    size={14}
+                                    color={theme.colors.textInverse}
+                                  />
+                                )}
+                              </Pressable>
 
-                        {isAccountExpanded && (
-                          <View style={styles.accountDetails}>
-                            {schema
-                              .filter((field) => field !== "id" && field !== "name")
-                              .map((fieldName) => {
-                                const value = account[fieldName];
-                                if (!value) return null;
+                              <Pressable
+                                onPress={() => toggleAccountExpand(accountKey)}
+                                style={{
+                                  flex: 1,
+                                  flexDirection: "row",
+                                  justifyContent: "space-between",
+                                  alignItems: "center",
+                                }}
+                              >
+                                <Text
+                                  style={[
+                                    styles.accountName,
+                                    {
+                                      color: theme.colors.textPrimary,
+                                      fontFamily: theme.typography.fontBold,
+                                    },
+                                  ]}
+                                >
+                                  {account.name || `Account ${accountIndex + 1}`}
+                                </Text>
+                                <Ionicons
+                                  name={isAccountExpanded ? "chevron-up" : "chevron-down"}
+                                  size={18}
+                                  color={theme.colors.textMuted}
+                                />
+                              </Pressable>
+                            </View>
 
-                                const fieldKey = `${accountKey}-${fieldName}`;
-                                const isPassword =
-                                  fieldName.toLowerCase().includes("password") ||
-                                  fieldName.toLowerCase().includes("pin");
-                                const isVisible = visiblePasswords[fieldKey];
-                                const isImage = isImageField(fieldName) && Array.isArray(value);
+                            {isAccountExpanded && (
+                              <View style={styles.accountDetails}>
+                                {schema
+                                  .filter((field) => field !== "id" && field !== "name")
+                                  .map((fieldName) => {
+                                    const value = account[fieldName];
+                                    if (!value) return null;
 
-                                return (
-                                  <View key={fieldName} style={styles.fieldRow}>
-                                    <View style={styles.fieldInfo}>
-                                      <Text
-                                        style={[
-                                          styles.fieldLabel,
-                                          {
-                                            color: theme.colors.textMuted,
-                                            fontFamily: theme.typography.fontRegular,
-                                          },
-                                        ]}
-                                      >
-                                        {fieldName.charAt(0).toUpperCase() +
-                                          fieldName.slice(1).replace(/_/g, " ")}
-                                      </Text>
+                                    const fieldKey = `${accountKey}-${fieldName}`;
+                                    const isPassword =
+                                      fieldName.toLowerCase().includes("password") ||
+                                      fieldName.toLowerCase().includes("pin");
+                                    const isVisible = visiblePasswords[fieldKey];
+                                    const isImage = isImageField(fieldName) && Array.isArray(value);
 
-                                      {isImage ? (
-                                        <View
-                                          style={{
-                                            flexDirection: "row",
-                                            alignItems: "center",
-                                            gap: 8,
-                                          }}
-                                        >
+                                    return (
+                                      <View key={fieldName} style={styles.fieldRow}>
+                                        <View style={styles.fieldInfo}>
                                           <Text
                                             style={[
-                                              styles.fieldValue,
+                                              styles.fieldLabel,
                                               {
                                                 color: theme.colors.textMuted,
-                                                fontFamily: theme.typography.fontBold,
-                                                fontStyle: "italic",
+                                                fontFamily: theme.typography.fontRegular,
                                               },
                                             ]}
                                           >
-                                            [ {value.length} Image(s) Attached ]
+                                            {fieldName.charAt(0).toUpperCase() +
+                                              fieldName.slice(1).replace(/_/g, " ")}
                                           </Text>
-                                          <Pressable
-                                            onPress={() => setViewingImages(value)}
-                                            style={{
-                                              backgroundColor: theme.colors.accentMuted,
-                                              paddingHorizontal: 8,
-                                              paddingVertical: 4,
-                                              borderRadius: 4,
-                                            }}
-                                          >
-                                            <Text
+
+                                          {isImage ? (
+                                            <View
                                               style={{
-                                                color: theme.colors.accent,
-                                                fontSize: 12,
-                                                fontFamily: theme.typography.fontBold,
+                                                flexDirection: "row",
+                                                alignItems: "center",
+                                                gap: 8,
                                               }}
                                             >
-                                              VIEW
+                                              <Text
+                                                style={[
+                                                  styles.fieldValue,
+                                                  {
+                                                    color: theme.colors.textMuted,
+                                                    fontFamily: theme.typography.fontBold,
+                                                    fontStyle: "italic",
+                                                  },
+                                                ]}
+                                              >
+                                                [ {value.length} Image(s) Attached ]
+                                              </Text>
+                                              <Pressable
+                                                onPress={() => setViewingImages(value)}
+                                                style={{
+                                                  backgroundColor: theme.colors.accentMuted,
+                                                  paddingHorizontal: 8,
+                                                  paddingVertical: 4,
+                                                  borderRadius: 4,
+                                                }}
+                                              >
+                                                <Text
+                                                  style={{
+                                                    color: theme.colors.accent,
+                                                    fontSize: 12,
+                                                    fontFamily: theme.typography.fontBold,
+                                                  }}
+                                                >
+                                                  VIEW
+                                                </Text>
+                                              </Pressable>
+                                            </View>
+                                          ) : (
+                                            <Text
+                                              style={[
+                                                styles.fieldValue,
+                                                {
+                                                  color: theme.colors.textPrimary,
+                                                  fontFamily: theme.typography.fontRegular,
+                                                },
+                                              ]}
+                                              selectable
+                                            >
+                                              {isPassword && !isVisible
+                                                ? "••••••••"
+                                                : String(value)}
                                             </Text>
-                                          </Pressable>
+                                          )}
                                         </View>
-                                      ) : (
-                                        <Text
-                                          style={[
-                                            styles.fieldValue,
-                                            {
-                                              color: theme.colors.textPrimary,
-                                              fontFamily: theme.typography.fontRegular,
-                                            },
-                                          ]}
-                                          selectable
-                                        >
-                                          {isPassword && !isVisible ? "••••••••" : String(value)}
-                                        </Text>
-                                      )}
-                                    </View>
 
-                                    {!isImage && (
-                                      <View style={styles.fieldActions}>
-                                        {isPassword && (
-                                          <Pressable
-                                            onPress={() => togglePasswordVisibility(fieldKey)}
-                                            style={[
-                                              styles.iconButton,
-                                              { borderRadius: theme.shapes.radiusSm },
-                                            ]}
-                                            android_ripple={{ color: theme.colors.accentMuted }}
-                                          >
-                                            <Ionicons
-                                              name={isVisible ? "eye-off" : "eye"}
-                                              size={18}
-                                              color={theme.colors.textMuted}
-                                            />
-                                          </Pressable>
+                                        {!isImage && (
+                                          <View style={styles.fieldActions}>
+                                            {isPassword && (
+                                              <Pressable
+                                                onPress={() => togglePasswordVisibility(fieldKey)}
+                                                style={[
+                                                  styles.iconButton,
+                                                  { borderRadius: theme.shapes.radiusSm },
+                                                ]}
+                                                android_ripple={{ color: theme.colors.accentMuted }}
+                                              >
+                                                <Ionicons
+                                                  name={isVisible ? "eye-off" : "eye"}
+                                                  size={18}
+                                                  color={theme.colors.textMuted}
+                                                />
+                                              </Pressable>
+                                            )}
+                                            <Pressable
+                                              onPress={() =>
+                                                copyToClipboard(String(value), fieldKey)
+                                              }
+                                              style={[
+                                                styles.iconButton,
+                                                { borderRadius: theme.shapes.radiusSm },
+                                              ]}
+                                              android_ripple={{ color: theme.colors.accentMuted }}
+                                            >
+                                              <Ionicons
+                                                name={
+                                                  copiedField === fieldKey
+                                                    ? "checkmark"
+                                                    : "copy-outline"
+                                                }
+                                                size={18}
+                                                color={
+                                                  copiedField === fieldKey
+                                                    ? theme.colors.accent
+                                                    : theme.colors.textMuted
+                                                }
+                                              />
+                                            </Pressable>
+                                          </View>
                                         )}
-                                        <Pressable
-                                          onPress={() => copyToClipboard(String(value), fieldKey)}
-                                          style={[
-                                            styles.iconButton,
-                                            { borderRadius: theme.shapes.radiusSm },
-                                          ]}
-                                          android_ripple={{ color: theme.colors.accentMuted }}
-                                        >
-                                          <Ionicons
-                                            name={
-                                              copiedField === fieldKey
-                                                ? "checkmark"
-                                                : "copy-outline"
-                                            }
-                                            size={18}
-                                            color={
-                                              copiedField === fieldKey
-                                                ? theme.colors.accent
-                                                : theme.colors.textMuted
-                                            }
-                                          />
-                                        </Pressable>
                                       </View>
-                                    )}
-                                  </View>
-                                );
-                              })}
+                                    );
+                                  })}
+                              </View>
+                            )}
                           </View>
-                        )}
-                      </View>
-                    );
-                  })}
-                </View>
-              )}
-            </Pressable>
+                        );
+                      })}
+                    </View>
+                  </MotiView>
+                )}
+              </AnimatePresence>
+            </View>
           </MotiView>
         );
       })}
@@ -380,17 +490,24 @@ const styles = StyleSheet.create({
   platformCard: { borderWidth: 1, marginBottom: 12 },
   platformHeader: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
   platformLeft: { flexDirection: "row", alignItems: "center", gap: 12, flex: 1 },
+  checkbox: {
+    width: 24,
+    height: 24,
+    borderWidth: 2,
+    alignItems: "center",
+    justifyContent: "center",
+  },
   platformInfo: { flex: 1 },
   platformName: { fontSize: 18 },
   accountCount: { fontSize: 14, marginTop: 2 },
-  accountsList: { marginTop: 16, gap: 8 },
+  accountsList: { marginTop: 12, gap: 8 },
   accountCard: { borderWidth: 1, overflow: "hidden" },
   accountHeader: {
     flexDirection: "row",
-    justifyContent: "space-between",
     alignItems: "center",
     padding: 12,
   },
+  accountCheckbox: { width: 20, height: 20 },
   accountName: { fontSize: 16, flex: 1 },
   accountDetails: { padding: 12, paddingTop: 0, gap: 12 },
   fieldRow: {

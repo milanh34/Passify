@@ -2,6 +2,8 @@
 
 import * as DocumentPicker from "expo-document-picker";
 import * as FileSystem from "expo-file-system/legacy";
+import * as ImageManipulator from "expo-image-manipulator";
+import { Image } from "react-native";
 import { shareFile } from "./fileSharing";
 
 export type StoredImage = {
@@ -26,7 +28,78 @@ export function normalizeImageArray(value: unknown): StoredImage[] {
   return [];
 }
 
-export async function pickStoredImages(): Promise<StoredImage[]> {
+const getImageDimensions = (uri: string): Promise<{ width: number; height: number }> => {
+  return new Promise((resolve, reject) => {
+    Image.getSize(
+      uri,
+      (width, height) => resolve({ width, height }),
+      (error) => reject(error)
+    );
+  });
+};
+
+const processImageWithPrompt = async (
+  uri: string,
+  name: string,
+  mimeType: string,
+  onPromptResize?: (fileName: string, width: number, height: number) => Promise<number | false>
+): Promise<{ uri: string; mimeType: string }> => {
+  try {
+    const { width, height } = await getImageDimensions(uri);
+
+    if (width <= 400 && height <= 400) {
+      return { uri, mimeType };
+    }
+
+    let selectedDimension: number | false = false;
+
+    if (onPromptResize) {
+      selectedDimension = await onPromptResize(name, width, height);
+    }
+
+    if (selectedDimension !== false && (width > selectedDimension || height > selectedDimension)) {
+      try {
+        let newWidth = width;
+        let newHeight = height;
+
+        if (width > height) {
+          newWidth = selectedDimension;
+          newHeight = Math.round((height / width) * selectedDimension);
+        } else {
+          newHeight = selectedDimension;
+          newWidth = Math.round((width / height) * selectedDimension);
+        }
+
+        const format = mimeType?.includes("png")
+          ? ImageManipulator.SaveFormat.PNG
+          : ImageManipulator.SaveFormat.JPEG;
+
+        const manipResult = await ImageManipulator.manipulateAsync(
+          uri,
+          [{ resize: { width: newWidth, height: newHeight } }],
+          { compress: 0.8, format }
+        );
+
+        return {
+          uri: manipResult.uri,
+          mimeType: format === ImageManipulator.SaveFormat.PNG ? "image/png" : "image/jpeg",
+        };
+      } catch (error) {
+        console.warn("Compression failed, falling back to original:", error);
+        return { uri, mimeType };
+      }
+    }
+
+    return { uri, mimeType };
+  } catch (err) {
+    console.warn("Failed to get image dimensions, skipping compression:", err);
+    return { uri, mimeType };
+  }
+};
+
+export async function pickStoredImages(
+  onPromptResize?: (fileName: string, width: number, height: number) => Promise<number | false>
+): Promise<StoredImage[]> {
   const result = await DocumentPicker.getDocumentAsync({
     type: "image/*",
     multiple: true,
@@ -36,21 +109,29 @@ export async function pickStoredImages(): Promise<StoredImage[]> {
   if (result.canceled || !result.assets?.length) return [];
 
   const images: StoredImage[] = [];
+
   for (const asset of result.assets) {
+    const processed = await processImageWithPrompt(
+      asset.uri,
+      asset.name || "Image",
+      asset.mimeType || "image/jpeg",
+      onPromptResize
+    );
+
     const id = `img_${Date.now()}_${Math.floor(Math.random() * 9999)}`;
-    const ext = asset.mimeType?.includes("png")
+    const ext = processed.mimeType?.includes("png")
       ? "png"
-      : asset.mimeType?.includes("webp")
+      : processed.mimeType?.includes("webp")
         ? "webp"
         : "jpg";
     const localUri = `${FileSystem.documentDirectory}${id}.${ext}`;
 
-    await FileSystem.copyAsync({ from: asset.uri, to: localUri });
+    await FileSystem.copyAsync({ from: processed.uri, to: localUri });
 
     images.push({
       id,
       name: asset.name || `image_${Date.now()}`,
-      mimeType: asset.mimeType || "image/jpeg",
+      mimeType: processed.mimeType,
       uri: localUri,
       createdAt: Date.now(),
     });

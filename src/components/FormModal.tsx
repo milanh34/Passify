@@ -14,8 +14,9 @@ import {
   Dimensions,
   Image,
 } from "react-native";
-import { MotiView } from "moti";
+import { MotiView, AnimatePresence } from "moti";
 import { Ionicons } from "@expo/vector-icons";
+import { BlurView } from "expo-blur";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useAppTheme } from "../themes/hooks/useAppTheme";
 import PasswordGeneratorModal from "./PasswordGeneratorModal";
@@ -64,6 +65,14 @@ export default function FormModal({
   const [activeDateField, setActiveDateField] = useState<string | null>(null);
   const [currentDateFormat, setCurrentDateFormat] = useState<DateFormatOption>("DD/MM/YYYY");
 
+  const [resizePrompt, setResizePrompt] = useState<{
+    visible: boolean;
+    fileName: string;
+    width: number;
+    height: number;
+    resolve: ((value: number | false) => void) | null;
+  }>({ visible: false, fileName: "", width: 0, height: 0, resolve: null });
+
   const organizedFields = useMemo(() => {
     const sorted = [...fields];
     const order: Record<string, number> = {
@@ -108,9 +117,19 @@ export default function FormModal({
     }
   };
 
+  const handlePromptResize = (
+    fileName: string,
+    width: number,
+    height: number
+  ): Promise<number | false> => {
+    return new Promise((resolve) => {
+      setResizePrompt({ visible: true, fileName, width, height, resolve });
+    });
+  };
+
   const handleAddImage = async (fieldName: string) => {
     try {
-      const images = await pickStoredImages();
+      const images = await pickStoredImages(handlePromptResize);
       if (!images || images.length === 0) return;
       setData((current) => ({
         ...current,
@@ -773,6 +792,205 @@ export default function FormModal({
         initialDate={activeDateField ? data[activeDateField] : ""}
         format={currentDateFormat}
       />
+
+      <Modal visible={resizePrompt.visible} transparent animationType="fade">
+        <View style={styles.darkOverlay}>
+          <BlurView
+            intensity={Platform.OS === "ios" ? 30 : 10}
+            tint="dark"
+            style={styles.blurOverlay}
+          >
+            <MotiView
+              from={{ opacity: 0, scale: 0.9 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ type: "timing", duration: theme.animations.durationNormal }}
+              style={[
+                styles.resizeModalContainer,
+                {
+                  backgroundColor: theme.colors.surface,
+                  borderColor: theme.colors.surfaceBorder,
+                  borderRadius: theme.components.modal.radius,
+                  padding: theme.components.modal.padding,
+                  ...theme.shadows.lg,
+                },
+              ]}
+            >
+              <View
+                style={[
+                  styles.resizeIconContainer,
+                  { backgroundColor: theme.colors.accent + "15" },
+                ]}
+              >
+                <Ionicons name="images" size={48} color={theme.colors.accent} />
+              </View>
+
+              <Text
+                style={[
+                  styles.resizeTitle,
+                  { color: theme.colors.textPrimary, fontFamily: theme.typography.fontBold },
+                ]}
+              >
+                Select Image Quality
+              </Text>
+
+              <Text
+                style={[
+                  styles.resizeMessage,
+                  { color: theme.colors.textSecondary, fontFamily: theme.typography.fontRegular },
+                ]}
+              >
+                Choose the best resolution for this image to optimize your backup size.
+              </Text>
+
+              <View style={{ width: "100%", gap: 10 }}>
+                <Pressable
+                  onPress={() => {
+                    resizePrompt.resolve?.(1200);
+                    setResizePrompt((prev) => ({ ...prev, visible: false }));
+                  }}
+                  style={[
+                    styles.resizeOptionBtn,
+                    {
+                      backgroundColor: theme.colors.background,
+                      borderColor: theme.colors.surfaceBorder,
+                    },
+                  ]}
+                >
+                  <Ionicons name="document-text" size={20} color={theme.colors.textPrimary} />
+                  <View style={{ flex: 1 }}>
+                    <Text
+                      style={{
+                        color: theme.colors.textPrimary,
+                        fontFamily: theme.typography.fontBold,
+                        fontSize: 15,
+                      }}
+                    >
+                      Document Quality
+                    </Text>
+                    <Text
+                      style={{
+                        color: theme.colors.textSecondary,
+                        fontFamily: theme.typography.fontRegular,
+                        fontSize: 12,
+                      }}
+                    >
+                      1200px • Best for reading text
+                    </Text>
+                  </View>
+                </Pressable>
+
+                <Pressable
+                  onPress={() => {
+                    resizePrompt.resolve?.(800);
+                    setResizePrompt((prev) => ({ ...prev, visible: false }));
+                  }}
+                  style={[
+                    styles.resizeOptionBtn,
+                    {
+                      backgroundColor: theme.colors.background,
+                      borderColor: theme.colors.surfaceBorder,
+                    },
+                  ]}
+                >
+                  <Ionicons name="image" size={20} color={theme.colors.textPrimary} />
+                  <View style={{ flex: 1 }}>
+                    <Text
+                      style={{
+                        color: theme.colors.textPrimary,
+                        fontFamily: theme.typography.fontBold,
+                        fontSize: 15,
+                      }}
+                    >
+                      Standard Quality
+                    </Text>
+                    <Text
+                      style={{
+                        color: theme.colors.textSecondary,
+                        fontFamily: theme.typography.fontRegular,
+                        fontSize: 12,
+                      }}
+                    >
+                      800px • Great for general photos
+                    </Text>
+                  </View>
+                </Pressable>
+
+                <Pressable
+                  onPress={() => {
+                    resizePrompt.resolve?.(400);
+                    setResizePrompt((prev) => ({ ...prev, visible: false }));
+                  }}
+                  style={[
+                    styles.resizeOptionBtn,
+                    {
+                      backgroundColor: theme.colors.background,
+                      borderColor: theme.colors.surfaceBorder,
+                    },
+                  ]}
+                >
+                  <Ionicons name="phone-portrait" size={20} color={theme.colors.textPrimary} />
+                  <View style={{ flex: 1 }}>
+                    <Text
+                      style={{
+                        color: theme.colors.textPrimary,
+                        fontFamily: theme.typography.fontBold,
+                        fontSize: 15,
+                      }}
+                    >
+                      Small Backup
+                    </Text>
+                    <Text
+                      style={{
+                        color: theme.colors.textSecondary,
+                        fontFamily: theme.typography.fontRegular,
+                        fontSize: 12,
+                      }}
+                    >
+                      400px • Maximum space saving
+                    </Text>
+                  </View>
+                </Pressable>
+
+                <Pressable
+                  onPress={() => {
+                    resizePrompt.resolve?.(false);
+                    setResizePrompt((prev) => ({ ...prev, visible: false }));
+                  }}
+                  style={[
+                    styles.resizeOptionBtn,
+                    {
+                      backgroundColor: theme.colors.background,
+                      borderColor: theme.colors.surfaceBorder,
+                    },
+                  ]}
+                >
+                  <Ionicons name="save" size={20} color={theme.colors.textPrimary} />
+                  <View style={{ flex: 1 }}>
+                    <Text
+                      style={{
+                        color: theme.colors.textPrimary,
+                        fontFamily: theme.typography.fontBold,
+                        fontSize: 15,
+                      }}
+                    >
+                      Keep Original Size
+                    </Text>
+                    <Text
+                      style={{
+                        color: theme.colors.textSecondary,
+                        fontFamily: theme.typography.fontRegular,
+                        fontSize: 12,
+                      }}
+                    >
+                      No compression • Largest file size
+                    </Text>
+                  </View>
+                </Pressable>
+              </View>
+            </MotiView>
+          </BlurView>
+        </View>
+      </Modal>
     </>
   );
 }
@@ -979,5 +1197,48 @@ const styles = StyleSheet.create({
   submitButton: {},
   bottomButtonText: {
     fontSize: 15,
+  },
+  darkOverlay: {
+    flex: 1,
+    backgroundColor: "rgba(0, 0, 0, 0.7)",
+  },
+  blurOverlay: {
+    flex: 1,
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  resizeModalContainer: {
+    width: Dimensions.get("window").width - 48,
+    maxWidth: 400,
+    alignItems: "center",
+    borderWidth: 1,
+  },
+  resizeIconContainer: {
+    width: 80,
+    height: 80,
+    borderRadius: 40,
+    justifyContent: "center",
+    alignItems: "center",
+    marginBottom: 16,
+  },
+  resizeTitle: {
+    fontSize: 20,
+    textAlign: "center",
+    marginBottom: 12,
+  },
+  resizeMessage: {
+    fontSize: 14,
+    textAlign: "center",
+    lineHeight: 20,
+    marginBottom: 24,
+  },
+  resizeOptionBtn: {
+    flexDirection: "row",
+    alignItems: "center",
+    paddingVertical: 12,
+    paddingHorizontal: 16,
+    borderWidth: 1,
+    borderRadius: 8,
+    gap: 12,
   },
 });

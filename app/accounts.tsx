@@ -10,6 +10,7 @@ import {
   RefreshControl,
   Image,
   Modal,
+  Dimensions,
 } from "react-native";
 import { useLocalSearchParams, useNavigation, useFocusEffect, useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
@@ -17,6 +18,7 @@ import { MotiView, AnimatePresence, ScrollView } from "moti";
 import * as Clipboard from "expo-clipboard";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import * as FileSystem from "expo-file-system/legacy";
 import { useDb } from "../src/context/DbContext";
 import { useAuth } from "../src/context/AuthContext";
 import { useInactivityTracker } from "../src/utils/inactivityTracker";
@@ -31,6 +33,7 @@ import AccountSortModal from "../src/components/AccountSortModal";
 import PlatformIcon from "../src/components/PlatformIcon";
 import { searchAccounts, debounceSearch } from "../src/utils/searchAccounts";
 import { sortAccounts, AccountSortOption } from "../src/utils/sortAccounts";
+import { saveFileWithSAF } from "../src/utils/safFileManager";
 import {
   isPlatformSupportedForConnections,
   getPrimaryIdentifier,
@@ -154,6 +157,7 @@ export default function AccountsScreen() {
   const [animationKey, setAnimationKey] = useState(0);
   const [expandedCards, setExpandedCards] = useState<Set<string>>(new Set());
   const [viewingImages, setViewingImages] = useState<any[] | null>(null);
+  const [currentImageIndex, setCurrentImageIndex] = useState(0);
   const [showToast, setShowToast] = useState(false);
   const [toastMessage, setToastMessage] = useState("");
   const [toastType, setToastType] = useState<"success" | "error" | "info" | "warning">("success");
@@ -559,6 +563,35 @@ export default function AccountsScreen() {
     setPrivacySettings(next);
     if (isAuthEnabled) {
       updateActivity();
+    }
+  };
+
+  const handleDownloadImage = async () => {
+    if (!viewingImages || viewingImages.length === 0) return;
+
+    const currentImg = viewingImages[currentImageIndex];
+
+    try {
+      const base64Content = await FileSystem.readAsStringAsync(currentImg.uri, {
+        encoding: FileSystem.EncodingType.Base64,
+      });
+
+      const ext = currentImg.mimeType?.includes("png") ? "png" : "jpg";
+      const filename = currentImg.name || `download_${Date.now()}.${ext}`;
+
+      const result = await saveFileWithSAF(
+        filename,
+        base64Content,
+        currentImg.mimeType || "image/jpeg"
+      );
+
+      if (result.success) {
+        displayToast("Image saved to device!", "success");
+      } else {
+        displayToast(result.error || "Failed to save image", "error");
+      }
+    } catch (error: any) {
+      displayToast(error.message || "Failed to save image", "error");
     }
   };
 
@@ -1032,6 +1065,7 @@ export default function AccountsScreen() {
                                               onPress={(e) => {
                                                 e.stopPropagation();
                                                 setViewingImages(images);
+                                                setCurrentImageIndex(0);
                                               }}
                                               style={[
                                                 styles.imageTile,
@@ -1386,11 +1420,7 @@ export default function AccountsScreen() {
 
               {viewingImages && viewingImages.length > 0 && (
                 <Pressable
-                  onPress={() => {
-                    exportStoredImage(viewingImages[0], displayToast).catch(() =>
-                      displayToast("Could not export image", "error")
-                    );
-                  }}
+                  onPress={handleDownloadImage}
                   style={{
                     padding: 10,
                     backgroundColor: "rgba(255,255,255,0.2)",
@@ -1412,6 +1442,12 @@ export default function AccountsScreen() {
               pagingEnabled
               showsHorizontalScrollIndicator={false}
               keyExtractor={(item) => item.id}
+              onMomentumScrollEnd={(e) => {
+                const index = Math.round(
+                  e.nativeEvent.contentOffset.x / Dimensions.get("window").width
+                );
+                setCurrentImageIndex(index);
+              }}
               renderItem={({ item, index }) => (
                 <ScrollView
                   maximumZoomScale={4.0}
@@ -1421,7 +1457,7 @@ export default function AccountsScreen() {
                     flexGrow: 1,
                     alignItems: "center",
                     justifyContent: "center",
-                    width: require("react-native").Dimensions.get("window").width,
+                    width: Dimensions.get("window").width,
                   }}
                 >
                   <Image

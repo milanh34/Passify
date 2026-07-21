@@ -46,7 +46,7 @@ export default function ExportTab() {
   const [toastType, setToastType] = useState<"success" | "error" | "info" | "warning">("success");
   const [exportedText, setExportedText] = useState("");
   const [isLoading, setIsLoading] = useState(true);
-
+  const [isSelectionListExpanded, setIsSelectionListExpanded] = useState(true);
   const [selectedFormatId, setSelectedFormatId] = useState<string>("passify");
   const [showFormatPicker, setShowFormatPicker] = useState(false);
   const [customFormats, setCustomFormats] = useState<CustomFormat[]>([]);
@@ -222,9 +222,11 @@ export default function ExportTab() {
         if (!format) throw new Error("Unknown format");
         exportText = format.generate(selectedData, schemas);
       }
+
       setExportedText(exportText);
       showToastMessage("Data exported successfully!", "success");
-      setSelection({});
+
+      setIsSelectionListExpanded(false);
     } catch (error) {
       log.error("Export error:", error);
       showToastMessage("Export failed. Please try again", "error");
@@ -276,7 +278,7 @@ export default function ExportTab() {
   };
 
   return (
-    <>
+    <View style={{ flex: 1 }}>
       <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
         <View style={styles.header}>
           <Ionicons name="cloud-upload" size={36} color={theme.colors.accent} />
@@ -294,7 +296,7 @@ export default function ExportTab() {
               { color: theme.colors.textSecondary, fontFamily: theme.typography.fontRegular },
             ]}
           >
-            Select platforms and accounts to export
+            Select formats and generate text backups
           </Text>
         </View>
 
@@ -430,232 +432,10 @@ export default function ExportTab() {
           </Pressable>
         </Modal>
 
-        <View style={styles.buttonRow}>
-          <Pressable
-            onPress={selectAll}
-            style={[
-              styles.selectButton,
-              {
-                backgroundColor: theme.colors.surface,
-                borderColor: theme.colors.accent,
-                borderRadius: theme.shapes.radiusMd,
-              },
-            ]}
-          >
-            <Ionicons name="checkmark-done" size={16} color={theme.colors.accent} />
-            <Text
-              style={[
-                styles.selectButtonText,
-                { color: theme.colors.accent, fontFamily: theme.typography.fontBold },
-              ]}
-            >
-              Select All
-            </Text>
-          </Pressable>
-
-          <Pressable
-            onPress={deselectAll}
-            style={[
-              styles.selectButton,
-              {
-                backgroundColor: theme.colors.surface,
-                borderColor: theme.colors.accent,
-                borderRadius: theme.shapes.radiusMd,
-              },
-            ]}
-          >
-            <Ionicons name="close-circle" size={16} color={theme.colors.accent} />
-            <Text
-              style={[
-                styles.selectButtonText,
-                { color: theme.colors.accent, fontFamily: theme.typography.fontBold },
-              ]}
-            >
-              Deselect All
-            </Text>
-          </Pressable>
-        </View>
-
-        {isLoading ? (
-          <View style={styles.loadingContainer}>
-            <ActivityIndicator size="large" color={theme.colors.accent} />
-            <Text
-              style={[
-                styles.loadingText,
-                { color: theme.colors.textSecondary, fontFamily: theme.typography.fontRegular },
-              ]}
-            >
-              Loading platforms...
-            </Text>
-          </View>
-        ) : platformIds.length === 0 ? (
-          <View style={styles.emptyState}>
-            <Ionicons name="folder-open-outline" size={64} color={theme.colors.textMuted} />
-            <Text
-              style={[
-                styles.emptyText,
-                { color: theme.colors.textSecondary, fontFamily: theme.typography.fontRegular },
-              ]}
-            >
-              No platforms found. Add some accounts first!
-            </Text>
-          </View>
-        ) : (
-          platformIds.map((platformId) => {
-            const rawAccounts = database[platformId] || [];
-            const accounts = getSortedAccounts(rawAccounts, platformId);
-            const platformName =
-              accounts[0]?.platform || toTitleCase(platformId.replace(/_/g, " "));
-            const isExpanded = expandedPlatforms.has(platformId);
-            const isPlatformSelected = selection[platformId]?.selected || false;
-
-            return (
-              <MotiView
-                key={platformId}
-                from={{ opacity: 0, scale: 0.95 }}
-                animate={{ opacity: 1, scale: 1 }}
-                transition={{ type: "timing", duration: theme.animations.durationNormal }}
-                style={[
-                  styles.platformCard,
-                  {
-                    backgroundColor: theme.colors.surface,
-                    borderColor: isPlatformSelected
-                      ? theme.colors.accent
-                      : theme.colors.surfaceBorder,
-                    borderRadius: theme.components.card.radius,
-                    padding: theme.components.card.padding,
-                  },
-                ]}
-              >
-                <Pressable onPress={() => toggleExpanded(platformId)} style={styles.platformHeader}>
-                  <View style={styles.platformLeft}>
-                    <Pressable
-                      onPress={() => togglePlatform(platformId)}
-                      style={[
-                        styles.checkbox,
-                        {
-                          borderColor: theme.colors.accent,
-                          backgroundColor: isPlatformSelected ? theme.colors.accent : "transparent",
-                          borderRadius: theme.shapes.radiusSm,
-                        },
-                      ]}
-                    >
-                      {isPlatformSelected && (
-                        <Ionicons name="checkmark" size={16} color={theme.colors.textInverse} />
-                      )}
-                    </Pressable>
-
-                    <View>
-                      <Text
-                        style={[
-                          styles.platformName,
-                          {
-                            color: theme.colors.textPrimary,
-                            fontFamily: theme.typography.fontBold,
-                          },
-                        ]}
-                      >
-                        {platformName}
-                      </Text>
-                      <Text
-                        style={[
-                          styles.platformCount,
-                          {
-                            color: theme.colors.textSecondary,
-                            fontFamily: theme.typography.fontRegular,
-                          },
-                        ]}
-                      >
-                        {accounts.length} account{accounts.length !== 1 ? "s" : ""}
-                      </Text>
-                    </View>
-                  </View>
-
-                  <Ionicons
-                    name={isExpanded ? "chevron-up" : "chevron-down"}
-                    size={20}
-                    color={theme.colors.accent}
-                  />
-                </Pressable>
-
-                <AnimatePresence>
-                  {isExpanded && (
-                    <MotiView
-                      from={{ opacity: 0, height: 0 }}
-                      animate={{ opacity: 1, height: "auto" }}
-                      exit={{ opacity: 0, height: 0 }}
-                      transition={{ type: "timing", duration: theme.animations.durationNormal }}
-                    >
-                      <View style={styles.accountsList}>
-                        {accounts.map((account: any, index: number) => {
-                          const isSelected = selection[platformId]?.accounts[account.id] || false;
-
-                          return (
-                            <MotiView
-                              key={account.id}
-                              from={{ opacity: 0, translateX: -20 }}
-                              animate={{ opacity: 1, translateX: 0 }}
-                              transition={{
-                                type: "timing",
-                                duration: theme.animations.durationNormal,
-                                delay: index * 50,
-                              }}
-                            >
-                              <Pressable
-                                onPress={() => toggleAccount(platformId, account.id)}
-                                style={styles.accountItem}
-                              >
-                                <Pressable
-                                  onPress={() => toggleAccount(platformId, account.id)}
-                                  style={[
-                                    styles.checkbox,
-                                    styles.accountCheckbox,
-                                    {
-                                      borderColor: theme.colors.accent,
-                                      backgroundColor: isSelected
-                                        ? theme.colors.accent
-                                        : "transparent",
-                                      borderRadius: theme.shapes.radiusSm,
-                                    },
-                                  ]}
-                                >
-                                  {isSelected && (
-                                    <Ionicons
-                                      name="checkmark"
-                                      size={14}
-                                      color={theme.colors.textInverse}
-                                    />
-                                  )}
-                                </Pressable>
-
-                                <Text
-                                  style={[
-                                    styles.accountName,
-                                    {
-                                      color: theme.colors.textPrimary,
-                                      fontFamily: theme.typography.fontRegular,
-                                    },
-                                  ]}
-                                >
-                                  {getAccountDisplayValue(account, platformId)}
-                                </Text>
-                              </Pressable>
-                            </MotiView>
-                          );
-                        })}
-                      </View>
-                    </MotiView>
-                  )}
-                </AnimatePresence>
-              </MotiView>
-            );
-          })
-        )}
-
-        {exportedText && (
+        {exportedText ? (
           <MotiView
-            from={{ opacity: 0, scale: 0.95 }}
-            animate={{ opacity: 1, scale: 1 }}
+            from={{ opacity: 0, scale: 0.95, translateY: -10 }}
+            animate={{ opacity: 1, scale: 1, translateY: 0 }}
             transition={{ type: "timing", duration: theme.animations.durationNormal }}
             style={[
               styles.previewCard,
@@ -704,7 +484,291 @@ export default function ExportTab() {
               </Text>
             </ScrollView>
           </MotiView>
-        )}
+        ) : null}
+
+        <Pressable
+          onPress={() => setIsSelectionListExpanded(!isSelectionListExpanded)}
+          style={[
+            styles.masterToggleHeader,
+            {
+              backgroundColor: theme.colors.surface,
+              borderColor: theme.colors.surfaceBorder,
+              borderRadius: theme.shapes.radiusMd,
+            },
+          ]}
+          android_ripple={{ color: theme.colors.accentMuted }}
+        >
+          <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
+            <Ionicons name="list" size={20} color={theme.colors.accent} />
+            <Text
+              style={{
+                color: theme.colors.textPrimary,
+                fontFamily: theme.typography.fontBold,
+                fontSize: 16,
+              }}
+            >
+              Select Accounts ({selectedCount})
+            </Text>
+          </View>
+          <Ionicons
+            name={isSelectionListExpanded ? "chevron-up" : "chevron-down"}
+            size={20}
+            color={theme.colors.textMuted}
+          />
+        </Pressable>
+
+        <AnimatePresence>
+          {isSelectionListExpanded && (
+            <MotiView
+              from={{ opacity: 0, height: 0 }}
+              animate={{ opacity: 1, height: "auto" }}
+              exit={{ opacity: 0, height: 0 }}
+              transition={{ type: "timing", duration: theme.animations.durationNormal }}
+            >
+              <View style={styles.buttonRow}>
+                <Pressable
+                  onPress={selectAll}
+                  style={[
+                    styles.selectButton,
+                    {
+                      backgroundColor: theme.colors.surface,
+                      borderColor: theme.colors.accent,
+                      borderRadius: theme.shapes.radiusMd,
+                    },
+                  ]}
+                >
+                  <Ionicons name="checkmark-done" size={16} color={theme.colors.accent} />
+                  <Text
+                    style={[
+                      styles.selectButtonText,
+                      { color: theme.colors.accent, fontFamily: theme.typography.fontBold },
+                    ]}
+                  >
+                    Select All
+                  </Text>
+                </Pressable>
+
+                <Pressable
+                  onPress={deselectAll}
+                  style={[
+                    styles.selectButton,
+                    {
+                      backgroundColor: theme.colors.surface,
+                      borderColor: theme.colors.accent,
+                      borderRadius: theme.shapes.radiusMd,
+                    },
+                  ]}
+                >
+                  <Ionicons name="close-circle" size={16} color={theme.colors.accent} />
+                  <Text
+                    style={[
+                      styles.selectButtonText,
+                      { color: theme.colors.accent, fontFamily: theme.typography.fontBold },
+                    ]}
+                  >
+                    Deselect All
+                  </Text>
+                </Pressable>
+              </View>
+
+              {isLoading ? (
+                <View style={styles.loadingContainer}>
+                  <ActivityIndicator size="large" color={theme.colors.accent} />
+                  <Text
+                    style={[
+                      styles.loadingText,
+                      {
+                        color: theme.colors.textSecondary,
+                        fontFamily: theme.typography.fontRegular,
+                      },
+                    ]}
+                  >
+                    Loading platforms...
+                  </Text>
+                </View>
+              ) : platformIds.length === 0 ? (
+                <View style={styles.emptyState}>
+                  <Ionicons name="folder-open-outline" size={64} color={theme.colors.textMuted} />
+                  <Text
+                    style={[
+                      styles.emptyText,
+                      {
+                        color: theme.colors.textSecondary,
+                        fontFamily: theme.typography.fontRegular,
+                      },
+                    ]}
+                  >
+                    No platforms found. Add some accounts first!
+                  </Text>
+                </View>
+              ) : (
+                platformIds.map((platformId) => {
+                  const rawAccounts = database[platformId] || [];
+                  const accounts = getSortedAccounts(rawAccounts, platformId);
+                  const platformName =
+                    accounts[0]?.platform || toTitleCase(platformId.replace(/_/g, " "));
+                  const isExpanded = expandedPlatforms.has(platformId);
+                  const isPlatformSelected = selection[platformId]?.selected || false;
+
+                  return (
+                    <MotiView
+                      key={platformId}
+                      from={{ opacity: 0, scale: 0.95 }}
+                      animate={{ opacity: 1, scale: 1 }}
+                      transition={{ type: "timing", duration: theme.animations.durationNormal }}
+                      style={[
+                        styles.platformCard,
+                        {
+                          backgroundColor: theme.colors.surface,
+                          borderColor: isPlatformSelected
+                            ? theme.colors.accent
+                            : theme.colors.surfaceBorder,
+                          borderRadius: theme.components.card.radius,
+                          padding: theme.components.card.padding,
+                        },
+                      ]}
+                    >
+                      <Pressable
+                        onPress={() => toggleExpanded(platformId)}
+                        style={styles.platformHeader}
+                      >
+                        <View style={styles.platformLeft}>
+                          <Pressable
+                            onPress={() => togglePlatform(platformId)}
+                            style={[
+                              styles.checkbox,
+                              {
+                                borderColor: theme.colors.accent,
+                                backgroundColor: isPlatformSelected
+                                  ? theme.colors.accent
+                                  : "transparent",
+                                borderRadius: theme.shapes.radiusSm,
+                              },
+                            ]}
+                          >
+                            {isPlatformSelected && (
+                              <Ionicons
+                                name="checkmark"
+                                size={16}
+                                color={theme.colors.textInverse}
+                              />
+                            )}
+                          </Pressable>
+
+                          <View>
+                            <Text
+                              style={[
+                                styles.platformName,
+                                {
+                                  color: theme.colors.textPrimary,
+                                  fontFamily: theme.typography.fontBold,
+                                },
+                              ]}
+                            >
+                              {platformName}
+                            </Text>
+                            <Text
+                              style={[
+                                styles.platformCount,
+                                {
+                                  color: theme.colors.textSecondary,
+                                  fontFamily: theme.typography.fontRegular,
+                                },
+                              ]}
+                            >
+                              {accounts.length} account{accounts.length !== 1 ? "s" : ""}
+                            </Text>
+                          </View>
+                        </View>
+
+                        <Ionicons
+                          name={isExpanded ? "chevron-up" : "chevron-down"}
+                          size={20}
+                          color={theme.colors.accent}
+                        />
+                      </Pressable>
+
+                      <AnimatePresence>
+                        {isExpanded && (
+                          <MotiView
+                            from={{ opacity: 0, height: 0 }}
+                            animate={{ opacity: 1, height: "auto" }}
+                            exit={{ opacity: 0, height: 0 }}
+                            transition={{
+                              type: "timing",
+                              duration: theme.animations.durationNormal,
+                            }}
+                          >
+                            <View style={styles.accountsList}>
+                              {accounts.map((account: any, index: number) => {
+                                const isSelected =
+                                  selection[platformId]?.accounts[account.id] || false;
+
+                                return (
+                                  <MotiView
+                                    key={account.id}
+                                    from={{ opacity: 0, translateX: -20 }}
+                                    animate={{ opacity: 1, translateX: 0 }}
+                                    transition={{
+                                      type: "timing",
+                                      duration: theme.animations.durationNormal,
+                                      delay: index * 50,
+                                    }}
+                                  >
+                                    <Pressable
+                                      onPress={() => toggleAccount(platformId, account.id)}
+                                      style={styles.accountItem}
+                                    >
+                                      <Pressable
+                                        onPress={() => toggleAccount(platformId, account.id)}
+                                        style={[
+                                          styles.checkbox,
+                                          styles.accountCheckbox,
+                                          {
+                                            borderColor: theme.colors.accent,
+                                            backgroundColor: isSelected
+                                              ? theme.colors.accent
+                                              : "transparent",
+                                            borderRadius: theme.shapes.radiusSm,
+                                          },
+                                        ]}
+                                      >
+                                        {isSelected && (
+                                          <Ionicons
+                                            name="checkmark"
+                                            size={14}
+                                            color={theme.colors.textInverse}
+                                          />
+                                        )}
+                                      </Pressable>
+
+                                      <Text
+                                        style={[
+                                          styles.accountName,
+                                          {
+                                            color: theme.colors.textPrimary,
+                                            fontFamily: theme.typography.fontRegular,
+                                          },
+                                        ]}
+                                        numberOfLines={1}
+                                      >
+                                        {getAccountDisplayValue(account, platformId)}
+                                      </Text>
+                                    </Pressable>
+                                  </MotiView>
+                                );
+                              })}
+                            </View>
+                          </MotiView>
+                        )}
+                      </AnimatePresence>
+                    </MotiView>
+                  );
+                })
+              )}
+            </MotiView>
+          )}
+        </AnimatePresence>
       </ScrollView>
 
       {selectedCount > 0 && (
@@ -712,7 +776,7 @@ export default function ExportTab() {
           from={{ opacity: 0, translateY: 50 }}
           animate={{ opacity: 1, translateY: 0 }}
           transition={{ type: "timing", duration: theme.animations.durationNormal }}
-          style={styles.exportButtonContainer}
+          style={[styles.exportButtonContainer, { backgroundColor: theme.colors.background }]}
         >
           <Pressable
             onPress={handleExport}
@@ -749,12 +813,12 @@ export default function ExportTab() {
       />
 
       <Toast message={toastMessage} visible={showToast} type={toastType} />
-    </>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  scrollContent: { paddingBottom: 30 },
+  scrollContent: { paddingBottom: 100 },
   header: { alignItems: "center", marginVertical: 12, gap: 6 },
   title: { fontSize: 24, marginTop: 6 },
   subtitle: { fontSize: 13, textAlign: "center", paddingHorizontal: 20 },
@@ -763,6 +827,14 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     alignItems: "center",
     padding: 12,
+    borderWidth: 1,
+    marginBottom: 12,
+  },
+  masterToggleHeader: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    padding: 16,
     borderWidth: 1,
     marginBottom: 12,
   },
@@ -832,7 +904,7 @@ const styles = StyleSheet.create({
   accountName: { fontSize: 14 },
   previewCard: {
     padding: 14,
-    marginTop: 16,
+    marginBottom: 16,
     borderWidth: 1,
     maxHeight: 300,
   },
@@ -860,9 +932,12 @@ const styles = StyleSheet.create({
   },
   exportButtonContainer: {
     position: "absolute",
-    bottom: 20,
-    left: 20,
-    right: 20,
+    bottom: 0,
+    left: 0,
+    right: 0,
+    padding: 16,
+    borderTopWidth: 1,
+    borderTopColor: "rgba(0,0,0,0.05)",
   },
   exportButton: {
     flexDirection: "row",
