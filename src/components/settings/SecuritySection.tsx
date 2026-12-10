@@ -13,6 +13,7 @@ import {
   LOCK_IMMEDIATELY,
 } from "../../utils/inactivityTracker";
 import SettingsSection from "./SettingsSection";
+import { SectionCard, SettingRow } from "./SettingRows";
 import PINInputModal from "../PINInputModal";
 import ConfirmModal from "../ConfirmModal";
 
@@ -129,66 +130,6 @@ export default function SecuritySection({ showToast }: SecuritySectionProps) {
     await setInactivityTimeout(minutes);
     showToast(`Auto-lock: ${getTimeoutLabel(minutes)}`, "success");
   };
-
-  const SectionCard = ({ children, style }: { children: React.ReactNode; style?: any }) => (
-    <View
-      style={[
-        styles.sectionCard,
-        {
-          backgroundColor: theme.colors.surface,
-          borderColor: theme.colors.surfaceBorder,
-          borderRadius: theme.shapes.radiusMd,
-        },
-        style,
-      ]}
-    >
-      {children}
-    </View>
-  );
-
-  const SettingRow = ({
-    icon,
-    title,
-    subtitle,
-    rightElement,
-    showBorder = true,
-  }: {
-    icon: string;
-    title: string;
-    subtitle: string;
-    rightElement?: React.ReactNode;
-    showBorder?: boolean;
-  }) => (
-    <View
-      style={[
-        styles.settingRow,
-        showBorder && { borderBottomWidth: 1, borderBottomColor: theme.colors.surfaceBorder },
-      ]}
-    >
-      <View style={[styles.iconContainer, { backgroundColor: theme.colors.accentMuted }]}>
-        <Ionicons name={icon as any} size={20} color={theme.colors.accent} />
-      </View>
-      <View style={styles.settingContent}>
-        <Text
-          style={[
-            styles.settingTitle,
-            { color: theme.colors.textPrimary, fontFamily: theme.typography.fontBold },
-          ]}
-        >
-          {title}
-        </Text>
-        <Text
-          style={[
-            styles.settingSubtitle,
-            { color: theme.colors.textSecondary, fontFamily: theme.typography.fontRegular },
-          ]}
-        >
-          {subtitle}
-        </Text>
-      </View>
-      {rightElement}
-    </View>
-  );
 
   return (
     <SettingsSection title="Security" icon="shield-checkmark">
@@ -398,33 +339,6 @@ const styles = StyleSheet.create({
     textTransform: "uppercase",
     letterSpacing: 1,
     paddingHorizontal: 4,
-  },
-  sectionCard: {
-    borderWidth: 1,
-    overflow: "hidden",
-  },
-  settingRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    padding: 14,
-    gap: 12,
-  },
-  iconContainer: {
-    width: 36,
-    height: 36,
-    borderRadius: 10,
-    justifyContent: "center",
-    alignItems: "center",
-  },
-  settingContent: {
-    flex: 1,
-  },
-  settingTitle: {
-    fontSize: 15,
-  },
-  settingSubtitle: {
-    fontSize: 12,
-    marginTop: 2,
   },
   actionRow: {
     flexDirection: "row",
