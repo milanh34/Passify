@@ -1,6 +1,7 @@
 // src/utils/passwordGenerator.ts
 
 import * as Crypto from "expo-crypto";
+import { EFF_WORDS } from "../constants/effWordlist";
 
 export interface PasswordOptions {
   length: number;
@@ -121,8 +122,39 @@ export const PASSWORD_PRESETS: {
   },
 ];
 
-async function getSecureRandomBytes(count: number): Promise<Uint8Array> {
-  return await Crypto.getRandomBytesAsync(count);
+/**
+ * Unbiased secure random integers. Plain `byte % n` favours some values whenever n
+ * does not divide 256; this draws 32-bit values and rejects the uneven tail
+ * (rejection sampling), so every result in [0, max) is equally likely.
+ */
+class SecureRandom {
+  private buffer = new Uint8Array(0);
+  private offset = 0;
+
+  private async nextUint32(): Promise<number> {
+    if (this.offset + 4 > this.buffer.length) {
+      this.buffer = new Uint8Array(await Crypto.getRandomBytesAsync(256));
+      this.offset = 0;
+    }
+    const b = this.buffer;
+    const i = this.offset;
+    this.offset += 4;
+    return ((b[i] << 24) | (b[i + 1] << 16) | (b[i + 2] << 8) | b[i + 3]) >>> 0;
+  }
+
+  async below(max: number): Promise<number> {
+    if (!Number.isInteger(max) || max <= 0 || max > 2 ** 32) {
+      throw new Error(`Invalid random range: ${max}`);
+    }
+    const limit = Math.floor(2 ** 32 / max) * max;
+    let value = await this.nextUint32();
+    while (value >= limit) value = await this.nextUint32();
+    return value % max;
+  }
+
+  async pick(chars: string): Promise<string> {
+    return chars[await this.below(chars.length)];
+  }
 }
 
 function buildCharacterPool(options: PasswordOptions): string {
@@ -250,10 +282,9 @@ export async function generatePassword(options: PasswordOptions): Promise<Genera
     throw new Error("Password length cannot exceed 128 characters.");
   }
 
-  const randomBytes = await getSecureRandomBytes(options.length * 2);
+  const random = new SecureRandom();
 
   let password = "";
-  let byteIndex = 0;
 
   const requiredChars: string[] = [];
   if (options.includeLowercase) {
@@ -262,8 +293,7 @@ export async function generatePassword(options: PasswordOptions): Promise<Genera
           .filter((c) => !SIMILAR.includes(c))
           .join("")
       : LOWERCASE;
-    const idx = randomBytes[byteIndex++] % chars.length;
-    requiredChars.push(chars[idx]);
+    requiredChars.push(await random.pick(chars));
   }
   if (options.includeUppercase) {
     const chars = options.excludeSimilar
@@ -271,8 +301,7 @@ export async function generatePassword(options: PasswordOptions): Promise<Genera
           .filter((c) => !SIMILAR.includes(c))
           .join("")
       : UPPERCASE;
-    const idx = randomBytes[byteIndex++] % chars.length;
-    requiredChars.push(chars[idx]);
+    requiredChars.push(await random.pick(chars));
   }
   if (options.includeNumbers) {
     const chars = options.excludeSimilar
@@ -280,8 +309,7 @@ export async function generatePassword(options: PasswordOptions): Promise<Genera
           .filter((c) => !SIMILAR.includes(c))
           .join("")
       : NUMBERS;
-    const idx = randomBytes[byteIndex++] % chars.length;
-    requiredChars.push(chars[idx]);
+    requiredChars.push(await random.pick(chars));
   }
   if (options.includeSymbols) {
     let chars = options.customSymbols || SYMBOLS;
@@ -292,23 +320,21 @@ export async function generatePassword(options: PasswordOptions): Promise<Genera
         .join("");
     }
     if (chars.length > 0) {
-      const idx = randomBytes[byteIndex++] % chars.length;
-      requiredChars.push(chars[idx]);
+      requiredChars.push(await random.pick(chars));
     }
   }
 
   const remainingLength = options.length - requiredChars.length;
-  for (let i = 0; i < remainingLength && byteIndex < randomBytes.length; i++) {
-    const idx = randomBytes[byteIndex++] % pool.length;
-    password += pool[idx];
+  for (let i = 0; i < remainingLength; i++) {
+    password += await random.pick(pool);
   }
 
   password += requiredChars.join("");
 
-  const shuffleBytes = await getSecureRandomBytes(password.length);
+  // Fisher–Yates shuffle so the required characters are not always at the end.
   const passwordArray = password.split("");
   for (let i = passwordArray.length - 1; i > 0; i--) {
-    const j = shuffleBytes[i] % (i + 1);
+    const j = await random.below(i + 1);
     [passwordArray[i], passwordArray[j]] = [passwordArray[j], passwordArray[i]];
   }
   password = passwordArray.join("");
@@ -327,82 +353,22 @@ export async function generatePassphrase(
   wordCount: number = 4,
   separator: string = "-"
 ): Promise<GeneratedPassword> {
-  const words = [
-    "apple",
-    "beach",
-    "cloud",
-    "dance",
-    "eagle",
-    "flame",
-    "grape",
-    "heart",
-    "island",
-    "jungle",
-    "kite",
-    "lemon",
-    "moon",
-    "night",
-    "ocean",
-    "piano",
-    "queen",
-    "river",
-    "storm",
-    "tiger",
-    "umbrella",
-    "violet",
-    "wave",
-    "xenon",
-    "yellow",
-    "zebra",
-    "anchor",
-    "bridge",
-    "castle",
-    "dragon",
-    "ember",
-    "forest",
-    "galaxy",
-    "harbor",
-    "ivory",
-    "jasper",
-    "knight",
-    "lantern",
-    "marble",
-    "nebula",
-    "orchid",
-    "phoenix",
-    "quartz",
-    "rainbow",
-    "shadow",
-    "thunder",
-    "unity",
-    "vortex",
-    "willow",
-    "crystal",
-    "diamond",
-    "eclipse",
-    "falcon",
-    "glacier",
-    "horizon",
-    "inferno",
-  ];
-
-  const randomBytes = await getSecureRandomBytes(wordCount * 2);
+  const random = new SecureRandom();
   const selectedWords: string[] = [];
 
   for (let i = 0; i < wordCount; i++) {
-    const idx = (randomBytes[i * 2] * 256 + randomBytes[i * 2 + 1]) % words.length;
-    selectedWords.push(words[idx]);
+    selectedWords.push(EFF_WORDS[await random.below(EFF_WORDS.length)]);
   }
 
   const capitalizedWords = selectedWords.map((word, i) =>
     i === 0 ? word.charAt(0).toUpperCase() + word.slice(1) : word
   );
 
-  const randomNum = randomBytes[wordCount * 2 - 1] % 100;
+  const randomNum = await random.below(100);
   const passphrase = capitalizedWords.join(separator) + separator + randomNum;
 
   const strength = evaluatePasswordStrength(passphrase);
-  const entropy = Math.floor(wordCount * Math.log2(words.length) + Math.log2(100));
+  const entropy = Math.floor(wordCount * Math.log2(EFF_WORDS.length) + Math.log2(100));
 
   return {
     password: passphrase,
