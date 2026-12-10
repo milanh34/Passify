@@ -7,6 +7,7 @@ import {
   formatFieldLine,
   parseFieldLines,
   normalizeLineEndings,
+  sanitizeImportedData,
 } from "../transferParser";
 
 /**
@@ -136,9 +137,12 @@ const passifyGenerate = (
 const jsonParse = (text: string): Record<string, any[]> => {
   try {
     const parsed = JSON.parse(text);
-    const db = parsed.database || parsed;
-    if (typeof db !== "object") throw new Error("Invalid JSON format");
-    return db;
+    // Accept both a full Passify export ({ database, schemas }) and a bare object.
+    const db =
+      parsed && typeof parsed === "object" && !Array.isArray(parsed) && "database" in parsed
+        ? parsed.database
+        : parsed;
+    return sanitizeImportedData(db);
   } catch (error) {
     throw new Error("Invalid JSON: " + (error as Error).message);
   }

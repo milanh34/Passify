@@ -22,6 +22,7 @@ import Toast from "../Toast";
 import ConflictModal from "./ConflictModal";
 import CustomFormatModal from "../CustomFormatModal";
 import { BUILTIN_FORMATS } from "../../utils/formats/builtin";
+import { sanitizeImportedData, INTERNAL_ACCOUNT_FIELDS } from "../../utils/transferParser";
 import {
   getCustomFormats,
   saveCustomFormat,
@@ -236,6 +237,9 @@ export default function ImportTab() {
         parsedData = selectedFormat.parse(inputText);
       }
 
+      // Reject or clean data with the wrong shape (e.g. JSON null, arrays, nested objects).
+      parsedData = sanitizeImportedData(parsedData);
+
       const platformNames = Object.keys(parsedData);
 
       if (platformNames.length === 0) {
@@ -289,7 +293,7 @@ export default function ImportTab() {
         });
 
         mergedFields.forEach((field) => {
-          if (field !== "id") {
+          if (!INTERNAL_ACCOUNT_FIELDS.includes(field)) {
             finalSchema.push(field);
           }
         });

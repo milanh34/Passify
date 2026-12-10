@@ -64,6 +64,56 @@ export const parseFieldLines = (lines: string[]): Record<string, string> => {
   return accountData;
 };
 
+/** Account keys managed by the app itself; never shown as editable fields. */
+export const INTERNAL_ACCOUNT_FIELDS = ["id", "createdAt", "updatedAt", "platform"];
+
+const isPlainObject = (value: unknown): value is Record<string, unknown> =>
+  typeof value === "object" && value !== null && !Array.isArray(value);
+
+/**
+ * Checks parsed import data and keeps only what the vault can store: an object of
+ * platform names to lists of account objects. Text values are kept; numbers and
+ * booleans become text; image fields keep their list of images; anything else is
+ * dropped. Throws when the data has the wrong shape altogether.
+ */
+export const sanitizeImportedData = (raw: unknown): Record<string, Record<string, any>[]> => {
+  if (!isPlainObject(raw)) {
+    throw new Error("Expected an object with platform names as keys");
+  }
+
+  const result: Record<string, Record<string, any>[]> = {};
+
+  for (const [platformName, accounts] of Object.entries(raw)) {
+    if (!platformName.trim()) continue;
+    if (!Array.isArray(accounts)) {
+      throw new Error(`"${platformName}" must contain a list of accounts`);
+    }
+
+    const cleanAccounts: Record<string, any>[] = [];
+    for (const account of accounts) {
+      if (!isPlainObject(account)) continue;
+
+      const clean: Record<string, any> = {};
+      for (const [field, value] of Object.entries(account)) {
+        if (!field.trim() || field === "__proto__") continue;
+        if (typeof value === "string") {
+          clean[field] = value;
+        } else if (typeof value === "number" || typeof value === "boolean") {
+          clean[field] = INTERNAL_ACCOUNT_FIELDS.includes(field) ? value : String(value);
+        } else if (isImageField(field) && Array.isArray(value)) {
+          clean[field] = value.filter((img) => isPlainObject(img) && typeof img.uri === "string");
+        }
+      }
+
+      if (Object.keys(clean).length > 0) cleanAccounts.push(clean);
+    }
+
+    if (cleanAccounts.length > 0) result[platformName] = cleanAccounts;
+  }
+
+  return result;
+};
+
 export const generateExportText = (
   data: Record<string, any[]>,
   schemas: Record<string, string[]>
