@@ -133,6 +133,7 @@ interface DbContextType {
   updatePlatformSchema: (platformKey: string, newSchema: string[]) => void;
   refreshDatabase: () => Promise<void>;
   resetDatabase: () => Promise<void>;
+  reloadAfterWipe: () => Promise<void>;
   addCustomGroup: (name: string) => void;
   updateCustomGroup: (id: string, name: string) => void;
   deleteCustomGroup: (id: string) => void;
@@ -193,7 +194,17 @@ function useDebouncedSave() {
     [flush]
   );
 
-  return { debouncedSave, flush };
+  // Drops a pending save without writing it (used when the data was erased).
+  const cancel = useCallback(() => {
+    if (timeoutRef.current) {
+      clearTimeout(timeoutRef.current);
+      timeoutRef.current = null;
+    }
+    pendingRef.current?.resolvers.forEach((resolve) => resolve());
+    pendingRef.current = null;
+  }, []);
+
+  return { debouncedSave, flush, cancel };
 }
 
 export function DbProvider({ children }: { children: React.ReactNode }) {
@@ -209,7 +220,7 @@ export function DbProvider({ children }: { children: React.ReactNode }) {
   // until then, so a failed load can never overwrite the data on disk.
   const [loadSucceeded, setLoadSucceeded] = useState(false);
 
-  const { debouncedSave, flush } = useDebouncedSave();
+  const { debouncedSave, flush, cancel: cancelPendingSave } = useDebouncedSave();
 
   useEffect(() => {
     initializeDatabase();
@@ -406,9 +417,18 @@ export function DbProvider({ children }: { children: React.ReactNode }) {
 
   const resetDatabase = useCallback(async () => {
     log.warn("🗑️ Resetting unreadable database at user request");
+    cancelPendingSave();
     await clearAllEncryptedData();
     await initializeDatabase();
-  }, []);
+  }, [cancelPendingSave]);
+
+  // Reloads after all data was erased elsewhere (PIN-limit wipe). Pending saves are
+  // dropped first so the erased data cannot be written back.
+  const reloadAfterWipe = useCallback(async () => {
+    cancelPendingSave();
+    setCustomGroups([]);
+    await initializeDatabase();
+  }, [cancelPendingSave]);
 
   const saveCustomGroupsToStorage = async (groups: CustomGroup[]) => {
     try {
@@ -720,6 +740,7 @@ export function DbProvider({ children }: { children: React.ReactNode }) {
       updatePlatformSchema,
       refreshDatabase,
       resetDatabase,
+      reloadAfterWipe,
       addCustomGroup,
       updateCustomGroup,
       deleteCustomGroup,
@@ -746,6 +767,7 @@ export function DbProvider({ children }: { children: React.ReactNode }) {
       updatePlatformSchema,
       refreshDatabase,
       resetDatabase,
+      reloadAfterWipe,
       addCustomGroup,
       updateCustomGroup,
       deleteCustomGroup,

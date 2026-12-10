@@ -1,11 +1,12 @@
 // app/screens/BiometricUnlockScreen.tsx
 
 import React, { useState, useEffect, useCallback } from "react";
-import { View, Text, StyleSheet, Pressable, StatusBar } from "react-native";
+import { View, Text, StyleSheet, Pressable, StatusBar, Alert } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { MotiView } from "moti";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useAuth } from "../../src/context/AuthContext";
+import { useDb } from "../../src/context/DbContext";
 import { useAppTheme } from "../../src/themes/hooks/useAppTheme";
 import { authenticateWithBiometric } from "../../src/utils/biometricAuth";
 import { verifyPINWithDetails, getPINLockoutStatus } from "../../src/utils/pinCode";
@@ -22,7 +23,8 @@ import { log } from "@/src/utils/logger";
 
 export default function BiometricUnlockScreen() {
   const theme = useAppTheme();
-  const { unlock, biometricCapability, preferences, isPINConfigured } = useAuth();
+  const { unlock, biometricCapability, preferences, isPINConfigured, handleDataWiped } = useAuth();
+  const { reloadAfterWipe } = useDb();
   const insets = useSafeAreaInsets();
 
   const [showPINModal, setShowPINModal] = useState(false);
@@ -142,6 +144,17 @@ export default function BiometricUnlockScreen() {
       await unlock("pin");
       setShowPINModal(false);
       return true;
+    }
+
+    if (result.dataWiped) {
+      setShowPINModal(false);
+      Alert.alert(
+        "All data erased",
+        "The PIN was entered incorrectly too many times, so all accounts and attachments were erased. You can restore them from a backup image in the Decoder."
+      );
+      await reloadAfterWipe();
+      await handleDataWiped();
+      return false;
     }
 
     if (result.isLockedOut) {

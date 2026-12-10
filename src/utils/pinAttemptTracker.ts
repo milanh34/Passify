@@ -28,9 +28,11 @@ const LOCKOUT_THRESHOLDS: { attempts: number; durationMs: number; message: strin
   { attempts: 20, durationMs: 24 * 60 * 60 * 1000, message: "Account locked for 24 hours." },
 ];
 
-const DATA_WIPE_WARNING_THRESHOLD = 25;
+// Counted on consecutive failures (reset by a successful unlock), never on lifetime
+// failures: occasional typos spread over months must not erase the vault.
+export const DATA_WIPE_WARNING_THRESHOLD = 25;
 
-const DATA_WIPE_THRESHOLD = 30;
+export const DATA_WIPE_THRESHOLD = 30;
 
 export async function getPINAttemptState(): Promise<PINAttemptState> {
   try {
@@ -72,8 +74,8 @@ export async function checkLockoutStatus(): Promise<{
     remainingMs,
     remainingFormatted: formatRemainingTime(remainingMs),
     failedAttempts: state.failedAttempts,
-    showDataWipeWarning: state.totalLifetimeFailures >= DATA_WIPE_WARNING_THRESHOLD,
-    shouldWipeData: state.totalLifetimeFailures >= DATA_WIPE_THRESHOLD,
+    showDataWipeWarning: state.failedAttempts >= DATA_WIPE_WARNING_THRESHOLD,
+    shouldWipeData: state.failedAttempts >= DATA_WIPE_THRESHOLD,
   };
 }
 
@@ -117,8 +119,8 @@ export async function recordFailedAttempt(): Promise<{
     isLockedOut: lockoutDurationMs > 0,
     lockoutDurationMs,
     lockoutMessage,
-    showDataWipeWarning: state.totalLifetimeFailures >= DATA_WIPE_WARNING_THRESHOLD,
-    shouldWipeData: state.totalLifetimeFailures >= DATA_WIPE_THRESHOLD,
+    showDataWipeWarning: state.failedAttempts >= DATA_WIPE_WARNING_THRESHOLD,
+    shouldWipeData: state.failedAttempts >= DATA_WIPE_THRESHOLD,
   };
 }
 

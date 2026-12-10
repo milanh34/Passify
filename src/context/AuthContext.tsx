@@ -39,6 +39,8 @@ interface AuthContextType {
   setInactivityTimeout: (minutes: InactivityTimeout) => Promise<void>;
   refreshBiometricCapability: () => Promise<void>;
   checkPINStatus: () => Promise<void>;
+  /** Resets auth after the PIN-limit wipe: no PIN, biometrics off, unlocked. */
+  handleDataWiped: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -202,6 +204,16 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
   }, [preferences.biometricEnabled]);
 
+  const handleDataWiped = useCallback(async () => {
+    await savePreferences({
+      ...preferences,
+      biometricEnabled: false,
+      lastUnlockMethod: "none",
+    });
+    setIsPINConfigured(false);
+    setIsLocked(false);
+  }, [preferences, savePreferences]);
+
   const value: AuthContextType = {
     isLocked,
     isAuthEnabled,
@@ -215,6 +227,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setInactivityTimeout,
     refreshBiometricCapability,
     checkPINStatus,
+    handleDataWiped,
   };
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

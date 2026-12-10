@@ -6,7 +6,9 @@ import {
   recordFailedAttempt,
   recordSuccessfulAttempt,
   checkLockoutStatus,
+  resetAttemptTracking,
 } from "./pinAttemptTracker";
+import { wipeAllUserData } from "./dataWipe";
 import { log } from "./logger";
 
 const PIN_HASH_KEY = "Passify_pin_hash";
@@ -29,6 +31,8 @@ export interface PINVerifyResult {
   lockoutMessage?: string;
   failedAttempts?: number;
   showDataWipeWarning?: boolean;
+  /** True when this failed attempt reached the limit and all data was erased. */
+  dataWiped?: boolean;
 }
 
 export function validatePINFormat(pin: string): PINValidation {
@@ -123,7 +127,14 @@ export async function verifyPIN(pin: string): Promise<boolean> {
   return result.success;
 }
 
-export async function verifyPINWithDetails(pin: string): Promise<PINVerifyResult> {
+/**
+ * Checks a PIN, counting failures toward lockouts. With `wipeOnLimit` (the unlock
+ * screen), reaching the consecutive-failure limit erases all user data.
+ */
+export async function verifyPINWithDetails(
+  pin: string,
+  { wipeOnLimit = true }: { wipeOnLimit?: boolean } = {}
+): Promise<PINVerifyResult> {
   try {
     const lockoutStatus = await checkLockoutStatus();
 
@@ -135,14 +146,6 @@ export async function verifyPINWithDetails(pin: string): Promise<PINVerifyResult
         lockoutMessage: `Too many attempts. Try again in ${lockoutStatus.remainingFormatted}`,
         failedAttempts: lockoutStatus.failedAttempts,
         showDataWipeWarning: lockoutStatus.showDataWipeWarning,
-      };
-    }
-
-    if (lockoutStatus.shouldWipeData) {
-      return {
-        success: false,
-        error: "Maximum attempts exceeded. Data has been wiped for security.",
-        showDataWipeWarning: true,
       };
     }
 
@@ -162,6 +165,17 @@ export async function verifyPINWithDetails(pin: string): Promise<PINVerifyResult
       return { success: true };
     } else {
       const attemptResult = await recordFailedAttempt();
+
+      if (wipeOnLimit && attemptResult.shouldWipeData) {
+        await wipeAllUserData();
+        await removePIN();
+        await resetAttemptTracking();
+        return {
+          success: false,
+          dataWiped: true,
+          error: "Too many failed attempts. All data has been erased for security.",
+        };
+      }
 
       return {
         success: false,
@@ -234,7 +248,8 @@ export async function changePIN(
   lockoutMessage?: string;
 }> {
   try {
-    const verifyResult = await verifyPINWithDetails(oldPIN);
+    // Already unlocked here, so wrong entries count toward lockouts but never erase data.
+    const verifyResult = await verifyPINWithDetails(oldPIN, { wipeOnLimit: false });
 
     if (!verifyResult.success) {
       return {

@@ -14,7 +14,12 @@ import { Ionicons } from "@expo/vector-icons";
 import { MotiView, AnimatePresence } from "moti";
 import { useAppTheme } from "../themes/hooks/useAppTheme";
 import { validatePINFormat, getPINLockoutStatus } from "../utils/pinCode";
-import { formatRemainingTime, getAttemptsUntilNextLockout } from "../utils/pinAttemptTracker";
+import {
+  formatRemainingTime,
+  getAttemptsUntilNextLockout,
+  DATA_WIPE_THRESHOLD,
+  DATA_WIPE_WARNING_THRESHOLD,
+} from "../utils/pinAttemptTracker";
 import { log } from "../utils/logger";
 
 interface PINInputModalProps {
@@ -169,8 +174,16 @@ export default function PINInputModal({
           if (isLockedOut) {
             setError(`Too many attempts. Wait ${formatRemainingTime(lockoutRemainingMs)}`);
           } else {
+            const status = await getPINLockoutStatus();
             const nextLockout = await getAttemptsUntilNextLockout();
-            if (nextLockout.attemptsRemaining <= 3) {
+            const attemptsBeforeWipe = DATA_WIPE_THRESHOLD - status.failedAttempts;
+            if (status.failedAttempts >= DATA_WIPE_WARNING_THRESHOLD) {
+              setError(
+                `Incorrect PIN. ${attemptsBeforeWipe} attempt${
+                  attemptsBeforeWipe !== 1 ? "s" : ""
+                } left before all data is erased.`
+              );
+            } else if (nextLockout.attemptsRemaining <= 3) {
               setError(`Incorrect PIN. ${nextLockout.attemptsRemaining} attempts remaining.`);
             } else {
               setError("Incorrect PIN. Try again.");
@@ -390,7 +403,9 @@ export default function PINInputModal({
             ]}
           >
             {failedAttempts >= 15
-              ? "Continued failed attempts may result in data wipe"
+              ? `${DATA_WIPE_THRESHOLD - failedAttempts} more failed attempt${
+                  DATA_WIPE_THRESHOLD - failedAttempts !== 1 ? "s" : ""
+                } will erase all data`
               : `${failedAttempts} failed attempt${failedAttempts !== 1 ? "s" : ""}`}
           </Text>
         </View>
