@@ -23,7 +23,6 @@ import {
 import { log } from "../utils/logger";
 import { isDemoMode } from "../utils/demoModeUtils";
 import { toTitleCase } from "../utils/transferParser";
-import initialData from "../data/database.json";
 import demoDatabase from "../data/demoDatabase.json";
 import { CustomGroup } from "../utils/platformGroups";
 
@@ -297,10 +296,6 @@ export function DbProvider({ children }: { children: React.ReactNode }) {
 
           await writeAllEncryptedData(dbVal, scVal, metaVal);
         }
-      } else if (Object.keys(dbVal).length === 0) {
-        log.info("📝 Empty database, loading initial data...");
-        dbVal = initialData;
-        scVal = defaultSchemas;
       }
 
       const now = Date.now();
