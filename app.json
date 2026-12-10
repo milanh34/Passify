@@ -26,6 +26,7 @@
       "edgeToEdgeEnabled": true,
       "predictiveBackGestureEnabled": false,
       "package": "com.milanharia.passify",
+      "allowBackup": false,
       "versionCode": 1
     },
     "web": {
