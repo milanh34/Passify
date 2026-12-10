@@ -122,10 +122,9 @@ export async function encryptData(
     const textBytes = textEncoder.encode(data);
     const totalInputBytes = textBytes.length;
 
-    const salt = new Uint8Array(SALT_LENGTH);
-    const iv = new Uint8Array(16);
-    for (let i = 0; i < salt.length; i++) salt[i] = Math.floor(Math.random() * 256);
-    for (let i = 0; i < iv.length; i++) iv[i] = Math.floor(Math.random() * 256);
+    // Cryptographically secure randomness (Math.random is predictable).
+    const salt = new Uint8Array(await Crypto.getRandomBytesAsync(SALT_LENGTH));
+    const iv = new Uint8Array(await Crypto.getRandomBytesAsync(16));
 
     const { aesKey, hmacKey } = await deriveKeys(password, salt, "deriveKeys" as any, progress);
     const aesCtr = new aesjs.ModeOfOperation.ctr(aesKey, new aesjs.Counter(Array.from(iv)));
