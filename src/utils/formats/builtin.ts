@@ -1,7 +1,12 @@
 // src/utils/formats/builtin.ts
 
 import { Format } from "./types";
-import { toTitleCase } from "../transferParser";
+import {
+  toTitleCase,
+  formatFieldLine,
+  parseFieldLines,
+  normalizeLineEndings,
+} from "../transferParser";
 
 function parseCSVRow(row: string): string[] {
   const result: string[] = [];
@@ -30,7 +35,7 @@ function escapeCSV(value: string): string {
 }
 
 const passifyParse = (text: string): Record<string, any[]> => {
-  const platforms = text.trim().split("\n\n\n");
+  const platforms = normalizeLineEndings(text).trim().split("\n\n\n");
   const result: Record<string, any[]> = {};
 
   for (const platformBlock of platforms) {
@@ -46,19 +51,7 @@ const passifyParse = (text: string): Record<string, any[]> => {
       const accountBlock = parts[i];
       if (!accountBlock.trim()) continue;
 
-      const lines = accountBlock.trim().split("\n");
-      const accountData: Record<string, string> = {};
-
-      for (const line of lines) {
-        // Split only at the first " - " so values that contain " - " stay whole.
-        const separatorIndex = line.indexOf(" - ");
-        if (separatorIndex !== -1) {
-          const key = line.slice(0, separatorIndex);
-          const value = line.slice(separatorIndex + 3);
-          const fieldName = key.trim().toLowerCase().replace(/\s+/g, "_");
-          accountData[fieldName] = value.trim();
-        }
-      }
+      const accountData = parseFieldLines(accountBlock.replace(/^\n+|\n+$/g, "").split("\n"));
 
       if (Object.keys(accountData).length > 0) {
         accounts.push(accountData);
@@ -91,10 +84,9 @@ const passifyGenerate = (
       const fieldLines: string[] = [];
       for (const fieldName of schema) {
         const value = account[fieldName];
-        if (value !== undefined && value !== null && value !== "") {
-          const displayName = toTitleCase(fieldName.replace(/_/g, " "));
-          fieldLines.push(`${displayName} - ${value}`);
-        }
+        const displayName = toTitleCase(fieldName.replace(/_/g, " "));
+        const line = formatFieldLine(displayName, value);
+        if (line) fieldLines.push(line);
       }
       if (fieldLines.length > 0) {
         accountTexts.push(fieldLines.join("\n"));
