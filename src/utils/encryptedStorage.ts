@@ -377,8 +377,21 @@ export async function restoreFromBackup(backupId: string): Promise<boolean> {
       return false;
     }
 
+    // The backup holds the stored values exactly as they were (already encrypted),
+    // so put them back as-is. Passing them to writeAllEncryptedData would encrypt
+    // them a second time and corrupt the vault.
     const { database, schemas, metadata } = JSON.parse(backupData);
-    await writeAllEncryptedData(database, schemas, metadata);
+    const { DB_KEY, SCHEMA_KEY, METADATA_KEY } = await getKeys();
+    const entries: [string, string | null][] = [
+      [DB_KEY, database],
+      [SCHEMA_KEY, schemas],
+      [METADATA_KEY, metadata],
+    ];
+
+    const toSet = entries.filter(([, v]) => typeof v === "string") as [string, string][];
+    const toRemove = entries.filter(([, v]) => typeof v !== "string").map(([k]) => k);
+    if (toSet.length > 0) await AsyncStorage.multiSet(toSet);
+    if (toRemove.length > 0) await AsyncStorage.multiRemove(toRemove);
 
     log.info(`✅ Restored from backup: ${backupId}`);
     return true;
