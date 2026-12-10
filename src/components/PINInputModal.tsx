@@ -1,15 +1,7 @@
 // src/components/PINInputModal.tsx
 
 import React, { useState, useEffect, useRef, useCallback } from "react";
-import {
-  View,
-  Text,
-  StyleSheet,
-  Pressable,
-  Modal,
-  Vibration,
-  ActivityIndicator,
-} from "react-native";
+import { View, Text, StyleSheet, Pressable, Modal, ActivityIndicator } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { MotiView, AnimatePresence } from "../lib/moti";
 import { useAppTheme } from "../themes/hooks/useAppTheme";
@@ -21,6 +13,7 @@ import {
   DATA_WIPE_WARNING_THRESHOLD,
 } from "../utils/pinAttemptTracker";
 import { log } from "../utils/logger";
+import { haptics } from "../utils/haptics";
 
 interface PINInputModalProps {
   visible: boolean;
@@ -142,6 +135,7 @@ export default function PINInputModal({
     if (isLockedOut || isLoading || isVerifying) return;
 
     if (pin.length < maxLength) {
+      haptics.selection();
       const newPin = pin + num.toString();
       setPin(newPin);
       setError("");
@@ -154,6 +148,7 @@ export default function PINInputModal({
 
   const handleBackspace = () => {
     if (isLockedOut || isLoading || isVerifying) return;
+    if (pin.length > 0) haptics.selection();
     setPin(pin.slice(0, -1));
     setError("");
   };
@@ -163,20 +158,20 @@ export default function PINInputModal({
 
     if (mode === "unlock" && isLockedOut) {
       setError(`Locked out. Wait ${formatRemainingTime(lockoutRemainingMs)}`);
-      Vibration.vibrate(100);
+      haptics.error();
       return;
     }
 
     if (currentPin.length < minLength) {
       setError(`PIN must be at least ${minLength} digits`);
-      Vibration.vibrate(100);
+      haptics.error();
       return;
     }
 
     const validation = validatePINFormat(currentPin);
     if (!validation.isValid) {
       setError(`PIN must be ${minLength}-${maxLength} digits`);
-      Vibration.vibrate(100);
+      haptics.error();
       return;
     }
 
@@ -215,7 +210,7 @@ export default function PINInputModal({
         }
 
         setPin("");
-        Vibration.vibrate([100, 50, 100]);
+        haptics.error();
         setIsLoading(false);
         setIsVerifying(false);
       }

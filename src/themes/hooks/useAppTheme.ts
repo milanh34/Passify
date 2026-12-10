@@ -77,7 +77,12 @@ export interface AppThemeValues {
     input: { height: number; radius: number; fontSize: number };
     modal: { radius: number; padding: number };
     header: { height: number; titleSize: number; backButtonSize: number; backButtonRadius: number };
-    tabBar: { height: number; iconSize: number; labelSize: number };
+    tabBar: {
+      height: number;
+      iconSize: number;
+      labelSize: number;
+      indicatorStyle: "underline" | "background" | "dot" | "none";
+    };
     fab: { size: number; radius: number; iconSize: number };
     toast: { radius: number; padding: number; position: "top" | "bottom"; offset: number };
   };
@@ -181,7 +186,7 @@ export function useAppTheme(): AppThemeValues {
           input: { height: 52, radius: 12, fontSize: 15 },
           modal: { radius: 20, padding: 24 },
           header: { height: 60, titleSize: 18, backButtonSize: 40, backButtonRadius: 10 },
-          tabBar: { height: 75, iconSize: 22, labelSize: 11 },
+          tabBar: { height: 75, iconSize: 22, labelSize: 11, indicatorStyle: "background" },
           fab: { size: 56, radius: 28, iconSize: 26 },
           toast: { radius: 12, padding: 16, position: "bottom", offset: 30 },
         },
@@ -314,6 +319,7 @@ export function useAppTheme(): AppThemeValues {
           height: gt.components.tabBar.height,
           iconSize: gt.components.tabBar.iconSize,
           labelSize: gt.components.tabBar.labelSize,
+          indicatorStyle: gt.components.tabBar.indicatorStyle,
         },
         fab: {
           size: gt.components.fab.size,

@@ -6,7 +6,8 @@ import { AnimationProvider } from "../src/context/AnimationContext";
 import { DbProvider, useDb } from "../src/context/DbContext";
 import { AuthProvider, useAuth } from "../src/context/AuthContext";
 import { StatusBar } from "expo-status-bar";
-import { View, LogBox, ActivityIndicator, Text } from "react-native";
+import { View, LogBox, ActivityIndicator, Text, Platform } from "react-native";
+import { useReducedMotion } from "react-native-reanimated";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import ErrorBoundary from "../src/components/ErrorBoundary";
 import DatabaseErrorScreen from "../src/components/DatabaseErrorScreen";
@@ -15,6 +16,7 @@ import { useState, useEffect, useEffectEvent } from "react";
 import { Stack, useRouter, useSegments, useRootNavigationState } from "expo-router";
 import { isOnboardingComplete } from "../src/utils/onboardingState";
 import { initializeScreenSecurity } from "../src/utils/screenSecurity";
+import { loadHapticsPreference } from "../src/utils/haptics";
 import { errorHandler, safeAsync } from "../src/utils/errorHandler";
 import { useAppTheme } from "../src/themes/hooks/useAppTheme";
 import { DemoModeProvider } from "../src/context/DemoModeContext";
@@ -65,6 +67,7 @@ function AuthGate({ children }: { children: React.ReactNode }) {
     safeAsync(() => initializeScreenSecurity(), {
       context: "initializeScreenSecurity",
     });
+    loadHapticsPreference();
   }, []);
 
   if (!isInitialized) {
@@ -129,6 +132,17 @@ function DatabaseGate({ children }: { children: React.ReactNode }) {
 
 function RootStack() {
   const theme = useAppTheme();
+  const reduceMotion = useReducedMotion();
+
+  // Screens pushed on top of the tabs: the native push on iOS (with swipe back), and the
+  // same parallax slide on Android. No animation when the system asks for reduced motion.
+  const pushOptions = {
+    animation: reduceMotion
+      ? ("none" as const)
+      : Platform.OS === "ios"
+        ? ("default" as const)
+        : ("ios_from_right" as const),
+  };
 
   return (
     <View style={{ flex: 1, backgroundColor: theme.colors.background }}>
@@ -138,52 +152,23 @@ function RootStack() {
             <Stack
               screenOptions={{
                 headerShown: false,
-                animation: "fade",
+                animation: reduceMotion ? "none" : "fade",
                 animationDuration: theme.animations.durationNormal,
               }}
             >
-              <Stack.Screen
-                name="(tabs)"
-                options={{
-                  animation: "none",
-                }}
-              />
-              <Stack.Screen
-                name="settings"
-                options={{
-                  animation: "flip",
-                  animationDuration: theme.animations.durationNormal,
-                }}
-              />
+              <Stack.Screen name="(tabs)" options={{ animation: "none" }} />
+              <Stack.Screen name="settings" options={pushOptions} />
               <Stack.Screen
                 name="onboarding"
                 options={{
-                  animation: "fade",
+                  animation: reduceMotion ? "none" : "fade",
                   animationDuration: theme.animations.durationSlow,
                   gestureEnabled: false,
                 }}
               />
-              <Stack.Screen
-                name="legal"
-                options={{
-                  animation: "slide_from_right",
-                  animationDuration: theme.animations.durationNormal,
-                }}
-              />
-              <Stack.Screen
-                name="accounts"
-                options={{
-                  animation: "slide_from_right",
-                  animationDuration: theme.animations.durationNormal,
-                }}
-              />
-              <Stack.Screen
-                name="connected-accounts"
-                options={{
-                  animation: "slide_from_right",
-                  animationDuration: theme.animations.durationNormal,
-                }}
-              />
+              <Stack.Screen name="legal" options={pushOptions} />
+              <Stack.Screen name="accounts" options={pushOptions} />
+              <Stack.Screen name="connected-accounts" options={pushOptions} />
             </Stack>
           </DatabaseGate>
         </AuthGate>
