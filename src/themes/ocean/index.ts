@@ -22,16 +22,16 @@ export const oceanTheme: CompleteTheme = {
     textMuted: "#88B0C8",
     textInverse: "#003D5B",
 
-    accent: "#D1485B",
+    accent: "#DC7381",
     accentSecondary: "#00A0B0",
-    accentMuted: "rgba(209, 72, 91, 0.2)",
+    accentMuted: "rgba(220, 115, 129, 0.2)",
 
     success: "#00A0B0",
-    warning: "#D1485B",
+    warning: "#DC7381",
     error: "#FF6B7A",
     info: "#00C4D4",
 
-    buttonPrimary: "#D1485B",
+    buttonPrimary: "#DC7381",
     buttonSecondary: "#005780",
     buttonDanger: "#FF6B7A",
 
@@ -125,14 +125,14 @@ export const oceanTheme: CompleteTheme = {
       elevation: 4,
     },
     md: {
-      shadowColor: "#D1485B",
+      shadowColor: "#DC7381",
       shadowOffset: { width: 0, height: 4 },
       shadowOpacity: 0.2,
       shadowRadius: 14,
       elevation: 8,
     },
     lg: {
-      shadowColor: "#D1485B",
+      shadowColor: "#DC7381",
       shadowOffset: { width: 0, height: 8 },
       shadowOpacity: 0.25,
       shadowRadius: 22,

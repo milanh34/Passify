@@ -19,7 +19,7 @@ export const duskTheme: CompleteTheme = {
 
     textPrimary: "#F0C38E",
     textSecondary: "#E8B87A",
-    textMuted: "#9A8BB0",
+    textMuted: "#9D8EB2",
     textInverse: "#312C51",
 
     accent: "#F0C38E",
@@ -40,6 +40,7 @@ export const duskTheme: CompleteTheme = {
   },
 
   typography: {
+    fontDisplay: "PlayfairDisplay_700Bold",
     fontRegular: "Poppins_400Regular",
     fontBold: "Poppins_700Bold",
     fontMono: "RobotoMono_400Regular",

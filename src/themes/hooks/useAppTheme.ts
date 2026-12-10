@@ -3,6 +3,7 @@
 import { useMemo } from "react";
 import { useTheme } from "../../context/ThemeContext";
 import { useGlobalTheme } from "../../context/GlobalThemeContext";
+import { textColorOn } from "../contrast";
 
 export interface AppThemeValues {
   colors: {
@@ -13,6 +14,7 @@ export interface AppThemeValues {
     textPrimary: string;
     textSecondary: string;
     textMuted: string;
+    /** Text on accent-filled surfaces (the main use in this app); same as onAccent. */
     textInverse: string;
     accent: string;
     accentSecondary: string;
@@ -25,11 +27,17 @@ export interface AppThemeValues {
     buttonSecondary: string;
     buttonDanger: string;
     overlay: string;
+    /** Text and icon colour on accent-filled buttons and chips. */
+    onAccent: string;
   };
 
   typography: {
     fontRegular: string;
     fontBold: string;
+    /** Headings and screen titles. */
+    fontDisplay: string;
+    /** Passwords, keys and other values read character by character. */
+    fontMono: string;
     sizeXs: number;
     sizeSm: number;
     sizeMd: number;
@@ -118,7 +126,7 @@ export function useAppTheme(): AppThemeValues {
           textPrimary: legacyColors.text,
           textSecondary: legacyColors.subtext,
           textMuted: legacyColors.muted,
-          textInverse: legacyColors.isDark ? "#000000" : "#ffffff",
+          textInverse: textColorOn(legacyColors.accent, ["#FFFFFF", "#111418"]),
           accent: legacyColors.accent,
           accentSecondary: legacyColors.accent2,
           accentMuted: legacyColors.accent + "15",
@@ -130,10 +138,13 @@ export function useAppTheme(): AppThemeValues {
           buttonSecondary: legacyColors.card,
           buttonDanger: legacyColors.danger,
           overlay: legacyColors.modalBackdrop,
+          onAccent: textColorOn(legacyColors.accent, ["#FFFFFF", "#111418"]),
         },
         typography: {
           fontRegular: fontConfig.regular,
           fontBold: fontConfig.bold,
+          fontDisplay: fontConfig.bold,
+          fontMono: "JetBrainsMono_400Regular",
           sizeXs: 10,
           sizeSm: 12,
           sizeMd: 14,
@@ -223,7 +234,11 @@ export function useAppTheme(): AppThemeValues {
         textPrimary: gt.colors.textPrimary,
         textSecondary: gt.colors.textSecondary,
         textMuted: gt.colors.textMuted,
-        textInverse: gt.colors.textInverse,
+        textInverse: textColorOn(gt.colors.buttonPrimary, [
+          gt.colors.textInverse,
+          "#FFFFFF",
+          "#111418",
+        ]),
         accent: gt.colors.accent,
         accentSecondary: gt.colors.accentSecondary,
         accentMuted: gt.colors.accentMuted,
@@ -235,10 +250,17 @@ export function useAppTheme(): AppThemeValues {
         buttonSecondary: gt.colors.buttonSecondary,
         buttonDanger: gt.colors.buttonDanger,
         overlay: gt.colors.overlay,
+        onAccent: textColorOn(gt.colors.buttonPrimary, [
+          gt.colors.textInverse,
+          "#FFFFFF",
+          "#111418",
+        ]),
       },
       typography: {
         fontRegular: gt.typography.fontRegular,
         fontBold: gt.typography.fontBold,
+        fontDisplay: gt.typography.fontDisplay ?? gt.typography.fontBold,
+        fontMono: gt.typography.fontMono ?? "JetBrainsMono_400Regular",
         sizeXs: gt.typography.sizeXs,
         sizeSm: gt.typography.sizeSm,
         sizeMd: gt.typography.sizeMd,

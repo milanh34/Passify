@@ -6,6 +6,7 @@ import { BlurView } from "expo-blur";
 import { Ionicons } from "@expo/vector-icons";
 import { MotiView } from "../lib/moti";
 import { useAppTheme } from "../themes/hooks/useAppTheme";
+import { textColorOn } from "../themes/contrast";
 
 const { width } = Dimensions.get("window");
 
@@ -134,7 +135,10 @@ export default function ConfirmModal({
                 <Text
                   style={[
                     styles.buttonText,
-                    { color: "#FFFFFF", fontFamily: theme.typography.fontBold },
+                    {
+                      color: textColorOn(iconColor, ["#FFFFFF", "#111418"]),
+                      fontFamily: theme.typography.fontBold,
+                    },
                   ]}
                 >
                   {confirmText}

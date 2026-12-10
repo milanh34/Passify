@@ -19,7 +19,7 @@ export const minimalTheme: CompleteTheme = {
 
     textPrimary: "#212121",
     textSecondary: "#616161",
-    textMuted: "#9E9E9E",
+    textMuted: "#909090",
     textInverse: "#FFFFFF",
 
     accent: "#212121",

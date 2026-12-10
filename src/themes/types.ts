@@ -8,7 +8,9 @@ export type GlobalThemeName =
   | "minimalDark"
   | "retro"
   | "dusk"
-  | "ocean";
+  | "ocean"
+  | "harbor"
+  | "signal";
 
 export interface ThemeColors {
   background: string;
@@ -42,6 +44,8 @@ export interface ThemeColors {
 }
 
 export interface ThemeTypography {
+  /** Headings and screen titles; falls back to fontBold. */
+  fontDisplay?: string;
   fontRegular: string;
   fontBold: string;
   fontMono?: string;

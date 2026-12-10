@@ -9,6 +9,8 @@ import { minimalDarkTheme } from "./minimalDark";
 import { retroTheme } from "./retro";
 import { duskTheme } from "./dusk";
 import { oceanTheme } from "./ocean";
+import { harborTheme } from "./harbor";
+import { signalTheme } from "./signal";
 
 export * from "./types";
 export { originalTheme } from "./original";
@@ -19,6 +21,8 @@ export { minimalDarkTheme } from "./minimalDark";
 export { retroTheme } from "./retro";
 export { duskTheme } from "./dusk";
 export { oceanTheme } from "./ocean";
+export { harborTheme } from "./harbor";
+export { signalTheme } from "./signal";
 
 export { useAppTheme } from "./hooks/useAppTheme";
 export type { AppThemeValues } from "./hooks/useAppTheme";
@@ -32,6 +36,8 @@ export const themes: Record<GlobalThemeName, CompleteTheme> = {
   retro: retroTheme,
   dusk: duskTheme,
   ocean: oceanTheme,
+  harbor: harborTheme,
+  signal: signalTheme,
 };
 
 export const themeList: { id: GlobalThemeName; theme: CompleteTheme }[] = [
@@ -43,6 +49,8 @@ export const themeList: { id: GlobalThemeName; theme: CompleteTheme }[] = [
   { id: "retro", theme: retroTheme },
   { id: "dusk", theme: duskTheme },
   { id: "ocean", theme: oceanTheme },
+  { id: "harbor", theme: harborTheme },
+  { id: "signal", theme: signalTheme },
 ];
 
 export function getTheme(name: GlobalThemeName): CompleteTheme {

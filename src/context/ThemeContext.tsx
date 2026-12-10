@@ -4,53 +4,50 @@ import React, { createContext, useContext, useEffect, useMemo, useState } from "
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useColorScheme } from "react-native";
 
-import { useFonts as useInter, Inter_400Regular, Inter_700Bold } from "@expo-google-fonts/inter";
+import { useFonts } from "expo-font";
+import { Inter_400Regular, Inter_700Bold } from "@expo-google-fonts/inter";
+import { Lexend_400Regular, Lexend_700Bold } from "@expo-google-fonts/lexend";
+import { OpenSans_400Regular, OpenSans_700Bold } from "@expo-google-fonts/open-sans";
+import { RobotoMono_400Regular, RobotoMono_700Bold } from "@expo-google-fonts/roboto-mono";
 import {
-  useFonts as useLexend,
-  Lexend_400Regular,
-  Lexend_700Bold,
-} from "@expo-google-fonts/lexend";
-import {
-  useFonts as useOpenSans,
-  OpenSans_400Regular,
-  OpenSans_700Bold,
-} from "@expo-google-fonts/open-sans";
-import {
-  useFonts as useRobotoMono,
-  RobotoMono_400Regular,
-  RobotoMono_700Bold,
-} from "@expo-google-fonts/roboto-mono";
-import {
-  useFonts as usePlayfair,
   PlayfairDisplay_400Regular,
   PlayfairDisplay_700Bold,
 } from "@expo-google-fonts/playfair-display";
-import {
-  useFonts as usePoppins,
+import { Poppins_400Regular, Poppins_700Bold } from "@expo-google-fonts/poppins";
+import { Lato_400Regular, Lato_700Bold } from "@expo-google-fonts/lato";
+import { SourceSerif4_400Regular, SourceSerif4_700Bold } from "@expo-google-fonts/source-serif-4";
+import { SourceSans3_400Regular, SourceSans3_700Bold } from "@expo-google-fonts/source-sans-3";
+import { IBMPlexSans_400Regular, IBMPlexSans_700Bold } from "@expo-google-fonts/ibm-plex-sans";
+import { JetBrainsMono_400Regular, JetBrainsMono_700Bold } from "@expo-google-fonts/jetbrains-mono";
+import { SpaceGrotesk_400Regular, SpaceGrotesk_700Bold } from "@expo-google-fonts/space-grotesk";
+
+// Every font the app's themes and font picker can use, loaded together at startup.
+const APP_FONTS = {
+  Inter_400Regular,
+  Inter_700Bold,
+  Lexend_400Regular,
+  Lexend_700Bold,
+  OpenSans_400Regular,
+  OpenSans_700Bold,
+  RobotoMono_400Regular,
+  RobotoMono_700Bold,
+  PlayfairDisplay_400Regular,
+  PlayfairDisplay_700Bold,
   Poppins_400Regular,
   Poppins_700Bold,
-} from "@expo-google-fonts/poppins";
-import { useFonts as useLato, Lato_400Regular, Lato_700Bold } from "@expo-google-fonts/lato";
-import {
-  useFonts as useSourceSerif,
+  Lato_400Regular,
+  Lato_700Bold,
   SourceSerif4_400Regular,
   SourceSerif4_700Bold,
-} from "@expo-google-fonts/source-serif-4";
-import {
-  useFonts as useIbmPlex,
+  SourceSans3_400Regular,
+  SourceSans3_700Bold,
   IBMPlexSans_400Regular,
   IBMPlexSans_700Bold,
-} from "@expo-google-fonts/ibm-plex-sans";
-import {
-  useFonts as useJetBrains,
   JetBrainsMono_400Regular,
   JetBrainsMono_700Bold,
-} from "@expo-google-fonts/jetbrains-mono";
-import {
-  useFonts as useSpaceGrotesk,
   SpaceGrotesk_400Regular,
   SpaceGrotesk_700Bold,
-} from "@expo-google-fonts/space-grotesk";
+};
 
 type ThemeColors = {
   name: string;
@@ -81,10 +78,10 @@ const THEMES: Record<string, ThemeColors> = {
     text: "#212529",
     subtext: "#495057",
     muted: "#868e96",
-    accent: "#4d7cff",
+    accent: "#3369ff",
     accent2: "#4ade80",
     danger: "#e03131",
-    fab: "#4d7cff",
+    fab: "#3369ff",
     modalCard: "#ffffff",
     modalText: "#212529",
     modalSubtext: "#495057",
@@ -121,7 +118,7 @@ const THEMES: Record<string, ThemeColors> = {
     muted: "#A3B3C9",
     accent: "#88C0D0",
     accent2: "#A3BE8C",
-    danger: "#BF616A",
+    danger: "#c8777f",
     fab: "#5E81AC",
     modalCard: "#2E3440",
     modalText: "#ECEFF4",
@@ -136,11 +133,11 @@ const THEMES: Record<string, ThemeColors> = {
     card: "#44475a",
     cardBorder: "#6272a4",
     text: "#f8f8f2",
-    subtext: "#bd93f9",
-    muted: "#6272a4",
+    subtext: "#caa9fa",
+    muted: "#8995ba",
     accent: "#ff79c6",
     accent2: "#50fa7b",
-    danger: "#ff5555",
+    danger: "#ff5f5f",
     fab: "#bd93f9",
     modalCard: "#343746",
     modalText: "#f8f8f2",
@@ -194,7 +191,7 @@ const THEMES: Record<string, ThemeColors> = {
     cardBorder: "#49483e",
     text: "#f8f8f2",
     subtext: "#a6e22e",
-    muted: "#75715e",
+    muted: "#7f7b66",
     accent: "#f92672",
     accent2: "#66d9ef",
     danger: "#f92672",
@@ -213,7 +210,7 @@ const THEMES: Record<string, ThemeColors> = {
     cardBorder: "#2a2d3e",
     text: "#a9b1d6",
     subtext: "#7aa2f7",
-    muted: "#565f89",
+    muted: "#5c6692",
     accent: "#bb9af7",
     accent2: "#9ece6a",
     danger: "#f7768e",
@@ -268,12 +265,12 @@ const THEMES: Record<string, ThemeColors> = {
     bg: ["#002b36", "#001f27"],
     card: "#073642",
     cardBorder: "#073642",
-    text: "#839496",
+    text: "#a8b4b6",
     subtext: "#93a1a1",
-    muted: "#586e75",
+    muted: "#668088",
     accent: "#268bd2",
     accent2: "#859900",
-    danger: "#dc322f",
+    danger: "#df413e",
     fab: "#2aa198",
     modalCard: "#002b36",
     modalText: "#93a1a1",
@@ -289,11 +286,11 @@ const THEMES: Record<string, ThemeColors> = {
     cardBorder: "#f8d4e8",
     text: "#5a2a47",
     subtext: "#8d5a7a",
-    muted: "#b38aa3",
-    accent: "#d946a6",
+    muted: "#ac7f9a",
+    accent: "#d32b99",
     accent2: "#ec4899",
     danger: "#dc2626",
-    fab: "#d946a6",
+    fab: "#d32b99",
     modalCard: "#ffffff",
     modalText: "#5a2a47",
     modalSubtext: "#8d5a7a",
@@ -308,8 +305,8 @@ const THEMES: Record<string, ThemeColors> = {
     cardBorder: "#bbf7d0",
     text: "#14532d",
     subtext: "#166534",
-    muted: "#22c55e",
-    accent: "#10b981",
+    muted: "#1ca44e",
+    accent: "#0ea472",
     accent2: "#34d399",
     danger: "#dc2626",
     fab: "#10b981",
@@ -327,11 +324,11 @@ const THEMES: Record<string, ThemeColors> = {
     cardBorder: "#e9d5ff",
     text: "#581c87",
     subtext: "#7c3aed",
-    muted: "#a78bfa",
-    accent: "#8b5cf6",
+    muted: "#9877f9",
+    accent: "#8452f5",
     accent2: "#a855f7",
     danger: "#dc2626",
-    fab: "#8b5cf6",
+    fab: "#8452f5",
     modalCard: "#ffffff",
     modalText: "#581c87",
     modalSubtext: "#7c3aed",
@@ -346,8 +343,8 @@ const THEMES: Record<string, ThemeColors> = {
     cardBorder: "#fed7aa",
     text: "#7c2d12",
     subtext: "#c2410c",
-    muted: "#f97316",
-    accent: "#fb923c",
+    muted: "#ed6506",
+    accent: "#e66a05",
     accent2: "#fdba74",
     danger: "#dc2626",
     fab: "#fb923c",
@@ -365,11 +362,11 @@ const THEMES: Record<string, ThemeColors> = {
     cardBorder: "#bae6fd",
     text: "#0c4a6e",
     subtext: "#0369a1",
-    muted: "#0ea5e9",
-    accent: "#0284c7",
+    muted: "#0d97d6",
+    accent: "#027cba",
     accent2: "#38bdf8",
     danger: "#dc2626",
-    fab: "#0284c7",
+    fab: "#027cba",
     modalCard: "#ffffff",
     modalText: "#0c4a6e",
     modalSubtext: "#0369a1",
@@ -455,48 +452,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const [mode, setMode] = useState<ThemeMode>("system");
   const [font, setFont] = useState<FontName>("Inter");
 
-  const [interLoaded] = useInter({ Inter_400Regular, Inter_700Bold });
-  const [lexendLoaded] = useLexend({ Lexend_400Regular, Lexend_700Bold });
-  const [openLoaded] = useOpenSans({ OpenSans_400Regular, OpenSans_700Bold });
-  const [monoLoaded] = useRobotoMono({
-    RobotoMono_400Regular,
-    RobotoMono_700Bold,
-  });
-  const [playfairLoaded] = usePlayfair({
-    PlayfairDisplay_400Regular,
-    PlayfairDisplay_700Bold,
-  });
-  const [poppinsLoaded] = usePoppins({ Poppins_400Regular, Poppins_700Bold });
-  const [latoLoaded] = useLato({ Lato_400Regular, Lato_700Bold });
-  const [serifLoaded] = useSourceSerif({
-    SourceSerif4_400Regular,
-    SourceSerif4_700Bold,
-  });
-  const [plexLoaded] = useIbmPlex({
-    IBMPlexSans_400Regular,
-    IBMPlexSans_700Bold,
-  });
-  const [jetLoaded] = useJetBrains({
-    JetBrainsMono_400Regular,
-    JetBrainsMono_700Bold,
-  });
-  const [spaceLoaded] = useSpaceGrotesk({
-    SpaceGrotesk_400Regular,
-    SpaceGrotesk_700Bold,
-  });
-
-  const fontsLoaded =
-    interLoaded &&
-    lexendLoaded &&
-    openLoaded &&
-    monoLoaded &&
-    playfairLoaded &&
-    poppinsLoaded &&
-    latoLoaded &&
-    serifLoaded &&
-    plexLoaded &&
-    jetLoaded &&
-    spaceLoaded;
+  const [fontsLoaded] = useFonts(APP_FONTS);
 
   useEffect(() => {
     Promise.all([AsyncStorage.getItem(THEME_KEY), AsyncStorage.getItem(FONT_KEY)]).then(

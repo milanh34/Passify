@@ -159,7 +159,10 @@ export default function ConnectedAccountsScreen() {
                   {isSourcePlatform && (
                     <View style={[styles.currentBadge, { backgroundColor: theme.colors.accent }]}>
                       <Text
-                        style={[styles.currentBadgeText, { fontFamily: theme.typography.fontBold }]}
+                        style={[
+                          styles.currentBadgeText,
+                          { color: theme.colors.onAccent, fontFamily: theme.typography.fontBold },
+                        ]}
                       >
                         Source
                       </Text>
@@ -304,7 +307,7 @@ export default function ConnectedAccountsScreen() {
                                 { backgroundColor: theme.colors.accent },
                               ]}
                             >
-                              <Ionicons name="checkmark" size={12} color="#fff" />
+                              <Ionicons name="checkmark" size={12} color={theme.colors.onAccent} />
                             </View>
                           )}
                         </Pressable>
@@ -622,7 +625,6 @@ const styles = StyleSheet.create({
   },
   currentBadgeText: {
     fontSize: 10,
-    color: "#fff",
   },
   accountCount: {
     fontSize: 13,
