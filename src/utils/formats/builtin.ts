@@ -205,48 +205,82 @@ const csvGenerate = (data: Record<string, any[]>, schemas: Record<string, string
   return rows.map((row) => row.map(escapeCSV).join(",")).join("\n");
 };
 
+const INTERNAL_FIELDS = new Set(["id", "createdAt", "updatedAt"]);
+
+// Reads a YAML scalar: double-quoted values are JSON strings (escapes, line breaks);
+// anything else is taken as plain text.
+function readYamlValue(raw: string): string {
+  const value = raw.trim();
+  if (value.startsWith('"') && value.endsWith('"') && value.length >= 2) {
+    try {
+      return JSON.parse(value);
+    } catch {
+      // Not a valid quoted string: fall through and keep the text as written.
+    }
+  }
+  return value;
+}
+
+// Splits "key: value" at the first ": " (or a trailing ":"), so values containing
+// colons, such as URLs, stay whole.
+function splitYamlPair(text: string): [string, string] | null {
+  const match = /^([^:]+?):(?:\s+(.*))?$/.exec(text);
+  if (!match) return null;
+  return [match[1].trim(), match[2] ?? ""];
+}
+
 const yamlParse = (text: string): Record<string, any[]> => {
-  const lines = text.split(/\r?\n/);
+  const lines = text.replace(/^\uFEFF/, "").split(/\r\n?|\n/);
   const result: Record<string, any[]> = {};
   let currentPlatform = "";
-  let currentAccount: any = null;
-  let inAccount = false;
+  let currentAccount: Record<string, string> | null = null;
 
-  for (let i = 0; i < lines.length; i++) {
-    const line = lines[i];
+  const addField = (pairText: string) => {
+    const pair = splitYamlPair(pairText);
+    if (!pair || !currentAccount) return;
+    const [key, rawValue] = pair;
+    const value = readYamlValue(rawValue);
+    if (key && value !== "" && !isImageField(key)) currentAccount[key] = value;
+  };
+
+  for (const line of lines) {
     const trimmed = line.trim();
-    if (!trimmed) continue;
+    if (!trimmed || trimmed.startsWith("#")) continue;
 
-    if (!line.startsWith(" ") && !line.startsWith("\t")) {
-      const colonIndex = trimmed.indexOf(":");
-      if (colonIndex !== -1) {
-        currentPlatform = trimmed.substring(0, colonIndex).trim();
+    if (!/^\s/.test(line)) {
+      const pair = splitYamlPair(trimmed);
+      if (pair && pair[1] === "") {
+        currentPlatform = pair[0];
         result[currentPlatform] = result[currentPlatform] || [];
         currentAccount = null;
-        inAccount = false;
       }
-    } else if (trimmed.startsWith("- ")) {
-      if (currentPlatform) {
-        currentAccount = {};
-        result[currentPlatform].push(currentAccount);
-        inAccount = true;
-        const rest = trimmed.substring(2);
-        if (rest.includes(":")) {
-          const [key, val] = rest.split(":", 2);
-          if (key && val) {
-            currentAccount[key.trim()] = val.trim();
-          }
-        }
-      }
-    } else if (inAccount && currentAccount !== null && trimmed.includes(":")) {
-      const [key, val] = trimmed.split(":", 2);
-      if (key && val) {
-        currentAccount[key.trim()] = val.trim();
-      }
+    } else if (trimmed === "-" || trimmed.startsWith("- ")) {
+      if (!currentPlatform) continue;
+      currentAccount = {};
+      result[currentPlatform].push(currentAccount);
+      const rest = trimmed.slice(1).trim();
+      if (rest) addField(rest);
+    } else if (currentAccount) {
+      addField(trimmed);
     }
+  }
+
+  for (const platform of Object.keys(result)) {
+    result[platform] = result[platform].filter((acc) => Object.keys(acc).length > 0);
   }
   return result;
 };
+
+// Plain values are written as-is; anything YAML could misread is written as a
+// double-quoted (JSON) string.
+function writeYamlValue(value: string): string {
+  const needsQuotes =
+    value !== value.trim() ||
+    /[\r\n"#]/.test(value) ||
+    /^[-?:,[\]{}&*!|>'%@`]/.test(value) ||
+    value.includes(": ");
+  return needsQuotes ? JSON.stringify(value) : value;
+}
 
 const yamlGenerate = (data: Record<string, any[]>, schemas: Record<string, string[]>): string => {
   let yaml = "";
@@ -254,11 +288,16 @@ const yamlGenerate = (data: Record<string, any[]>, schemas: Record<string, strin
     const platformName = toTitleCase(platformId.replace(/_/g, " "));
     yaml += `${platformName}:\n`;
     for (const account of accounts) {
+      const fields =
+        schemas[platformId] || Object.keys(account).filter((k) => !INTERNAL_FIELDS.has(k));
       yaml += "  -\n";
-      for (const [field, value] of Object.entries(account)) {
-        if (value) {
-          yaml += `    ${field}: ${value}\n`;
+      for (const field of fields) {
+        const value = account[field];
+        // Objects (attachments) cannot be represented in this format.
+        if (value === undefined || value === null || value === "" || typeof value === "object") {
+          continue;
         }
+        yaml += `    ${field}: ${writeYamlValue(String(value))}\n`;
       }
     }
     yaml += "\n";
