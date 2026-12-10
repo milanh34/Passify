@@ -25,7 +25,11 @@ import DecodedDataDisplay, { DecodeSelection } from "../../src/components/Decode
 import * as DocumentPicker from "expo-document-picker";
 import * as Clipboard from "expo-clipboard";
 import { decryptData } from "../../src/utils/crypto";
-import { restoreImagesFromImport } from "../../src/utils/imageFields";
+import {
+  attachPreviewImageUris,
+  persistImportedImages,
+  isImageField,
+} from "../../src/utils/imageFields";
 import {
   unpackHeader,
   calculateChecksum,
@@ -108,11 +112,19 @@ function findMatchingAccount(
   return null;
 }
 
+// Images are compared by id: the same image can live at different locations
+// (a preview in memory vs. a saved file).
 const stableStringify = (fields: Record<string, any>) =>
   JSON.stringify(
     Object.keys(fields)
       .sort()
-      .map((key) => [key, fields[key]])
+      .map((key) => {
+        const value = fields[key];
+        return [
+          key,
+          isImageField(key) && Array.isArray(value) ? value.map((img: any) => img?.id) : value,
+        ];
+      })
   );
 
 /** True when both accounts hold the same user-visible details. */
@@ -435,18 +447,9 @@ export default function DecoderScreen() {
         }
 
         if (parsed.bundledImages) {
-          await restoreImagesFromImport(
-            parsed.bundledImages,
-            parsed.database,
-            (phase, processed, total) => {
-              safeProgressUpdate({
-                phase: phase as any,
-                processedBytes: processed,
-                totalBytes: total,
-                percent: total > 0 ? (processed / total) * 100 : 100,
-              });
-            }
-          );
+          // Preview attachments from memory; files are written only for accounts the
+          // user actually imports.
+          attachPreviewImageUris(parsed.bundledImages, parsed.database);
         }
 
         safeProgressUpdate({
@@ -581,9 +584,33 @@ export default function DecoderScreen() {
           updatePlatformSchema(platformId, mergedSchema);
         }
 
-        for (const account of selectedAccounts) {
+        for (const decodedAccount of selectedAccounts) {
           const existingAccounts = localTracker[platformId] || [];
-          const match = findMatchingAccount(existingAccounts, account);
+          const match = findMatchingAccount(existingAccounts, decodedAccount);
+
+          // Same saved entry with identical details: nothing to do.
+          if (match && match.field === "id" && hasSameDetails(match.account, decodedAccount)) {
+            unchangedCount++;
+            continue;
+          }
+
+          const action: ConflictResolution | null = match
+            ? (globalResolutionRef.current ??
+              (await askUserForResolution(
+                platformName,
+                match.account,
+                decodedAccount,
+                match.field
+              )))
+            : null;
+
+          if (action === "skip") {
+            skippedCount++;
+            continue;
+          }
+
+          // Save attachments to storage only now that this account is being imported.
+          const account = await persistImportedImages(decodedAccount, decodedData.bundledImages);
 
           if (!match) {
             const { id, ...accountData } = account;
@@ -596,16 +623,6 @@ export default function DecoderScreen() {
             continue;
           }
 
-          // Same saved entry with identical details: nothing to do.
-          if (match.field === "id" && hasSameDetails(match.account, account)) {
-            unchangedCount++;
-            continue;
-          }
-
-          const action =
-            globalResolutionRef.current ??
-            (await askUserForResolution(platformName, match.account, account, match.field));
-
           if (action === "update") {
             // Only copy fields that have a value, so blanks never erase saved data.
             const fields = getUpdatableFields(account);
@@ -617,8 +634,6 @@ export default function DecoderScreen() {
             addAccount(platformId, accountData);
             localTracker[platformId].push({ ...accountData, id: `temp_${Math.random()}` });
             importedCount++;
-          } else {
-            skippedCount++;
           }
         }
       }

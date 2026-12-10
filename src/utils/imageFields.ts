@@ -190,34 +190,60 @@ export async function bundleImagesForExport(
   return bundled;
 }
 
-export async function restoreImagesFromImport(
+/**
+ * Points the images of decoded (not yet imported) accounts at in-memory data URIs,
+ * so they can be previewed without writing anything to disk.
+ */
+export function attachPreviewImageUris(
   bundledImages: Record<string, string>,
-  database: Record<string, any[]>,
-  onProgress?: (phase: string, processed: number, total: number) => void
-): Promise<void> {
-  const imageIds = Object.keys(bundledImages);
-  const totalImages = imageIds.length;
-  let processed = 0;
-
-  for (const platformId of Object.keys(database)) {
-    for (const account of database[platformId]) {
+  database: Record<string, any[]>
+): void {
+  for (const accounts of Object.values(database)) {
+    for (const account of accounts) {
       for (const key of Object.keys(account)) {
-        if (isImageField(key) && Array.isArray(account[key])) {
-          const images = account[key] as StoredImage[];
-          for (const img of images) {
-            if (bundledImages[img.id]) {
-              const ext = img.mimeType?.includes("png") ? "png" : "jpg";
-              const newUri = `${FileSystem.documentDirectory}${img.id}.${ext}`;
-              await FileSystem.writeAsStringAsync(newUri, bundledImages[img.id], {
-                encoding: FileSystem.EncodingType.Base64,
-              });
-              img.uri = newUri;
-              processed++;
-              if (onProgress) onProgress("restoreImages", processed, totalImages);
-            }
-          }
+        if (!isImageField(key) || !Array.isArray(account[key])) continue;
+        for (const img of account[key] as StoredImage[]) {
+          const data = bundledImages[img.id];
+          if (data) img.uri = `data:${img.mimeType || "image/jpeg"};base64,${data}`;
         }
       }
     }
   }
+}
+
+/**
+ * Writes the bundled images of one account that is being imported to app storage and
+ * returns a copy of the account whose images point at the saved files.
+ */
+export async function persistImportedImages(
+  account: Record<string, any>,
+  bundledImages: Record<string, string> | undefined
+): Promise<Record<string, any>> {
+  if (!bundledImages) return account;
+
+  const result: Record<string, any> = { ...account };
+  for (const key of Object.keys(result)) {
+    if (!isImageField(key) || !Array.isArray(result[key])) continue;
+
+    const saved: StoredImage[] = [];
+    for (const img of result[key] as StoredImage[]) {
+      const data = bundledImages[img.id];
+      if (!data) {
+        saved.push(img);
+        continue;
+      }
+      const ext = img.mimeType?.includes("png")
+        ? "png"
+        : img.mimeType?.includes("webp")
+          ? "webp"
+          : "jpg";
+      const uri = `${FileSystem.documentDirectory}${img.id}.${ext}`;
+      await FileSystem.writeAsStringAsync(uri, data, {
+        encoding: FileSystem.EncodingType.Base64,
+      });
+      saved.push({ ...img, uri });
+    }
+    result[key] = saved;
+  }
+  return result;
 }
