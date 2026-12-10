@@ -280,13 +280,11 @@ Passify is built with the following open-source libraries:
 - **expo-file-system** - MIT License
 - **expo-document-picker** - MIT License
 - **expo-sharing** - MIT License
-- **expo-media-library** - MIT License
 
 ## Utilities
 - **expo-clipboard** - MIT License
 - **expo-constants** - MIT License
 - **expo-screen-capture** - MIT License
-- **expo-intent-launcher** - MIT License
 - **expo-web-browser** - MIT License
 
 ## Icons & Fonts
