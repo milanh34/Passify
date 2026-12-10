@@ -50,8 +50,11 @@ const passifyParse = (text: string): Record<string, any[]> => {
       const accountData: Record<string, string> = {};
 
       for (const line of lines) {
-        if (line.includes(" - ")) {
-          const [key, value] = line.split(" - ", 2);
+        // Split only at the first " - " so values that contain " - " stay whole.
+        const separatorIndex = line.indexOf(" - ");
+        if (separatorIndex !== -1) {
+          const key = line.slice(0, separatorIndex);
+          const value = line.slice(separatorIndex + 3);
           const fieldName = key.trim().toLowerCase().replace(/\s+/g, "_");
           accountData[fieldName] = value.trim();
         }

@@ -10,46 +10,6 @@ export const toTitleCase = (str: string): string => {
     .join(" ");
 };
 
-export const parseTransferText = (text: string): Record<string, any[]> => {
-  const platforms = text.trim().split("\n\n\n");
-  const result: Record<string, any[]> = {};
-
-  for (const platformBlock of platforms) {
-    if (!platformBlock.trim()) continue;
-
-    const parts = platformBlock.split("\n\n");
-    if (parts.length < 2) continue;
-
-    const platformName = toTitleCase(parts[0].trim());
-    const accounts: any[] = [];
-
-    for (let i = 1; i < parts.length; i++) {
-      const accountBlock = parts[i];
-      if (!accountBlock.trim()) continue;
-
-      const lines = accountBlock.trim().split("\n");
-      const accountData: Record<string, string> = {};
-
-      for (const line of lines) {
-        if (line.includes(" - ")) {
-          const [key, value] = line.split(" - ", 2);
-          const fieldName = key.trim().toLowerCase().replace(/\s+/g, "_");
-          accountData[fieldName] = value.trim();
-        }
-      }
-
-      if (Object.keys(accountData).length > 0) {
-        accounts.push(accountData);
-      }
-    }
-
-    if (accounts.length > 0) {
-      result[platformName] = accounts;
-    }
-  }
-  return result;
-};
-
 export const generateExportText = (
   data: Record<string, any[]>,
   schemas: Record<string, string[]>
