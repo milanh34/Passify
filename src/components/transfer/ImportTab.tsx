@@ -19,10 +19,14 @@ import { useAppTheme } from "../../themes/hooks/useAppTheme";
 import { Ionicons } from "@expo/vector-icons";
 import { MotiView, AnimatePresence } from "moti";
 import Toast from "../Toast";
-import ConflictModal from "./ConflictModal";
+import ConflictModal, { ConflictResolution } from "./ConflictModal";
 import CustomFormatModal from "../CustomFormatModal";
 import { BUILTIN_FORMATS } from "../../utils/formats/builtin";
-import { sanitizeImportedData, INTERNAL_ACCOUNT_FIELDS } from "../../utils/transferParser";
+import {
+  sanitizeImportedData,
+  INTERNAL_ACCOUNT_FIELDS,
+  getUpdatableFields,
+} from "../../utils/transferParser";
 import {
   getCustomFormats,
   saveCustomFormat,
@@ -31,8 +35,6 @@ import {
 } from "../../utils/formats/custom";
 import { CustomFormat } from "../../utils/formats/types";
 import { log } from "@/src/utils/logger";
-
-type ConflictResolution = "update" | "skip";
 
 interface ConflictDecision {
   platformId: string;
@@ -355,8 +357,16 @@ export default function ImportTab() {
 
       for (const decision of decisionsToApply) {
         if (decision.action === "update") {
-          await updateAccount(decision.platformId, decision.accountId, decision.newData);
+          // Only copy fields that have a value, so blanks in the import never erase data.
+          await updateAccount(
+            decision.platformId,
+            decision.accountId,
+            getUpdatableFields(decision.newData) as any
+          );
           updatedAccounts++;
+        } else if (decision.action === "add") {
+          await addAccount(decision.platformId, decision.newData);
+          totalAccounts++;
         } else {
           skippedAccounts++;
         }

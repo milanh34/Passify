@@ -6,7 +6,8 @@ import { MotiView } from "moti";
 import { Ionicons } from "@expo/vector-icons";
 import { useAppTheme } from "../../themes/hooks/useAppTheme";
 
-type ConflictResolution = "update" | "skip";
+/** update: overwrite the existing account; skip: keep it; add: keep both as separate accounts. */
+export type ConflictResolution = "update" | "skip" | "add";
 
 interface ConflictModalProps {
   visible: boolean;
@@ -14,15 +15,25 @@ interface ConflictModalProps {
     platformName: string;
     existingAccount: any;
     newAccount: any;
+    /** Field that matched, or "id" when it is the same saved entry. */
     identifierField: string;
   } | null;
   onDecision: (action: ConflictResolution, applyToAll: boolean) => void;
+}
+
+function formatUpdated(timestamp: unknown): string | null {
+  if (typeof timestamp !== "number" || !Number.isFinite(timestamp) || timestamp <= 0) return null;
+  return new Date(timestamp).toLocaleString();
 }
 
 export default function ConflictModal({ visible, conflict, onDecision }: ConflictModalProps) {
   const theme = useAppTheme();
 
   if (!conflict) return null;
+
+  const existingUpdated = formatUpdated(conflict.existingAccount.updatedAt);
+  const incomingUpdated = formatUpdated(conflict.newAccount.updatedAt);
+  const isSameEntry = conflict.identifierField === "id";
 
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={() => {}}>
@@ -61,11 +72,19 @@ export default function ConflictModal({ visible, conflict, onDecision }: Conflic
                 { color: theme.colors.textSecondary, fontFamily: theme.typography.fontRegular },
               ]}
             >
-              An account with {conflict.identifierField}{" "}
-              <Text style={{ color: theme.colors.accent, fontFamily: theme.typography.fontBold }}>
-                {conflict.newAccount[conflict.identifierField]}
-              </Text>{" "}
-              already exists in {conflict.platformName}.
+              {isSameEntry ? (
+                <>This account already exists in {conflict.platformName} with different details.</>
+              ) : (
+                <>
+                  An account with {conflict.identifierField}{" "}
+                  <Text
+                    style={{ color: theme.colors.accent, fontFamily: theme.typography.fontBold }}
+                  >
+                    {conflict.newAccount[conflict.identifierField]}
+                  </Text>{" "}
+                  already exists in {conflict.platformName}.
+                </>
+              )}
             </Text>
 
             <View
@@ -94,6 +113,43 @@ export default function ConflictModal({ visible, conflict, onDecision }: Conflic
               >
                 Name: {conflict.existingAccount.name}
               </Text>
+              {existingUpdated && (
+                <Text
+                  style={[
+                    styles.comparisonText,
+                    { color: theme.colors.textSecondary, fontFamily: theme.typography.fontRegular },
+                  ]}
+                >
+                  Last changed: {existingUpdated}
+                </Text>
+              )}
+              <Text
+                style={[
+                  styles.comparisonTitle,
+                  styles.comparisonSpacer,
+                  { color: theme.colors.accentSecondary, fontFamily: theme.typography.fontBold },
+                ]}
+              >
+                Incoming Account:
+              </Text>
+              <Text
+                style={[
+                  styles.comparisonText,
+                  { color: theme.colors.textPrimary, fontFamily: theme.typography.fontRegular },
+                ]}
+              >
+                Name: {conflict.newAccount.name}
+              </Text>
+              {incomingUpdated && (
+                <Text
+                  style={[
+                    styles.comparisonText,
+                    { color: theme.colors.textSecondary, fontFamily: theme.typography.fontRegular },
+                  ]}
+                >
+                  Last changed: {incomingUpdated}
+                </Text>
+              )}
             </View>
 
             <Text
@@ -148,6 +204,26 @@ export default function ConflictModal({ visible, conflict, onDecision }: Conflic
               </Text>
             </Pressable>
           </View>
+
+          <Pressable
+            onPress={() => onDecision("add", false)}
+            style={[
+              styles.keepBothButton,
+              {
+                borderColor: theme.colors.accentMuted,
+                borderRadius: theme.components.button.radius,
+              },
+            ]}
+          >
+            <Text
+              style={[
+                styles.modalButtonText,
+                { color: theme.colors.textPrimary, fontFamily: theme.typography.fontBold },
+              ]}
+            >
+              Keep Both
+            </Text>
+          </Pressable>
 
           <View style={styles.modalFooter}>
             <Pressable onPress={() => onDecision("skip", true)} style={styles.applyAllButton}>
@@ -205,6 +281,13 @@ const styles = StyleSheet.create({
   },
   comparisonTitle: { fontSize: 14, marginBottom: 8 },
   comparisonText: { fontSize: 13, lineHeight: 20 },
+  comparisonSpacer: { marginTop: 12 },
+  keepBothButton: {
+    paddingVertical: 12,
+    alignItems: "center",
+    borderWidth: 1,
+    marginBottom: 16,
+  },
   modalQuestion: { fontSize: 16, textAlign: "center", marginTop: 8 },
   modalButtons: { flexDirection: "row", gap: 12, marginBottom: 16 },
   modalButton: {

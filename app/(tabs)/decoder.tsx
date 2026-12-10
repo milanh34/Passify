@@ -34,7 +34,12 @@ import {
 } from "../../src/utils/blocks";
 import { loadPNGAsPixels } from "../../src/utils/image";
 import { ThrottledProgress, ProgressUpdate } from "../../src/types/progress";
-import { generateExportText, toTitleCase } from "../../src/utils/transferParser";
+import {
+  generateExportText,
+  toTitleCase,
+  getUpdatableFields,
+} from "../../src/utils/transferParser";
+import ConflictModal, { ConflictResolution } from "../../src/components/transfer/ConflictModal";
 import { log } from "@/src/utils/logger";
 
 interface DecodedData {
@@ -42,6 +47,77 @@ interface DecodedData {
   schemas: Record<string, string[]>;
   platformsMetadata?: Record<string, any>;
   bundledImages?: Record<string, string>;
+}
+
+// Fields that identify an account. A match on one of these may still be a different
+// account (e.g. two bank logins with the same email), so the user is asked.
+const IDENTIFYING_FIELDS = [
+  "email",
+  "gmail",
+  "mail",
+  "username",
+  "user",
+  "login_id",
+  "customer_id",
+  "phone",
+  "mobile",
+  "cell",
+  "aadhaar_number",
+  "aadhaar",
+  "aadhar",
+  "pan",
+  "pan_number",
+  "uan",
+  "epfo",
+  "account_number",
+  "card_number",
+  "passport_number",
+];
+
+const normalize = (value: unknown) => String(value).trim().toLowerCase();
+
+/** Finds an existing account that is (or may be) the same as the incoming one. */
+function findMatchingAccount(
+  existingAccounts: any[],
+  account: any
+): { account: any; field: string } | null {
+  if (account.id) {
+    const sameId = existingAccounts.find((a) => a.id === account.id);
+    if (sameId) return { account: sameId, field: "id" };
+  }
+
+  for (const existing of existingAccounts) {
+    for (const field of IDENTIFYING_FIELDS) {
+      if (
+        account[field] &&
+        existing[field] &&
+        normalize(account[field]) === normalize(existing[field])
+      ) {
+        return { account: existing, field };
+      }
+    }
+    if (account.name && existing.name && normalize(account.name) === normalize(existing.name)) {
+      if (account.password && account.password === existing.password) {
+        return { account: existing, field: "name" };
+      }
+      if (account.pin && account.pin === existing.pin) {
+        return { account: existing, field: "name" };
+      }
+    }
+  }
+  return null;
+}
+
+const stableStringify = (fields: Record<string, any>) =>
+  JSON.stringify(
+    Object.keys(fields)
+      .sort()
+      .map((key) => [key, fields[key]])
+  );
+
+/** True when both accounts hold the same user-visible details. */
+function hasSameDetails(a: any, b: any): boolean {
+  return stableStringify(getUpdatableFields(a)) === stableStringify(getUpdatableFields(b));
 }
 
 export default function DecoderScreen() {
@@ -70,6 +146,16 @@ export default function DecoderScreen() {
   const [exportText, setExportText] = useState("");
 
   const [selection, setSelection] = useState<DecodeSelection>({});
+
+  const [conflictModalVisible, setConflictModalVisible] = useState(false);
+  const [currentConflict, setCurrentConflict] = useState<{
+    platformName: string;
+    existingAccount: any;
+    newAccount: any;
+    identifierField: string;
+  } | null>(null);
+  const globalResolutionRef = useRef<ConflictResolution | null>(null);
+  const resolutionCallbackRef = useRef<((action: ConflictResolution) => void) | null>(null);
 
   const [progressUpdate, setProgressUpdate] = useState<ProgressUpdate>({
     phase: "readFile",
@@ -429,6 +515,28 @@ export default function DecoderScreen() {
     }
   };
 
+  const askUserForResolution = (
+    platformName: string,
+    existingAccount: any,
+    newAccount: any,
+    identifierField: string
+  ): Promise<ConflictResolution> => {
+    return new Promise((resolve) => {
+      setCurrentConflict({ platformName, existingAccount, newAccount, identifierField });
+      setConflictModalVisible(true);
+      resolutionCallbackRef.current = (action: ConflictResolution) => {
+        resolve(action);
+        resolutionCallbackRef.current = null;
+      };
+    });
+  };
+
+  const handleConflictDecision = (action: ConflictResolution, applyToAll: boolean) => {
+    if (applyToAll) globalResolutionRef.current = action;
+    setConflictModalVisible(false);
+    resolutionCallbackRef.current?.(action);
+  };
+
   const handleImportToAccounts = async () => {
     if (!decodedData) return;
     setLoading(true);
@@ -437,6 +545,9 @@ export default function DecoderScreen() {
     try {
       let importedCount = 0;
       let updatedCount = 0;
+      let skippedCount = 0;
+      let unchangedCount = 0;
+      globalResolutionRef.current = null;
 
       const localTracker = JSON.parse(JSON.stringify(database));
 
@@ -472,61 +583,9 @@ export default function DecoderScreen() {
 
         for (const account of selectedAccounts) {
           const existingAccounts = localTracker[platformId] || [];
+          const match = findMatchingAccount(existingAccounts, account);
 
-          let duplicate = existingAccounts.find((a: any) => a.id === account.id);
-
-          if (!duplicate) {
-            const uniqueFields = [
-              "email",
-              "gmail",
-              "mail",
-              "username",
-              "user",
-              "login_id",
-              "customer_id",
-              "phone",
-              "mobile",
-              "cell",
-              "aadhaar_number",
-              "aadhaar",
-              "aadhar",
-              "pan",
-              "pan_number",
-              "uan",
-              "epfo",
-              "account_number",
-              "card_number",
-              "passport_number",
-            ];
-
-            duplicate = existingAccounts.find((a: any) => {
-              for (const field of uniqueFields) {
-                if (
-                  account[field] &&
-                  a[field] &&
-                  String(account[field]).trim().toLowerCase() ===
-                    String(a[field]).trim().toLowerCase()
-                )
-                  return true;
-              }
-              if (
-                account.name &&
-                a.name &&
-                String(account.name).trim().toLowerCase() === String(a.name).trim().toLowerCase()
-              ) {
-                if (account.password && a.password && account.password === a.password) return true;
-                if (account.pin && a.pin && account.pin === a.pin) return true;
-              }
-              return false;
-            });
-          }
-
-          if (duplicate) {
-            const { id, ...accountData } = account;
-            updateAccount(platformId, duplicate.id, accountData);
-            Object.assign(duplicate, accountData);
-            updatedCount++;
-          } else {
+          if (!match) {
             const { id, ...accountData } = account;
             addAccount(platformId, accountData);
             localTracker[platformId].push({
@@ -534,16 +593,52 @@ export default function DecoderScreen() {
               id: account.id || `temp_${Math.random()}`,
             });
             importedCount++;
+            continue;
+          }
+
+          // Same saved entry with identical details: nothing to do.
+          if (match.field === "id" && hasSameDetails(match.account, account)) {
+            unchangedCount++;
+            continue;
+          }
+
+          const action =
+            globalResolutionRef.current ??
+            (await askUserForResolution(platformName, match.account, account, match.field));
+
+          if (action === "update") {
+            // Only copy fields that have a value, so blanks never erase saved data.
+            const fields = getUpdatableFields(account);
+            updateAccount(platformId, match.account.id, fields as any);
+            Object.assign(match.account, fields);
+            updatedCount++;
+          } else if (action === "add") {
+            const { id, ...accountData } = account;
+            addAccount(platformId, accountData);
+            localTracker[platformId].push({ ...accountData, id: `temp_${Math.random()}` });
+            importedCount++;
+          } else {
+            skippedCount++;
           }
         }
       }
 
       if (importedCount === 0 && updatedCount === 0) {
-        showToastMessage("No accounts were selected for import.", "warning");
+        if (skippedCount > 0 || unchangedCount > 0) {
+          showToastMessage(
+            "Nothing imported: all selected accounts were skipped or unchanged.",
+            "info"
+          );
+        } else {
+          showToastMessage("No accounts were selected for import.", "warning");
+        }
         return;
       }
 
-      showToastMessage(`Import complete! ${importedCount} new, ${updatedCount} updated`, "success");
+      const parts = [`${importedCount} new`, `${updatedCount} updated`];
+      if (skippedCount > 0) parts.push(`${skippedCount} skipped`);
+      if (unchangedCount > 0) parts.push(`${unchangedCount} unchanged`);
+      showToastMessage(`Import complete! ${parts.join(", ")}`, "success");
 
       setTimeout(() => {
         if (isMountedRef.current) {
@@ -555,6 +650,7 @@ export default function DecoderScreen() {
       showToastMessage(`Import failed: ${error.message}`, "error");
     } finally {
       if (isMountedRef.current) setLoading(false);
+      globalResolutionRef.current = null;
       if (isAuthEnabled) updateActivity();
     }
   };
@@ -1066,6 +1162,12 @@ export default function DecoderScreen() {
           )}
         </ScrollView>
       </MotiView>
+
+      <ConflictModal
+        visible={conflictModalVisible}
+        conflict={currentConflict}
+        onDecision={handleConflictDecision}
+      />
 
       <Toast message={toastMessage} visible={showToast} type={toastType} />
     </View>

@@ -114,6 +114,22 @@ export const sanitizeImportedData = (raw: unknown): Record<string, Record<string
   return result;
 };
 
+/**
+ * The fields of an incoming account to copy onto an existing one when the user picks
+ * "Update": only fields with a value, so a missing password in the import never
+ * erases the saved one. Internal fields (id, timestamps) are left to the app.
+ */
+export const getUpdatableFields = (incoming: Record<string, any>): Record<string, any> => {
+  const fields: Record<string, any> = {};
+  for (const [key, value] of Object.entries(incoming)) {
+    if (INTERNAL_ACCOUNT_FIELDS.includes(key)) continue;
+    if (value === undefined || value === null || value === "") continue;
+    if (Array.isArray(value) && value.length === 0) continue;
+    fields[key] = value;
+  }
+  return fields;
+};
+
 export const generateExportText = (
   data: Record<string, any[]>,
   schemas: Record<string, string[]>
