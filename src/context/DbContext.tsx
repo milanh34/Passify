@@ -181,6 +181,9 @@ export function DbProvider({ children }: { children: React.ReactNode }) {
   const [dbError, setDbError] = useState<string | null>(null);
   const [dbVersion, setDbVersion] = useState(0);
   const [isInitialized, setIsInitialized] = useState(false);
+  // Only true after the stored vault was read successfully. Auto-save is blocked
+  // until then, so a failed load can never overwrite the data on disk.
+  const [loadSucceeded, setLoadSucceeded] = useState(false);
 
   const debouncedSave = useDebouncedSave();
 
@@ -189,15 +192,24 @@ export function DbProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   useEffect(() => {
-    if (isInitialized && !isDbLoading) {
+    if (isInitialized && !isDbLoading && loadSucceeded) {
       debouncedSave(database, schemas, platformsMetadata);
     }
-  }, [database, schemas, platformsMetadata, isInitialized, isDbLoading, debouncedSave]);
+  }, [
+    database,
+    schemas,
+    platformsMetadata,
+    isInitialized,
+    isDbLoading,
+    loadSucceeded,
+    debouncedSave,
+  ]);
 
   const initializeDatabase = async () => {
     log.info("🔐 Initializing encrypted database...");
     setIsDbLoading(true);
     setDbError(null);
+    setLoadSucceeded(false);
 
     try {
       try {
@@ -342,6 +354,7 @@ export function DbProvider({ children }: { children: React.ReactNode }) {
         log.info("💾 Updated database saved");
       }
 
+      setLoadSucceeded(true);
       log.info("✅ Database initialized successfully");
     } catch (error: any) {
       log.error("❌ Database initialization failed:", error);
