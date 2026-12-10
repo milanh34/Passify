@@ -1,9 +1,16 @@
 // src/utils/pinAttemptTracker.ts
 
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import * as SecureStore from "expo-secure-store";
 import { log } from "./logger";
 
-const PIN_ATTEMPTS_KEY = "@Passify:pin_attempts";
+// Kept in the secure keystore (like the PIN itself) rather than plain app storage,
+// so the counter cannot simply be edited or deleted to reset lockouts.
+const PIN_ATTEMPTS_SECURE_KEY = "Passify_pin_attempts";
+// Where older versions kept the counter; moved to secure storage on first read.
+const LEGACY_PIN_ATTEMPTS_KEY = "@Passify:pin_attempts";
+
+const SECURE_OPTIONS = { keychainAccessible: SecureStore.WHEN_UNLOCKED_THIS_DEVICE_ONLY };
 
 export interface PINAttemptState {
   failedAttempts: number;
@@ -36,20 +43,30 @@ export const DATA_WIPE_THRESHOLD = 30;
 
 export async function getPINAttemptState(): Promise<PINAttemptState> {
   try {
-    const stored = await AsyncStorage.getItem(PIN_ATTEMPTS_KEY);
+    let stored = await SecureStore.getItemAsync(PIN_ATTEMPTS_SECURE_KEY);
+
+    if (!stored) {
+      const legacy = await AsyncStorage.getItem(LEGACY_PIN_ATTEMPTS_KEY);
+      if (legacy) {
+        await SecureStore.setItemAsync(PIN_ATTEMPTS_SECURE_KEY, legacy, SECURE_OPTIONS);
+        await AsyncStorage.removeItem(LEGACY_PIN_ATTEMPTS_KEY);
+        stored = legacy;
+      }
+    }
+
     if (stored) {
       return { ...DEFAULT_STATE, ...JSON.parse(stored) };
     }
-    return DEFAULT_STATE;
+    return { ...DEFAULT_STATE };
   } catch (error) {
     log.error("❌ Failed to get PIN attempt state:", error);
-    return DEFAULT_STATE;
+    return { ...DEFAULT_STATE };
   }
 }
 
 async function savePINAttemptState(state: PINAttemptState): Promise<void> {
   try {
-    await AsyncStorage.setItem(PIN_ATTEMPTS_KEY, JSON.stringify(state));
+    await SecureStore.setItemAsync(PIN_ATTEMPTS_SECURE_KEY, JSON.stringify(state), SECURE_OPTIONS);
   } catch (error) {
     log.error("❌ Failed to save PIN attempt state:", error);
   }
@@ -136,7 +153,8 @@ export async function recordSuccessfulAttempt(): Promise<void> {
 }
 
 export async function resetAttemptTracking(): Promise<void> {
-  await AsyncStorage.removeItem(PIN_ATTEMPTS_KEY);
+  await SecureStore.deleteItemAsync(PIN_ATTEMPTS_SECURE_KEY);
+  await AsyncStorage.removeItem(LEGACY_PIN_ATTEMPTS_KEY);
   log.info("✅ PIN attempt tracking reset");
 }
 
