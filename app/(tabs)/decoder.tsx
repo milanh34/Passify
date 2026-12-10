@@ -53,6 +53,9 @@ interface DecodedData {
   bundledImages?: Record<string, string>;
 }
 
+const RECOMPRESSED_IMAGE_MESSAGE =
+  "This backup image was changed after it was saved, usually by a messaging app (like WhatsApp), a photo editor or cloud storage compressing it. The backup data inside is lost. Use the original file, and send backups as a 'Document' or 'File' so they are not compressed.";
+
 // Fields that identify an account. A match on one of these may still be a different
 // account (e.g. two bank logins with the same email), so the user is asked.
 const IDENTIFYING_FIELDS = [
@@ -343,7 +346,19 @@ export default function DecoderScreen() {
         width = result.width;
         height = result.height;
       } catch (error: any) {
-        throw new Error(`Failed to read image file: ${error.message}`);
+        const message: string = error.message || "";
+        if (message.includes("Invalid PNG signature")) {
+          throw new Error(
+            "This file is not a PNG image. If it was sent through a messaging app (like WhatsApp), it was probably converted to a photo, which destroys the backup data. Send the image as a 'Document' or 'File' instead."
+          );
+        }
+        if (
+          message.includes("Only uncompressed PNG blocks supported") ||
+          message.includes("Unsupported PNG filter type")
+        ) {
+          throw new Error(RECOMPRESSED_IMAGE_MESSAGE);
+        }
+        throw new Error(`Failed to read image file: ${message}`);
       }
 
       if (!isProcessingRef.current) return;
@@ -495,8 +510,7 @@ export default function DecoderScreen() {
         let errorMessage = error.message || "An unexpected error occurred during decoding";
 
         if (errorMessage.includes("Data integrity check failed")) {
-          errorMessage =
-            "Integrity check failed. This usually means the image was compressed by a messaging app (like WhatsApp) or cloud storage. Please transfer the image as an 'Uncompressed Document' or 'File' to preserve the data inside.";
+          errorMessage = RECOMPRESSED_IMAGE_MESSAGE;
         }
 
         showToastMessage(errorMessage, "error");
