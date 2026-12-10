@@ -1,17 +1,7 @@
 // src/components/PasswordGeneratorModal.tsx
 
 import React, { useState, useEffect, useCallback, useRef, useEffectEvent } from "react";
-import {
-  Modal,
-  View,
-  Text,
-  StyleSheet,
-  Pressable,
-  ScrollView,
-  Switch,
-  ActivityIndicator,
-  Dimensions,
-} from "react-native";
+import { Modal, View, Text, StyleSheet, Pressable, ScrollView, Switch, ActivityIndicator, useWindowDimensions } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import Slider from "@react-native-community/slider";
 import { copySensitive } from "../utils/secureClipboard";
@@ -27,7 +17,6 @@ import {
 import PasswordStrengthIndicator from "./PasswordStrengthIndicator";
 import { log } from "../utils/logger";
 
-const { height: SCREEN_HEIGHT } = Dimensions.get("window");
 
 interface PasswordGeneratorModalProps {
   visible: boolean;
@@ -42,6 +31,7 @@ export default function PasswordGeneratorModal({
   onSelect,
   initialPassword = "",
 }: PasswordGeneratorModalProps) {
+  const { height: screenHeight } = useWindowDimensions();
   const theme = useAppTheme();
 
   const [options, setOptions] = useState<PasswordOptions>(DEFAULT_PASSWORD_OPTIONS);
@@ -187,7 +177,7 @@ export default function PasswordGeneratorModal({
               backgroundColor: theme.colors.surface,
               borderColor: theme.colors.surfaceBorder,
               borderRadius: theme.shapes.modalRadius,
-              maxHeight: SCREEN_HEIGHT * 0.85,
+              maxHeight: screenHeight * 0.85,
               ...theme.shadows.lg,
             },
           ]}

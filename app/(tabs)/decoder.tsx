@@ -732,6 +732,7 @@ export default function DecoderScreen() {
         style={{ flex: 1 }}
       >
         <ScrollView
+          keyboardShouldPersistTaps="handled"
           contentContainerStyle={[
             styles.content,
             {

@@ -11,6 +11,8 @@ import {
   ScrollView,
   Image,
   ActivityIndicator,
+  KeyboardAvoidingView,
+  Platform,
 } from "react-native";
 import {
   Ionicons,
@@ -204,7 +206,10 @@ export default function PlatformFormModal({
 
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
-      <View style={styles.overlay}>
+      <KeyboardAvoidingView
+        behavior={Platform.OS === "ios" ? "padding" : "height"}
+        style={styles.overlay}
+      >
         <View
           style={[
             styles.modalContent,
@@ -225,7 +230,11 @@ export default function PlatformFormModal({
             </Pressable>
           </View>
 
-          <ScrollView style={styles.body} showsVerticalScrollIndicator={false}>
+          <ScrollView
+            keyboardShouldPersistTaps="handled"
+            style={styles.body}
+            showsVerticalScrollIndicator={false}
+          >
             <Text
               style={[
                 styles.label,
@@ -563,7 +572,7 @@ export default function PlatformFormModal({
             </Pressable>
           </View>
         </View>
-      </View>
+      </KeyboardAvoidingView>
     </Modal>
   );
 }

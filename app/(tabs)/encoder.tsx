@@ -529,6 +529,7 @@ export default function EncoderScreen() {
         style={{ flex: 1 }}
       >
         <ScrollView
+          keyboardShouldPersistTaps="handled"
           contentContainerStyle={[
             styles.content,
             {

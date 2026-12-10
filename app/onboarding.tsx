@@ -1,7 +1,7 @@
 // app/onboarding.tsx
 
 import React, { useState } from "react";
-import { View, Text, StyleSheet, Pressable, Dimensions } from "react-native";
+import { View, Text, StyleSheet, Pressable, useWindowDimensions } from "react-native";
 import { useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
@@ -25,7 +25,6 @@ import Slide5Tips from "./onboarding/Slide5Tips";
 import Slide6GetStarted from "./onboarding/Slide6GetStarted";
 import { log } from "@/src/utils/logger";
 
-const { width: SCREEN_WIDTH } = Dimensions.get("window");
 
 const SLIDES = [
   Slide1Welcome,
@@ -37,6 +36,7 @@ const SLIDES = [
 ];
 
 export default function OnboardingScreen() {
+  const { width: screenWidth } = useWindowDimensions();
   const [currentSlide, setCurrentSlide] = useState(0);
   const [showSkipModal, setShowSkipModal] = useState(false);
   const router = useRouter();
@@ -67,7 +67,7 @@ export default function OnboardingScreen() {
     if (isTransitioning.value) return;
 
     isTransitioning.value = true;
-    const targetX = direction === "next" ? -SCREEN_WIDTH : SCREEN_WIDTH;
+    const targetX = direction === "next" ? -screenWidth : screenWidth;
 
     translateX.value = withTiming(
       targetX,
@@ -75,7 +75,7 @@ export default function OnboardingScreen() {
       (finished) => {
         if (finished) {
           runOnJS(setCurrentSlide)(newIndex);
-          translateX.value = direction === "next" ? SCREEN_WIDTH : -SCREEN_WIDTH;
+          translateX.value = direction === "next" ? screenWidth : -screenWidth;
           translateX.value = withTiming(0, { duration: theme.animations.durationNormal }, () => {
             isTransitioning.value = false;
           });

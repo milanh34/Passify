@@ -1,14 +1,13 @@
 // src/components/ConfirmModal.tsx
 
 import React from "react";
-import { View, Text, StyleSheet, Modal, Pressable, Dimensions, Platform } from "react-native";
+import { View, Text, StyleSheet, Modal, Pressable, Platform } from "react-native";
 import { BlurView } from "expo-blur";
 import { Ionicons } from "@expo/vector-icons";
 import { MotiView } from "../lib/moti";
 import { useAppTheme } from "../themes/hooks/useAppTheme";
 import { textColorOn } from "../themes/contrast";
 
-const { width } = Dimensions.get("window");
 
 interface ConfirmModalProps {
   visible: boolean;
@@ -161,12 +160,13 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: "center",
     alignItems: "center",
+    paddingHorizontal: 24,
   },
   backdrop: {
     ...StyleSheet.absoluteFill,
   },
   modalContainer: {
-    width: width - 48,
+    width: "100%",
     maxWidth: 400,
     alignItems: "center",
     borderWidth: 1,

@@ -1,16 +1,7 @@
 // src/components/DecodedDataDisplay.tsx
 
 import React, { useState } from "react";
-import {
-  View,
-  Text,
-  StyleSheet,
-  Pressable,
-  ScrollView,
-  Modal,
-  Image,
-  Dimensions,
-} from "react-native";
+import { View, Text, StyleSheet, Pressable, ScrollView, Modal, Image, useWindowDimensions } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { MotiView, AnimatePresence } from "../lib/moti";
 import { useAppTheme } from "../themes/hooks/useAppTheme";
@@ -18,7 +9,6 @@ import { toTitleCase } from "../utils/transferParser";
 import { copySensitive } from "../utils/secureClipboard";
 import { isImageField, getImageDataUri, StoredImage } from "../utils/imageFields";
 
-const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get("window");
 
 export type DecodeSelection = {
   [platformId: string]: {
@@ -43,6 +33,7 @@ export default function DecodedDataDisplay({
   selection,
   setSelection,
 }: DecodedDataDisplayProps) {
+  const { width: screenWidth, height: screenHeight } = useWindowDimensions();
   const theme = useAppTheme();
   const [expandedPlatforms, setExpandedPlatforms] = useState<Set<string>>(new Set());
   const [expandedAccounts, setExpandedAccounts] = useState<Set<string>>(new Set());
@@ -462,8 +453,8 @@ export default function DecodedDataDisplay({
               <View
                 key={idx}
                 style={{
-                  width: SCREEN_WIDTH,
-                  height: SCREEN_HEIGHT,
+                  width: screenWidth,
+                  height: screenHeight,
                   alignItems: "center",
                   justifyContent: "center",
                 }}

@@ -127,6 +127,7 @@ export default function ManageGroupsModal({ visible, onClose }: ManageGroupsModa
           </View>
 
           <FlatList
+            keyboardShouldPersistTaps="handled"
             data={allGroups}
             keyExtractor={(item) => item.id}
             showsVerticalScrollIndicator={false}

@@ -398,7 +398,11 @@ export default function ImportTab() {
 
   return (
     <>
-      <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
+      <ScrollView
+        keyboardShouldPersistTaps="handled"
+        contentContainerStyle={styles.scrollContent}
+        showsVerticalScrollIndicator={false}
+      >
         <View style={styles.header}>
           <Ionicons name="cloud-upload" size={36} color={theme.colors.accent} />
           <Text

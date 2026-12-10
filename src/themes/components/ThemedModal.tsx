@@ -1,12 +1,11 @@
 // src/themes/components/ThemedModal.tsx
 
 import React from "react";
-import { Modal, ModalProps, View, Pressable, StyleSheet, Dimensions } from "react-native";
+import { Modal, ModalProps, View, Pressable, StyleSheet, useWindowDimensions } from "react-native";
 import { MotiView, AnimatePresence } from "../../lib/moti";
 import { useGlobalTheme } from "../../context/GlobalThemeContext";
 import { useThemedAnimation } from "../hooks/useThemedAnimation";
 
-const { width: SCREEN_WIDTH } = Dimensions.get("window");
 
 interface ThemedModalProps extends Omit<ModalProps, "children"> {
   children: React.ReactNode;
@@ -23,6 +22,7 @@ export function ThemedModal({
   children,
   ...props
 }: ThemedModalProps) {
+  const { width: screenWidth } = useWindowDimensions();
   const { theme } = useGlobalTheme();
   const animations = useThemedAnimation();
   const { components, colors, shadows } = theme;
@@ -58,8 +58,8 @@ export function ThemedModal({
                   borderBottomLeftRadius: position === "bottom" ? 0 : components.modal.radius,
                   borderBottomRightRadius: position === "bottom" ? 0 : components.modal.radius,
                   padding: components.modal.padding,
-                  maxWidth: fullWidth ? SCREEN_WIDTH : components.modal.maxWidth,
-                  width: fullWidth ? "100%" : SCREEN_WIDTH - 40,
+                  maxWidth: fullWidth ? screenWidth : components.modal.maxWidth,
+                  width: fullWidth ? "100%" : screenWidth - 40,
                   ...shadows.xl,
                 },
               ]}
