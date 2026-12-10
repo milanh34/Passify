@@ -586,7 +586,7 @@ export default function AccountsScreen() {
       );
 
       if (result.success) {
-        displayToast("Image saved to device!", "success");
+        if (!result.viaShareSheet) displayToast("Image saved to device!", "success");
       } else {
         displayToast(result.error || "Failed to save image", "error");
       }

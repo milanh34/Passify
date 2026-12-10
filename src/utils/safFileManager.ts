@@ -12,6 +12,16 @@ export interface SaveResult {
   success: boolean;
   uri?: string;
   error?: string;
+  /** True when the file was handed to the system share sheet (iOS), where the user
+   * picks the destination; the app cannot tell whether it was actually saved. */
+  viaShareSheet?: boolean;
+}
+
+function utiForMimeType(mimeType: string): string | undefined {
+  if (mimeType === "image/png") return "public.png";
+  if (mimeType === "image/jpeg" || mimeType === "image/jpg") return "public.jpeg";
+  if (mimeType === "image/webp") return "org.webmproject.webp";
+  return undefined;
 }
 
 export interface ReadResult {
@@ -28,11 +38,30 @@ export async function saveFileWithSAF(
 ): Promise<SaveResult> {
   try {
     if (Platform.OS !== "android") {
-      const fileUri = `${FileSystem.documentDirectory}${filename}`;
-      await FileSystem.writeAsStringAsync(fileUri, base64Content, {
+      // iOS has no folder picker like Android's SAF, and files in the app's own folder
+      // are not visible to the user. Hand a temporary copy to the share sheet, which
+      // offers "Save to Files", "Save Image", AirDrop, etc., then delete the copy.
+      if (!(await Sharing.isAvailableAsync())) {
+        return { success: false, error: "Sharing is not available on this device" };
+      }
+
+      const safeName = filename.replace(/[\\/:*?"<>|]/g, "_");
+      const tempUri = `${FileSystem.cacheDirectory}${safeName}`;
+      await FileSystem.writeAsStringAsync(tempUri, base64Content, {
         encoding: FileSystem.EncodingType.Base64,
       });
-      return { success: true, uri: fileUri };
+
+      try {
+        await Sharing.shareAsync(tempUri, {
+          mimeType,
+          UTI: utiForMimeType(mimeType),
+          dialogTitle: "Save file",
+        });
+      } finally {
+        await FileSystem.deleteAsync(tempUri, { idempotent: true });
+      }
+
+      return { success: true, viaShareSheet: true };
     }
 
     const permissions = await StorageAccessFramework.requestDirectoryPermissionsAsync();

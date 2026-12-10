@@ -502,7 +502,7 @@ export default function EncoderScreen() {
       const result = await saveFileWithSAF(filename, base64Content, "image/png");
 
       if (result.success) {
-        showToastMessage("File saved successfully!", "success");
+        if (!result.viaShareSheet) showToastMessage("File saved successfully!", "success");
       } else {
         showToastMessage(result.error || "Failed to save file", "error");
       }
