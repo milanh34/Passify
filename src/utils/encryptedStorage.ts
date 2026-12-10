@@ -67,7 +67,23 @@ function hexToBytes(hex: string): Uint8Array {
   return bytes;
 }
 
+// Shared in-flight key creation: parallel writes on first run must all get the same
+// key instead of each generating (and saving) a different one.
+let pendingKeyCreation: Promise<Uint8Array> | null = null;
+
 async function getDatabaseEncryptionKey(createIfMissing: boolean = true): Promise<Uint8Array> {
+  if (createIfMissing) {
+    if (!pendingKeyCreation) {
+      pendingKeyCreation = loadOrCreateDatabaseKey(true).finally(() => {
+        pendingKeyCreation = null;
+      });
+    }
+    return pendingKeyCreation;
+  }
+  return loadOrCreateDatabaseKey(false);
+}
+
+async function loadOrCreateDatabaseKey(createIfMissing: boolean): Promise<Uint8Array> {
   try {
     const existingKeyHex = await SecureStore.getItemAsync(DEK_KEY);
 
