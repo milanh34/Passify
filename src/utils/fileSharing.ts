@@ -6,6 +6,7 @@ import * as FileSystem from "expo-file-system/legacy";
 import IntentLauncher from "expo-intent-launcher";
 import * as MediaLibrary from "expo-media-library";
 import { log } from "./logger";
+import { withSystemUI } from "./inactivityTracker";
 
 export type MessageCallback = (
   message: string,
@@ -24,11 +25,13 @@ export async function shareFile(
       return false;
     }
 
-    await Sharing.shareAsync(fileUri, {
-      mimeType,
-      dialogTitle: "Share Encrypted Backup",
-      UTI: mimeType === "image/png" ? "public.png" : "com.adobe.pdf",
-    });
+    await withSystemUI(() =>
+      Sharing.shareAsync(fileUri, {
+        mimeType,
+        dialogTitle: "Share Encrypted Backup",
+        UTI: mimeType === "image/png" ? "public.png" : "com.adobe.pdf",
+      })
+    );
     return true;
   } catch (error: any) {
     if (__DEV__) {
@@ -41,7 +44,9 @@ export async function shareFile(
 
 async function requestMediaLibraryPermissions(onMessage?: MessageCallback): Promise<boolean> {
   try {
-    const { status, canAskAgain } = await MediaLibrary.requestPermissionsAsync();
+    const { status, canAskAgain } = await withSystemUI(() =>
+      MediaLibrary.requestPermissionsAsync()
+    );
     if (status === "granted") return true;
 
     if (!canAskAgain) {
@@ -108,12 +113,14 @@ async function saveWithSAF(
   try {
     const contentUri = await FileSystem.getContentUriAsync(sourceUri);
 
-    await IntentLauncher.startActivityAsync("android.intent.action.CREATE_DOCUMENT", {
-      data: contentUri,
-      type: "image/png",
-      category: "android.intent.category.OPENABLE",
-      extra: { "android.intent.extra.TITLE": filename },
-    });
+    await withSystemUI(() =>
+      IntentLauncher.startActivityAsync("android.intent.action.CREATE_DOCUMENT", {
+        data: contentUri,
+        type: "image/png",
+        category: "android.intent.category.OPENABLE",
+        extra: { "android.intent.extra.TITLE": filename },
+      })
+    );
 
     onMessage?.("File saved successfully", "success");
     return true;

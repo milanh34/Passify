@@ -13,6 +13,8 @@ import {
   InactivityTimeout,
   checkInactivityTimeout,
   updateLastActivity,
+  isInSystemUI,
+  LOCK_IMMEDIATELY,
 } from "../utils/inactivityTracker";
 import { log } from "../utils/logger";
 
@@ -114,14 +116,30 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     initialize();
   }, [loadPreferences]);
 
+  // Whether the app really reached the background since it was last active. iOS also
+  // reports a brief "inactive" for things like Face ID prompts and Control Centre,
+  // which must not count as leaving the app.
+  const wentToBackground = useRef(false);
+
   useEffect(() => {
     const subscription = AppState.addEventListener(
       "change",
       async (nextAppState: AppStateStatus) => {
+        if (nextAppState === "background") {
+          wentToBackground.current = true;
+        }
+
         if (appState.current.match(/inactive|background/) && nextAppState === "active") {
           log.info("🔍 App returned to foreground, checking inactivity...");
+          const leftApp = wentToBackground.current;
+          wentToBackground.current = false;
 
-          if (isAuthEnabled && !isLocked) {
+          const immediate = preferences.inactivityTimeout === LOCK_IMMEDIATELY;
+          // "Immediately" locks only after really leaving the app, not after a
+          // picker or share sheet the app itself opened.
+          const skipCheck = immediate && (!leftApp || isInSystemUI());
+
+          if (isAuthEnabled && !isLocked && !skipCheck) {
             const shouldLock = await checkInactivityTimeout(preferences.inactivityTimeout);
             if (shouldLock) {
               log.info("🔒 Locking due to inactivity");

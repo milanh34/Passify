@@ -7,7 +7,33 @@ import { log } from "./logger";
 
 const LAST_ACTIVITY_KEY = "@Passify:last_activity";
 
-export type InactivityTimeout = 1 | 5 | 10 | 30 | 0;
+/** Minutes before auto-lock; 0 = never, LOCK_IMMEDIATELY = whenever the app is left. */
+export type InactivityTimeout = -1 | 1 | 5 | 10 | 30 | 0;
+
+export const LOCK_IMMEDIATELY = -1;
+
+// System screens opened by the app itself (file pickers, share sheets, permission
+// dialogs) send the app to the background. Returning from one of them must not count
+// as leaving the app, or "lock immediately" would lock in the middle of picking a file.
+let systemUIDepth = 0;
+let lastSystemUIEnd = 0;
+const SYSTEM_UI_GRACE_MS = 1500;
+
+/** Runs `action`, which opens a system screen, without triggering "lock immediately". */
+export async function withSystemUI<T>(action: () => Promise<T>): Promise<T> {
+  systemUIDepth++;
+  try {
+    return await action();
+  } finally {
+    systemUIDepth--;
+    lastSystemUIEnd = Date.now();
+  }
+}
+
+/** True while a system screen opened by the app is showing (or just closed). */
+export function isInSystemUI(): boolean {
+  return systemUIDepth > 0 || Date.now() - lastSystemUIEnd < SYSTEM_UI_GRACE_MS;
+}
 
 export async function getLastActivity(): Promise<number> {
   try {
@@ -30,6 +56,9 @@ export async function updateLastActivity(): Promise<void> {
 export async function checkInactivityTimeout(timeoutMinutes: InactivityTimeout): Promise<boolean> {
   if (timeoutMinutes === 0) {
     return false;
+  }
+  if (timeoutMinutes === LOCK_IMMEDIATELY) {
+    return true;
   }
 
   try {
@@ -75,6 +104,7 @@ export function useInactivityTracker(isEnabled: boolean = true) {
 
 export function getTimeoutLabel(minutes: InactivityTimeout): string {
   if (minutes === 0) return "Never";
+  if (minutes === LOCK_IMMEDIATELY) return "Immediately";
   if (minutes === 1) return "1 minute";
   return `${minutes} minutes`;
 }

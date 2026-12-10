@@ -7,7 +7,11 @@ import { useAuth } from "../../context/AuthContext";
 import { useAppTheme } from "../../themes/hooks/useAppTheme";
 import { authenticateWithBiometric, getBiometricTypeName } from "../../utils/biometricAuth";
 import { storePIN, changePIN, removePIN, verifyPIN } from "../../utils/pinCode";
-import { InactivityTimeout, getTimeoutLabel } from "../../utils/inactivityTracker";
+import {
+  InactivityTimeout,
+  getTimeoutLabel,
+  LOCK_IMMEDIATELY,
+} from "../../utils/inactivityTracker";
 import SettingsSection from "./SettingsSection";
 import PINInputModal from "../PINInputModal";
 import ConfirmModal from "../ConfirmModal";
@@ -323,7 +327,7 @@ export default function SecuritySection({ showToast }: SecuritySectionProps) {
         Auto-lock Timeout
       </Text>
       <View style={styles.timeoutGrid}>
-        {([1, 5, 10, 30, 0] as InactivityTimeout[]).map((minutes) => {
+        {([LOCK_IMMEDIATELY, 1, 5, 10, 30, 0] as InactivityTimeout[]).map((minutes) => {
           const isActive = preferences.inactivityTimeout === minutes;
           return (
             <Pressable

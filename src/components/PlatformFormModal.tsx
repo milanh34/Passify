@@ -24,6 +24,7 @@ import { useAppTheme } from "../themes/hooks/useAppTheme";
 import { COMPACT_PLATFORM_ICONS } from "../constants/icons/platformIcons";
 import { useDb } from "../context/DbContext";
 import { DEFAULT_GROUP_LABELS } from "../utils/platformGroups";
+import { withSystemUI } from "../utils/inactivityTracker";
 
 export interface PlatformFormResult {
   name: string;
@@ -158,13 +159,15 @@ export default function PlatformFormModal({
   const handlePickImage = async () => {
     try {
       setIsUploading(true);
-      const result = await ImagePicker.launchImageLibraryAsync({
-        mediaTypes: ImagePicker.MediaTypeOptions.Images,
-        allowsEditing: true,
-        aspect: [1, 1],
-        quality: 0.5,
-        base64: true,
-      });
+      const result = await withSystemUI(() =>
+        ImagePicker.launchImageLibraryAsync({
+          mediaTypes: ImagePicker.MediaTypeOptions.Images,
+          allowsEditing: true,
+          aspect: [1, 1],
+          quality: 0.5,
+          base64: true,
+        })
+      );
       if (!result.canceled && result.assets && result.assets.length > 0) {
         const asset = result.assets[0];
         const mimeType = asset.mimeType || "image/jpeg";

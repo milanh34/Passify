@@ -45,6 +45,7 @@ import {
 } from "../../src/utils/transferParser";
 import ConflictModal, { ConflictResolution } from "../../src/components/transfer/ConflictModal";
 import { log } from "@/src/utils/logger";
+import { withSystemUI } from "../../src/utils/inactivityTracker";
 
 interface DecodedData {
   database: Record<string, any[]>;
@@ -269,10 +270,12 @@ export default function DecoderScreen() {
 
   const handlePickImage = async () => {
     try {
-      const result = await DocumentPicker.getDocumentAsync({
-        type: "image/png",
-        copyToCacheDirectory: true,
-      });
+      const result = await withSystemUI(() =>
+        DocumentPicker.getDocumentAsync({
+          type: "image/png",
+          copyToCacheDirectory: true,
+        })
+      );
 
       if (!result.canceled && result.assets && result.assets.length > 0) {
         setImageUri(result.assets[0].uri);

@@ -5,6 +5,7 @@ import * as DocumentPicker from "expo-document-picker";
 import { Platform } from "react-native";
 import * as Sharing from "expo-sharing";
 import { log } from "./logger";
+import { withSystemUI } from "./inactivityTracker";
 
 const { StorageAccessFramework } = FileSystem;
 
@@ -52,11 +53,13 @@ export async function saveFileWithSAF(
       });
 
       try {
-        await Sharing.shareAsync(tempUri, {
-          mimeType,
-          UTI: utiForMimeType(mimeType),
-          dialogTitle: "Save file",
-        });
+        await withSystemUI(() =>
+          Sharing.shareAsync(tempUri, {
+            mimeType,
+            UTI: utiForMimeType(mimeType),
+            dialogTitle: "Save file",
+          })
+        );
       } finally {
         await FileSystem.deleteAsync(tempUri, { idempotent: true });
       }
@@ -64,7 +67,9 @@ export async function saveFileWithSAF(
       return { success: true, viaShareSheet: true };
     }
 
-    const permissions = await StorageAccessFramework.requestDirectoryPermissionsAsync();
+    const permissions = await withSystemUI(() =>
+      StorageAccessFramework.requestDirectoryPermissionsAsync()
+    );
     if (!permissions.granted) {
       return { success: false, error: "Storage permission denied by user" };
     }
@@ -88,10 +93,12 @@ export async function saveFileWithSAF(
 
 export async function readFileWithSAF(): Promise<ReadResult> {
   try {
-    const result = await DocumentPicker.getDocumentAsync({
-      type: "image/png",
-      copyToCacheDirectory: true,
-    });
+    const result = await withSystemUI(() =>
+      DocumentPicker.getDocumentAsync({
+        type: "image/png",
+        copyToCacheDirectory: true,
+      })
+    );
 
     if (result.canceled) {
       return { success: false, error: "User cancelled file selection" };
@@ -120,10 +127,12 @@ export async function shareFile(fileUri: string, mimeType: string = "image/png")
       return false;
     }
 
-    await Sharing.shareAsync(fileUri, {
-      mimeType,
-      dialogTitle: "Save your Passify backup",
-    });
+    await withSystemUI(() =>
+      Sharing.shareAsync(fileUri, {
+        mimeType,
+        dialogTitle: "Save your Passify backup",
+      })
+    );
 
     return true;
   } catch (error) {

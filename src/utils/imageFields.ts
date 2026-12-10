@@ -5,6 +5,7 @@ import * as FileSystem from "expo-file-system/legacy";
 import * as ImageManipulator from "expo-image-manipulator";
 import { Image } from "react-native";
 import { shareFile } from "./fileSharing";
+import { withSystemUI } from "./inactivityTracker";
 
 export type StoredImage = {
   id: string;
@@ -100,11 +101,13 @@ const processImageWithPrompt = async (
 export async function pickStoredImages(
   onPromptResize?: (fileName: string, width: number, height: number) => Promise<number | false>
 ): Promise<StoredImage[]> {
-  const result = await DocumentPicker.getDocumentAsync({
-    type: "image/*",
-    multiple: true,
-    copyToCacheDirectory: false,
-  });
+  const result = await withSystemUI(() =>
+    DocumentPicker.getDocumentAsync({
+      type: "image/*",
+      multiple: true,
+      copyToCacheDirectory: false,
+    })
+  );
 
   if (result.canceled || !result.assets?.length) return [];
 
