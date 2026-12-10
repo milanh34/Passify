@@ -59,6 +59,9 @@ import { getHiddenAccounts, HiddenAccountsMap } from "../src/utils/hiddenAccount
 
 const ACCOUNT_SORT_PREFERENCE_KEY = "@PM:account_sort_preference";
 
+// Shared so the add-account form keeps what was typed when this screen re-renders.
+const EMPTY_ACCOUNT = {};
+
 type Account = {
   id: string;
   name?: string;
@@ -1505,7 +1508,7 @@ export default function AccountsScreen() {
             name: f,
             label: f.charAt(0).toUpperCase() + f.slice(1).replace(/_/g, " "),
           }))}
-        initialData={accModal.editing || {}}
+        initialData={accModal.editing || EMPTY_ACCOUNT}
       />
 
       <SchemaModal

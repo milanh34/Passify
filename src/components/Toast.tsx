@@ -26,8 +26,13 @@ export default function Toast({
   const insets = useSafeAreaInsets();
   const [internalVisible, setInternalVisible] = useState(visible);
 
-  useEffect(() => {
+  const [prevVisible, setPrevVisible] = useState(visible);
+  if (visible !== prevVisible) {
+    setPrevVisible(visible);
     setInternalVisible(visible);
+  }
+
+  useEffect(() => {
     if (visible && duration > 0) {
       const timer = setTimeout(() => {
         setInternalVisible(false);

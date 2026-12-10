@@ -1,6 +1,6 @@
 // app/legal.tsx
 
-import React, { useEffect, useState } from "react";
+import React, { useMemo } from "react";
 import { View, Text, StyleSheet, ScrollView, Pressable } from "react-native";
 import { useLocalSearchParams, useRouter, Stack } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
@@ -55,30 +55,32 @@ export default function LegalScreen() {
   const insets = useSafeAreaInsets();
   const theme = useAppTheme();
 
-  const [content, setContent] = useState<Section[]>([]);
-  const [title, setTitle] = useState("");
-  const [lastUpdated, setLastUpdated] = useState("");
-
-  useEffect(() => {
+  const { content, title, lastUpdated } = useMemo((): {
+    content: Section[];
+    title: string;
+    lastUpdated: string;
+  } => {
     switch (type) {
       case "privacy":
-        setContent(parseMarkdown(PRIVACY_POLICY.content));
-        setTitle("Privacy Policy");
-        setLastUpdated(PRIVACY_POLICY.lastUpdated);
-        break;
+        return {
+          content: parseMarkdown(PRIVACY_POLICY.content),
+          title: "Privacy Policy",
+          lastUpdated: PRIVACY_POLICY.lastUpdated,
+        };
       case "terms":
-        setContent(parseMarkdown(TERMS_OF_SERVICE.content));
-        setTitle("Terms of Service");
-        setLastUpdated(TERMS_OF_SERVICE.lastUpdated);
-        break;
+        return {
+          content: parseMarkdown(TERMS_OF_SERVICE.content),
+          title: "Terms of Service",
+          lastUpdated: TERMS_OF_SERVICE.lastUpdated,
+        };
       case "licenses":
-        setContent(parseMarkdown(OPEN_SOURCE_LICENSES.content));
-        setTitle("Open Source Licenses");
-        setLastUpdated(OPEN_SOURCE_LICENSES.lastUpdated);
-        break;
+        return {
+          content: parseMarkdown(OPEN_SOURCE_LICENSES.content),
+          title: "Open Source Licenses",
+          lastUpdated: OPEN_SOURCE_LICENSES.lastUpdated,
+        };
       default:
-        setContent([]);
-        setTitle("Legal");
+        return { content: [], title: "Legal", lastUpdated: "" };
     }
   }, [type]);
 

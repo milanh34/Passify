@@ -1,6 +1,6 @@
 // src/components/CustomFormatModal.tsx
 
-import React, { useState, useEffect, useMemo } from "react";
+import React, { useState, useMemo } from "react";
 import {
   Modal,
   View,
@@ -14,6 +14,7 @@ import {
 import { Ionicons } from "@expo/vector-icons";
 import { useAppTheme } from "../themes/hooks/useAppTheme";
 import { CustomFormat } from "../utils/formats/types";
+import { depsChanged } from "../utils/depsChanged";
 
 interface CustomFormatModalProps {
   visible: boolean;
@@ -46,7 +47,10 @@ export default function CustomFormatModal({
   const [platformSeparator, setPlatformSeparator] = useState("\n\n\n");
   const [includePlatformName, setIncludePlatformName] = useState(true);
 
-  useEffect(() => {
+  // Load the format being edited (or blank values) when opened or switched.
+  const [formDeps, setFormDeps] = useState<unknown[] | null>(null);
+  if (depsChanged(formDeps, [editing, visible])) {
+    setFormDeps([editing, visible]);
     if (editing) {
       setName(editing.name);
       setTemplate(editing.template);
@@ -60,7 +64,7 @@ export default function CustomFormatModal({
       setPlatformSeparator("\n\n\n");
       setIncludePlatformName(true);
     }
-  }, [editing, visible]);
+  }
 
   const preview = useMemo(() => {
     let result = "";

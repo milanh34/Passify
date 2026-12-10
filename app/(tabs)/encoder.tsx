@@ -96,7 +96,10 @@ export default function EncoderScreen() {
     });
   }, [database]);
 
-  useEffect(() => {
+  // Select everything again whenever the data changes.
+  const [selectionFor, setSelectionFor] = useState<typeof database | null>(null);
+  if (selectionFor !== database) {
+    setSelectionFor(database);
     const newSelection: Selection = {};
     platformIds.forEach((platformId) => {
       const accounts = database[platformId] || [];
@@ -110,7 +113,7 @@ export default function EncoderScreen() {
       };
     });
     setSelection(newSelection);
-  }, [platformIds, database]);
+  }
 
   useFocusEffect(
     React.useCallback(() => {

@@ -59,8 +59,14 @@ export default function ExportTab() {
     return nameA.localeCompare(nameB);
   });
 
-  useEffect(() => {
+  // Show the loading state briefly whenever the data changes.
+  const [loadingFor, setLoadingFor] = useState(database);
+  if (loadingFor !== database) {
+    setLoadingFor(database);
     setIsLoading(true);
+  }
+
+  useEffect(() => {
     const timer = setTimeout(() => {
       setIsLoading(false);
     }, 300);
@@ -68,12 +74,11 @@ export default function ExportTab() {
   }, [database]);
 
   useEffect(() => {
-    loadCustomFormats();
+    getCustomFormats().then(setCustomFormats);
   }, []);
 
   const loadCustomFormats = async () => {
-    const formats = await getCustomFormats();
-    setCustomFormats(formats);
+    setCustomFormats(await getCustomFormats());
   };
 
   const showToastMessage = (

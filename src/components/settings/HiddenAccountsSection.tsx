@@ -29,12 +29,11 @@ export default function HiddenAccountsSection({ showToast }: HiddenAccountsSecti
   const [showPlatformList, setShowPlatformList] = useState(true);
 
   useEffect(() => {
-    loadHiddenMap();
+    getHiddenAccounts().then(setHiddenMap);
   }, []);
 
   const loadHiddenMap = async () => {
-    const map = await getHiddenAccounts();
-    setHiddenMap(map);
+    setHiddenMap(await getHiddenAccounts());
   };
 
   const updatePlatformHidden = async (platformKey: string, selectedIds: string[]) => {

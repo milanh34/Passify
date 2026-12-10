@@ -1,6 +1,6 @@
 // src/components/SchemaModal.tsx
 
-import React, { useEffect, useState, useCallback } from "react";
+import React, { useState, useCallback } from "react";
 import {
   Modal,
   View,
@@ -18,6 +18,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useAppTheme } from "../themes/hooks/useAppTheme";
 import { useDb } from "../context/DbContext";
 import { fuzzySearchStrings } from "../utils/fuzzySearch";
+import { depsChanged } from "../utils/depsChanged";
 
 type SchemaField = {
   id: string;
@@ -70,7 +71,10 @@ export default function SchemaModal({
   const [hiddenFields, setHiddenFields] = useState<string[]>([]);
   const [activeFieldId, setActiveFieldId] = useState<string | null>(null);
 
-  useEffect(() => {
+  // Load the platform's display settings when opened.
+  const [settingsDeps, setSettingsDeps] = useState<unknown[] | null>(null);
+  if (depsChanged(settingsDeps, [visible, platformKey, platformsMetadata])) {
+    setSettingsDeps([visible, platformKey, platformsMetadata]);
     if (visible && platformKey) {
       const currentDisplayField = platformsMetadata[platformKey]?.displayField || "name";
       setSelectedDisplayField(currentDisplayField);
@@ -82,19 +86,26 @@ export default function SchemaModal({
       ];
       setHiddenFields(savedHidden);
     }
-  }, [visible, platformKey, platformsMetadata]);
+  }
 
-  useEffect(() => {
+  // Load the current fields when opened. Each load gets fresh ids (via the generation
+  // number) so the list never reuses rows from an earlier session.
+  const [fieldsDeps, setFieldsDeps] = useState<unknown[] | null>(null);
+  const [fieldsGeneration, setFieldsGeneration] = useState(0);
+  if (depsChanged(fieldsDeps, [visible, currentSchema])) {
+    setFieldsDeps([visible, currentSchema]);
     if (visible && currentSchema) {
+      const generation = fieldsGeneration + 1;
+      setFieldsGeneration(generation);
       setFields(
         currentSchema.map((value, index) => ({
-          id: `${index}-${Date.now()}`,
+          id: `${index}-${generation}`,
           value,
         }))
       );
       setShowSuggestions(false);
     }
-  }, [visible, currentSchema]);
+  }
 
   const updateField = useCallback((id: string, newValue: string) => {
     setFields((currentFields) =>

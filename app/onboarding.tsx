@@ -13,7 +13,7 @@ import Animated, {
   withTiming,
   runOnJS,
 } from "react-native-reanimated";
-import { saveOnboardingState } from "../src/utils/onboardingState";
+import { completeOnboarding } from "../src/utils/onboardingState";
 import ConfirmModal from "../src/components/ConfirmModal";
 import { useAppTheme } from "../src/themes/hooks/useAppTheme";
 
@@ -90,11 +90,7 @@ export default function OnboardingScreen() {
 
   const handleComplete = async () => {
     try {
-      await saveOnboardingState({
-        onboardingComplete: true,
-        onboardingCompletedDate: Date.now(),
-        onboardingVersion: 1,
-      });
+      await completeOnboarding();
       router.replace("/(tabs)");
     } catch (error) {
       log.error("Failed to save onboarding state:", error);

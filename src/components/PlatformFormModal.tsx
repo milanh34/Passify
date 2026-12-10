@@ -1,6 +1,6 @@
 // src/components/PlatformFormModal.tsx
 
-import React, { useState, useEffect, useMemo } from "react";
+import React, { useState, useMemo } from "react";
 import {
   Modal,
   View,
@@ -25,6 +25,7 @@ import { COMPACT_PLATFORM_ICONS } from "../constants/icons/platformIcons";
 import { useDb } from "../context/DbContext";
 import { DEFAULT_GROUP_LABELS } from "../utils/platformGroups";
 import { withSystemUI } from "../utils/inactivityTracker";
+import { depsChanged } from "../utils/depsChanged";
 
 export interface PlatformFormResult {
   name: string;
@@ -105,7 +106,11 @@ export default function PlatformFormModal({
   const [error, setError] = useState("");
   const [isUploading, setIsUploading] = useState(false);
 
-  useEffect(() => {
+  // Start from the given values whenever the form opens.
+  const openKey = [visible, initialName, initialIcon, initialIconColor, initialGroupValue];
+  const [openDeps, setOpenDeps] = useState<unknown[] | null>(null);
+  if (depsChanged(openDeps, openKey)) {
+    setOpenDeps(openKey);
     if (visible) {
       setName(initialName);
       setIcon(initialIcon);
@@ -113,7 +118,7 @@ export default function PlatformFormModal({
       setGroupValue(initialGroupValue);
       setError("");
     }
-  }, [visible, initialName, initialIcon, initialIconColor, initialGroupValue]);
+  }
 
   const suggestedPlatforms = useMemo(() => {
     if (!name.trim()) return [];

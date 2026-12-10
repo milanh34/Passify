@@ -11,7 +11,7 @@ import { GestureHandlerRootView } from "react-native-gesture-handler";
 import ErrorBoundary from "../src/components/ErrorBoundary";
 import DatabaseErrorScreen from "../src/components/DatabaseErrorScreen";
 import BiometricUnlockScreen from "./screens/BiometricUnlockScreen";
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useEffectEvent } from "react";
 import { Stack, useRouter, useSegments, useRootNavigationState } from "expo-router";
 import { isOnboardingComplete } from "../src/utils/onboardingState";
 import { initializeScreenSecurity } from "../src/utils/screenSecurity";
@@ -30,32 +30,24 @@ function OnboardingGate({ children }: { children: React.ReactNode }) {
   const navigationState = useRootNavigationState();
   const [isChecking, setIsChecking] = useState(true);
 
-  // Latest values for the check below, which runs once the navigator is ready rather
-  // than on every navigation.
-  const routerRef = useRef(router);
-  const segmentsRef = useRef(segments);
-  routerRef.current = router;
-  segmentsRef.current = segments;
+  // Runs once the navigator is ready rather than on every navigation; as an effect
+  // event it still sees the current route and router.
+  const onOnboardingChecked = useEffectEvent((completed: boolean | undefined) => {
+    setIsChecking(false);
+
+    if (!completed && segments[0] !== "onboarding") {
+      setTimeout(() => {
+        router.replace("/onboarding");
+      }, 100);
+    }
+  });
 
   useEffect(() => {
     if (!navigationState?.key) return;
-
-    const checkOnboarding = async () => {
-      const completed = await safeAsync(() => isOnboardingComplete(), {
-        context: "checkOnboarding",
-        fallback: false,
-      });
-
-      setIsChecking(false);
-
-      if (!completed && segmentsRef.current[0] !== "onboarding") {
-        setTimeout(() => {
-          routerRef.current.replace("/onboarding");
-        }, 100);
-      }
-    };
-
-    checkOnboarding();
+    safeAsync(() => isOnboardingComplete(), {
+      context: "checkOnboarding",
+      fallback: false,
+    }).then(onOnboardingChecked);
   }, [navigationState?.key]);
 
   if (isChecking || !navigationState?.key) {

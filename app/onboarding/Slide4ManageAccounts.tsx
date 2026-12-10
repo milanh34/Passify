@@ -48,7 +48,7 @@ export default function Slide4ManageAccounts() {
   });
 
   const handleScroll = (event: any) => {
-    scrollIndicator.value = event.nativeEvent.contentOffset.y;
+    scrollIndicator.set(event.nativeEvent.contentOffset.y);
   };
 
   return (

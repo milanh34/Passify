@@ -31,6 +31,7 @@ import {
   pickStoredImages,
   StoredImage,
 } from "../utils/imageFields";
+import { depsChanged } from "../utils/depsChanged";
 
 type Field = { name: string; label: string; secure?: boolean };
 
@@ -97,16 +98,24 @@ export default function FormModal({
     return sorted;
   }, [fields]);
 
-  useEffect(() => {
+  // Start from the given values whenever the form opens.
+  const [openDeps, setOpenDeps] = useState<unknown[] | null>(null);
+  if (depsChanged(openDeps, [visible, initialData])) {
+    setOpenDeps([visible, initialData]);
     if (visible) {
       setData(initialData as any);
       setVisibleFields({});
       setRecentlyGenerated({});
       setErrors({});
       setTouched({});
+    }
+  }
+
+  useEffect(() => {
+    if (visible) {
       getDateFormat().then(setCurrentDateFormat);
     }
-  }, [visible, initialData]);
+  }, [visible]);
 
   const handleFieldChange = (fieldName: string, value: string) => {
     setData((d) => ({ ...d, [fieldName]: value }));

@@ -1,6 +1,6 @@
 // app/screens/BiometricUnlockScreen.tsx
 
-import React, { useState, useEffect, useCallback, useRef } from "react";
+import React, { useState, useEffect, useCallback, useEffectEvent } from "react";
 import { View, Text, StyleSheet, Pressable, StatusBar, Alert } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { MotiView } from "../../src/lib/moti";
@@ -58,39 +58,21 @@ export default function BiometricUnlockScreen() {
     };
   }, []);
 
-  const checkLockoutStatus = useCallback(async () => {
-    try {
-      const status = await getPINLockoutStatus();
+  const applyLockoutStatus = useCallback(
+    (status: Awaited<ReturnType<typeof getPINLockoutStatus>>) => {
       setIsLockedOut(status.isLockedOut);
       if (status.isLockedOut) {
         setLockoutRemaining(status.remainingFormatted);
       }
-    } catch (error) {
-      log.error("Failed to check lockout status:", error);
-    }
-  }, []);
+    },
+    []
+  );
 
   useEffect(() => {
-    checkLockoutStatus();
-  }, [checkLockoutStatus]);
-
-  // Prompt for biometrics automatically when the screen opens and when a PIN lockout
-  // ends; not on every render. The latest values are read through this ref.
-  const autoPromptRef = useRef<() => void>(() => {});
-  autoPromptRef.current = () => {
-    if (
-      preferences.biometricEnabled &&
-      biometricCapability?.isAvailable &&
-      !isAuthenticating &&
-      !isLockedOut
-    ) {
-      handleBiometricAuth();
-    }
-  };
-
-  useEffect(() => {
-    autoPromptRef.current();
-  }, [isLockedOut]);
+    getPINLockoutStatus()
+      .then(applyLockoutStatus)
+      .catch((error) => log.error("Failed to check lockout status:", error));
+  }, [applyLockoutStatus]);
 
   useEffect(() => {
     let interval: ReturnType<typeof setInterval> | null = null;
@@ -143,6 +125,26 @@ export default function BiometricUnlockScreen() {
       }
     }
   };
+
+  // Prompt for biometrics automatically when the screen opens and when a PIN lockout
+  // ends; not on every render. As an effect event it still sees the current values.
+  const autoPrompt = useEffectEvent(() => {
+    if (
+      preferences.biometricEnabled &&
+      biometricCapability?.isAvailable &&
+      !isAuthenticating &&
+      !isLockedOut
+    ) {
+      handleBiometricAuth();
+    }
+  });
+
+  useEffect(() => {
+    // Started on the next tick (after this render is on screen) and cancelled if the
+    // lockout state changes again first, so only one prompt opens.
+    const timer = setTimeout(autoPrompt, 0);
+    return () => clearTimeout(timer);
+  }, [isLockedOut]);
 
   const handlePINSubmit = async (pin: string): Promise<boolean> => {
     const result = await verifyPINWithDetails(pin);

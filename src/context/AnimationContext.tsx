@@ -163,17 +163,17 @@ export function AnimationProvider({ children }: { children: React.ReactNode }) {
   const [currentAnimation, setCurrentAnimation] = useState("slide_right");
 
   useEffect(() => {
+    const loadAnimation = async () => {
+      try {
+        const saved = await AsyncStorage.getItem("@animation_preset");
+        if (saved) setCurrentAnimation(saved);
+      } catch (error) {
+        log.error("Failed to load animation:", error);
+      }
+    };
+
     loadAnimation();
   }, []);
-
-  const loadAnimation = async () => {
-    try {
-      const saved = await AsyncStorage.getItem("@animation_preset");
-      if (saved) setCurrentAnimation(saved);
-    } catch (error) {
-      log.error("Failed to load animation:", error);
-    }
-  };
 
   const changeAnimation = async (id: string) => {
     try {

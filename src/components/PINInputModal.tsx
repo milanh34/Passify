@@ -33,6 +33,20 @@ interface PINInputModalProps {
   maxLength?: number;
 }
 
+type LockoutInfo = {
+  status: Awaited<ReturnType<typeof getPINLockoutStatus>>;
+  /** Attempts left before the next lockout; null while locked out. */
+  attemptsRemaining: number | null;
+};
+
+async function fetchLockoutInfo(): Promise<LockoutInfo> {
+  const status = await getPINLockoutStatus();
+  const attemptsRemaining = status.isLockedOut
+    ? null
+    : (await getAttemptsUntilNextLockout()).attemptsRemaining;
+  return { status, attemptsRemaining };
+}
+
 export default function PINInputModal({
   visible,
   onSubmit,
@@ -81,25 +95,28 @@ export default function PINInputModal({
     };
   }, [isLockedOut]);
 
-  const checkAndUpdateLockoutStatus = useCallback(async () => {
-    try {
-      const status = await getPINLockoutStatus();
-      setIsLockedOut(status.isLockedOut);
-      setLockoutRemainingMs(status.remainingMs);
-      setFailedAttempts(status.failedAttempts);
-
-      if (!status.isLockedOut) {
-        const nextLockout = await getAttemptsUntilNextLockout();
-        setAttemptsRemaining(nextLockout.attemptsRemaining);
-      }
-    } catch (error) {
-      log.error("Failed to check lockout status:", error);
+  const applyLockoutStatus = useCallback((info: LockoutInfo) => {
+    setIsLockedOut(info.status.isLockedOut);
+    setLockoutRemainingMs(info.status.remainingMs);
+    setFailedAttempts(info.status.failedAttempts);
+    if (info.attemptsRemaining !== null) {
+      setAttemptsRemaining(info.attemptsRemaining);
     }
   }, []);
 
+  const checkAndUpdateLockoutStatus = useCallback(async () => {
+    try {
+      applyLockoutStatus(await fetchLockoutInfo());
+    } catch (error) {
+      log.error("Failed to check lockout status:", error);
+    }
+  }, [applyLockoutStatus]);
+
   useEffect(() => {
     if (visible && mode === "unlock") {
-      checkAndUpdateLockoutStatus();
+      fetchLockoutInfo()
+        .then(applyLockoutStatus)
+        .catch((error) => log.error("Failed to check lockout status:", error));
     }
 
     return () => {
@@ -107,16 +124,19 @@ export default function PINInputModal({
         clearInterval(countdownIntervalRef.current);
       }
     };
-  }, [visible, mode, checkAndUpdateLockoutStatus]);
+  }, [visible, mode, applyLockoutStatus]);
 
-  useEffect(() => {
+  // Clear the previous entry whenever the keypad opens.
+  const [wasVisible, setWasVisible] = useState(false);
+  if (visible !== wasVisible) {
+    setWasVisible(visible);
     if (visible) {
       setPin("");
       setError("");
       setIsLoading(false);
       setIsVerifying(false);
     }
-  }, [visible]);
+  }
 
   const handleNumberPress = (num: number) => {
     if (isLockedOut || isLoading || isVerifying) return;

@@ -78,12 +78,11 @@ export default function ImportTab() {
   const scrollViewRef = useRef<ScrollViewInstance>(null);
 
   useEffect(() => {
-    loadCustomFormats();
+    getCustomFormats().then(setCustomFormats);
   }, []);
 
   const loadCustomFormats = async () => {
-    const formats = await getCustomFormats();
-    setCustomFormats(formats);
+    setCustomFormats(await getCustomFormats());
   };
 
   const showToastMessage = (

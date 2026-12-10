@@ -1,6 +1,6 @@
 // src/components/PasswordGeneratorModal.tsx
 
-import React, { useState, useEffect, useCallback, useRef } from "react";
+import React, { useState, useEffect, useCallback, useRef, useEffectEvent } from "react";
 import {
   Modal,
   View,
@@ -90,22 +90,24 @@ export default function PasswordGeneratorModal({
     generateWithParams(mode, options, passphraseWords);
   }, [mode, options, passphraseWords, generateWithParams]);
 
-  // Generate once each time the modal opens, with the settings current at that moment.
-  const handleGenerateRef = useRef(handleGenerate);
-  handleGenerateRef.current = handleGenerate;
-
-  useEffect(() => {
+  // Clear the previous result as soon as the modal opens.
+  const [wasVisible, setWasVisible] = useState(visible);
+  if (visible !== wasVisible) {
+    setWasVisible(visible);
     if (visible) {
       setGenerated(null);
       setCopied(false);
       setPasswordVisible(true);
-
-      const timer = setTimeout(() => {
-        handleGenerateRef.current();
-      }, 200);
-
-      return () => clearTimeout(timer);
     }
+  }
+
+  // Generate once each time the modal opens, with the settings current at that moment.
+  const generateOnOpen = useEffectEvent(() => handleGenerate());
+
+  useEffect(() => {
+    if (!visible) return;
+    const timer = setTimeout(generateOnOpen, 200);
+    return () => clearTimeout(timer);
   }, [visible]);
 
   const handleCopy = async () => {

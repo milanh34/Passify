@@ -77,7 +77,7 @@ export default function Slide3SecurityTools() {
   });
 
   const handleScroll = (event: any) => {
-    scrollIndicator.value = event.nativeEvent.contentOffset.y;
+    scrollIndicator.set(event.nativeEvent.contentOffset.y);
   };
 
   return (

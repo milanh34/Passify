@@ -1,11 +1,12 @@
 // src/components/DatePickerModal.tsx
 
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import { Modal, View, Text, StyleSheet, Pressable, ScrollView } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { MotiView } from "../lib/moti";
 import { useAppTheme } from "../themes/hooks/useAppTheme";
 import { DateFormatOption } from "../utils/dateFormat";
+import { depsChanged } from "../utils/depsChanged";
 
 interface DatePickerModalProps {
   visible: boolean;
@@ -112,7 +113,10 @@ export default function DatePickerModal({
   const [selectedYear, setSelectedYear] = useState(currentYear - 20);
   const [activeColumn, setActiveColumn] = useState<"day" | "month" | "year">("day");
 
-  useEffect(() => {
+  // Start from the field's current date when opened.
+  const [openDeps, setOpenDeps] = useState<unknown[] | null>(null);
+  if (depsChanged(openDeps, [visible, initialDate, format])) {
+    setOpenDeps([visible, initialDate, format]);
     if (visible && initialDate) {
       const parsed = parseDate(initialDate, format);
       if (parsed) {
@@ -121,15 +125,15 @@ export default function DatePickerModal({
         setSelectedYear(parsed.year);
       }
     }
-  }, [visible, initialDate, format]);
+  }
 
   const daysInCurrentMonth = getDaysInMonth(selectedMonth, selectedYear);
   const days = Array.from({ length: daysInCurrentMonth }, (_, i) => i + 1);
 
   // Keep the day valid when switching to a shorter month (e.g. 31 -> February).
-  useEffect(() => {
-    setSelectedDay((day) => Math.min(day, daysInCurrentMonth));
-  }, [daysInCurrentMonth]);
+  if (selectedDay > daysInCurrentMonth) {
+    setSelectedDay(daysInCurrentMonth);
+  }
 
   const handleConfirm = () => {
     const formattedDate = formatDate(selectedDay, selectedMonth, selectedYear, format);

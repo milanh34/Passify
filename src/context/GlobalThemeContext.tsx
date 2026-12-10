@@ -16,21 +16,21 @@ export function GlobalThemeProvider({ children }: { children: React.ReactNode })
   const [themeVersion, setThemeVersion] = useState(0);
 
   useEffect(() => {
+    const loadTheme = async () => {
+      try {
+        const saved = await AsyncStorage.getItem(GLOBAL_THEME_KEY);
+        if (saved && saved in themes) {
+          setCurrentTheme(saved as GlobalThemeName);
+        }
+      } catch (error) {
+        log.error("Failed to load global theme:", error);
+      } finally {
+        setIsLoaded(true);
+      }
+    };
+
     loadTheme();
   }, []);
-
-  const loadTheme = async () => {
-    try {
-      const saved = await AsyncStorage.getItem(GLOBAL_THEME_KEY);
-      if (saved && saved in themes) {
-        setCurrentTheme(saved as GlobalThemeName);
-      }
-    } catch (error) {
-      log.error("Failed to load global theme:", error);
-    } finally {
-      setIsLoaded(true);
-    }
-  };
 
   const setTheme = useCallback((themeName: GlobalThemeName) => {
     setCurrentTheme(themeName);

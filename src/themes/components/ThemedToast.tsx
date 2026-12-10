@@ -26,8 +26,13 @@ export function ThemedToast({
   const [internalVisible, setInternalVisible] = useState(visible);
   const { components, colors, shadows, animations } = theme;
 
-  useEffect(() => {
+  const [prevVisible, setPrevVisible] = useState(visible);
+  if (visible !== prevVisible) {
+    setPrevVisible(visible);
     setInternalVisible(visible);
+  }
+
+  useEffect(() => {
     if (visible && duration > 0) {
       const timer = setTimeout(() => {
         setInternalVisible(false);

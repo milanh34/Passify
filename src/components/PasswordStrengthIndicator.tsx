@@ -1,6 +1,6 @@
 // src/components/PasswordStrengthIndicator.tsx
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo } from "react";
 import { View, Text, StyleSheet } from "react-native";
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
 import { useAppTheme } from "../themes/hooks/useAppTheme";
@@ -16,16 +16,10 @@ export default function PasswordStrengthIndicator({
   showSuggestions = false,
 }: PasswordStrengthIndicatorProps) {
   const theme = useAppTheme();
-  const [strength, setStrength] = useState<PasswordStrength | null>(null);
-
-  useEffect(() => {
-    if (password && password.length > 0) {
-      const result = evaluatePasswordStrength(password);
-      setStrength(result);
-    } else {
-      setStrength(null);
-    }
-  }, [password]);
+  const strength = useMemo<PasswordStrength | null>(
+    () => (password ? evaluatePasswordStrength(password) : null),
+    [password]
+  );
 
   if (!strength || !password) {
     return null;
