@@ -687,7 +687,7 @@ function AnimationPreviewCard({
       cancelAnimation(opacity);
       cancelAnimation(rotate);
     };
-  }, [preset.id]);
+  }, [preset.id, translateX, translateY, scale, opacity, rotate]);
 
   const animatedStyle = useAnimatedStyle(() => {
     return {

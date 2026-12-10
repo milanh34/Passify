@@ -90,6 +90,10 @@ export default function PasswordGeneratorModal({
     generateWithParams(mode, options, passphraseWords);
   }, [mode, options, passphraseWords, generateWithParams]);
 
+  // Generate once each time the modal opens, with the settings current at that moment.
+  const handleGenerateRef = useRef(handleGenerate);
+  handleGenerateRef.current = handleGenerate;
+
   useEffect(() => {
     if (visible) {
       setGenerated(null);
@@ -97,7 +101,7 @@ export default function PasswordGeneratorModal({
       setPasswordVisible(true);
 
       const timer = setTimeout(() => {
-        generateWithParams(mode, options, passphraseWords);
+        handleGenerateRef.current();
       }, 200);
 
       return () => clearTimeout(timer);

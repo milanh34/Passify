@@ -1,6 +1,6 @@
 // app/screens/BiometricUnlockScreen.tsx
 
-import React, { useState, useEffect, useCallback } from "react";
+import React, { useState, useEffect, useCallback, useRef } from "react";
 import { View, Text, StyleSheet, Pressable, StatusBar, Alert } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { MotiView } from "moti";
@@ -47,10 +47,6 @@ export default function BiometricUnlockScreen() {
   };
 
   useEffect(() => {
-    checkLockoutStatus();
-  }, []);
-
-  useEffect(() => {
     preventScreenCapture();
 
     return () => {
@@ -75,6 +71,13 @@ export default function BiometricUnlockScreen() {
   }, []);
 
   useEffect(() => {
+    checkLockoutStatus();
+  }, [checkLockoutStatus]);
+
+  // Prompt for biometrics automatically when the screen opens and when a PIN lockout
+  // ends; not on every render. The latest values are read through this ref.
+  const autoPromptRef = useRef<() => void>(() => {});
+  autoPromptRef.current = () => {
     if (
       preferences.biometricEnabled &&
       biometricCapability?.isAvailable &&
@@ -83,6 +86,10 @@ export default function BiometricUnlockScreen() {
     ) {
       handleBiometricAuth();
     }
+  };
+
+  useEffect(() => {
+    autoPromptRef.current();
   }, [isLockedOut]);
 
   useEffect(() => {

@@ -110,7 +110,7 @@ function AnimatedBar({
 
   useEffect(() => {
     widthValue.value = withTiming(filled ? 100 : 0, { duration });
-  }, [filled, duration]);
+  }, [filled, duration, widthValue]);
 
   const animatedStyle = useAnimatedStyle(() => ({
     width: `${widthValue.value}%` as any,

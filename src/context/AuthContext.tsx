@@ -100,17 +100,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       const stored = await AsyncStorage.getItem(AUTH_PREFERENCES_KEY);
       const savedPrefs = stored ? JSON.parse(stored) : DEFAULT_PREFERENCES;
 
-      if ((savedPrefs.biometricEnabled && capability.isAvailable) || hasPIN) {
-        setIsLocked(true);
-      } else {
-        setIsLocked(false);
-      }
+      const locked = (savedPrefs.biometricEnabled && capability.isAvailable) || hasPIN;
+      setIsLocked(locked);
 
       setIsInitialized(true);
       log.info("✅ AuthContext initialized:", {
         biometric: capability.isAvailable,
         pin: hasPIN,
-        locked: isLocked,
+        locked,
       });
     };
 

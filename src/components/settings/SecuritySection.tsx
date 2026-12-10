@@ -37,7 +37,7 @@ export default function SecuritySection({ showToast }: SecuritySectionProps) {
   useEffect(() => {
     refreshBiometricCapability();
     checkPINStatus();
-  }, []);
+  }, [refreshBiometricCapability, checkPINStatus]);
 
   const handleBiometricToggle = async (value: boolean) => {
     if (value && !biometricCapability?.isAvailable) {

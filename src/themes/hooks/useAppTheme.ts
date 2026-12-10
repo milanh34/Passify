@@ -100,10 +100,10 @@ export function useAppTheme(): AppThemeValues {
   const themeContext = useTheme();
   const globalThemeContext = useGlobalTheme();
 
-  const { colors: legacyColors, fontConfig, mode } = themeContext;
+  // legacyColors already changes with the light/dark mode, and globalTheme with its
+  // version, so neither mode nor the version number is needed as a separate dependency.
+  const { colors: legacyColors, fontConfig } = themeContext;
   const { currentTheme, theme: globalTheme } = globalThemeContext;
-
-  const themeVersion = (globalTheme as any)._version || 0;
 
   return useMemo(() => {
     const isOriginal = currentTheme === "original";
@@ -324,5 +324,5 @@ export function useAppTheme(): AppThemeValues {
       globalThemeName: currentTheme,
       isDark: gt.isDark,
     };
-  }, [currentTheme, globalTheme, themeVersion, legacyColors, fontConfig, mode]);
+  }, [currentTheme, globalTheme, legacyColors, fontConfig]);
 }

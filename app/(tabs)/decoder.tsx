@@ -185,10 +185,11 @@ export default function DecoderScreen() {
   const progressCallbacksRef = useRef<Set<Function>>(new Set());
 
   useEffect(() => {
+    const progressCallbacks = progressCallbacksRef.current;
     return () => {
       isMountedRef.current = false;
       isProcessingRef.current = false;
-      progressCallbacksRef.current.clear();
+      progressCallbacks.clear();
     };
   }, []);
 

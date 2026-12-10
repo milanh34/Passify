@@ -1,6 +1,6 @@
 // src/components/CustomFormatModal.tsx
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import {
   Modal,
   View,
@@ -45,7 +45,6 @@ export default function CustomFormatModal({
   const [accountSeparator, setAccountSeparator] = useState("\n\n");
   const [platformSeparator, setPlatformSeparator] = useState("\n\n\n");
   const [includePlatformName, setIncludePlatformName] = useState(true);
-  const [preview, setPreview] = useState("");
 
   useEffect(() => {
     if (editing) {
@@ -63,28 +62,23 @@ export default function CustomFormatModal({
     }
   }, [editing, visible]);
 
-  useEffect(() => {
-    generatePreview();
-  }, [template, accountSeparator, platformSeparator, includePlatformName]);
-
-  const generatePreview = () => {
+  const preview = useMemo(() => {
     let result = "";
     if (includePlatformName) {
       result += `Google\n\n`;
     }
-    let processedTemplate = template.replace(/\{([^}]+)\}/g, (match, field) => {
+    const processedTemplate = template.replace(/\{([^}]+)\}/g, (match, field) => {
       return SAMPLE_ACCOUNT[field as keyof typeof SAMPLE_ACCOUNT] || `{${field}}`;
     });
     result += processedTemplate;
     result += replaceNewlines(accountSeparator);
-    let secondAccountTemplate = template.replace(/\{([^}]+)\}/g, (match, field) => {
+    const secondAccountTemplate = template.replace(/\{([^}]+)\}/g, (match, field) => {
       const val = SAMPLE_ACCOUNT[field as keyof typeof SAMPLE_ACCOUNT];
       return val ? val.replace("alice", "bob") : `{${field}}`;
     });
     result += secondAccountTemplate;
-    result = replaceNewlines(result);
-    setPreview(result);
-  };
+    return replaceNewlines(result);
+  }, [template, accountSeparator, includePlatformName]);
 
   const handleSave = () => {
     if (!name.trim()) return;

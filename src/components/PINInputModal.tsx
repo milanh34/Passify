@@ -57,19 +57,8 @@ export default function PINInputModal({
   const countdownIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   useEffect(() => {
-    if (visible && mode === "unlock") {
-      checkAndUpdateLockoutStatus();
-    }
-
-    return () => {
-      if (countdownIntervalRef.current) {
-        clearInterval(countdownIntervalRef.current);
-      }
-    };
-  }, [visible, mode]);
-
-  useEffect(() => {
-    if (isLockedOut && lockoutRemainingMs > 0) {
+    // Started once when a lockout begins; the tick itself ends the lockout at zero.
+    if (isLockedOut) {
       countdownIntervalRef.current = setInterval(() => {
         setLockoutRemainingMs((prev) => {
           const newRemaining = prev - 1000;
@@ -107,6 +96,18 @@ export default function PINInputModal({
       log.error("Failed to check lockout status:", error);
     }
   }, []);
+
+  useEffect(() => {
+    if (visible && mode === "unlock") {
+      checkAndUpdateLockoutStatus();
+    }
+
+    return () => {
+      if (countdownIntervalRef.current) {
+        clearInterval(countdownIntervalRef.current);
+      }
+    };
+  }, [visible, mode, checkAndUpdateLockoutStatus]);
 
   useEffect(() => {
     if (visible) {

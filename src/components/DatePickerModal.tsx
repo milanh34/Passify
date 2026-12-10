@@ -126,11 +126,10 @@ export default function DatePickerModal({
   const daysInCurrentMonth = getDaysInMonth(selectedMonth, selectedYear);
   const days = Array.from({ length: daysInCurrentMonth }, (_, i) => i + 1);
 
+  // Keep the day valid when switching to a shorter month (e.g. 31 -> February).
   useEffect(() => {
-    if (selectedDay > daysInCurrentMonth) {
-      setSelectedDay(daysInCurrentMonth);
-    }
-  }, [selectedMonth, selectedYear, daysInCurrentMonth]);
+    setSelectedDay((day) => Math.min(day, daysInCurrentMonth));
+  }, [daysInCurrentMonth]);
 
   const handleConfirm = () => {
     const formattedDate = formatDate(selectedDay, selectedMonth, selectedYear, format);
