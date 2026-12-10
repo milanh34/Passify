@@ -10,12 +10,7 @@ export interface Platform {
 }
 
 export type SortOption =
-  | "name_asc"
-  | "name_desc"
-  | "count_asc"
-  | "count_desc"
-  | "recent"
-  | "oldest";
+  "name_asc" | "name_desc" | "count_asc" | "count_desc" | "recent" | "oldest";
 
 export interface SortConfig {
   id: SortOption;

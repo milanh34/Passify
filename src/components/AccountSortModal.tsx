@@ -45,7 +45,7 @@ export default function AccountSortModal({
             <Text
               style={[
                 styles.title,
-                { color: theme.colors.textPrimary, fontFamily: theme.typography.fontBold },
+                { color: theme.colors.textPrimary, fontFamily: theme.typography.fontDisplay },
               ]}
             >
               Sort Accounts

@@ -532,7 +532,7 @@ export default function ManageScreen() {
               styles.title,
               {
                 color: theme.colors.textPrimary,
-                fontFamily: theme.typography.fontBold,
+                fontFamily: theme.typography.fontDisplay,
                 fontSize: theme.typography.sizeHero,
               },
             ]}
@@ -1048,7 +1048,9 @@ const styles = StyleSheet.create({
     alignItems: "center",
     paddingVertical: 10,
   },
-  title: {},
+  title: {
+    letterSpacing: -0.5,
+  },
   settingsBtn: {
     flexDirection: "row",
     alignItems: "center",

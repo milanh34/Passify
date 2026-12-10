@@ -361,7 +361,7 @@ export default function ConnectedAccountsScreen() {
           <Text
             style={[
               styles.headerTitle,
-              { color: theme.colors.textPrimary, fontFamily: theme.typography.fontBold },
+              { color: theme.colors.textPrimary, fontFamily: theme.typography.fontDisplay },
             ]}
           >
             Connected Platforms

@@ -8,7 +8,6 @@ import { MotiView } from "../lib/moti";
 import { useAppTheme } from "../themes/hooks/useAppTheme";
 import { textColorOn } from "../themes/contrast";
 
-
 interface ConfirmModalProps {
   visible: boolean;
   title: string;
@@ -80,7 +79,7 @@ export default function ConfirmModal({
             <Text
               style={[
                 styles.title,
-                { color: theme.colors.textPrimary, fontFamily: theme.typography.fontBold },
+                { color: theme.colors.textPrimary, fontFamily: theme.typography.fontDisplay },
               ]}
             >
               {title}

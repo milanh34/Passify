@@ -46,7 +46,7 @@ export default function DatabaseErrorScreen({ error, onRetry, onReset }: Databas
         <Text
           style={[
             styles.title,
-            { color: theme.colors.textPrimary, fontFamily: theme.typography.fontBold },
+            { color: theme.colors.textPrimary, fontFamily: theme.typography.fontDisplay },
           ]}
         >
           Database Error

@@ -552,7 +552,7 @@ export default function EncoderScreen() {
               styles.title,
               {
                 color: theme.colors.textPrimary,
-                fontFamily: theme.typography.fontBold,
+                fontFamily: theme.typography.fontDisplay,
                 fontSize: theme.typography.sizeXxl,
                 marginBottom: theme.spacing.sm,
               },
@@ -1064,7 +1064,9 @@ export default function EncoderScreen() {
 const styles = StyleSheet.create({
   container: { flex: 1 },
   content: {},
-  title: {},
+  title: {
+    letterSpacing: -0.5,
+  },
   subtitle: {},
   section: {},
   label: {},

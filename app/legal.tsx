@@ -210,7 +210,7 @@ export default function LegalScreen() {
             styles.headerTitle,
             {
               color: theme.colors.textPrimary,
-              fontFamily: theme.typography.fontBold,
+              fontFamily: theme.typography.fontDisplay,
             },
           ]}
         >

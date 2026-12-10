@@ -164,7 +164,7 @@ export default function DatePickerModal({
             <Text
               style={[
                 styles.title,
-                { color: theme.colors.textPrimary, fontFamily: theme.typography.fontBold },
+                { color: theme.colors.textPrimary, fontFamily: theme.typography.fontDisplay },
               ]}
             >
               Select Date

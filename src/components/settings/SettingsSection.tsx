@@ -41,7 +41,7 @@ export default function SettingsSection({
           <Text
             style={[
               styles.title,
-              { color: theme.colors.textPrimary, fontFamily: theme.typography.fontBold },
+              { color: theme.colors.textPrimary, fontFamily: theme.typography.fontDisplay },
             ]}
           >
             {title}

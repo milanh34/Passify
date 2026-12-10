@@ -665,7 +665,7 @@ export default function AccountsScreen() {
               styles.headerTitle,
               {
                 color: theme.colors.textPrimary,
-                fontFamily: theme.typography.fontBold,
+                fontFamily: theme.typography.fontDisplay,
                 fontSize: theme.typography.sizeXl,
               },
             ]}
@@ -1156,7 +1156,12 @@ export default function AccountsScreen() {
                                       styles.fieldValue,
                                       {
                                         color: theme.colors.textPrimary,
-                                        fontFamily: theme.typography.fontRegular,
+                                        // A revealed password is read character by character:
+                                        // monospace keeps l, I and 1 apart.
+                                        fontFamily:
+                                          isPassword && isPwVisible
+                                            ? theme.typography.fontMono
+                                            : theme.typography.fontRegular,
                                       },
                                     ]}
                                     selectable={!shouldMaskField && (!isPassword || isPwVisible)}

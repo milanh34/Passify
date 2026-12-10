@@ -6,7 +6,6 @@ import { MotiView, AnimatePresence } from "../../lib/moti";
 import { useGlobalTheme } from "../../context/GlobalThemeContext";
 import { useThemedAnimation } from "../hooks/useThemedAnimation";
 
-
 interface ThemedModalProps extends Omit<ModalProps, "children"> {
   children: React.ReactNode;
   onClose?: () => void;

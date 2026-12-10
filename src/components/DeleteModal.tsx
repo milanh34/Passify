@@ -51,7 +51,7 @@ export default function DeleteModal({
             <Text
               style={[
                 styles.title,
-                { color: theme.colors.error, fontFamily: theme.typography.fontBold },
+                { color: theme.colors.error, fontFamily: theme.typography.fontDisplay },
               ]}
             >
               {title}

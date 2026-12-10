@@ -408,7 +408,7 @@ export default function ImportTab() {
           <Text
             style={[
               styles.title,
-              { color: theme.colors.textPrimary, fontFamily: theme.typography.fontBold },
+              { color: theme.colors.textPrimary, fontFamily: theme.typography.fontDisplay },
             ]}
           >
             Import Data

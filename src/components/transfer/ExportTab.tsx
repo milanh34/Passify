@@ -290,7 +290,7 @@ export default function ExportTab() {
           <Text
             style={[
               styles.title,
-              { color: theme.colors.textPrimary, fontFamily: theme.typography.fontBold },
+              { color: theme.colors.textPrimary, fontFamily: theme.typography.fontDisplay },
             ]}
           >
             Export Data

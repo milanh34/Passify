@@ -25,7 +25,6 @@ import Slide5Tips from "./onboarding/Slide5Tips";
 import Slide6GetStarted from "./onboarding/Slide6GetStarted";
 import { log } from "@/src/utils/logger";
 
-
 const SLIDES = [
   Slide1Welcome,
   Slide2Tabs,

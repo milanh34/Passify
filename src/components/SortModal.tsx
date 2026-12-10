@@ -40,7 +40,7 @@ export default function SortModal({ visible, currentSort, onSelect, onClose }: S
             <Text
               style={[
                 styles.title,
-                { color: theme.colors.textPrimary, fontFamily: theme.typography.fontBold },
+                { color: theme.colors.textPrimary, fontFamily: theme.typography.fontDisplay },
               ]}
             >
               Sort Platforms

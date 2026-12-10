@@ -126,7 +126,7 @@ export default function CustomFormatModal({
             <Text
               style={[
                 styles.title,
-                { color: theme.colors.textPrimary, fontFamily: theme.typography.fontBold },
+                { color: theme.colors.textPrimary, fontFamily: theme.typography.fontDisplay },
               ]}
             >
               {editing ? "Edit Custom Format" : "New Custom Format"}

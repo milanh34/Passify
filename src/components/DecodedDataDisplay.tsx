@@ -1,14 +1,22 @@
 // src/components/DecodedDataDisplay.tsx
 
 import React, { useState } from "react";
-import { View, Text, StyleSheet, Pressable, ScrollView, Modal, Image, useWindowDimensions } from "react-native";
+import {
+  View,
+  Text,
+  StyleSheet,
+  Pressable,
+  ScrollView,
+  Modal,
+  Image,
+  useWindowDimensions,
+} from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { MotiView, AnimatePresence } from "../lib/moti";
 import { useAppTheme } from "../themes/hooks/useAppTheme";
 import { toTitleCase } from "../utils/transferParser";
 import { copySensitive } from "../utils/secureClipboard";
 import { isImageField, getImageDataUri, StoredImage } from "../utils/imageFields";
-
 
 export type DecodeSelection = {
   [platformId: string]: {

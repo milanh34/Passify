@@ -620,7 +620,7 @@ export default function FormModal({
                 <Text
                   style={[
                     styles.headerTitle,
-                    { color: theme.colors.textPrimary, fontFamily: theme.typography.fontBold },
+                    { color: theme.colors.textPrimary, fontFamily: theme.typography.fontDisplay },
                   ]}
                 >
                   {title}

@@ -74,7 +74,7 @@ export default function Settings() {
             styles.headerTitle,
             {
               color: theme.colors.textPrimary,
-              fontFamily: theme.typography.fontBold,
+              fontFamily: theme.typography.fontDisplay,
               fontSize: theme.components.header.titleSize,
             },
           ]}

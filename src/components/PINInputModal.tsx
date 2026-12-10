@@ -490,7 +490,7 @@ export default function PINInputModal({
                 styles.title,
                 {
                   color: theme.colors.textPrimary,
-                  fontFamily: theme.typography.fontBold,
+                  fontFamily: theme.typography.fontDisplay,
                 },
               ]}
             >

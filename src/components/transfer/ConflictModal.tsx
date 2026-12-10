@@ -58,7 +58,7 @@ export default function ConflictModal({ visible, conflict, onDecision }: Conflic
             <Text
               style={[
                 styles.modalTitle,
-                { color: theme.colors.textPrimary, fontFamily: theme.typography.fontBold },
+                { color: theme.colors.textPrimary, fontFamily: theme.typography.fontDisplay },
               ]}
             >
               Account Already Exists

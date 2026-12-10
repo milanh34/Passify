@@ -757,7 +757,7 @@ export default function DecoderScreen() {
                 styles.title,
                 {
                   color: theme.colors.textPrimary,
-                  fontFamily: theme.typography.fontBold,
+                  fontFamily: theme.typography.fontDisplay,
                   fontSize: theme.typography.sizeXxl,
                   marginBottom: theme.spacing.sm,
                 },
@@ -1212,7 +1212,9 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   content: {},
-  title: {},
+  title: {
+    letterSpacing: -0.5,
+  },
   subtitle: {},
   section: {},
   label: {},
