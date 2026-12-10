@@ -38,6 +38,10 @@ import { saveFileWithSAF, shareFile } from "../../src/utils/safFileManager";
 import { ThrottledProgress, ProgressUpdate } from "../../src/types/progress";
 import { log } from "@/src/utils/logger";
 import { toTitleCase } from "../../src/utils/transferParser";
+import GroupPicker from "../../src/components/GroupPicker";
+import type { CustomGroup } from "../../src/utils/platformGroups";
+import { groupsForBackup } from "../../src/utils/backupGroups";
+import { pickKeys } from "../../src/utils/pickKeys";
 
 type Selection = {
   [platformId: string]: {
@@ -48,7 +52,9 @@ type Selection = {
 
 export default function EncoderScreen() {
   const theme = useAppTheme();
-  const { database, schemas, platformsMetadata } = useDb();
+  const { database, schemas, platformsMetadata, customGroups } = useDb();
+  // The group picked in the group row; the backup then carries just that group.
+  const [activeGroupId, setActiveGroupId] = useState<string | null>(null);
   const insets = useSafeAreaInsets();
   const { isAuthEnabled } = useAuth();
   const { updateActivity } = useInactivityTracker(isAuthEnabled);
@@ -240,7 +246,23 @@ export default function EncoderScreen() {
     });
   };
 
+  const selectGroup = (group: CustomGroup) => {
+    const members = new Set(group.assignedPlatforms);
+    const newSelection: Selection = {};
+    platformIds.forEach((platformId) => {
+      const inGroup = members.has(platformId);
+      const accountSelection: { [key: string]: boolean } = {};
+      (database[platformId] || []).forEach((acc: any) => {
+        accountSelection[acc.id] = inGroup;
+      });
+      newSelection[platformId] = { selected: inGroup, accounts: accountSelection };
+    });
+    setSelection(newSelection);
+    setActiveGroupId(group.id);
+  };
+
   const selectAll = () => {
+    setActiveGroupId(null);
     const newSelection: Selection = {};
     platformIds.forEach((platformId) => {
       const accounts = database[platformId] || [];
@@ -257,6 +279,7 @@ export default function EncoderScreen() {
   };
 
   const deselectAll = () => {
+    setActiveGroupId(null);
     const newSelection: Selection = {};
     platformIds.forEach((platformId) => {
       const accounts = database[platformId] || [];
@@ -342,11 +365,15 @@ export default function EncoderScreen() {
           }
         );
 
+        // Only the selected platforms' settings, so a backup of one group does not
+        // reveal the names of the others.
+        const exportedKeys = Object.keys(filteredDatabase);
         dataToEncrypt = JSON.stringify({
           database: filteredDatabase,
-          schemas,
-          platformsMetadata,
+          schemas: pickKeys(schemas, exportedKeys),
+          platformsMetadata: pickKeys(platformsMetadata, exportedKeys),
           bundledImages,
+          groups: groupsForBackup(customGroups, exportedKeys, activeGroupId),
         });
 
         onProgress({
@@ -725,6 +752,12 @@ export default function EncoderScreen() {
                   exit={{ opacity: 0, height: 0 }}
                   transition={{ type: "timing", duration: theme.animations.durationNormal }}
                 >
+                  <GroupPicker
+                    groups={customGroups}
+                    activeGroupId={activeGroupId}
+                    onSelectGroup={selectGroup}
+                    availableKeys={platformIds}
+                  />
                   <View style={styles.buttonRow}>
                     <Pressable
                       onPress={selectAll}

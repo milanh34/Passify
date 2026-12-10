@@ -45,12 +45,15 @@ import {
 } from "../../src/utils/transferParser";
 import ConflictModal, { ConflictResolution } from "../../src/components/transfer/ConflictModal";
 import { log } from "@/src/utils/logger";
+import { groupsForImport, readBackupGroups } from "../../src/utils/backupGroups";
 
 interface DecodedData {
   database: Record<string, any[]>;
   schemas: Record<string, string[]>;
   platformsMetadata?: Record<string, any>;
   bundledImages?: Record<string, string>;
+  /** Groups stored with the backup (older backups have none). */
+  groups?: unknown;
 }
 
 const RECOMPRESSED_IMAGE_MESSAGE =
@@ -137,8 +140,15 @@ function hasSameDetails(a: any, b: any): boolean {
 
 export default function DecoderScreen() {
   const theme = useAppTheme();
-  const { database, schemas, addPlatform, addAccount, updateAccount, updatePlatformSchema } =
-    useDb();
+  const {
+    database,
+    schemas,
+    addPlatform,
+    addAccount,
+    updateAccount,
+    updatePlatformSchema,
+    mergeCustomGroups,
+  } = useDb();
   const router = useRouter();
   const insets = useSafeAreaInsets();
 
@@ -570,6 +580,7 @@ export default function DecoderScreen() {
       globalResolutionRef.current = null;
 
       const localTracker = JSON.parse(JSON.stringify(database));
+      const importedPlatforms = new Set<string>();
 
       for (const [platformId, accounts] of Object.entries(decodedData.database)) {
         const platformSelection = selection[platformId];
@@ -580,6 +591,7 @@ export default function DecoderScreen() {
         );
 
         if (selectedAccounts.length === 0) continue;
+        importedPlatforms.add(platformId);
 
         const platformName = toTitleCase(platformId.replace(/_/g, " "));
 
@@ -667,9 +679,18 @@ export default function DecoderScreen() {
         return;
       }
 
+      // Rebuild the backup's groups around the platforms that came in.
+      const groups = groupsForImport(readBackupGroups(decodedData.groups), importedPlatforms);
+      mergeCustomGroups(groups);
+
       const parts = [`${importedCount} new`, `${updatedCount} updated`];
       if (skippedCount > 0) parts.push(`${skippedCount} skipped`);
       if (unchangedCount > 0) parts.push(`${unchangedCount} unchanged`);
+      if (groups.length > 0) {
+        parts.push(
+          groups.length === 1 ? `group "${groups[0].name}" added` : `${groups.length} groups added`
+        );
+      }
       showToastMessage(`Import complete! ${parts.join(", ")}`, "success");
 
       setTimeout(() => {

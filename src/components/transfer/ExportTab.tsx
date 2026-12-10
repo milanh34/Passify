@@ -27,6 +27,8 @@ import {
 } from "../../utils/formats/custom";
 import { CustomFormat } from "../../utils/formats/types";
 import { log } from "@/src/utils/logger";
+import GroupPicker from "../GroupPicker";
+import type { CustomGroup } from "../../utils/platformGroups";
 
 type Selection = {
   [platformId: string]: {
@@ -37,7 +39,8 @@ type Selection = {
 
 export default function ExportTab() {
   const theme = useAppTheme();
-  const { database, schemas, platformsMetadata } = useDb();
+  const { database, schemas, platformsMetadata, customGroups } = useDb();
+  const [activeGroupId, setActiveGroupId] = useState<string | null>(null);
 
   const [selection, setSelection] = useState<Selection>({});
   const [expandedPlatforms, setExpandedPlatforms] = useState<Set<string>>(new Set());
@@ -160,7 +163,24 @@ export default function ExportTab() {
     });
   };
 
+  const selectGroup = (group: CustomGroup) => {
+    const members = new Set(group.assignedPlatforms);
+    const newSelection: Selection = {};
+    platformIds.forEach((platformId) => {
+      if (!members.has(platformId)) return;
+      const accountSelection: { [key: string]: boolean } = {};
+      (database[platformId] || []).forEach((acc: any) => {
+        accountSelection[acc.id] = true;
+      });
+      newSelection[platformId] = { selected: true, accounts: accountSelection };
+    });
+    setSelection(newSelection);
+    setExportedText("");
+    setActiveGroupId(group.id);
+  };
+
   const selectAll = () => {
+    setActiveGroupId(null);
     const newSelection: Selection = {};
     platformIds.forEach((platformId) => {
       const accounts = database[platformId] || [];
@@ -177,6 +197,7 @@ export default function ExportTab() {
   };
 
   const deselectAll = () => {
+    setActiveGroupId(null);
     setSelection({});
     setExportedText("");
   };
@@ -530,6 +551,12 @@ export default function ExportTab() {
               exit={{ opacity: 0, height: 0 }}
               transition={{ type: "timing", duration: theme.animations.durationNormal }}
             >
+              <GroupPicker
+                groups={customGroups}
+                activeGroupId={activeGroupId}
+                onSelectGroup={selectGroup}
+                availableKeys={platformIds}
+              />
               <View style={styles.buttonRow}>
                 <Pressable
                   onPress={selectAll}
