@@ -16,7 +16,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { MotiView, AnimatePresence } from "moti";
 import { toTitleCase } from "../../utils/transferParser";
 import Toast from "../Toast";
-import * as Clipboard from "expo-clipboard";
+import { copySensitive, CLIPBOARD_CLEAR_BULK_MS } from "../../utils/secureClipboard";
 import CustomFormatModal from "../CustomFormatModal";
 import { BUILTIN_FORMATS } from "../../utils/formats/builtin";
 import {
@@ -235,8 +235,8 @@ export default function ExportTab() {
 
   const handleCopyExport = async () => {
     if (exportedText) {
-      await Clipboard.setStringAsync(exportedText);
-      showToastMessage("Copied to clipboard!", "info");
+      await copySensitive(exportedText, CLIPBOARD_CLEAR_BULK_MS);
+      showToastMessage("Copied to clipboard! (clears in 60s)", "info");
     }
   };
 

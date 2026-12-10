@@ -15,7 +15,7 @@ import {
 import { useLocalSearchParams, useNavigation, useFocusEffect, useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { MotiView, AnimatePresence, ScrollView } from "moti";
-import * as Clipboard from "expo-clipboard";
+import { copySensitive } from "../src/utils/secureClipboard";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import * as FileSystem from "expo-file-system/legacy";
@@ -463,7 +463,7 @@ export default function AccountsScreen() {
   }, []);
 
   const copyToClipboard = async (text: string, key: string) => {
-    await Clipboard.setStringAsync(text || "");
+    await copySensitive(text || "");
     setCopiedField(key);
     setTimeout(() => setCopiedField((k) => (k === key ? null : k)), 1000);
     if (isAuthEnabled) {

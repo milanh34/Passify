@@ -15,7 +15,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { MotiView, AnimatePresence } from "moti";
 import { useAppTheme } from "../themes/hooks/useAppTheme";
 import { toTitleCase } from "../utils/transferParser";
-import * as Clipboard from "expo-clipboard";
+import { copySensitive } from "../utils/secureClipboard";
 import { isImageField, getImageDataUri, StoredImage } from "../utils/imageFields";
 
 const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get("window");
@@ -111,7 +111,7 @@ export default function DecodedDataDisplay({
   };
 
   const copyToClipboard = async (text: string, key: string) => {
-    await Clipboard.setStringAsync(text || "");
+    await copySensitive(text || "");
     setCopiedField(key);
     setTimeout(() => setCopiedField((k) => (k === key ? null : k)), 1000);
     if (onCopyField) onCopyField(text);

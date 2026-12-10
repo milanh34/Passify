@@ -23,7 +23,7 @@ import Toast from "../../src/components/Toast";
 import ProgressBar from "../../src/components/ProgressBar";
 import DecodedDataDisplay, { DecodeSelection } from "../../src/components/DecodedDataDisplay";
 import * as DocumentPicker from "expo-document-picker";
-import * as Clipboard from "expo-clipboard";
+import { copySensitive, CLIPBOARD_CLEAR_BULK_MS } from "../../src/utils/secureClipboard";
 import { decryptData } from "../../src/utils/crypto";
 import {
   attachPreviewImageUris,
@@ -700,8 +700,8 @@ export default function DecoderScreen() {
 
   const handleCopyText = async () => {
     if (exportText) {
-      await Clipboard.setStringAsync(exportText);
-      showToastMessage("Copied to clipboard", "success");
+      await copySensitive(exportText, CLIPBOARD_CLEAR_BULK_MS);
+      showToastMessage("Copied to clipboard (clears in 60s)", "success");
 
       if (isAuthEnabled) {
         updateActivity();

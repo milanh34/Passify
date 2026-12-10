@@ -14,7 +14,7 @@ import {
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import Slider from "@react-native-community/slider";
-import * as Clipboard from "expo-clipboard";
+import { copySensitive } from "../utils/secureClipboard";
 import { useAppTheme } from "../themes/hooks/useAppTheme";
 import {
   generatePassword,
@@ -106,7 +106,7 @@ export default function PasswordGeneratorModal({
 
   const handleCopy = async () => {
     if (generated?.password) {
-      await Clipboard.setStringAsync(generated.password);
+      await copySensitive(generated.password);
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     }
