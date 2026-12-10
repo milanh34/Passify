@@ -6,8 +6,10 @@ import * as Crypto from "expo-crypto";
 import aesjs from "aes-js";
 import { log } from "./logger";
 import { isDemoMode } from "./demoModeUtils";
+import { hmacSha256, constantTimeEqual } from "./hmac";
 
 const DEK_KEY = "Passify_database_encryption_key";
+// Older versions also stored an IV here; only deleted now (IVs live with the data).
 const DEK_IV_KEY = "Passify_database_encryption_iv";
 
 const ENCRYPTED_DB_KEY = "@PM:encrypted_database";
@@ -110,57 +112,79 @@ async function loadOrCreateDatabaseKey(createIfMissing: boolean): Promise<Uint8A
   }
 }
 
-async function getOrCreateIV(forceNew: boolean = false): Promise<Uint8Array> {
-  try {
-    if (!forceNew) {
-      const existingIVHex = await SecureStore.getItemAsync(DEK_IV_KEY);
-      if (existingIVHex) {
-        return hexToBytes(existingIVHex);
-      }
-    }
+// Stored format: "v2:" + hex(iv[16] | ciphertext | tag[32]), where tag is an
+// HMAC-SHA256 of "v2" | iv | ciphertext. The tag detects corruption or tampering
+// before anything is decrypted. Older data is plain hex(iv | ciphertext) without a
+// tag; it is still read, and rewritten in the new format on the next save.
+const FORMAT_V2_PREFIX = "v2:";
+const FORMAT_V2_LABEL = textEncoder.encode("v2");
+const TAG_LENGTH = 32;
+const MAC_KEY_INFO = textEncoder.encode("Passify database MAC key v1");
 
-    const newIV = await generateRandomIV();
-    const newIVHex = bytesToHex(newIV);
+// A separate key for the tag, derived from the database key, so one key is never
+// used for two purposes.
+async function getMacKey(dbKey: Uint8Array): Promise<Uint8Array> {
+  return hmacSha256(dbKey, MAC_KEY_INFO);
+}
 
-    await SecureStore.setItemAsync(DEK_IV_KEY, newIVHex, {
-      keychainAccessible: SecureStore.WHEN_UNLOCKED_THIS_DEVICE_ONLY,
-    });
-
-    return newIV;
-  } catch (error) {
-    log.error("❌ Failed to get/create IV:", error);
-    throw new Error("Failed to initialize encryption IV");
-  }
+async function computeTag(macKey: Uint8Array, ivAndCiphertext: Uint8Array): Promise<Uint8Array> {
+  const input = new Uint8Array(FORMAT_V2_LABEL.length + ivAndCiphertext.length);
+  input.set(FORMAT_V2_LABEL);
+  input.set(ivAndCiphertext, FORMAT_V2_LABEL.length);
+  return hmacSha256(macKey, input);
 }
 
 async function encryptData(data: string): Promise<string> {
   try {
     const key = await getDatabaseEncryptionKey();
-    const iv = await getOrCreateIV(true);
+    const iv = await generateRandomIV();
 
     const textBytes = textEncoder.encode(data);
     const aesCtr = new aesjs.ModeOfOperation.ctr(key, new aesjs.Counter(Array.from(iv)));
     const encryptedBytes = aesCtr.encrypt(textBytes);
 
-    const combined = new Uint8Array(iv.length + encryptedBytes.length);
-    combined.set(iv);
-    combined.set(encryptedBytes, iv.length);
+    const body = new Uint8Array(iv.length + encryptedBytes.length);
+    body.set(iv);
+    body.set(encryptedBytes, iv.length);
 
-    return bytesToHex(combined);
+    const tag = await computeTag(await getMacKey(key), body);
+
+    const combined = new Uint8Array(body.length + tag.length);
+    combined.set(body);
+    combined.set(tag, body.length);
+
+    return FORMAT_V2_PREFIX + bytesToHex(combined);
   } catch (error) {
     log.error("❌ Encryption failed:", error);
     throw new Error("Failed to encrypt data");
   }
 }
 
-async function decryptData(encryptedHex: string): Promise<string> {
-  try {
-    // Never create a new key while reading: a fresh key cannot decrypt existing data.
-    const key = await getDatabaseEncryptionKey(false);
-    const combined = hexToBytes(encryptedHex);
+async function decryptData(stored: string): Promise<string> {
+  // Never create a new key while reading: a fresh key cannot decrypt existing data.
+  const key = await getDatabaseEncryptionKey(false);
 
-    const iv = combined.slice(0, 16);
-    const ciphertext = combined.slice(16);
+  let body: Uint8Array;
+  if (stored.startsWith(FORMAT_V2_PREFIX)) {
+    const combined = hexToBytes(stored.slice(FORMAT_V2_PREFIX.length));
+    if (combined.length < 16 + TAG_LENGTH) {
+      throw new Error("Stored data is too short");
+    }
+    body = combined.slice(0, combined.length - TAG_LENGTH);
+    const tag = combined.slice(combined.length - TAG_LENGTH);
+
+    const expected = await computeTag(await getMacKey(key), body);
+    if (!constantTimeEqual(tag, expected)) {
+      throw new Error("Stored data failed its integrity check (corrupted or modified)");
+    }
+  } else {
+    // Legacy format without an integrity tag.
+    body = hexToBytes(stored);
+  }
+
+  try {
+    const iv = body.slice(0, 16);
+    const ciphertext = body.slice(16);
 
     const aesCtr = new aesjs.ModeOfOperation.ctr(key, new aesjs.Counter(Array.from(iv)));
     const decryptedBytes = aesCtr.decrypt(ciphertext);
