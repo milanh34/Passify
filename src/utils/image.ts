@@ -3,24 +3,7 @@
 import * as FileSystem from "expo-file-system/legacy";
 import { encodePNG, decodePNG, PNGProgressCallback } from "./pngEncoder";
 import { log } from "./logger";
-
-function arrayBufferToBase64(buffer: Uint8Array): string {
-  let binary = "";
-  for (let i = 0; i < buffer.length; i++) {
-    binary += String.fromCharCode(buffer[i]);
-  }
-  return btoa(binary);
-}
-
-function base64ToArrayBuffer(base64: string): Uint8Array {
-  const binary = atob(base64);
-  const len = binary.length;
-  const bytes = new Uint8Array(len);
-  for (let i = 0; i < len; i++) {
-    bytes[i] = binary.charCodeAt(i);
-  }
-  return bytes;
-}
+import { base64ToBytes, bytesToBase64 } from "./base64";
 
 export async function savePixelsAsPNG(
   pixels: Uint8Array,
@@ -51,7 +34,7 @@ export async function savePixelsAsPNG(
     await FileSystem.deleteAsync(cacheUri);
   }
 
-  const base64 = arrayBufferToBase64(pngData);
+  const base64 = bytesToBase64(pngData);
 
   await FileSystem.writeAsStringAsync(cacheUri, base64, {
     encoding: FileSystem.EncodingType.Base64,
@@ -85,7 +68,7 @@ export async function loadPNGAsPixels(
     encoding: FileSystem.EncodingType.Base64,
   });
 
-  const pngData = base64ToArrayBuffer(base64);
+  const pngData = base64ToBytes(base64);
   onProgress?.("readFile", 100);
 
   const pngProgress: PNGProgressCallback = (phase, percent) => {

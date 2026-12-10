@@ -113,13 +113,13 @@ function constantTimeCompare(a: Uint8Array, b: Uint8Array): boolean {
 }
 
 export async function encryptData(
-  data: string,
+  data: string | Uint8Array,
   password: string,
   onProgress?: ProgressCallback
 ): Promise<Uint8Array> {
   try {
     const progress = onProgress ? new ThrottledProgress(onProgress) : undefined;
-    const textBytes = textEncoder.encode(data);
+    const textBytes = typeof data === "string" ? textEncoder.encode(data) : data;
     const totalInputBytes = textBytes.length;
 
     // Cryptographically secure randomness (Math.random is predictable).
@@ -166,6 +166,15 @@ export async function decryptData(
   password: string,
   onProgress?: ProgressCallback
 ): Promise<string> {
+  return textDecoder.decode(await decryptBytes(encryptedData, password, onProgress));
+}
+
+/** Like decryptData, but returns the bytes as they were before encryption. */
+export async function decryptBytes(
+  encryptedData: Uint8Array,
+  password: string,
+  onProgress?: ProgressCallback
+): Promise<Uint8Array> {
   try {
     const progress = onProgress ? new ThrottledProgress(onProgress) : undefined;
     if (encryptedData.length < SALT_LENGTH + 16 + 32) {
@@ -204,7 +213,7 @@ export async function decryptData(
     }
     progress?.update("decrypt", ciphertext.length, ciphertext.length);
 
-    return textDecoder.decode(decryptedBytes);
+    return decryptedBytes;
   } catch (error: any) {
     log.error("🔴 Decryption error:", error);
     if (error.message.includes("Authentication failed")) throw error;

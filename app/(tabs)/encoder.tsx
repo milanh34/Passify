@@ -15,7 +15,6 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useFocusEffect } from "expo-router";
-import * as FileSystem from "expo-file-system/legacy";
 import { useDb } from "../../src/context/DbContext";
 import { useAuth } from "../../src/context/AuthContext";
 import { useInactivityTracker } from "../../src/utils/inactivityTracker";
@@ -25,23 +24,19 @@ import Toast from "../../src/components/Toast";
 import { Ionicons } from "@expo/vector-icons";
 import { MotiView, AnimatePresence } from "../../src/lib/moti";
 import { encryptData } from "../../src/utils/crypto";
-import {
-  calculateDimensions,
-  packHeader,
-  calculateChecksum,
-  encodeToPixels,
-  BLOCK_CONSTANTS,
-} from "../../src/utils/blocks";
-import { savePixelsAsPNG, getBase64FromUri } from "../../src/utils/image";
 import { bundleImagesForExport } from "../../src/utils/imageFields";
-import { saveFileWithSAF, shareFile } from "../../src/utils/safFileManager";
-import { ThrottledProgress, ProgressUpdate } from "../../src/types/progress";
+import { saveFilesWithSAF, shareFile } from "../../src/utils/safFileManager";
+import { ProgressUpdate } from "../../src/types/progress";
 import { log } from "@/src/utils/logger";
 import { toTitleCase } from "../../src/utils/transferParser";
 import GroupPicker from "../../src/components/GroupPicker";
 import type { CustomGroup } from "../../src/utils/platformGroups";
 import { groupsForBackup } from "../../src/utils/backupGroups";
 import { pickKeys } from "../../src/utils/pickKeys";
+import { base64ToBytes } from "../../src/utils/base64";
+import { packBackup } from "../../src/utils/backupContainer";
+import { writeBackupImages, type BackupImageFile } from "../../src/utils/backupImages";
+import { haptics } from "../../src/utils/haptics";
 
 type Selection = {
   [platformId: string]: {
@@ -62,9 +57,9 @@ export default function EncoderScreen() {
   const [animationKey, setAnimationKey] = useState(0);
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
-  const [imageUri, setImageUri] = useState("");
-  const [filename, setFilename] = useState("");
-  const [fileSize, setFileSize] = useState<string | null>(null);
+  const [outputs, setOutputs] = useState<BackupImageFile[]>([]);
+  const imageUri = outputs[0]?.uri ?? "";
+  const [partSizeMb, setPartSizeMb] = useState<number | null>(null);
   const [loading, setLoading] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
 
@@ -167,8 +162,7 @@ export default function EncoderScreen() {
 
     setRefreshing(true);
     setPassword("");
-    setImageUri("");
-    setFilename("");
+    setOutputs([]);
     setLoading(false);
     setShowProgress(false);
     setProgressUpdate({
@@ -330,7 +324,7 @@ export default function EncoderScreen() {
     setShowProgress(true);
 
     try {
-      let dataToEncrypt: string;
+      let dataToEncrypt: Uint8Array;
       try {
         onProgress({
           phase: "stringify" as any,
@@ -368,13 +362,21 @@ export default function EncoderScreen() {
         // Only the selected platforms' settings, so a backup of one group does not
         // reveal the names of the others.
         const exportedKeys = Object.keys(filteredDatabase);
-        dataToEncrypt = JSON.stringify({
-          database: filteredDatabase,
-          schemas: pickKeys(schemas, exportedKeys),
-          platformsMetadata: pickKeys(platformsMetadata, exportedKeys),
-          bundledImages,
-          groups: groupsForBackup(customGroups, exportedKeys, activeGroupId),
-        });
+        // Attachments go in as raw bytes rather than base64 text: about a quarter
+        // smaller, and the photos themselves are untouched.
+        const imageBytes: Record<string, Uint8Array> = {};
+        for (const [id, base64] of Object.entries(bundledImages)) {
+          imageBytes[id] = base64ToBytes(base64);
+        }
+        dataToEncrypt = packBackup(
+          {
+            database: filteredDatabase,
+            schemas: pickKeys(schemas, exportedKeys),
+            platformsMetadata: pickKeys(platformsMetadata, exportedKeys),
+            groups: groupsForBackup(customGroups, exportedKeys, activeGroupId),
+          },
+          imageBytes
+        );
 
         onProgress({
           phase: "stringify" as any,
@@ -399,63 +401,13 @@ export default function EncoderScreen() {
       if (!isProcessingRef.current) return;
       await new Promise((r) => setTimeout(r, 100));
 
-      const { width, height } = calculateDimensions(encryptedBytes.length);
-
-      let fullData: Uint8Array;
+      let files: BackupImageFile[];
       try {
-        const header = {
-          magic: BLOCK_CONSTANTS.MAGIC_NUMBER,
-          version: BLOCK_CONSTANTS.VERSION,
-          mode: BLOCK_CONSTANTS.MODE_1X1,
-          width,
-          height,
-          dataLength: encryptedBytes.length,
-          checksum: calculateChecksum(encryptedBytes),
-          reserved: 0,
-        };
-
-        const headerBytes = packHeader(header);
-        fullData = new Uint8Array(headerBytes.length + encryptedBytes.length);
-        fullData.set(headerBytes);
-        fullData.set(encryptedBytes, headerBytes.length);
-      } catch (error: any) {
-        throw new Error(`Failed to create image header: ${error.message}`);
-      }
-
-      if (!isProcessingRef.current) return;
-
-      let pixels: Uint8Array;
-      try {
-        const progress = new ThrottledProgress(onProgress);
-        pixels = encodeToPixels(fullData, width, height, progress);
-        progress.done();
-      } catch (error: any) {
-        throw new Error(`Failed to encode pixels: ${error.message}`);
-      }
-
-      if (!isProcessingRef.current) return;
-      await new Promise((r) => setTimeout(r, 100));
-
-      const generatedFilename = `passify_backup_${Date.now()}.png`;
-      let cacheUri: string;
-
-      try {
-        const result = await savePixelsAsPNG(
-          pixels,
-          width,
-          height,
-          generatedFilename,
-          (phase: string, percent: number) => {
-            onProgress({
-              phase: phase as any,
-              processedBytes: percent,
-              totalBytes: 100,
-              percent,
-            });
-          }
-        );
-
-        cacheUri = result.cacheUri;
+        files = await writeBackupImages(encryptedBytes, {
+          maxPartBytes: partSizeMb === null ? null : partSizeMb * 1024 * 1024,
+          onProgress,
+          isCancelled: () => !isProcessingRef.current,
+        });
       } catch (error: any) {
         throw new Error(`Failed to save image: ${error.message}`);
       }
@@ -463,24 +415,17 @@ export default function EncoderScreen() {
       if (!isProcessingRef.current) return;
 
       if (isMountedRef.current) {
-        setImageUri(cacheUri);
-        setFilename(generatedFilename);
-
+        setOutputs(files);
         setIsSelectionListExpanded(false);
+        onProgress({ phase: "done", processedBytes: 100, totalBytes: 100, percent: 100 });
 
-        onProgress({
-          phase: "done",
-          processedBytes: 100,
-          totalBytes: 100,
-          percent: 100,
-        });
-
-        const fileInfo = await FileSystem.getInfoAsync(cacheUri);
-        const sizeMb = fileInfo.exists
-          ? ((fileInfo as any).size / (1024 * 1024)).toFixed(2)
-          : "Unknown";
-        setFileSize(sizeMb);
-        showToastMessage(`Image generated! Size: ${sizeMb} MB. Use Download to save.`, "success");
+        const totalMb = formatMb(files.reduce((sum, f) => sum + f.sizeBytes, 0));
+        showToastMessage(
+          files.length > 1
+            ? `Backup split into ${files.length} images, ${totalMb} MB in total. Save all of them.`
+            : `Image generated! Size: ${totalMb} MB. Use Save to keep it.`,
+          "success"
+        );
       }
     } catch (error: any) {
       log.error("Encoding error:", error);
@@ -503,14 +448,21 @@ export default function EncoderScreen() {
   };
 
   const handleSharePress = async () => {
-    if (!imageUri) return;
+    if (outputs.length === 0) return;
 
     setLoading(true);
-    const success = await shareFile(imageUri, "image/png");
+    // The share sheet takes one file at a time, so parts are offered one after another.
+    let shared = 0;
+    for (const file of outputs) {
+      if (!(await shareFile(file.uri, "image/png"))) break;
+      shared++;
+    }
     setLoading(false);
 
-    if (!success) {
+    if (shared === 0) {
       showToastMessage("Failed to share file", "error");
+    } else if (shared < outputs.length) {
+      showToastMessage(`Shared ${shared} of ${outputs.length} parts`, "warning");
     }
 
     if (isAuthEnabled) {
@@ -519,7 +471,7 @@ export default function EncoderScreen() {
   };
 
   const handleDownloadPress = async () => {
-    if (!imageUri || !filename) return;
+    if (outputs.length === 0) return;
 
     if (isAuthEnabled) {
       updateActivity();
@@ -528,11 +480,15 @@ export default function EncoderScreen() {
     setLoading(true);
 
     try {
-      const base64Content = await getBase64FromUri(imageUri);
-      const result = await saveFileWithSAF(filename, base64Content, "image/png");
+      const result = await saveFilesWithSAF(outputs, "image/png");
 
       if (result.success) {
-        if (!result.viaShareSheet) showToastMessage("File saved successfully!", "success");
+        if (!result.viaShareSheet) {
+          showToastMessage(
+            outputs.length > 1 ? `All ${outputs.length} parts saved` : "File saved successfully!",
+            "success"
+          );
+        }
       } else {
         showToastMessage(result.error || "Failed to save file", "error");
       }
@@ -663,6 +619,77 @@ export default function EncoderScreen() {
                   color={theme.colors.textMuted}
                 />
               </Pressable>
+            </View>
+          </View>
+
+          <View style={styles.section}>
+            <Text
+              style={[
+                styles.label,
+                {
+                  color: theme.colors.textPrimary,
+                  fontFamily: theme.typography.fontBold,
+                  fontSize: theme.typography.sizeMd,
+                  marginBottom: theme.spacing.xs,
+                },
+              ]}
+            >
+              Output
+            </Text>
+            <Text
+              style={{
+                color: theme.colors.textMuted,
+                fontFamily: theme.typography.fontRegular,
+                fontSize: theme.typography.sizeSm,
+                marginBottom: theme.spacing.sm,
+              }}
+            >
+              Big backup? Split it into smaller images. You will need every part to decode it.
+            </Text>
+            <View
+              style={[
+                styles.segmented,
+                {
+                  backgroundColor: theme.colors.surface,
+                  borderColor: theme.colors.surfaceBorder,
+                  borderRadius: theme.shapes.radiusMd,
+                },
+              ]}
+            >
+              {PART_SIZE_OPTIONS.map((option) => {
+                const active = option.mb === partSizeMb;
+                return (
+                  <Pressable
+                    key={option.label}
+                    onPress={() => {
+                      haptics.selection();
+                      setPartSizeMb(option.mb);
+                    }}
+                    accessibilityRole="radio"
+                    accessibilityState={{ selected: active }}
+                    style={[
+                      styles.segment,
+                      {
+                        backgroundColor: active ? theme.colors.accent : "transparent",
+                        borderRadius: Math.max(theme.shapes.radiusMd - 3, 4),
+                      },
+                    ]}
+                  >
+                    <Text
+                      numberOfLines={1}
+                      style={{
+                        color: active ? theme.colors.onAccent : theme.colors.textSecondary,
+                        fontFamily: active
+                          ? theme.typography.fontBold
+                          : theme.typography.fontRegular,
+                        fontSize: 13,
+                      }}
+                    >
+                      {option.label}
+                    </Text>
+                  </Pressable>
+                );
+              })}
             </View>
           </View>
 
@@ -983,7 +1010,9 @@ export default function EncoderScreen() {
                   },
                 ]}
               >
-                Generated Backup Image
+                {outputs.length > 1
+                  ? `Backup in ${outputs.length} parts`
+                  : "Generated Backup Image"}
               </Text>
               <Image
                 source={{ uri: imageUri }}
@@ -997,19 +1026,25 @@ export default function EncoderScreen() {
                 ]}
                 resizeMode="contain"
               />
-              <Text
-                style={[
-                  styles.fileInfo,
-                  {
-                    color: theme.colors.textMuted,
-                    fontFamily: theme.typography.fontRegular,
-                    fontSize: theme.typography.sizeSm,
-                    marginTop: theme.spacing.sm,
-                  },
-                ]}
-              >
-                {filename} {fileSize ? `(${fileSize} MB)` : ""}
-              </Text>
+              <View style={{ marginTop: theme.spacing.sm, gap: 4 }}>
+                {outputs.map((file) => (
+                  <Text
+                    key={file.uri}
+                    numberOfLines={1}
+                    ellipsizeMode="middle"
+                    style={[
+                      styles.fileInfo,
+                      {
+                        color: theme.colors.textMuted,
+                        fontFamily: theme.typography.fontRegular,
+                        fontSize: theme.typography.sizeSm,
+                      },
+                    ]}
+                  >
+                    {file.filename} ({formatMb(file.sizeBytes)} MB)
+                  </Text>
+                ))}
+              </View>
 
               <View
                 style={[
@@ -1022,19 +1057,21 @@ export default function EncoderScreen() {
                   style={({ pressed }) => [
                     styles.buttonHalf,
                     {
-                      backgroundColor: theme.colors.accentSecondary,
+                      backgroundColor: theme.colors.surface,
+                      borderWidth: theme.shapes.borderThick,
+                      borderColor: theme.colors.accent,
                       borderRadius: theme.components.button.radius,
                       opacity: pressed ? 0.8 : 1,
                     },
                   ]}
                 >
-                  <Ionicons name="share-outline" size={20} color={theme.colors.textInverse} />
+                  <Ionicons name="share-outline" size={20} color={theme.colors.accent} />
                   <Text
                     style={[
                       styles.buttonText,
                       {
                         fontFamily: theme.typography.fontBold,
-                        color: theme.colors.textInverse,
+                        color: theme.colors.accent,
                         marginLeft: 8,
                       },
                     ]}
@@ -1054,18 +1091,18 @@ export default function EncoderScreen() {
                     },
                   ]}
                 >
-                  <Ionicons name="download-outline" size={20} color={theme.colors.textInverse} />
+                  <Ionicons name="download-outline" size={20} color={theme.colors.onAccent} />
                   <Text
                     style={[
                       styles.buttonText,
                       {
                         fontFamily: theme.typography.fontBold,
-                        color: theme.colors.textInverse,
+                        color: theme.colors.onAccent,
                         marginLeft: 8,
                       },
                     ]}
                   >
-                    Download
+                    {outputs.length > 1 ? "Save all" : "Save"}
                   </Text>
                 </Pressable>
               </View>
@@ -1081,7 +1118,9 @@ export default function EncoderScreen() {
                     },
                   ]}
                 >
-                  Download will let you choose where to save the file
+                  {outputs.length > 1
+                    ? "Save asks for one folder and puts every part in it"
+                    : "Save lets you choose where to put the file"}
                 </Text>
               )}
             </MotiView>
@@ -1094,8 +1133,32 @@ export default function EncoderScreen() {
   );
 }
 
+const PART_SIZE_OPTIONS: { label: string; mb: number | null }[] = [
+  { label: "One image", mb: null },
+  { label: "5 MB parts", mb: 5 },
+  { label: "10 MB parts", mb: 10 },
+  { label: "25 MB parts", mb: 25 },
+];
+
+function formatMb(bytes: number): string {
+  return (bytes / (1024 * 1024)).toFixed(2);
+}
+
 const styles = StyleSheet.create({
   container: { flex: 1 },
+  segmented: {
+    flexDirection: "row",
+    borderWidth: 1,
+    padding: 3,
+    gap: 3,
+  },
+  segment: {
+    flex: 1,
+    alignItems: "center",
+    justifyContent: "center",
+    paddingVertical: 9,
+    paddingHorizontal: 2,
+  },
   content: {},
   title: {
     letterSpacing: -0.5,

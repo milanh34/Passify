@@ -91,6 +91,54 @@ export async function saveFileWithSAF(
   }
 }
 
+/**
+ * Saves several files from app storage. On Android the folder is asked for once and
+ * every file goes in it; on iOS each file gets its own share sheet.
+ */
+export async function saveFilesWithSAF(
+  files: { uri: string; filename: string }[],
+  mimeType: string = "image/png"
+): Promise<SaveResult> {
+  try {
+    if (Platform.OS !== "android") {
+      for (const file of files) {
+        const content = await FileSystem.readAsStringAsync(file.uri, {
+          encoding: FileSystem.EncodingType.Base64,
+        });
+        const result = await saveFileWithSAF(file.filename, content, mimeType);
+        if (!result.success) return result;
+      }
+      return { success: true, viaShareSheet: true };
+    }
+
+    const permissions = await withSystemUI(() =>
+      StorageAccessFramework.requestDirectoryPermissionsAsync()
+    );
+    if (!permissions.granted) {
+      return { success: false, error: "Storage permission denied by user" };
+    }
+
+    let lastUri: string | undefined;
+    for (const file of files) {
+      const content = await FileSystem.readAsStringAsync(file.uri, {
+        encoding: FileSystem.EncodingType.Base64,
+      });
+      lastUri = await StorageAccessFramework.createFileAsync(
+        permissions.directoryUri,
+        file.filename,
+        mimeType
+      );
+      await FileSystem.writeAsStringAsync(lastUri, content, {
+        encoding: FileSystem.EncodingType.Base64,
+      });
+    }
+    return { success: true, uri: lastUri };
+  } catch (error: any) {
+    log.error("SAF save error:", error);
+    return { success: false, error: error.message || "Failed to save files" };
+  }
+}
+
 export async function readFileWithSAF(): Promise<ReadResult> {
   try {
     const result = await withSystemUI(() =>

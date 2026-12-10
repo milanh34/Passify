@@ -24,20 +24,13 @@ import ProgressBar from "../../src/components/ProgressBar";
 import DecodedDataDisplay, { DecodeSelection } from "../../src/components/DecodedDataDisplay";
 import * as DocumentPicker from "expo-document-picker";
 import { copySensitive, CLIPBOARD_CLEAR_BULK_MS } from "../../src/utils/secureClipboard";
-import { decryptData } from "../../src/utils/crypto";
+import { decryptBytes } from "../../src/utils/crypto";
 import {
   attachPreviewImageUris,
   persistImportedImages,
   isImageField,
 } from "../../src/utils/imageFields";
-import {
-  unpackHeader,
-  calculateChecksum,
-  decodeFromPixels,
-  BLOCK_CONSTANTS,
-} from "../../src/utils/blocks";
-import { loadPNGAsPixels } from "../../src/utils/image";
-import { ThrottledProgress, ProgressUpdate } from "../../src/types/progress";
+import { ProgressUpdate } from "../../src/types/progress";
 import {
   generateExportText,
   toTitleCase,
@@ -46,6 +39,10 @@ import {
 import ConflictModal, { ConflictResolution } from "../../src/components/transfer/ConflictModal";
 import { log } from "@/src/utils/logger";
 import { groupsForImport, readBackupGroups } from "../../src/utils/backupGroups";
+import { bytesToBase64 } from "../../src/utils/base64";
+import { isBackupContainer, unpackBackup } from "../../src/utils/backupContainer";
+import { joinParts, type BackupPart } from "../../src/utils/backupParts";
+import { readBackupImage, RECOMPRESSED_IMAGE_MESSAGE } from "../../src/utils/backupImages";
 
 interface DecodedData {
   database: Record<string, any[]>;
@@ -55,9 +52,6 @@ interface DecodedData {
   /** Groups stored with the backup (older backups have none). */
   groups?: unknown;
 }
-
-const RECOMPRESSED_IMAGE_MESSAGE =
-  "This backup image was changed after it was saved, usually by a messaging app (like WhatsApp), a photo editor or cloud storage compressing it. The backup data inside is lost. Use the original file, and send backups as a 'Document' or 'File' so they are not compressed.";
 
 // Fields that identify an account. A match on one of these may still be a different
 // account (e.g. two bank logins with the same email), so the user is asked.
@@ -157,7 +151,8 @@ export default function DecoderScreen() {
   const { isAuthEnabled } = useAuth();
   const { updateActivity } = useInactivityTracker(isAuthEnabled);
 
-  const [imageUri, setImageUri] = useState("");
+  const [images, setImages] = useState<{ uri: string; name: string }[]>([]);
+  const imageUri = images[0]?.uri ?? "";
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [decodedData, setDecodedData] = useState<DecodedData | null>(null);
@@ -251,7 +246,7 @@ export default function DecoderScreen() {
     }
 
     setRefreshing(true);
-    setImageUri("");
+    setImages([]);
     setPassword("");
     setDecodedData(null);
     setSelection({});
@@ -283,12 +278,17 @@ export default function DecoderScreen() {
         DocumentPicker.getDocumentAsync({
           type: "image/png",
           copyToCacheDirectory: true,
+          // A split backup is several images; they can be picked together, in any order.
+          multiple: true,
         })
       );
 
       if (!result.canceled && result.assets && result.assets.length > 0) {
-        setImageUri(result.assets[0].uri);
-        showToastMessage("Image loaded", "info");
+        setImages(result.assets.map((asset) => ({ uri: asset.uri, name: asset.name })));
+        showToastMessage(
+          result.assets.length > 1 ? `${result.assets.length} images loaded` : "Image loaded",
+          "info"
+        );
       }
 
       if (isAuthEnabled) {
@@ -306,7 +306,7 @@ export default function DecoderScreen() {
   };
 
   const handleDecode = async () => {
-    if (!imageUri) {
+    if (images.length === 0) {
       showToastMessage("Please select an image", "error");
       return;
     }
@@ -333,121 +333,43 @@ export default function DecoderScreen() {
     try {
       if (!isProcessingRef.current) return;
 
-      safeProgressUpdate({
-        phase: "readFile",
-        processedBytes: 0,
-        totalBytes: 100,
-        percent: 0,
-      });
+      const onProgress = (update: ProgressUpdate) => {
+        if (isProcessingRef.current) safeProgressUpdate(update);
+      };
 
-      let pixels: Uint8Array;
-      let width: number;
-      let height: number;
-
-      try {
-        const result = await loadPNGAsPixels(imageUri, (phase, percent) => {
-          if (isProcessingRef.current) {
-            safeProgressUpdate({
-              phase: phase as any,
-              processedBytes: Math.round(percent),
-              totalBytes: 100,
-              percent,
-            });
-          }
-        });
-        pixels = result.pixels;
-        width = result.width;
-        height = result.height;
-      } catch (error: any) {
-        const message: string = error.message || "";
-        if (message.includes("Invalid PNG signature")) {
-          throw new Error(
-            "This file is not a PNG image. If it was sent through a messaging app (like WhatsApp), it was probably converted to a photo, which destroys the backup data. Send the image as a 'Document' or 'File' instead."
-          );
+      // Read every chosen image: either one whole backup, or the parts of a split one.
+      const wholes: Uint8Array[] = [];
+      const parts: BackupPart[] = [];
+      for (const file of images) {
+        if (!isProcessingRef.current) return;
+        let read;
+        try {
+          read = await readBackupImage(file.uri, onProgress);
+        } catch (error: any) {
+          throw new Error(images.length > 1 ? `${file.name}: ${error.message}` : error.message);
         }
-        if (
-          message.includes("Only uncompressed PNG blocks supported") ||
-          message.includes("Unsupported PNG filter type")
-        ) {
-          throw new Error(RECOMPRESSED_IMAGE_MESSAGE);
-        }
-        throw new Error(`Failed to read image file: ${message}`);
+        if (read.kind === "whole") wholes.push(read.data);
+        else parts.push(read.part);
       }
-
-      if (!isProcessingRef.current) return;
-      await new Promise((r) => setTimeout(r, 100));
-
-      let header;
-      try {
-        const progress = new ThrottledProgress((update) => {
-          if (isProcessingRef.current) {
-            safeProgressUpdate(update);
-          }
-        });
-
-        const headerBytes = decodeFromPixels(pixels, BLOCK_CONSTANTS.HEADER_SIZE, progress);
-        header = unpackHeader(headerBytes);
-
-        if (header.width !== width || header.height !== height) {
-          throw new Error("Image dimensions don't match header data");
-        }
-      } catch (error: any) {
-        if (error.message.includes("Invalid magic number")) {
-          throw new Error("This is not a valid Passify backup image");
-        } else if (error.message.includes("Unsupported version")) {
-          throw new Error("Image was created with an incompatible version");
-        } else {
-          throw new Error(`Failed to decode image header: ${error.message}`);
-        }
-      }
-
-      if (!isProcessingRef.current) return;
-      await new Promise((r) => setTimeout(r, 100));
 
       let encryptedData: Uint8Array;
-      try {
-        const progress = new ThrottledProgress((update) => {
-          if (isProcessingRef.current) {
-            safeProgressUpdate(update);
-          }
-        });
-
-        const fullDataLength = BLOCK_CONSTANTS.HEADER_SIZE + header.dataLength;
-        const fullData = decodeFromPixels(pixels, fullDataLength, progress);
-        encryptedData = fullData.slice(BLOCK_CONSTANTS.HEADER_SIZE);
-      } catch (error: any) {
-        throw new Error(`Failed to extract encrypted data: ${error.message}`);
-      }
-
-      if (!isProcessingRef.current) return;
-      await new Promise((r) => setTimeout(r, 100));
-
-      try {
-        safeProgressUpdate({
-          phase: "unpack",
-          processedBytes: encryptedData.length,
-          totalBytes: encryptedData.length,
-          percent: 100,
-        });
-
-        const checksum = calculateChecksum(encryptedData);
-        if (checksum !== header.checksum) {
-          throw new Error("Image data is corrupted or has been tampered with");
+      if (wholes.length > 0) {
+        if (wholes.length > 1 || parts.length > 0) {
+          throw new Error(
+            "Choose one backup image, or all the parts of one split backup, not a mix."
+          );
         }
-      } catch (error: any) {
-        throw new Error(`Data integrity check failed: ${error.message}`);
+        encryptedData = wholes[0];
+      } else {
+        encryptedData = joinParts(parts);
       }
 
       if (!isProcessingRef.current) return;
       await new Promise((r) => setTimeout(r, 100));
 
-      let decryptedJson: string;
+      let decrypted: Uint8Array;
       try {
-        decryptedJson = await decryptData(encryptedData, password, (update) => {
-          if (isProcessingRef.current) {
-            safeProgressUpdate(update);
-          }
-        });
+        decrypted = await decryptBytes(encryptedData, password, onProgress);
       } catch (error: any) {
         if (error.message.includes("Authentication failed")) {
           throw new Error("Incorrect password. Please try again.");
@@ -464,11 +386,22 @@ export default function DecoderScreen() {
         safeProgressUpdate({
           phase: "parseJSON",
           processedBytes: 0,
-          totalBytes: decryptedJson.length,
+          totalBytes: decrypted.length,
           percent: 0,
         });
 
-        parsed = JSON.parse(decryptedJson);
+        if (isBackupContainer(decrypted)) {
+          // Current backups: data plus attachments as raw bytes.
+          const { data, images: imageBytes } = unpackBackup(decrypted);
+          const bundledImages: Record<string, string> = {};
+          for (const [id, bytes] of Object.entries(imageBytes)) {
+            bundledImages[id] = bytesToBase64(bytes);
+          }
+          parsed = { ...(data as unknown as DecodedData), bundledImages };
+        } else {
+          // Older backups: one JSON text with attachments as base64.
+          parsed = JSON.parse(new TextDecoder().decode(decrypted));
+        }
 
         if (!parsed.database || !parsed.schemas) {
           throw new Error("Invalid data format");
@@ -482,8 +415,8 @@ export default function DecoderScreen() {
 
         safeProgressUpdate({
           phase: "parseJSON",
-          processedBytes: decryptedJson.length,
-          totalBytes: decryptedJson.length,
+          processedBytes: decrypted.length,
+          totalBytes: decrypted.length,
           percent: 100,
         });
       } catch (error: any) {
@@ -804,35 +737,64 @@ export default function DecoderScreen() {
             style={({ pressed }) => [
               styles.button,
               {
-                backgroundColor: theme.colors.accentSecondary,
+                backgroundColor: theme.colors.surface,
+                borderWidth: theme.shapes.borderThick,
+                borderColor: theme.colors.accent,
                 opacity: loading ? 0.7 : pressed ? 0.8 : 1,
                 borderRadius: theme.components.button.radius,
                 height: theme.components.button.height,
               },
             ]}
           >
-            <Ionicons name="folder-open" size={20} color={theme.colors.textInverse} />
+            <Ionicons name="folder-open" size={20} color={theme.colors.accent} />
             <Text
               style={{
                 fontFamily: theme.typography.fontBold,
                 fontSize: theme.components.button.fontSize,
-                color: theme.colors.textInverse,
+                color: theme.colors.accent,
               }}
             >
-              {imageUri ? "Change Image" : "Select Image"}
+              {images.length > 0 ? "Change Images" : "Select Image"}
             </Text>
           </Pressable>
 
-          {imageUri && (
+          {images.length > 0 ? (
+            <View style={{ gap: 2 }}>
+              {images.length > 1 && (
+                <Text
+                  style={{
+                    color: theme.colors.textSecondary,
+                    fontFamily: theme.typography.fontBold,
+                    fontSize: theme.typography.sizeSm,
+                  }}
+                >
+                  {images.length} images selected
+                </Text>
+              )}
+              {images.map((file) => (
+                <Text
+                  key={file.uri}
+                  numberOfLines={1}
+                  ellipsizeMode="middle"
+                  style={{
+                    color: theme.colors.textMuted,
+                    fontFamily: theme.typography.fontRegular,
+                    fontSize: theme.typography.sizeSm,
+                  }}
+                >
+                  {file.name}
+                </Text>
+              ))}
+            </View>
+          ) : (
             <Text
               style={{
                 color: theme.colors.textMuted,
                 fontFamily: theme.typography.fontRegular,
-                fontSize: theme.typography.sizeMd,
-                fontStyle: "italic",
+                fontSize: theme.typography.sizeSm,
               }}
             >
-              {imageUri.split("/").pop()}
+              For a backup split into parts, select all the parts together.
             </Text>
           )}
 

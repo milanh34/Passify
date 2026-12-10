@@ -16,6 +16,8 @@ export interface ImageHeader {
 const MAGIC_NUMBER = 0x504d4947;
 const VERSION = 2;
 const MODE_1X1 = 1;
+/** The image holds one part of a backup split across several images. */
+const MODE_PART = 2;
 const HEADER_SIZE = 32;
 const BYTES_PER_PIXEL = 4;
 
@@ -59,7 +61,7 @@ export function unpackHeader(bytes: Uint8Array): ImageHeader {
   if (header.version !== VERSION) {
     throw new Error(`Unsupported version: ${header.version}`);
   }
-  if (header.mode !== MODE_1X1) {
+  if (header.mode !== MODE_1X1 && header.mode !== MODE_PART) {
     throw new Error(`Unsupported encoding mode: ${header.mode}`);
   }
 
@@ -148,6 +150,7 @@ export const BLOCK_CONSTANTS = {
   HEADER_SIZE,
   BYTES_PER_PIXEL,
   MODE_1X1,
+  MODE_PART,
   VERSION,
   MAGIC_NUMBER,
 };
