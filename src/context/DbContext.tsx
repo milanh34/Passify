@@ -131,13 +131,30 @@ interface DbContextType {
   refreshDatabase: () => Promise<void>;
   resetDatabase: () => Promise<void>;
   reloadAfterWipe: () => Promise<void>;
-  addCustomGroup: (name: string) => void;
+  /** Creates a group, optionally already holding some platforms; returns its id. */
+  addCustomGroup: (name: string, platformKeys?: string[]) => string;
   updateCustomGroup: (id: string, name: string) => void;
   deleteCustomGroup: (id: string) => void;
-  assignPlatformToGroup: (platformKey: string, groupId: string | null) => void;
+  /** Makes the platform a member of exactly these groups (any number, or none). */
+  setPlatformGroups: (platformKey: string, groupIds: string[]) => void;
+  /** Makes these platforms the members of the group. */
+  setGroupPlatforms: (groupId: string, platformKeys: string[]) => void;
+  /**
+   * Adds groups from a backup: a group whose name matches an existing one gains the
+   * backup's platforms, any other is created.
+   */
+  mergeCustomGroups: (groups: { name: string; platforms: string[] }[]) => void;
 }
 
 const Ctx = createContext<DbContextType | null>(null);
+
+function newGroupId(): string {
+  return `grp_${Date.now().toString(36)}${Math.random().toString(36).slice(2, 7)}`;
+}
+
+function unique(keys: string[]): string[] {
+  return Array.from(new Set(keys));
+}
 
 type PendingSave = {
   database: Database;
@@ -444,15 +461,17 @@ export function DbProvider({ children }: { children: React.ReactNode }) {
     }
   };
 
-  const addCustomGroup = useCallback((name: string) => {
+  const addCustomGroup = useCallback((name: string, platformKeys: string[] = []) => {
+    const id = newGroupId();
     setCustomGroups((prev) => {
       const newGroups = [
         ...prev,
-        { id: `grp_${Date.now()}`, name: name.trim(), assignedPlatforms: [] },
+        { id, name: name.trim(), assignedPlatforms: unique(platformKeys) },
       ];
       saveCustomGroupsToStorage(newGroups);
       return newGroups;
     });
+    return id;
   }, []);
 
   const updateCustomGroup = useCallback((id: string, name: string) => {
@@ -471,18 +490,53 @@ export function DbProvider({ children }: { children: React.ReactNode }) {
     });
   }, []);
 
-  const assignPlatformToGroup = useCallback((platformKey: string, groupId: string | null) => {
+  const setPlatformGroups = useCallback((platformKey: string, groupIds: string[]) => {
     setCustomGroups((prev) => {
-      const cleanedGroups = prev.map((g) => ({
-        ...g,
-        assignedPlatforms: g.assignedPlatforms.filter((k) => k !== platformKey),
-      }));
-      if (groupId) {
-        const targetGroup = cleanedGroups.find((g) => g.id === groupId);
-        if (targetGroup) targetGroup.assignedPlatforms.push(platformKey);
+      const newGroups = prev.map((g) => {
+        const isMember = g.assignedPlatforms.includes(platformKey);
+        const shouldBe = groupIds.includes(g.id);
+        if (isMember === shouldBe) return g;
+        return {
+          ...g,
+          assignedPlatforms: shouldBe
+            ? [...g.assignedPlatforms, platformKey]
+            : g.assignedPlatforms.filter((k) => k !== platformKey),
+        };
+      });
+      saveCustomGroupsToStorage(newGroups);
+      return newGroups;
+    });
+  }, []);
+
+  const setGroupPlatforms = useCallback((groupId: string, platformKeys: string[]) => {
+    setCustomGroups((prev) => {
+      const newGroups = prev.map((g) =>
+        g.id === groupId ? { ...g, assignedPlatforms: unique(platformKeys) } : g
+      );
+      saveCustomGroupsToStorage(newGroups);
+      return newGroups;
+    });
+  }, []);
+
+  const mergeCustomGroups = useCallback((incoming: { name: string; platforms: string[] }[]) => {
+    if (incoming.length === 0) return;
+    setCustomGroups((prev) => {
+      const newGroups = [...prev];
+      for (const group of incoming) {
+        const name = group.name.trim();
+        if (!name) continue;
+        const index = newGroups.findIndex((g) => g.name.toLowerCase() === name.toLowerCase());
+        if (index === -1) {
+          newGroups.push({ id: newGroupId(), name, assignedPlatforms: unique(group.platforms) });
+        } else {
+          newGroups[index] = {
+            ...newGroups[index],
+            assignedPlatforms: unique([...newGroups[index].assignedPlatforms, ...group.platforms]),
+          };
+        }
       }
-      saveCustomGroupsToStorage(cleanedGroups);
-      return cleanedGroups;
+      saveCustomGroupsToStorage(newGroups);
+      return newGroups;
     });
   }, []);
 
@@ -759,7 +813,9 @@ export function DbProvider({ children }: { children: React.ReactNode }) {
       addCustomGroup,
       updateCustomGroup,
       deleteCustomGroup,
-      assignPlatformToGroup,
+      setPlatformGroups,
+      setGroupPlatforms,
+      mergeCustomGroups,
     }),
     [
       database,
@@ -786,7 +842,9 @@ export function DbProvider({ children }: { children: React.ReactNode }) {
       addCustomGroup,
       updateCustomGroup,
       deleteCustomGroup,
-      assignPlatformToGroup,
+      setPlatformGroups,
+      setGroupPlatforms,
+      mergeCustomGroups,
     ]
   );
 

@@ -28,12 +28,18 @@ import { useDb } from "../context/DbContext";
 import { DEFAULT_GROUP_LABELS } from "../utils/platformGroups";
 import { withSystemUI } from "../utils/inactivityTracker";
 import { depsChanged } from "../utils/depsChanged";
+import { haptics } from "../utils/haptics";
+
+const NO_GROUPS: string[] = [];
 
 export interface PlatformFormResult {
   name: string;
   icon?: string | null;
   iconColor?: string | null;
-  groupValue?: string | null;
+  /** Custom groups the platform belongs to; a platform can be in any number of them. */
+  groupIds: string[];
+  /** A built-in category chosen by hand, or null to detect it from the name. */
+  category: string | null;
 }
 
 interface PlatformFormModalProps {
@@ -45,7 +51,8 @@ interface PlatformFormModalProps {
   initialName?: string;
   initialIcon?: string | null;
   initialIconColor?: string | null;
-  initialGroupValue?: string | null;
+  initialGroupIds?: string[];
+  initialCategory?: string | null;
 }
 
 const renderVectorIcon = (family: string, name: string, color: string, size: number) => {
@@ -95,7 +102,8 @@ export default function PlatformFormModal({
   initialName = "",
   initialIcon = null,
   initialIconColor = null,
-  initialGroupValue = null,
+  initialGroupIds = NO_GROUPS,
+  initialCategory = null,
 }: PlatformFormModalProps) {
   const theme = useAppTheme();
   const { customGroups } = useDb();
@@ -103,13 +111,21 @@ export default function PlatformFormModal({
   const [name, setName] = useState(initialName);
   const [icon, setIcon] = useState<string | null>(initialIcon);
   const [iconColor, setIconColor] = useState<string | null>(initialIconColor);
-  const [groupValue, setGroupValue] = useState<string | null>(initialGroupValue);
+  const [groupIds, setGroupIds] = useState<string[]>(initialGroupIds);
+  const [category, setCategory] = useState<string | null>(initialCategory);
   const [selectedIconType, setSelectedIconType] = useState<"default" | "custom">("default");
   const [error, setError] = useState("");
   const [isUploading, setIsUploading] = useState(false);
 
   // Start from the given values whenever the form opens.
-  const openKey = [visible, initialName, initialIcon, initialIconColor, initialGroupValue];
+  const openKey = [
+    visible,
+    initialName,
+    initialIcon,
+    initialIconColor,
+    initialGroupIds.join(","),
+    initialCategory,
+  ];
   const [openDeps, setOpenDeps] = useState<unknown[] | null>(null);
   if (depsChanged(openDeps, openKey)) {
     setOpenDeps(openKey);
@@ -117,7 +133,8 @@ export default function PlatformFormModal({
       setName(initialName);
       setIcon(initialIcon);
       setIconColor(initialIconColor);
-      setGroupValue(initialGroupValue);
+      setGroupIds(initialGroupIds);
+      setCategory(initialCategory);
       setError("");
     }
   }
@@ -201,7 +218,7 @@ export default function PlatformFormModal({
       setError("This platform already exists in your vault.");
       return;
     }
-    onSubmit({ name: trimmedName, icon, iconColor, groupValue });
+    onSubmit({ name: trimmedName, icon, iconColor, groupIds, category });
   };
 
   return (
@@ -442,87 +459,127 @@ export default function PlatformFormModal({
                   { color: theme.colors.textSecondary, fontFamily: theme.typography.fontBold },
                 ]}
               >
-                Assign to Group
+                Groups
               </Text>
-              <View style={styles.chipGrid}>
-                <Pressable
-                  onPress={() => setGroupValue(null)}
+              {customGroups.length === 0 ? (
+                <Text
                   style={[
-                    styles.groupChip,
-                    {
-                      backgroundColor:
-                        groupValue === null ? theme.colors.accentMuted : theme.colors.background,
-                      borderColor:
-                        groupValue === null ? theme.colors.accent : theme.colors.surfaceBorder,
-                      borderRadius: theme.shapes.radiusMd,
-                    },
+                    styles.groupHint,
+                    { color: theme.colors.textMuted, fontFamily: theme.typography.fontRegular },
                   ]}
                 >
+                  No groups yet. Create one from the folder button on the Manage screen.
+                </Text>
+              ) : (
+                <>
                   <Text
-                    style={{
-                      color: groupValue === null ? theme.colors.accent : theme.colors.textPrimary,
-                      fontFamily: theme.typography.fontBold,
-                      fontSize: 13,
-                    }}
+                    style={[
+                      styles.groupHint,
+                      { color: theme.colors.textMuted, fontFamily: theme.typography.fontRegular },
+                    ]}
                   >
-                    Auto-detect
+                    Pick as many as you like.
                   </Text>
-                </Pressable>
+                  <View style={styles.chipGrid}>
+                    {customGroups.map((g) => {
+                      const selected = groupIds.includes(g.id);
+                      return (
+                        <Pressable
+                          key={g.id}
+                          onPress={() => {
+                            haptics.selection();
+                            setGroupIds((prev) =>
+                              prev.includes(g.id)
+                                ? prev.filter((id) => id !== g.id)
+                                : [...prev, g.id]
+                            );
+                          }}
+                          accessibilityRole="checkbox"
+                          accessibilityState={{ checked: selected }}
+                          style={[
+                            styles.groupChip,
+                            styles.groupChipRow,
+                            {
+                              backgroundColor: selected
+                                ? theme.colors.accentMuted
+                                : theme.colors.background,
+                              borderColor: selected
+                                ? theme.colors.accent
+                                : theme.colors.surfaceBorder,
+                              borderRadius: theme.shapes.radiusMd,
+                            },
+                          ]}
+                        >
+                          <Ionicons
+                            name={selected ? "checkmark-circle" : "ellipse-outline"}
+                            size={16}
+                            color={selected ? theme.colors.accent : theme.colors.textMuted}
+                          />
+                          <Text
+                            style={{
+                              color: selected ? theme.colors.accent : theme.colors.textPrimary,
+                              fontFamily: selected
+                                ? theme.typography.fontBold
+                                : theme.typography.fontRegular,
+                              fontSize: 13,
+                            }}
+                          >
+                            {g.name}
+                          </Text>
+                        </Pressable>
+                      );
+                    })}
+                  </View>
+                </>
+              )}
+            </View>
 
-                {customGroups.map((g) => {
-                  const val = `custom:${g.id}`;
+            <View style={styles.groupSection}>
+              <Text
+                style={[
+                  styles.label,
+                  { color: theme.colors.textSecondary, fontFamily: theme.typography.fontBold },
+                ]}
+              >
+                Category
+              </Text>
+              <Text
+                style={[
+                  styles.groupHint,
+                  { color: theme.colors.textMuted, fontFamily: theme.typography.fontRegular },
+                ]}
+              >
+                Used when the platform is in no group.
+              </Text>
+              <View style={styles.chipGrid}>
+                {[
+                  { key: null, label: "Auto-detect" },
+                  ...Object.entries(DEFAULT_GROUP_LABELS).map(([key, label]) => ({ key, label })),
+                ].map(({ key, label }) => {
+                  const selected = category === key;
                   return (
                     <Pressable
-                      key={val}
-                      onPress={() => setGroupValue(val)}
+                      key={key ?? "auto"}
+                      onPress={() => setCategory(key)}
+                      accessibilityRole="radio"
+                      accessibilityState={{ selected }}
                       style={[
                         styles.groupChip,
                         {
-                          backgroundColor:
-                            groupValue === val ? theme.colors.accentMuted : theme.colors.background,
-                          borderColor:
-                            groupValue === val ? theme.colors.accent : theme.colors.surfaceBorder,
+                          backgroundColor: selected
+                            ? theme.colors.accentMuted
+                            : theme.colors.background,
+                          borderColor: selected ? theme.colors.accent : theme.colors.surfaceBorder,
                           borderRadius: theme.shapes.radiusMd,
-                          borderStyle: "dashed",
                         },
                       ]}
                     >
                       <Text
                         style={{
-                          color:
-                            groupValue === val ? theme.colors.accent : theme.colors.textPrimary,
-                          fontFamily: theme.typography.fontRegular,
-                          fontSize: 13,
-                        }}
-                      >
-                        {g.name}
-                      </Text>
-                    </Pressable>
-                  );
-                })}
-
-                {Object.entries(DEFAULT_GROUP_LABELS).map(([key, label]) => {
-                  const val = `default:${key}`;
-                  return (
-                    <Pressable
-                      key={val}
-                      onPress={() => setGroupValue(val)}
-                      style={[
-                        styles.groupChip,
-                        {
-                          backgroundColor:
-                            groupValue === val ? theme.colors.accentMuted : theme.colors.background,
-                          borderColor:
-                            groupValue === val ? theme.colors.accent : theme.colors.surfaceBorder,
-                          borderRadius: theme.shapes.radiusMd,
-                        },
-                      ]}
-                    >
-                      <Text
-                        style={{
-                          color:
-                            groupValue === val ? theme.colors.accent : theme.colors.textPrimary,
-                          fontFamily: theme.typography.fontRegular,
+                          color: selected ? theme.colors.accent : theme.colors.textPrimary,
+                          fontFamily: selected
+                            ? theme.typography.fontBold
+                            : theme.typography.fontRegular,
                           fontSize: 13,
                         }}
                       >
@@ -604,6 +661,8 @@ const styles = StyleSheet.create({
   },
   groupSection: { marginBottom: 10, marginTop: 24 },
   chipGrid: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
+  groupHint: { fontSize: 12, marginTop: -4, marginBottom: 10 },
+  groupChipRow: { flexDirection: "row", alignItems: "center", gap: 6 },
   groupChip: {
     paddingHorizontal: 14,
     paddingVertical: 8,

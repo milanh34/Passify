@@ -30,7 +30,11 @@ import PlatformFormModal, { PlatformFormResult } from "../../src/components/Plat
 import ManageGroupsModal from "../../src/components/ManageGroupsModal";
 import { toTitleCase } from "@/src/utils/transferParser";
 import { searchPlatforms, debounce } from "../../src/utils/searchFilter";
-import { sortPlatforms, SortOption } from "../../src/utils/sortPlatforms";
+import {
+  sortPlatforms,
+  SortOption,
+  type Platform as SortablePlatform,
+} from "../../src/utils/sortPlatforms";
 import {
   getPrivacyModeSettings,
   PrivacyModeSettings,
@@ -38,7 +42,7 @@ import {
 } from "../../src/utils/privacyMode";
 import {
   getGroupSortOrder,
-  getPlatformGroupLabel,
+  getPlatformGroupLabels,
   PLATFORM_VIEW_MODE_KEY,
   PlatformViewMode,
 } from "../../src/utils/platformGroups";
@@ -46,6 +50,10 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { log } from "@/src/utils/logger";
 
 const SORT_PREFERENCE_KEY = "@PM:sort_preference";
+
+type PlatformRow =
+  | { type: "group"; group: string; count: number }
+  | { type: "platform"; platform: SortablePlatform; group?: string };
 
 export default function ManageScreen() {
   const { fontsLoaded } = useTheme();
@@ -55,7 +63,7 @@ export default function ManageScreen() {
     database,
     platformsMetadata,
     customGroups,
-    assignPlatformToGroup,
+    setPlatformGroups,
     updatePlatformCategory,
     isDbLoading,
     addPlatform,
@@ -216,7 +224,7 @@ export default function ManageScreen() {
     return sortPlatforms(platformsToSort, sortOption, platformsMetadata);
   }, [searchResults, sortOption, platformsMetadata]);
 
-  const platformRows = useMemo(() => {
+  const platformRows = useMemo((): PlatformRow[] => {
     if (viewMode === "ungrouped") {
       return sortedPlatforms.map((platform) => ({ type: "platform" as const, platform }));
     }
@@ -224,14 +232,14 @@ export default function ManageScreen() {
     const groups = new Map<string, typeof sortedPlatforms>();
     sortedPlatforms.forEach((platform) => {
       const override = platformsMetadata[platform.key]?.categoryOverride;
-      const group = getPlatformGroupLabel(
+      // A platform in several groups is listed under each of them.
+      getPlatformGroupLabels(
         platform.key,
         platform.name,
         platform.icon,
         customGroups,
         override
-      );
-      groups.set(group, [...(groups.get(group) || []), platform]);
+      ).forEach((group) => groups.set(group, [...(groups.get(group) || []), platform]));
     });
 
     return Array.from(groups.entries())
@@ -250,7 +258,7 @@ export default function ManageScreen() {
 
         return [
           groupHeader,
-          ...platforms.map((platform) => ({ type: "platform" as const, platform })),
+          ...platforms.map((platform) => ({ type: "platform" as const, platform, group })),
         ];
       });
   }, [sortedPlatforms, viewMode, customGroups, platformsMetadata, collapsedGroups]);
@@ -285,14 +293,13 @@ export default function ManageScreen() {
       const allGroups = new Set<string>();
       sortedPlatforms.forEach((platform) => {
         const override = platformsMetadata[platform.key]?.categoryOverride;
-        const group = getPlatformGroupLabel(
+        getPlatformGroupLabels(
           platform.key,
           platform.name,
           platform.icon,
           customGroups,
           override
-        );
-        allGroups.add(group);
+        ).forEach((group) => allGroups.add(group));
       });
       setCollapsedGroups(allGroups);
     }
@@ -338,18 +345,8 @@ export default function ManageScreen() {
     }
 
     setTimeout(() => {
-      if (data.groupValue?.startsWith("custom:")) {
-        const grpId = data.groupValue.split(":")[1];
-        updatePlatformCategory(targetKey, null);
-        assignPlatformToGroup(targetKey, grpId);
-      } else if (data.groupValue?.startsWith("default:")) {
-        const cat = data.groupValue.split(":")[1];
-        assignPlatformToGroup(targetKey, null);
-        updatePlatformCategory(targetKey, cat);
-      } else {
-        assignPlatformToGroup(targetKey, null);
-        updatePlatformCategory(targetKey, null);
-      }
+      setPlatformGroups(targetKey, data.groupIds);
+      updatePlatformCategory(targetKey, data.category);
     }, 50);
 
     setPlatformModal({ visible: false });
@@ -487,18 +484,12 @@ export default function ManageScreen() {
   }
 
   const editingPlatformKey = platformModal.editing?.key;
-  const isCustomGroupAssigned = customGroups.find((g) =>
-    g.assignedPlatforms.includes(editingPlatformKey!)
-  );
-  const isCategoryOverridden = editingPlatformKey
-    ? platformsMetadata[editingPlatformKey]?.categoryOverride
+  const initialGroupIds = editingPlatformKey
+    ? customGroups.filter((g) => g.assignedPlatforms.includes(editingPlatformKey)).map((g) => g.id)
+    : [];
+  const initialCategory = editingPlatformKey
+    ? (platformsMetadata[editingPlatformKey]?.categoryOverride ?? null)
     : null;
-
-  const initialGroupValue = isCustomGroupAssigned
-    ? `custom:${isCustomGroupAssigned.id}`
-    : isCategoryOverridden
-      ? `default:${isCategoryOverridden}`
-      : null;
 
   return (
     <View
@@ -732,7 +723,13 @@ export default function ManageScreen() {
 
         <FlatList
           data={platformRows}
-          keyExtractor={(i) => (i.type === "group" ? `group-${i.group}` : i.platform.key)}
+          keyExtractor={(i) =>
+            i.type === "group"
+              ? `group-${i.group}`
+              : i.group
+                ? `${i.group}-${i.platform.key}`
+                : i.platform.key
+          }
           contentContainerStyle={{ paddingBottom: insets.bottom + 120 }}
           showsVerticalScrollIndicator={false}
           /* CRITICAL FLATLIST PERFORMANCE OPTIMIZATIONS */
@@ -1012,7 +1009,8 @@ export default function ManageScreen() {
         initialName={platformModal.editing?.name || ""}
         initialIcon={platformModal.editing?.icon || null}
         initialIconColor={platformModal.editing?.iconColor || null}
-        initialGroupValue={initialGroupValue}
+        initialGroupIds={initialGroupIds}
+        initialCategory={initialCategory}
       />
       <ManageGroupsModal
         visible={manageGroupsModalVisible}
