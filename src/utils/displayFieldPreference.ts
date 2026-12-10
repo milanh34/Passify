@@ -45,6 +45,19 @@ export async function getDisplayFieldForPlatform(platformKey: string): Promise<s
   }
 }
 
+/** Moves a platform's display-field choice to its new key after a rename. */
+export async function renameDisplayFieldPreference(oldKey: string, newKey: string): Promise<void> {
+  try {
+    const preferences = await getDisplayFieldPreferences();
+    if (!(oldKey in preferences) || oldKey === newKey) return;
+    preferences[newKey] = preferences[oldKey];
+    delete preferences[oldKey];
+    await AsyncStorage.setItem(DISPLAY_FIELD_KEY, JSON.stringify(preferences));
+  } catch (error) {
+    log.error("Failed to rename display field preference:", error);
+  }
+}
+
 export async function removeDisplayFieldPreference(platformKey: string): Promise<void> {
   try {
     const preferences = await getDisplayFieldPreferences();

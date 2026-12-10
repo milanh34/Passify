@@ -319,7 +319,11 @@ export default function ManageScreen() {
 
     if (platformModal.editing) {
       targetKey = name.toLowerCase().replace(/\s+/g, "_");
-      updatePlatformName(platformModal.editing.key, name);
+      if (!updatePlatformName(platformModal.editing.key, name)) {
+        // Another platform has this name: stop, so its icon and group are not changed.
+        showToastMessage(`A platform named "${name}" already exists`, "error");
+        return;
+      }
 
       if (data.icon !== undefined || data.iconColor !== undefined) {
         setTimeout(() => {

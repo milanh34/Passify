@@ -54,6 +54,15 @@ export async function setHiddenAccountsForPlatform(
   await setHiddenAccounts(map);
 }
 
+/** Moves a platform's hidden-account list to its new key after a rename. */
+export async function renameHiddenAccountsPlatform(oldKey: string, newKey: string): Promise<void> {
+  const map = await getHiddenAccounts();
+  if (!map[oldKey] || oldKey === newKey) return;
+  map[newKey] = map[oldKey];
+  delete map[oldKey];
+  await setHiddenAccounts(map);
+}
+
 export async function isAccountHidden(platformKey: string, accountId: string): Promise<boolean> {
   const map = await getHiddenAccounts();
   return map[platformKey]?.includes(accountId) ?? false;

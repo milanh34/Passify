@@ -27,6 +27,8 @@ import { toTitleCase } from "../utils/transferParser";
 import demoDatabase from "../data/demoDatabase.json";
 import { CustomGroup } from "../utils/platformGroups";
 import { cleanupOrphanedAttachments } from "../utils/imageFields";
+import { renameHiddenAccountsPlatform } from "../utils/hiddenAccounts";
+import { renameDisplayFieldPreference } from "../utils/displayFieldPreference";
 
 const CUSTOM_GROUPS_KEY = "@PM:custom_groups";
 
@@ -119,7 +121,8 @@ interface DbContextType {
     displayName?: string,
     iconOptions?: { icon?: string | null; iconColor?: string | null }
   ) => void;
-  updatePlatformName: (oldKey: string, newName: string) => void;
+  /** Returns false (and changes nothing) if another platform already has that name. */
+  updatePlatformName: (oldKey: string, newName: string) => boolean;
   updatePlatformIcon: (platformKey: string, icon: string | null, iconColor?: string | null) => void;
   updatePlatformDisplayField: (platformKey: string, displayField: string | null) => void;
   updatePlatformCategory: (platformKey: string, category: string | null) => void;
@@ -222,6 +225,10 @@ export function DbProvider({ children }: { children: React.ReactNode }) {
   const [loadSucceeded, setLoadSucceeded] = useState(false);
 
   const { debouncedSave, flush, cancel: cancelPendingSave } = useDebouncedSave();
+
+  // Latest database for synchronous checks inside stable callbacks.
+  const databaseRef = React.useRef(database);
+  databaseRef.current = database;
 
   useEffect(() => {
     initializeDatabase();
@@ -540,36 +547,38 @@ export function DbProvider({ children }: { children: React.ReactNode }) {
     []
   );
 
-  const updatePlatformName = useCallback((oldKey: string, newName: string) => {
+  /**
+   * Renames a platform, keeping everything attached to it (accounts, fields, icon,
+   * display field, category, groups, hidden accounts). Returns false, changing
+   * nothing, when another platform already uses the new name.
+   */
+  const updatePlatformName = useCallback((oldKey: string, newName: string): boolean => {
     const newKey = newName.toLowerCase().replace(/\s+/g, "_");
+    if (oldKey === newKey) return true;
+    if (databaseRef.current[newKey]) return false;
 
     setDatabase((db) => {
-      if (db[newKey] || oldKey === newKey) return db;
       const { [oldKey]: accounts, ...rest } = db;
       const updatedAccounts = (accounts || []).map((acc: any) => ({ ...acc, platform: newName }));
       return { ...rest, [newKey]: updatedAccounts };
     });
 
     setSchemas((s) => {
-      if (s[newKey] || oldKey === newKey) return s;
       const { [oldKey]: sch, ...rest } = s;
       return { ...rest, [newKey]: sch || ["name", "password"] };
     });
 
     setPlatformsMetadata((m) => {
-      if (m[newKey] || oldKey === newKey) return m;
       const now = Date.now();
       const { [oldKey]: oldMeta, ...rest } = m;
-      const { findBestMatchingIcon } = require("../utils/iconLibrary");
-      const iconMatch = findBestMatchingIcon(newName);
-
       return {
         ...rest,
         [newKey]: {
+          ...oldMeta,
           createdAt: oldMeta?.createdAt || now,
           updatedAt: now,
-          icon: iconMatch?.platform || null,
-          iconColor: iconMatch?.defaultColor || null,
+          icon: oldMeta?.icon ?? null,
+          iconColor: oldMeta?.iconColor ?? null,
           categoryOverride: oldMeta?.categoryOverride || null,
           hiddenFields: oldMeta?.hiddenFields || [],
         },
@@ -591,6 +600,14 @@ export function DbProvider({ children }: { children: React.ReactNode }) {
       if (changed) saveCustomGroupsToStorage(newGroups);
       return newGroups;
     });
+
+    // Settings stored per platform outside the vault follow the rename too.
+    renameHiddenAccountsPlatform(oldKey, newKey).catch((e) =>
+      log.error("Failed to move hidden accounts on rename:", e)
+    );
+    renameDisplayFieldPreference(oldKey, newKey);
+
+    return true;
   }, []);
 
   const updatePlatformIcon = useCallback(
