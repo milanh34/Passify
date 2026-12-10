@@ -1,6 +1,7 @@
 // src/context/DbContext.tsx
 
 import React, { createContext, useContext, useEffect, useMemo, useState, useCallback } from "react";
+import { AppState } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import {
   checkEncryptionStatus,
@@ -140,37 +141,59 @@ interface DbContextType {
 
 const Ctx = createContext<DbContextType | null>(null);
 
+type PendingSave = {
+  database: Database;
+  schemas: Schemas;
+  metadata: PlatformsMetadata;
+  resolvers: (() => void)[];
+};
+
 function useDebouncedSave() {
   const timeoutRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
+  const pendingRef = React.useRef<PendingSave | null>(null);
+
+  // Writes the latest pending change right away (if any).
+  const flush = useCallback(async () => {
+    if (timeoutRef.current) {
+      clearTimeout(timeoutRef.current);
+      timeoutRef.current = null;
+    }
+    const pending = pendingRef.current;
+    if (!pending) return;
+    pendingRef.current = null;
+
+    try {
+      await writeAllEncryptedData(pending.database, pending.schemas, pending.metadata);
+      log.info("💾 Database saved (encrypted)");
+    } catch (error) {
+      log.error("❌ Failed to save database:", error);
+    } finally {
+      pending.resolvers.forEach((resolve) => resolve());
+    }
+  }, []);
 
   const debouncedSave = useCallback(
-    async (
+    (
       database: Database,
       schemas: Schemas,
       metadata: PlatformsMetadata,
       delay: number = 500
-    ) => {
+    ): Promise<void> => {
       if (timeoutRef.current) {
         clearTimeout(timeoutRef.current);
       }
 
       return new Promise<void>((resolve) => {
-        timeoutRef.current = setTimeout(async () => {
-          try {
-            await writeAllEncryptedData(database, schemas, metadata);
-            log.info("💾 Database saved (encrypted)");
-            resolve();
-          } catch (error) {
-            log.error("❌ Failed to save database:", error);
-            resolve();
-          }
-        }, delay);
+        // Earlier callers are resolved by this newer save, which includes their changes.
+        const resolvers = [...(pendingRef.current?.resolvers ?? []), resolve];
+        pendingRef.current = { database, schemas, metadata, resolvers };
+        timeoutRef.current = setTimeout(flush, delay);
       });
     },
-    []
+    [flush]
   );
 
-  return debouncedSave;
+  return { debouncedSave, flush };
 }
 
 export function DbProvider({ children }: { children: React.ReactNode }) {
@@ -186,11 +209,22 @@ export function DbProvider({ children }: { children: React.ReactNode }) {
   // until then, so a failed load can never overwrite the data on disk.
   const [loadSucceeded, setLoadSucceeded] = useState(false);
 
-  const debouncedSave = useDebouncedSave();
+  const { debouncedSave, flush } = useDebouncedSave();
 
   useEffect(() => {
     initializeDatabase();
   }, []);
+
+  // Save immediately when the app is backgrounded, so a change made just before the
+  // app is closed is not lost while waiting for the debounce delay.
+  useEffect(() => {
+    const subscription = AppState.addEventListener("change", (state) => {
+      if (state === "background" || state === "inactive") {
+        flush();
+      }
+    });
+    return () => subscription.remove();
+  }, [flush]);
 
   useEffect(() => {
     if (isInitialized && !isDbLoading && loadSucceeded) {
