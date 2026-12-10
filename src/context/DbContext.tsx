@@ -26,6 +26,7 @@ import { isDemoMode } from "../utils/demoModeUtils";
 import { toTitleCase } from "../utils/transferParser";
 import demoDatabase from "../data/demoDatabase.json";
 import { CustomGroup } from "../utils/platformGroups";
+import { cleanupOrphanedAttachments } from "../utils/imageFields";
 
 const CUSTOM_GROUPS_KEY = "@PM:custom_groups";
 
@@ -399,6 +400,14 @@ export function DbProvider({ children }: { children: React.ReactNode }) {
 
       setLoadSucceeded(true);
       log.info("✅ Database initialized successfully");
+
+      // Remove attachment files no account uses any more. Skipped in demo mode: the
+      // demo vault does not reference the real vault's attachments.
+      if (!(await isDemoMode())) {
+        cleanupOrphanedAttachments(dbVal)
+          .then((count) => count > 0 && log.info(`🧹 Removed ${count} unused attachment file(s)`))
+          .catch((error) => log.warn("⚠️ Attachment cleanup failed:", error));
+      }
     } catch (error: any) {
       log.error("❌ Database initialization failed:", error);
       setDbError(error.message || "Failed to initialize database");

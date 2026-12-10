@@ -139,6 +139,50 @@ export async function pickStoredImages(
   return images;
 }
 
+const ATTACHMENT_FILE_PREFIX = "img_";
+
+function fileNameOf(uri: string): string {
+  return uri.split("/").pop() ?? "";
+}
+
+/** File names of every attachment referenced by the vault. */
+export function collectReferencedAttachmentFiles(database: Record<string, any[]>): Set<string> {
+  const names = new Set<string>();
+  for (const accounts of Object.values(database)) {
+    for (const account of accounts || []) {
+      for (const key of Object.keys(account)) {
+        if (!isImageField(key) || !Array.isArray(account[key])) continue;
+        for (const img of account[key]) {
+          if (img && typeof img.uri === "string") names.add(fileNameOf(img.uri));
+        }
+      }
+    }
+  }
+  return names;
+}
+
+/**
+ * Deletes attachment files that no account refers to any more (left behind by
+ * deleted accounts, platforms or fields, replaced images, or a cancelled form).
+ * Call only with the real vault right after it loaded, before any editing starts,
+ * so images picked for an unsaved form are never touched.
+ */
+export async function cleanupOrphanedAttachments(database: Record<string, any[]>): Promise<number> {
+  const dir = FileSystem.documentDirectory;
+  if (!dir) return 0;
+
+  const referenced = collectReferencedAttachmentFiles(database);
+  const files = await FileSystem.readDirectoryAsync(dir);
+  const orphans = files.filter(
+    (name) => name.startsWith(ATTACHMENT_FILE_PREFIX) && !referenced.has(name)
+  );
+
+  await Promise.all(
+    orphans.map((name) => FileSystem.deleteAsync(dir + name, { idempotent: true }))
+  );
+  return orphans.length;
+}
+
 export function getImageDataUri(image: StoredImage): string {
   return image.uri;
 }
