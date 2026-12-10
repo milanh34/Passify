@@ -1,6 +1,7 @@
 // src/utils/formats/builtin.ts
 
 import { Format } from "./types";
+import { isImageField } from "../imageFields";
 import {
   toTitleCase,
   formatFieldLine,
@@ -8,27 +9,57 @@ import {
   normalizeLineEndings,
 } from "../transferParser";
 
-function parseCSVRow(row: string): string[] {
-  const result: string[] = [];
+/**
+ * Parses CSV text into rows (RFC 4180): quoted fields may contain commas, line breaks
+ * and doubled quotes ("" means one "). Handles \n and \r\n line endings.
+ */
+function parseCSV(text: string): string[][] {
+  const rows: string[][] = [];
+  let row: string[] = [];
+  let field = "";
   let inQuotes = false;
-  let current = "";
-  for (let i = 0; i < row.length; i++) {
-    const ch = row[i];
-    if (ch === '"') {
-      inQuotes = !inQuotes;
-    } else if (ch === "," && !inQuotes) {
-      result.push(current);
-      current = "";
+
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+
+    if (inQuotes) {
+      if (ch === '"') {
+        if (text[i + 1] === '"') {
+          field += '"';
+          i++;
+        } else {
+          inQuotes = false;
+        }
+      } else {
+        field += ch;
+      }
+    } else if (ch === '"') {
+      inQuotes = true;
+    } else if (ch === ",") {
+      row.push(field);
+      field = "";
+    } else if (ch === "\n" || ch === "\r") {
+      if (ch === "\r" && text[i + 1] === "\n") i++;
+      row.push(field);
+      rows.push(row);
+      row = [];
+      field = "";
     } else {
-      current += ch;
+      field += ch;
     }
   }
-  result.push(current);
-  return result.map((v) => v.replace(/^"|"$/g, "").replace(/""/g, '"'));
+
+  if (field !== "" || row.length > 0) {
+    row.push(field);
+    rows.push(row);
+  }
+
+  // Drop blank lines.
+  return rows.filter((r) => r.some((v) => v.trim() !== ""));
 }
 
 function escapeCSV(value: string): string {
-  if (value.includes(",") || value.includes('"') || value.includes("\n")) {
+  if (/[",\r\n]/.test(value)) {
     return `"${value.replace(/"/g, '""')}"`;
   }
   return value;
@@ -118,16 +149,17 @@ const jsonGenerate = (data: Record<string, any[]>, schemas: Record<string, strin
 };
 
 const csvParse = (text: string): Record<string, any[]> => {
-  const lines = text.split(/\r?\n/).filter((l) => l.trim());
-  if (lines.length < 2) throw new Error("CSV must have headers and at least one row");
+  // Strip a UTF-8 byte order mark (added by Excel) so the first header is read correctly.
+  const rows = parseCSV(text.replace(/^﻿/, ""));
+  if (rows.length < 2) throw new Error("CSV must have headers and at least one row");
 
-  const headers = lines[0].split(",").map((h) => h.trim());
+  const headers = rows[0].map((h) => h.trim());
   const platformColIndex = headers.findIndex((h) => h.toLowerCase() === "platform");
   if (platformColIndex === -1) throw new Error("CSV must contain a 'platform' column");
 
   const data: Record<string, any[]> = {};
-  for (let i = 1; i < lines.length; i++) {
-    const values = parseCSVRow(lines[i]);
+  for (let i = 1; i < rows.length; i++) {
+    const values = rows[i];
     const platformName = values[platformColIndex]?.trim();
     if (!platformName) continue;
 
@@ -135,7 +167,7 @@ const csvParse = (text: string): Record<string, any[]> => {
     headers.forEach((header, idx) => {
       if (idx !== platformColIndex && values[idx]) {
         const fieldName = header.toLowerCase().replace(/\s+/g, "_");
-        account[fieldName] = values[idx];
+        if (fieldName && !isImageField(fieldName)) account[fieldName] = values[idx];
       }
     });
 
@@ -162,7 +194,9 @@ const csvGenerate = (data: Record<string, any[]>, schemas: Record<string, string
       const row = columns.map((col) => {
         if (col === "platform") return platformDisplay;
         const value = account[col];
-        return value !== undefined && value !== null && value !== "" ? String(value) : "";
+        // Objects (attachments) cannot be represented in CSV.
+        if (value === undefined || value === null || typeof value === "object") return "";
+        return String(value);
       });
       rows.push(row);
     }
