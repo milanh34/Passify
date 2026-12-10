@@ -2,7 +2,7 @@
 
 import React, { createContext, useContext, useState, useEffect, useMemo, useCallback } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { CompleteTheme, GlobalThemeName, GlobalThemeContextValue } from "../themes/types";
+import { GlobalThemeName, GlobalThemeContextValue } from "../themes/types";
 import { themes, getTheme, getThemeNames } from "../themes";
 import { log } from "../utils/logger";
 

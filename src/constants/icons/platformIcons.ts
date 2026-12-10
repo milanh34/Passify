@@ -1,6 +1,6 @@
 // src/constants/icons/platformIcons.ts
 
-import { CompactIconDef, IconCategory } from "./types";
+import { CompactIconDef } from "./types";
 
 const SOCIAL: Record<string, CompactIconDef> = {
   facebook: ["FA5", "facebook", "#1877F2", "social", ["facebook", "social", "meta"]],

@@ -1,6 +1,5 @@
 // app/_layout.tsx
 
-import { Stack } from "expo-router";
 import { ThemeProvider } from "../src/context/ThemeContext";
 import { GlobalThemeProvider } from "../src/context/GlobalThemeContext";
 import { AnimationProvider } from "../src/context/AnimationContext";
@@ -13,7 +12,7 @@ import ErrorBoundary from "../src/components/ErrorBoundary";
 import DatabaseErrorScreen from "../src/components/DatabaseErrorScreen";
 import BiometricUnlockScreen from "./screens/BiometricUnlockScreen";
 import { useState, useEffect, useRef } from "react";
-import { useRouter, useSegments, useRootNavigationState } from "expo-router";
+import { Stack, useRouter, useSegments, useRootNavigationState } from "expo-router";
 import { isOnboardingComplete } from "../src/utils/onboardingState";
 import { initializeScreenSecurity } from "../src/utils/screenSecurity";
 import { errorHandler, safeAsync } from "../src/utils/errorHandler";

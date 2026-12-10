@@ -9,24 +9,17 @@ import {
   readEncryptedDatabase,
   readEncryptedSchemas,
   readEncryptedMetadata,
-  writeEncryptedDatabase,
-  writeEncryptedSchemas,
-  writeEncryptedMetadata,
   writeAllEncryptedData,
   clearAllEncryptedData,
 } from "../utils/encryptedStorage";
-import {
-  runMigrations,
-  getDatabaseVersion,
-  CURRENT_DB_VERSION,
-  needsMigration,
-} from "../utils/migrations";
+import { runMigrations, getDatabaseVersion, needsMigration } from "../utils/migrations";
 import { log } from "../utils/logger";
 import { isDemoMode } from "../utils/demoModeUtils";
-import { toTitleCase } from "../utils/transferParser";
 import demoDatabase from "../data/demoDatabase.json";
 import { CustomGroup } from "../utils/platformGroups";
 import { cleanupOrphanedAttachments } from "../utils/imageFields";
+import { findBestMatchingIcon } from "../utils/iconLibrary";
+import { toTitleCase } from "../utils/transferParser";
 import { renameHiddenAccountsPlatform } from "../utils/hiddenAccounts";
 import { renameDisplayFieldPreference } from "../utils/displayFieldPreference";
 
@@ -317,8 +310,6 @@ export function DbProvider({ children }: { children: React.ReactNode }) {
           log.info("🎭 Demo mode active, seeding demo data...");
           dbVal = demoDatabase;
           const now = Date.now();
-          const { findBestMatchingIcon } = require("../utils/iconLibrary");
-          const { toTitleCase } = require("../utils/transferParser");
 
           for (const platformKey of Object.keys(dbVal)) {
             if (!scVal[platformKey]) {
@@ -352,7 +343,6 @@ export function DbProvider({ children }: { children: React.ReactNode }) {
       }
 
       const now = Date.now();
-      const { findBestMatchingIcon } = require("../utils/iconLibrary");
 
       const updatedMeta = { ...metaVal };
       let needsMetaUpdate = false;
@@ -525,7 +515,6 @@ export function DbProvider({ children }: { children: React.ReactNode }) {
       setPlatformsMetadata((m) => {
         if (m[platformKey]) return m;
         const now = Date.now();
-        const { findBestMatchingIcon } = require("../utils/iconLibrary");
         const iconMatch = findBestMatchingIcon(displayName || key);
 
         return {

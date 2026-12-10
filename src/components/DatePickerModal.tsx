@@ -69,7 +69,7 @@ function parseDate(
     if (!isNaN(day) && !isNaN(month) && !isNaN(year)) {
       return { day, month, year };
     }
-  } catch (e) {}
+  } catch {}
   return null;
 }
 

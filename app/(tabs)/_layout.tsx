@@ -2,7 +2,7 @@
 
 import { Tabs, useSegments } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
-import { Text, View } from "react-native";
+import { Text } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useAppTheme } from "../../src/themes/hooks/useAppTheme";
 

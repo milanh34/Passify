@@ -2,12 +2,11 @@
 
 import {
   getAllPlatformIcons as _getAllPlatformIcons,
-  getPlatformIconByKey,
   getIconsByCategory as _getIconsByCategory,
   getPlatformCount as _getPlatformCount,
 } from "./icons";
 
-import type { IconMapping, IconCategory } from "./icons/types";
+import type { IconMapping } from "./icons/types";
 
 export type { IconMapping };
 

@@ -1,7 +1,7 @@
 // src/components/settings/PrivacySection.tsx
 
 import React, { useState, useEffect } from "react";
-import { View, Text, StyleSheet, Pressable, Switch } from "react-native";
+import { View, Text, StyleSheet, Switch } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useAppTheme } from "../../themes/hooks/useAppTheme";
 import { getScreenshotAllowed, setScreenshotAllowed } from "../../utils/screenSecurity";

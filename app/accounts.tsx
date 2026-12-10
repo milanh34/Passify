@@ -50,17 +50,12 @@ import {
   updatePrivacyModeSettings,
 } from "../src/utils/privacyMode";
 import {
-  exportStoredImage,
   getImageDataUri,
   resolveImageUri,
   isImageField,
   normalizeImageArray,
 } from "../src/utils/imageFields";
-import {
-  getHiddenAccounts,
-  HiddenAccountsMap,
-  getHiddenCountForPlatform,
-} from "../src/utils/hiddenAccounts";
+import { getHiddenAccounts, HiddenAccountsMap } from "../src/utils/hiddenAccounts";
 
 const ACCOUNT_SORT_PREFERENCE_KEY = "@PM:account_sort_preference";
 
@@ -81,7 +76,6 @@ export default function AccountsScreen() {
     highlightAccountId,
     expandAccountId,
     fromConnectedAccounts,
-    navId,
   } = useLocalSearchParams<{
     platform: string;
     key: string;
@@ -109,7 +103,6 @@ export default function AccountsScreen() {
   const router = useRouter();
   const { updateActivity } = useInactivityTracker(isAuthEnabled);
 
-  const lastNavIdRef = useRef<string | null>(null);
   const flatListRef = useRef<FlatList>(null);
   const scrollPositionRef = useRef<number>(0);
   const navigatedToConnectedRef = useRef(false);

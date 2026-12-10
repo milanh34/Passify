@@ -12,7 +12,6 @@ import {
   KeyboardAvoidingView,
   Platform,
 } from "react-native";
-import { useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useDb } from "../../context/DbContext";
 import { useAppTheme } from "../../themes/hooks/useAppTheme";
@@ -48,7 +47,6 @@ export default function ImportTab() {
   const insets = useSafeAreaInsets();
   const { database, schemas, addPlatform, addAccount, updateAccount, updatePlatformSchema } =
     useDb();
-  const router = useRouter();
 
   const [inputText, setInputText] = useState("");
   const [isProcessing, setIsProcessing] = useState(false);
@@ -250,7 +248,7 @@ export default function ImportTab() {
         return;
       }
 
-      const newAccountsToAdd: Array<{ platformId: string; data: any }> = [];
+      const newAccountsToAdd: { platformId: string; data: any }[] = [];
       const decisionsToApply: ConflictDecision[] = [];
 
       for (const platformName of platformNames) {

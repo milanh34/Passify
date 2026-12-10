@@ -1,8 +1,7 @@
 // src/themes/components/ThemedButton.tsx
 
 import React from "react";
-import { Pressable, PressableProps, View, StyleSheet } from "react-native";
-import { MotiView } from "moti";
+import { Pressable, PressableProps } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useGlobalTheme } from "../../context/GlobalThemeContext";
 import { ThemedText } from "./ThemedText";
@@ -76,7 +75,6 @@ export function ThemedButton({
 
   const heights = { sm: 36, md: components.button.height, lg: 56 };
   const paddings = { sm: 12, md: components.button.paddingHorizontal, lg: 28 };
-  const fontSizes = { sm: 12, md: components.button.fontSize, lg: 16 };
   const iconSizes = { sm: 16, md: 20, lg: 24 };
 
   return (

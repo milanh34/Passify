@@ -1,6 +1,6 @@
 // src/utils/searchFilter.ts
 
-import { isFuzzyMatch, fuzzyMatchScore } from "./fuzzySearch";
+import { fuzzyMatchScore } from "./fuzzySearch";
 
 export interface Platform {
   key: string;

@@ -58,7 +58,7 @@ export default function DatabaseErrorScreen({ error, onRetry, onReset }: Databas
             { color: theme.colors.textSecondary, fontFamily: theme.typography.fontRegular },
           ]}
         >
-          We couldn't load your encrypted data. This might happen if:
+          We couldn’t load your encrypted data. This might happen if:
         </Text>
 
         <View style={styles.reasonsList}>

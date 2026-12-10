@@ -3,7 +3,7 @@
 import { Platform } from "react-native";
 import * as Sharing from "expo-sharing";
 import * as FileSystem from "expo-file-system/legacy";
-import IntentLauncher from "expo-intent-launcher";
+import { startActivityAsync } from "expo-intent-launcher";
 import * as MediaLibrary from "expo-media-library";
 import { log } from "./logger";
 import { withSystemUI } from "./inactivityTracker";
@@ -114,7 +114,7 @@ async function saveWithSAF(
     const contentUri = await FileSystem.getContentUriAsync(sourceUri);
 
     await withSystemUI(() =>
-      IntentLauncher.startActivityAsync("android.intent.action.CREATE_DOCUMENT", {
+      startActivityAsync("android.intent.action.CREATE_DOCUMENT", {
         data: contentUri,
         type: "image/png",
         category: "android.intent.category.OPENABLE",

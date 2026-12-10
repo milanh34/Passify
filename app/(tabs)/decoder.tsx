@@ -15,7 +15,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useRouter, useFocusEffect } from "expo-router";
 import { useDb } from "../../src/context/DbContext";
 import { useAuth } from "../../src/context/AuthContext";
-import { useInactivityTracker } from "../../src/utils/inactivityTracker";
+import { useInactivityTracker, withSystemUI } from "../../src/utils/inactivityTracker";
 import { useAppTheme } from "../../src/themes/hooks/useAppTheme";
 import { Ionicons } from "@expo/vector-icons";
 import { MotiView } from "moti";
@@ -45,7 +45,6 @@ import {
 } from "../../src/utils/transferParser";
 import ConflictModal, { ConflictResolution } from "../../src/components/transfer/ConflictModal";
 import { log } from "@/src/utils/logger";
-import { withSystemUI } from "../../src/utils/inactivityTracker";
 
 interface DecodedData {
   database: Record<string, any[]>;

@@ -239,7 +239,7 @@ export async function bundleImagesForExport(
               bundled[img.id] = await FileSystem.readAsStringAsync(resolveImageUri(img), {
                 encoding: FileSystem.EncodingType.Base64,
               });
-            } catch (e) {
+            } catch {
               console.warn(`Could not bundle image ${img.id}`);
             }
             processed++;

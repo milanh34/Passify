@@ -1,13 +1,10 @@
 // app/onboarding/Slide1Welcome.tsx
 
 import React from "react";
-import { View, Text, StyleSheet, Image, ScrollView, Dimensions } from "react-native";
+import { View, Text, StyleSheet, Image, ScrollView } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { MotiView } from "moti";
-import { LinearGradient } from "expo-linear-gradient";
 import { useAppTheme } from "../../src/themes/hooks/useAppTheme";
-
-const { width: SCREEN_WIDTH } = Dimensions.get("window");
 
 export default function Slide1Welcome() {
   const theme = useAppTheme();

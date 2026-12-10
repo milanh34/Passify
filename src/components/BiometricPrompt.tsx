@@ -1,7 +1,7 @@
 // src/components/BiometricPrompt.tsx
 
 import React from "react";
-import { View, Text, StyleSheet, Pressable } from "react-native";
+import { Text, StyleSheet, Pressable } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { MotiView } from "moti";
 import { useAppTheme } from "../themes/hooks/useAppTheme";

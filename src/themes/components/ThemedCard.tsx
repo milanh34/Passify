@@ -1,7 +1,7 @@
 // src/themes/components/ThemedCard.tsx
 
 import React from "react";
-import { View, ViewProps, Pressable, PressableProps, StyleSheet } from "react-native";
+import { View, ViewProps, Pressable } from "react-native";
 import { MotiView } from "moti";
 import { useGlobalTheme } from "../../context/GlobalThemeContext";
 import { useThemedAnimation } from "../hooks/useThemedAnimation";
@@ -28,7 +28,7 @@ export function ThemedCard({
 }: ThemedCardProps) {
   const { theme } = useGlobalTheme();
   const animations = useThemedAnimation();
-  const { components, colors, shadows, shapes } = theme;
+  const { components, colors, shadows } = theme;
 
   const getShadow = () => {
     if (variant === "elevated") return shadows.md;

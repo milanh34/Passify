@@ -3,12 +3,8 @@
 import React, { createContext, useContext, useState, useEffect, useCallback, useRef } from "react";
 import { AppState, AppStateStatus } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import {
-  checkBiometricCapability,
-  authenticateWithBiometric,
-  BiometricCapability,
-} from "../utils/biometricAuth";
-import { isPINSet, verifyPIN } from "../utils/pinCode";
+import { checkBiometricCapability, BiometricCapability } from "../utils/biometricAuth";
+import { isPINSet } from "../utils/pinCode";
 import {
   InactivityTimeout,
   checkInactivityTimeout,

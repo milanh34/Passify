@@ -1,7 +1,7 @@
 // src/components/SearchSuggestionsDropdown.tsx
 
 import React from "react";
-import { View, Text, StyleSheet, Pressable, ScrollView } from "react-native";
+import { Text, StyleSheet, Pressable, ScrollView } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { MotiView } from "moti";
 import { useAppTheme } from "../themes/hooks/useAppTheme";

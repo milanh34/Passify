@@ -24,7 +24,7 @@ export function ThemedHeader({
 }: ThemedHeaderProps) {
   const { theme } = useGlobalTheme();
   const insets = useSafeAreaInsets();
-  const { components, colors, spacing, shadows } = theme;
+  const { components, colors } = theme;
 
   return (
     <View

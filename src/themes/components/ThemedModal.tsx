@@ -3,7 +3,6 @@
 import React from "react";
 import { Modal, ModalProps, View, Pressable, StyleSheet, Dimensions } from "react-native";
 import { MotiView, AnimatePresence } from "moti";
-import { BlurView } from "expo-blur";
 import { useGlobalTheme } from "../../context/GlobalThemeContext";
 import { useThemedAnimation } from "../hooks/useThemedAnimation";
 

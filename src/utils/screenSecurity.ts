@@ -1,7 +1,6 @@
 // src/utils/screenSecurity.ts
 
 import * as ScreenCapture from "expo-screen-capture";
-import { Platform } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useEffect, useRef } from "react";
 import { log } from "./logger";

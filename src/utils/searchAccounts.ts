@@ -1,6 +1,6 @@
 // src/utils/searchAccounts.ts
 
-import { isFuzzyMatch, fuzzyMatchScore } from "./fuzzySearch";
+import { fuzzyMatchScore } from "./fuzzySearch";
 
 export interface Account {
   id: string;

@@ -119,7 +119,7 @@ export default function PlatformFormModal({
     if (!name.trim()) return [];
     const query = name.toLowerCase().trim();
     const catalog = Object.entries(COMPACT_PLATFORM_ICONS).map(([key, value]) => {
-      const [family, iconName, color, category, tags] = value;
+      const [family, iconName, color, , tags] = value;
       return {
         key,
         name: key.charAt(0).toUpperCase() + key.slice(1).replace(/_/g, " "),
@@ -174,7 +174,7 @@ export default function PlatformFormModal({
         setIcon(`data:${mimeType};base64,${asset.base64}`);
         setIconColor(null);
       }
-    } catch (e) {
+    } catch {
       setError("Failed to process the selected image.");
     } finally {
       setIsUploading(false);

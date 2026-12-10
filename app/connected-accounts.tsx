@@ -1,8 +1,8 @@
 // app/connected-accounts.tsx
 
-import React, { useEffect, useMemo, useState, useCallback } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { View, Text, StyleSheet, FlatList, Pressable, RefreshControl } from "react-native";
-import { useLocalSearchParams, useRouter, useNavigation, Stack } from "expo-router";
+import { useLocalSearchParams, useRouter, Stack } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { MotiView, AnimatePresence } from "moti";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -27,7 +27,6 @@ export default function ConnectedAccountsScreen() {
   }>();
 
   const router = useRouter();
-  const nav = useNavigation();
   const insets = useSafeAreaInsets();
   const theme = useAppTheme();
   const { database, platformsMetadata } = useDb();

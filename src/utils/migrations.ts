@@ -161,8 +161,8 @@ export async function runMigrations(): Promise<{
   try {
     backupId = await createEncryptedBackup();
     log.info(`📦 Pre-migration backup created: ${backupId}`);
-  } catch (error) {
-    console.warn("⚠️ Could not create pre-migration backup, proceeding anyway...");
+  } catch {
+    log.warn("⚠️ Could not create pre-migration backup, proceeding anyway...");
   }
 
   let state: DatabaseState;

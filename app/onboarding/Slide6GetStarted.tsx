@@ -1,7 +1,7 @@
 // app/onboarding/Slide6GetStarted.tsx
 
 import React from "react";
-import { View, Text, StyleSheet, ScrollView, Image } from "react-native";
+import { View, Text, StyleSheet, ScrollView } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { MotiView } from "moti";
 import { useAppTheme } from "../../src/themes/hooks/useAppTheme";
@@ -156,7 +156,7 @@ export default function Slide6GetStarted() {
               },
             ]}
           >
-            Tap "Let's Go!" to begin
+            Tap “Let’s Go!” to begin
           </Text>
         </MotiView>
       </ScrollView>

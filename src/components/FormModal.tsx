@@ -14,7 +14,7 @@ import {
   Dimensions,
   Image,
 } from "react-native";
-import { MotiView, AnimatePresence } from "moti";
+import { MotiView } from "moti";
 import { Ionicons } from "@expo/vector-icons";
 import { BlurView } from "expo-blur";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -31,8 +31,6 @@ import {
   pickStoredImages,
   StoredImage,
 } from "../utils/imageFields";
-
-const { height: SCREEN_HEIGHT } = Dimensions.get("window");
 
 type Field = { name: string; label: string; secure?: boolean };
 

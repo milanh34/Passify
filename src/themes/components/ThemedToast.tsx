@@ -1,7 +1,7 @@
 // src/themes/components/ThemedToast.tsx
 
 import React, { useEffect, useState } from "react";
-import { View, StyleSheet } from "react-native";
+import { StyleSheet } from "react-native";
 import { MotiView, AnimatePresence } from "moti";
 import { Ionicons } from "@expo/vector-icons";
 import { useGlobalTheme } from "../../context/GlobalThemeContext";

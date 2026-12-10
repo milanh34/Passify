@@ -211,7 +211,7 @@ export default function Slide5Tips() {
               flex: 1,
             }}
           >
-            Access all settings from the main screen's Settings button
+            Access all settings from the main screen’s Settings button
           </Text>
         </MotiView>
       </ScrollView>

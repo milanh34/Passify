@@ -1,7 +1,7 @@
 // src/themes/components/ThemedView.tsx
 
 import React from "react";
-import { View, ViewProps, StyleSheet } from "react-native";
+import { View, ViewProps } from "react-native";
 import { useGlobalTheme } from "../../context/GlobalThemeContext";
 
 interface ThemedViewProps extends ViewProps {

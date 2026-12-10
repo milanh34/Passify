@@ -1,7 +1,7 @@
 // src/components/OnboardingSlide.tsx
 
 import React from "react";
-import { View, StyleSheet } from "react-native";
+import { StyleSheet } from "react-native";
 import { MotiView } from "moti";
 import { useAppTheme } from "../themes/hooks/useAppTheme";
 
