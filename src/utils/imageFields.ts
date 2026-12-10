@@ -183,15 +183,30 @@ export async function cleanupOrphanedAttachments(database: Record<string, any[]>
   return orphans.length;
 }
 
+/**
+ * The current location of a stored attachment. Attachments are saved with a full
+ * path, but on iOS the app folder's path can change when the app is updated, which
+ * would leave old paths pointing nowhere. Attachment files always live directly in
+ * the app's document folder, so rebuild the path from the current folder.
+ */
+export function resolveImageUri(image: StoredImage): string {
+  const uri = image.uri;
+  const dir = FileSystem.documentDirectory;
+  if (!uri || !dir || !uri.startsWith("file:")) return uri;
+
+  const name = fileNameOf(uri);
+  return name.startsWith(ATTACHMENT_FILE_PREFIX) ? dir + name : uri;
+}
+
 export function getImageDataUri(image: StoredImage): string {
-  return image.uri;
+  return resolveImageUri(image);
 }
 
 export async function exportStoredImage(
   image: StoredImage,
   onMessage?: (message: string, type: "success" | "error" | "info" | "warning") => void
 ): Promise<boolean> {
-  return shareFile(image.uri, image.mimeType || "image/jpeg", onMessage);
+  return shareFile(resolveImageUri(image), image.mimeType || "image/jpeg", onMessage);
 }
 
 export async function bundleImagesForExport(
@@ -218,7 +233,7 @@ export async function bundleImagesForExport(
         if (isImageField(key) && Array.isArray(account[key])) {
           for (const img of account[key] as StoredImage[]) {
             try {
-              bundled[img.id] = await FileSystem.readAsStringAsync(img.uri, {
+              bundled[img.id] = await FileSystem.readAsStringAsync(resolveImageUri(img), {
                 encoding: FileSystem.EncodingType.Base64,
               });
             } catch (e) {

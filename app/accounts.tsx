@@ -52,6 +52,7 @@ import {
 import {
   exportStoredImage,
   getImageDataUri,
+  resolveImageUri,
   isImageField,
   normalizeImageArray,
 } from "../src/utils/imageFields";
@@ -572,7 +573,7 @@ export default function AccountsScreen() {
     const currentImg = viewingImages[currentImageIndex];
 
     try {
-      const base64Content = await FileSystem.readAsStringAsync(currentImg.uri, {
+      const base64Content = await FileSystem.readAsStringAsync(resolveImageUri(currentImg), {
         encoding: FileSystem.EncodingType.Base64,
       });
 
