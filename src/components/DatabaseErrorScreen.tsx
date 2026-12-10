@@ -1,7 +1,7 @@
 // src/components/DatabaseErrorScreen.tsx
 
 import React from "react";
-import { View, Text, StyleSheet, Pressable } from "react-native";
+import { View, Text, StyleSheet, Pressable, Alert } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useAppTheme } from "../themes/hooks/useAppTheme";
@@ -9,11 +9,23 @@ import { useAppTheme } from "../themes/hooks/useAppTheme";
 interface DatabaseErrorScreenProps {
   error: string;
   onRetry: () => void;
+  onReset: () => void;
 }
 
-export default function DatabaseErrorScreen({ error, onRetry }: DatabaseErrorScreenProps) {
+export default function DatabaseErrorScreen({ error, onRetry, onReset }: DatabaseErrorScreenProps) {
   const theme = useAppTheme();
   const insets = useSafeAreaInsets();
+
+  const confirmReset = () => {
+    Alert.alert(
+      "Erase unreadable data?",
+      "This permanently deletes the stored vault that cannot be opened and starts a new empty one. You can then restore your accounts from a backup image in the Decoder. This cannot be undone.",
+      [
+        { text: "Cancel", style: "cancel" },
+        { text: "Erase and start fresh", style: "destructive", onPress: onReset },
+      ]
+    );
+  };
 
   return (
     <View
@@ -127,13 +139,25 @@ export default function DatabaseErrorScreen({ error, onRetry }: DatabaseErrorScr
           </Text>
         </Pressable>
 
+        <Pressable onPress={confirmReset} style={styles.resetButton}>
+          <Text
+            style={[
+              styles.resetButtonText,
+              { color: theme.colors.error, fontFamily: theme.typography.fontBold },
+            ]}
+          >
+            Erase and Start Fresh
+          </Text>
+        </Pressable>
+
         <Text
           style={[
             styles.hint,
             { color: theme.colors.textMuted, fontFamily: theme.typography.fontRegular },
           ]}
         >
-          If this persists, you may need to restore from a backup image using the Decoder.
+          If trying again does not help, erase the unreadable data and then restore your accounts
+          from a backup image using the Decoder.
         </Text>
       </View>
     </View>
@@ -201,6 +225,14 @@ const styles = StyleSheet.create({
   },
   retryButtonText: {
     fontSize: 16,
+  },
+  resetButton: {
+    marginTop: 12,
+    paddingVertical: 10,
+    paddingHorizontal: 16,
+  },
+  resetButtonText: {
+    fontSize: 14,
   },
   hint: {
     fontSize: 13,

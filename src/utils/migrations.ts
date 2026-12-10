@@ -173,12 +173,19 @@ export async function runMigrations(): Promise<{
       readEncryptedMetadata(),
     ]);
     state = { database, schemas, metadata };
-  } catch (error) {
-    log.info("📝 Starting with empty state (first run or corrupted data)");
-    state = {
-      database: {},
-      schemas: {},
-      metadata: {},
+  } catch (error: any) {
+    // The read functions return {} when nothing is stored, so an error here means
+    // existing data could not be decrypted. Stop instead of migrating (and saving)
+    // an empty state over it.
+    log.error("❌ Could not read data for migration:", error);
+    if (backupId) {
+      await deleteBackup(backupId);
+    }
+    return {
+      success: false,
+      fromVersion: currentVersion,
+      toVersion: currentVersion,
+      error: `Could not read data for migration: ${error.message}`,
     };
   }
 

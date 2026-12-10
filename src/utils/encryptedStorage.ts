@@ -67,12 +67,16 @@ function hexToBytes(hex: string): Uint8Array {
   return bytes;
 }
 
-async function getDatabaseEncryptionKey(): Promise<Uint8Array> {
+async function getDatabaseEncryptionKey(createIfMissing: boolean = true): Promise<Uint8Array> {
   try {
     const existingKeyHex = await SecureStore.getItemAsync(DEK_KEY);
 
     if (existingKeyHex) {
       return hexToBytes(existingKeyHex);
+    }
+
+    if (!createIfMissing) {
+      throw new Error("Database encryption key is missing");
     }
 
     log.info("🔐 Generating new database encryption key...");
@@ -135,7 +139,8 @@ async function encryptData(data: string): Promise<string> {
 
 async function decryptData(encryptedHex: string): Promise<string> {
   try {
-    const key = await getDatabaseEncryptionKey();
+    // Never create a new key while reading: a fresh key cannot decrypt existing data.
+    const key = await getDatabaseEncryptionKey(false);
     const combined = hexToBytes(encryptedHex);
 
     const iv = combined.slice(0, 16);
@@ -378,8 +383,15 @@ export async function deleteBackup(backupId: string): Promise<void> {
 
 export async function clearAllEncryptedData(): Promise<void> {
   try {
-    const { DB_KEY, SCHEMA_KEY, METADATA_KEY, FLAG_KEY } = await getKeys();
-    await AsyncStorage.multiRemove([DB_KEY, SCHEMA_KEY, METADATA_KEY, FLAG_KEY]);
+    // The key is shared by normal and demo mode, so once it is deleted the data of
+    // both modes is unreadable: remove both.
+    const baseKeys = [
+      ENCRYPTED_DB_KEY,
+      ENCRYPTED_SCHEMA_KEY,
+      ENCRYPTED_METADATA_KEY,
+      DB_ENCRYPTED_FLAG,
+    ];
+    await AsyncStorage.multiRemove([...baseKeys, ...baseKeys.map((k) => `DEMO_${k}`)]);
 
     await SecureStore.deleteItemAsync(DEK_KEY);
     await SecureStore.deleteItemAsync(DEK_IV_KEY);

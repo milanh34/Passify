@@ -12,6 +12,7 @@ import {
   writeEncryptedSchemas,
   writeEncryptedMetadata,
   writeAllEncryptedData,
+  clearAllEncryptedData,
 } from "../utils/encryptedStorage";
 import {
   runMigrations,
@@ -131,6 +132,7 @@ interface DbContextType {
   deleteAccount: (platformKey: string, id: string) => void;
   updatePlatformSchema: (platformKey: string, newSchema: string[]) => void;
   refreshDatabase: () => Promise<void>;
+  resetDatabase: () => Promise<void>;
   addCustomGroup: (name: string) => void;
   updateCustomGroup: (id: string, name: string) => void;
   deleteCustomGroup: (id: string) => void;
@@ -251,10 +253,11 @@ export function DbProvider({ children }: { children: React.ReactNode }) {
           readEncryptedMetadata(),
         ]);
       } catch (readError) {
-        log.warn("⚠️ Could not read encrypted data, using defaults:", readError);
-        dbVal = {};
-        scVal = {};
-        metaVal = {};
+        // Never fall back to an empty vault here: it would be saved over the real data.
+        log.error("❌ Could not read encrypted data:", readError);
+        throw new Error(
+          "Your saved data could not be decrypted. The encryption key may be missing (for example after moving to a new phone) or the data may be damaged."
+        );
       }
 
       if (await isDemoMode()) {
@@ -369,6 +372,12 @@ export function DbProvider({ children }: { children: React.ReactNode }) {
   };
 
   const refreshDatabase = useCallback(async () => {
+    await initializeDatabase();
+  }, []);
+
+  const resetDatabase = useCallback(async () => {
+    log.warn("🗑️ Resetting unreadable database at user request");
+    await clearAllEncryptedData();
     await initializeDatabase();
   }, []);
 
@@ -681,6 +690,7 @@ export function DbProvider({ children }: { children: React.ReactNode }) {
       deleteAccount,
       updatePlatformSchema,
       refreshDatabase,
+      resetDatabase,
       addCustomGroup,
       updateCustomGroup,
       deleteCustomGroup,
@@ -706,6 +716,7 @@ export function DbProvider({ children }: { children: React.ReactNode }) {
       deleteAccount,
       updatePlatformSchema,
       refreshDatabase,
+      resetDatabase,
       addCustomGroup,
       updateCustomGroup,
       deleteCustomGroup,

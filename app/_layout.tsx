@@ -91,7 +91,7 @@ function AuthGate({ children }: { children: React.ReactNode }) {
 }
 
 function DatabaseGate({ children }: { children: React.ReactNode }) {
-  const { isDbLoading, dbError, refreshDatabase } = useDb();
+  const { isDbLoading, dbError, refreshDatabase, resetDatabase } = useDb();
   const theme = useAppTheme();
 
   if (isDbLoading) {
@@ -120,7 +120,9 @@ function DatabaseGate({ children }: { children: React.ReactNode }) {
   }
 
   if (dbError) {
-    return <DatabaseErrorScreen error={dbError} onRetry={refreshDatabase} />;
+    return (
+      <DatabaseErrorScreen error={dbError} onRetry={refreshDatabase} onReset={resetDatabase} />
+    );
   }
 
   return <>{children}</>;
