@@ -14,7 +14,7 @@ import {
 } from "react-native";
 import { useLocalSearchParams, useNavigation, useFocusEffect, useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
-import { MotiView, AnimatePresence, ScrollView } from "moti";
+import { MotiView, AnimatePresence, ScrollView } from "../src/lib/moti";
 import { copySensitive } from "../src/utils/secureClipboard";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import AsyncStorage from "@react-native-async-storage/async-storage";
@@ -1431,7 +1431,7 @@ export default function AccountsScreen() {
             </View>
 
             <FlatList
-              data={viewingImages}
+              data={viewingImages ?? []}
               horizontal
               pagingEnabled
               showsHorizontalScrollIndicator={false}

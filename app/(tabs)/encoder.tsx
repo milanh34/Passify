@@ -23,7 +23,7 @@ import { useAppTheme } from "../../src/themes/hooks/useAppTheme";
 import ProgressBar from "../../src/components/ProgressBar";
 import Toast from "../../src/components/Toast";
 import { Ionicons } from "@expo/vector-icons";
-import { MotiView, AnimatePresence } from "moti";
+import { MotiView, AnimatePresence } from "../../src/lib/moti";
 import { encryptData } from "../../src/utils/crypto";
 import {
   calculateDimensions,

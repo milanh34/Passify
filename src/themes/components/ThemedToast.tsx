@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import { StyleSheet } from "react-native";
-import { MotiView, AnimatePresence } from "moti";
+import { MotiView, AnimatePresence } from "../../lib/moti";
 import { Ionicons } from "@expo/vector-icons";
 import { useGlobalTheme } from "../../context/GlobalThemeContext";
 import { ThemedText } from "./ThemedText";

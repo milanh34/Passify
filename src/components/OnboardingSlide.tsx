@@ -2,7 +2,7 @@
 
 import React from "react";
 import { StyleSheet } from "react-native";
-import { MotiView } from "moti";
+import { MotiView } from "../lib/moti";
 import { useAppTheme } from "../themes/hooks/useAppTheme";
 
 interface OnboardingSlideProps {

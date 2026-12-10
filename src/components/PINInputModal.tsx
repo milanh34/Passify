@@ -11,7 +11,7 @@ import {
   ActivityIndicator,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
-import { MotiView, AnimatePresence } from "moti";
+import { MotiView, AnimatePresence } from "../lib/moti";
 import { useAppTheme } from "../themes/hooks/useAppTheme";
 import { validatePINFormat, getPINLockoutStatus } from "../utils/pinCode";
 import {
@@ -701,7 +701,7 @@ const styles = StyleSheet.create({
     fontSize: 14,
   },
   lockoutOverlay: {
-    ...StyleSheet.absoluteFillObject,
+    ...StyleSheet.absoluteFill,
     backgroundColor: "rgba(0,0,0,0.85)",
     justifyContent: "center",
     alignItems: "center",
@@ -739,7 +739,7 @@ const styles = StyleSheet.create({
     marginTop: 8,
   },
   loadingOverlay: {
-    ...StyleSheet.absoluteFillObject,
+    ...StyleSheet.absoluteFill,
     backgroundColor: "rgba(0,0,0,0.7)",
     justifyContent: "center",
     alignItems: "center",

@@ -18,7 +18,7 @@ import { useAuth } from "../../src/context/AuthContext";
 import { useInactivityTracker, withSystemUI } from "../../src/utils/inactivityTracker";
 import { useAppTheme } from "../../src/themes/hooks/useAppTheme";
 import { Ionicons } from "@expo/vector-icons";
-import { MotiView } from "moti";
+import { MotiView } from "../../src/lib/moti";
 import Toast from "../../src/components/Toast";
 import ProgressBar from "../../src/components/ProgressBar";
 import DecodedDataDisplay, { DecodeSelection } from "../../src/components/DecodedDataDisplay";

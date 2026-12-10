@@ -3,7 +3,7 @@
 import React, { useState, useEffect, useCallback, useRef } from "react";
 import { View, Text, StyleSheet, Pressable, StatusBar, Alert } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
-import { MotiView } from "moti";
+import { MotiView } from "../../src/lib/moti";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useAuth } from "../../src/context/AuthContext";
 import { useDb } from "../../src/context/DbContext";
@@ -200,10 +200,7 @@ export default function BiometricUnlockScreen() {
         },
       ]}
     >
-      <StatusBar
-        barStyle={theme.isDark ? "light-content" : "dark-content"}
-        backgroundColor={theme.colors.background}
-      />
+      <StatusBar barStyle={theme.isDark ? "light-content" : "dark-content"} />
 
       <MotiView
         from={{ opacity: 0, translateY: -30 }}

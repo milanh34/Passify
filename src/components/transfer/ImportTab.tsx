@@ -16,7 +16,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useDb } from "../../context/DbContext";
 import { useAppTheme } from "../../themes/hooks/useAppTheme";
 import { Ionicons } from "@expo/vector-icons";
-import { MotiView, AnimatePresence } from "moti";
+import { MotiView, AnimatePresence } from "../../lib/moti";
 import Toast from "../Toast";
 import ConflictModal, { ConflictResolution } from "./ConflictModal";
 import CustomFormatModal from "../CustomFormatModal";
@@ -34,6 +34,7 @@ import {
 } from "../../utils/formats/custom";
 import { CustomFormat } from "../../utils/formats/types";
 import { log } from "@/src/utils/logger";
+import type { ScrollViewInstance } from "react-native";
 
 interface ConflictDecision {
   platformId: string;
@@ -74,7 +75,7 @@ export default function ImportTab() {
 
   const globalResolutionRef = useRef<ConflictResolution | null>(null);
   const resolutionCallbackRef = useRef<((action: ConflictResolution) => void) | null>(null);
-  const scrollViewRef = useRef<ScrollView>(null);
+  const scrollViewRef = useRef<ScrollViewInstance>(null);
 
   useEffect(() => {
     loadCustomFormats();

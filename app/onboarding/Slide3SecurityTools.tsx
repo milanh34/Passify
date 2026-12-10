@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import { View, Text, StyleSheet, ScrollView } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
-import { MotiView } from "moti";
+import { MotiView } from "../../src/lib/moti";
 import Animated, { useAnimatedStyle, useSharedValue, interpolate } from "react-native-reanimated";
 import { useAppTheme } from "../../src/themes/hooks/useAppTheme";
 

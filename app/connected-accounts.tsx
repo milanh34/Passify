@@ -4,7 +4,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import { View, Text, StyleSheet, FlatList, Pressable, RefreshControl } from "react-native";
 import { useLocalSearchParams, useRouter, Stack } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
-import { MotiView, AnimatePresence } from "moti";
+import { MotiView, AnimatePresence } from "../src/lib/moti";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useDb } from "../src/context/DbContext";
 import { useAuth } from "../src/context/AuthContext";

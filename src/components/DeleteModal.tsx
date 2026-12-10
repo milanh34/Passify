@@ -2,7 +2,7 @@
 
 import React from "react";
 import { Modal, Pressable, View, Text, StyleSheet } from "react-native";
-import { MotiView } from "moti";
+import { MotiView } from "../lib/moti";
 import { useAppTheme } from "../themes/hooks/useAppTheme";
 
 interface DeleteModalProps {

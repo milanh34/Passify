@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from "react";
 import { View, Text, StyleSheet, Pressable } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
-import { MotiView, AnimatePresence } from "moti";
+import { MotiView, AnimatePresence } from "../../lib/moti";
 import { useAppTheme } from "../../themes/hooks/useAppTheme";
 import {
   getDateFormat,

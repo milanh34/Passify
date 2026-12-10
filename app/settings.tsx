@@ -56,7 +56,7 @@ export default function Settings() {
         ]}
       >
         <Pressable
-          onPress={router.back}
+          onPress={() => router.back()}
           style={[
             styles.backButton,
             {

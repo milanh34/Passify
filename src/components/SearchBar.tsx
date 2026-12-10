@@ -2,6 +2,7 @@
 
 import React, { useState, useMemo, useRef } from "react";
 import { View, TextInput, Pressable, StyleSheet, Keyboard } from "react-native";
+import type { TextInputInstance } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useAppTheme } from "../themes/hooks/useAppTheme";
 import SearchSuggestionsDropdown from "./SearchSuggestionsDropdown";
@@ -24,7 +25,7 @@ export default function SearchBar({
   const theme = useAppTheme();
   const [isFocused, setIsFocused] = useState(false);
   const [showSuggestions, setShowSuggestions] = useState(false);
-  const inputRef = useRef<TextInput>(null);
+  const inputRef = useRef<TextInputInstance>(null);
 
   const filteredSuggestions = useMemo(() => {
     if (!value || value.trim().length === 0) {

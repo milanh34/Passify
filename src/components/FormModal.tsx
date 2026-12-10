@@ -14,7 +14,7 @@ import {
   Dimensions,
   Image,
 } from "react-native";
-import { MotiView } from "moti";
+import { MotiView } from "../lib/moti";
 import { Ionicons } from "@expo/vector-icons";
 import { BlurView } from "expo-blur";
 import { useSafeAreaInsets } from "react-native-safe-area-context";

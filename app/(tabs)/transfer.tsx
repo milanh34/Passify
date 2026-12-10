@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import { View, StyleSheet, Pressable, Text } from "react-native";
 import { useFocusEffect } from "expo-router";
-import { MotiView, AnimatePresence } from "moti";
+import { MotiView, AnimatePresence } from "../../src/lib/moti";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import { useAppTheme } from "../../src/themes/hooks/useAppTheme";

@@ -125,7 +125,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           wentToBackground.current = true;
         }
 
-        if (appState.current.match(/inactive|background/) && nextAppState === "active") {
+        if (appState.current?.match(/inactive|background/) && nextAppState === "active") {
           log.info("🔍 App returned to foreground, checking inactivity...");
           const leftApp = wentToBackground.current;
           wentToBackground.current = false;

@@ -2,7 +2,7 @@
 
 import React from "react";
 import { View, ViewProps, Pressable } from "react-native";
-import { MotiView } from "moti";
+import { MotiView } from "../../lib/moti";
 import { useGlobalTheme } from "../../context/GlobalThemeContext";
 import { useThemedAnimation } from "../hooks/useThemedAnimation";
 

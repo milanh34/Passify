@@ -2,7 +2,7 @@
 
 import React from "react";
 import { Pressable, PressableProps, StyleSheet } from "react-native";
-import { MotiView } from "moti";
+import { MotiView } from "../../lib/moti";
 import { Ionicons } from "@expo/vector-icons";
 import { useGlobalTheme } from "../../context/GlobalThemeContext";
 

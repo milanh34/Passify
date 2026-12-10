@@ -2,7 +2,7 @@
 
 import React from "react";
 import { Modal, ModalProps, View, Pressable, StyleSheet, Dimensions } from "react-native";
-import { MotiView, AnimatePresence } from "moti";
+import { MotiView, AnimatePresence } from "../../lib/moti";
 import { useGlobalTheme } from "../../context/GlobalThemeContext";
 import { useThemedAnimation } from "../hooks/useThemedAnimation";
 

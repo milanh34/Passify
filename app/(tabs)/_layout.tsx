@@ -51,7 +51,11 @@ export default function TabsLayout() {
             <Ionicons
               name={focused || isOnAccounts || isOnConnectedAccounts ? "grid" : "grid-outline"}
               size={theme.components.tabBar.iconSize}
-              color={focused || isOnAccounts || isOnConnectedAccounts ? theme.colors.accent : color}
+              color={
+                focused || isOnAccounts || isOnConnectedAccounts
+                  ? theme.colors.accent
+                  : String(color)
+              }
             />
           ),
           tabBarLabel: ({ focused }) => (
@@ -78,7 +82,7 @@ export default function TabsLayout() {
             <Ionicons
               name={focused ? "swap-horizontal" : "swap-horizontal-outline"}
               size={theme.components.tabBar.iconSize}
-              color={color}
+              color={String(color)}
             />
           ),
         }}
@@ -91,7 +95,7 @@ export default function TabsLayout() {
             <Ionicons
               name={focused ? "lock-closed" : "lock-closed-outline"}
               size={theme.components.tabBar.iconSize}
-              color={color}
+              color={String(color)}
             />
           ),
         }}
@@ -104,7 +108,7 @@ export default function TabsLayout() {
             <Ionicons
               name={focused ? "key" : "key-outline"}
               size={theme.components.tabBar.iconSize}
-              color={color}
+              color={String(color)}
             />
           ),
         }}

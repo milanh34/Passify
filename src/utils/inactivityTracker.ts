@@ -82,7 +82,7 @@ export function useInactivityTracker(isEnabled: boolean = true) {
     updateLastActivity();
 
     const subscription = AppState.addEventListener("change", (nextAppState: AppStateStatus) => {
-      if (appState.current.match(/inactive|background/) && nextAppState === "active") {
+      if (appState.current?.match(/inactive|background/) && nextAppState === "active") {
         log.info("🔍 App returned to foreground");
       } else if (nextAppState.match(/inactive|background/)) {
         updateLastActivity();

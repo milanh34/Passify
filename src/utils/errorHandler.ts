@@ -42,7 +42,7 @@ class ErrorHandler {
   }
 
   private setupGlobalHandlers(): void {
-    const RNGlobal = global as typeof globalThis & {
+    const RNGlobal = globalThis as typeof globalThis & {
       ErrorUtils?: {
         setGlobalHandler?: (callback: (error: Error, isFatal?: boolean) => void) => void;
         getGlobalHandler?: () => ((error: Error, isFatal?: boolean) => void) | null;

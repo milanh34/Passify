@@ -4,7 +4,7 @@ import React from "react";
 import { View, Text, StyleSheet, Modal, Pressable, Dimensions, Platform } from "react-native";
 import { BlurView } from "expo-blur";
 import { Ionicons } from "@expo/vector-icons";
-import { MotiView } from "moti";
+import { MotiView } from "../lib/moti";
 import { useAppTheme } from "../themes/hooks/useAppTheme";
 
 const { width } = Dimensions.get("window");
@@ -159,7 +159,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   backdrop: {
-    ...StyleSheet.absoluteFillObject,
+    ...StyleSheet.absoluteFill,
   },
   modalContainer: {
     width: width - 48,
