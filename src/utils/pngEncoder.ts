@@ -1,5 +1,7 @@
 // src/utils/pngEncoder.ts
 
+import { unzlibSync, zlibSync } from "fflate";
+
 export type PNGProgressCallback = (phase: string, percent: number) => void;
 
 export async function encodePNG(
@@ -177,117 +179,218 @@ function crc32(data: Uint8Array): number {
   return (crc ^ 0xffffffff) >>> 0;
 }
 
+/**
+ * Decodes any standard 8-bit, non-interlaced PNG (greyscale, RGB, with or without
+ * alpha, any row filters, multiple IDAT chunks) to RGBA pixels.
+ */
 export function decodePNG(
   pngData: Uint8Array,
   onProgress?: PNGProgressCallback
 ): { pixels: Uint8Array; width: number; height: number } {
   onProgress?.("Parsing PNG structure", 0);
 
-  const signature = pngData.slice(0, 8);
-  const expectedSig = new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10]);
-
+  const expectedSig = [137, 80, 78, 71, 13, 10, 26, 10];
   for (let i = 0; i < 8; i++) {
-    if (signature[i] !== expectedSig[i]) {
+    if (pngData[i] !== expectedSig[i]) {
       throw new Error("Invalid PNG signature");
     }
   }
 
-  onProgress?.("Parsing PNG structure", 30);
-
   let offset = 8;
   let width = 0;
   let height = 0;
-  let imageData: Uint8Array | null = null;
+  let bitDepth = 0;
+  let colorType = -1;
+  let interlace = 0;
+  const idat: Uint8Array[] = [];
+  const view = new DataView(pngData.buffer, pngData.byteOffset, pngData.byteLength);
 
-  while (offset < pngData.length) {
-    const view = new DataView(pngData.buffer, pngData.byteOffset + offset);
-    const length = view.getUint32(0, false);
+  while (offset + 8 <= pngData.length) {
+    const length = view.getUint32(offset, false);
     const type = String.fromCharCode(
       pngData[offset + 4],
       pngData[offset + 5],
       pngData[offset + 6],
       pngData[offset + 7]
     );
-    const data = pngData.slice(offset + 8, offset + 8 + length);
+    const data = pngData.subarray(offset + 8, offset + 8 + length);
 
     if (type === "IHDR") {
-      const ihdrView = new DataView(data.buffer, data.byteOffset);
-      width = ihdrView.getUint32(0, false);
-      height = ihdrView.getUint32(4, false);
+      const ihdr = new DataView(data.buffer, data.byteOffset, data.byteLength);
+      width = ihdr.getUint32(0, false);
+      height = ihdr.getUint32(4, false);
+      bitDepth = data[8];
+      colorType = data[9];
+      interlace = data[12];
     } else if (type === "IDAT") {
-      onProgress?.("Decompressing image data", 0);
-      imageData = inflateData(data);
-      onProgress?.("Decompressing image data", 100);
+      idat.push(data);
     } else if (type === "IEND") {
       break;
     }
-
     offset += 12 + length;
   }
 
-  if (!imageData || width === 0 || height === 0) {
+  if (idat.length === 0 || width === 0 || height === 0) {
     throw new Error("Invalid PNG: missing required chunks");
+  }
+  const channels = CHANNELS_BY_COLOR_TYPE[colorType];
+  if (bitDepth !== 8 || !channels || interlace !== 0) {
+    throw new Error("Unsupported PNG format (only 8-bit, non-interlaced, non-palette images)");
+  }
+
+  onProgress?.("Decompressing image data", 0);
+  const compressed = idat.length === 1 ? idat[0] : concatBytes(idat);
+  const raw = unzlibSync(compressed);
+  onProgress?.("Decompressing image data", 100);
+
+  const stride = width * channels;
+  if (raw.length < height * (stride + 1)) {
+    throw new Error("Invalid PNG: image data is truncated");
   }
 
   onProgress?.("Extracting pixel data", 0);
-
   const pixels = new Uint8Array(width * height * 4);
-  const bytesPerRow = width * 4;
-
+  let previous = new Uint8Array(stride);
+  let current = new Uint8Array(stride);
   const updateInterval = Math.max(1, Math.floor(height / 100));
 
   for (let y = 0; y < height; y++) {
-    const filterByte = imageData[y * (bytesPerRow + 1)];
-    const scanline = imageData.slice(y * (bytesPerRow + 1) + 1, (y + 1) * (bytesPerRow + 1));
-
-    if (filterByte !== 0) {
-      throw new Error("Unsupported PNG filter type");
-    }
-
-    pixels.set(scanline, y * bytesPerRow);
+    const rowStart = y * (stride + 1);
+    unfilterRow(
+      raw[rowStart],
+      raw.subarray(rowStart + 1, rowStart + 1 + stride),
+      previous,
+      current,
+      channels
+    );
+    writeRGBA(current, pixels, y * width * 4, width, channels);
+    [previous, current] = [current, previous];
 
     if (onProgress && y % updateInterval === 0) {
-      const percent = Math.min(100, Math.floor((y / height) * 100));
-      onProgress?.("Extracting pixel data", percent);
+      onProgress("Extracting pixel data", Math.min(100, Math.floor((y / height) * 100)));
     }
   }
 
   onProgress?.("Extracting pixel data", 100);
-
   return { pixels, width, height };
 }
 
-function inflateData(compressed: Uint8Array): Uint8Array {
-  let offset = 2;
-  const blocks: Uint8Array[] = [];
+const CHANNELS_BY_COLOR_TYPE: Record<number, number> = { 0: 1, 2: 3, 4: 2, 6: 4 };
 
-  while (offset < compressed.length - 4) {
-    const bfinalAndType = compressed[offset++];
-    const isLast = (bfinalAndType & 0x01) !== 0;
-    const btype = (bfinalAndType >> 1) & 0x03;
+function unfilterRow(
+  filter: number,
+  row: Uint8Array,
+  previous: Uint8Array,
+  out: Uint8Array,
+  bpp: number
+): void {
+  const n = row.length;
+  switch (filter) {
+    case 0:
+      out.set(row);
+      return;
+    case 1:
+      for (let i = 0; i < n; i++) out[i] = (row[i] + (i >= bpp ? out[i - bpp] : 0)) & 0xff;
+      return;
+    case 2:
+      for (let i = 0; i < n; i++) out[i] = (row[i] + previous[i]) & 0xff;
+      return;
+    case 3:
+      for (let i = 0; i < n; i++) {
+        const left = i >= bpp ? out[i - bpp] : 0;
+        out[i] = (row[i] + ((left + previous[i]) >> 1)) & 0xff;
+      }
+      return;
+    case 4:
+      for (let i = 0; i < n; i++) {
+        const a = i >= bpp ? out[i - bpp] : 0;
+        const b = previous[i];
+        const c = i >= bpp ? previous[i - bpp] : 0;
+        const p = a + b - c;
+        const pa = Math.abs(p - a);
+        const pb = Math.abs(p - b);
+        const pc = Math.abs(p - c);
+        const predictor = pa <= pb && pa <= pc ? a : pb <= pc ? b : c;
+        out[i] = (row[i] + predictor) & 0xff;
+      }
+      return;
+    default:
+      throw new Error("Unsupported PNG filter type");
+  }
+}
 
-    if (btype !== 0) {
-      throw new Error("Only uncompressed PNG blocks supported");
+function writeRGBA(
+  row: Uint8Array,
+  pixels: Uint8Array,
+  start: number,
+  width: number,
+  channels: number
+) {
+  if (channels === 4) {
+    pixels.set(row, start);
+    return;
+  }
+  for (let x = 0, o = start; x < width; x++, o += 4) {
+    if (channels === 3) {
+      pixels[o] = row[x * 3];
+      pixels[o + 1] = row[x * 3 + 1];
+      pixels[o + 2] = row[x * 3 + 2];
+      pixels[o + 3] = 255;
+    } else {
+      const grey = row[x * channels];
+      pixels[o] = grey;
+      pixels[o + 1] = grey;
+      pixels[o + 2] = grey;
+      pixels[o + 3] = channels === 2 ? row[x * 2 + 1] : 255;
     }
+  }
+}
 
-    const len = compressed[offset] | (compressed[offset + 1] << 8);
-    offset += 4;
+function concatBytes(parts: Uint8Array[]): Uint8Array {
+  const out = new Uint8Array(parts.reduce((n, p) => n + p.length, 0));
+  let offset = 0;
+  for (const part of parts) {
+    out.set(part, offset);
+    offset += part.length;
+  }
+  return out;
+}
 
-    const block = compressed.slice(offset, offset + len);
-    blocks.push(block);
-    offset += len;
-
-    if (isLast) break;
+/**
+ * Encodes RGBA pixels as a compressed RGB PNG (alpha dropped), the way an ordinary
+ * photo is stored. Rows use the Sub filter, which suits photographs.
+ */
+export function encodeCompressedRGBPNG(
+  pixels: Uint8Array,
+  width: number,
+  height: number
+): Uint8Array {
+  const stride = width * 3;
+  const filtered = new Uint8Array(height * (stride + 1));
+  for (let y = 0; y < height; y++) {
+    const rowStart = y * (stride + 1);
+    filtered[rowStart] = 1;
+    let src = y * width * 4;
+    for (let x = 0; x < width; x++, src += 4) {
+      const o = rowStart + 1 + x * 3;
+      for (let c = 0; c < 3; c++) {
+        const left = x > 0 ? pixels[src - 4 + c] : 0;
+        filtered[o + c] = (pixels[src + c] - left) & 0xff;
+      }
+    }
   }
 
-  const totalLength = blocks.reduce((sum, block) => sum + block.length, 0);
-  const result = new Uint8Array(totalLength);
-  let resultOffset = 0;
+  const ihdr = new Uint8Array(13);
+  const ihdrView = new DataView(ihdr.buffer);
+  ihdrView.setUint32(0, width, false);
+  ihdrView.setUint32(4, height, false);
+  ihdr[8] = 8;
+  ihdr[9] = 2;
 
-  for (const block of blocks) {
-    result.set(block, resultOffset);
-    resultOffset += block.length;
-  }
-
-  return result;
+  return concatBytes([
+    new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10]),
+    createChunk("IHDR", ihdr),
+    createChunk("IDAT", zlibSync(filtered, { level: 6 })),
+    createChunk("IEND", new Uint8Array(0)),
+  ]);
 }
