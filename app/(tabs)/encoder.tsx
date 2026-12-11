@@ -17,7 +17,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useFocusEffect } from "expo-router";
 import { useDb } from "../../src/context/DbContext";
 import { useAuth } from "../../src/context/AuthContext";
-import { useInactivityTracker } from "../../src/utils/inactivityTracker";
+import { useInactivityTracker, withSystemUI } from "../../src/utils/inactivityTracker";
 import { useAppTheme } from "../../src/themes/hooks/useAppTheme";
 import ProgressBar from "../../src/components/ProgressBar";
 import Toast from "../../src/components/Toast";
@@ -36,7 +36,13 @@ import { groupsForBackup } from "../../src/utils/backupGroups";
 import { pickKeys } from "../../src/utils/pickKeys";
 import { base64ToBytes } from "../../src/utils/base64";
 import { packBackup } from "../../src/utils/backupContainer";
-import { writeBackupImages, type BackupImageFile } from "../../src/utils/backupImages";
+import {
+  writeBackupImages,
+  writeBackupFile,
+  writeHiddenPhoto,
+  type BackupImageFile,
+} from "../../src/utils/backupImages";
+import * as ImagePicker from "expo-image-picker";
 
 type Selection = {
   [platformId: string]: {
@@ -60,6 +66,8 @@ export default function EncoderScreen() {
   const [outputs, setOutputs] = useState<BackupImageFile[]>([]);
   const imageUri = outputs[0]?.uri ?? "";
   const [partSizeMb, setPartSizeMb] = useState<number | null>(null);
+  const [format, setFormat] = useState<BackupFormat>("image");
+  const [cover, setCover] = useState<{ uri: string; width: number; height: number } | null>(null);
   const [loading, setLoading] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
 
@@ -310,6 +318,11 @@ export default function EncoderScreen() {
       return;
     }
 
+    if (format === "photo" && !cover) {
+      showToastMessage("Choose a cover photo to hide the backup in", "warning");
+      return;
+    }
+
     if (isProcessingRef.current) {
       showToastMessage("Encoding already in progress", "error");
       return;
@@ -403,13 +416,21 @@ export default function EncoderScreen() {
 
       let files: BackupImageFile[];
       try {
-        files = await writeBackupImages(encryptedBytes, {
-          maxPartBytes: partSizeMb === null ? null : partSizeMb * 1024 * 1024,
-          onProgress,
-          isCancelled: () => !isProcessingRef.current,
-        });
+        if (format === "file") {
+          files = [await writeBackupFile(encryptedBytes)];
+        } else if (format === "photo" && cover) {
+          files = [await writeHiddenPhoto(encryptedBytes, cover, onProgress)];
+        } else {
+          files = await writeBackupImages(encryptedBytes, {
+            maxPartBytes: partSizeMb === null ? null : partSizeMb * 1024 * 1024,
+            onProgress,
+            isCancelled: () => !isProcessingRef.current,
+          });
+        }
       } catch (error: any) {
-        throw new Error(`Failed to save image: ${error.message}`);
+        throw new Error(
+          format === "photo" ? error.message : `Failed to save the backup: ${error.message}`
+        );
       }
 
       if (!isProcessingRef.current) return;
@@ -423,7 +444,11 @@ export default function EncoderScreen() {
         showToastMessage(
           files.length > 1
             ? `Backup split into ${files.length} images, ${totalMb} MB in total. Save all of them.`
-            : `Image generated! Size: ${totalMb} MB. Use Save to keep it.`,
+            : format === "photo"
+              ? `Backup hidden in a ${totalMb} MB photo. Use Save to keep it.`
+              : format === "file"
+                ? `Backup file ready (${totalMb} MB). Save or share it.`
+                : `Image generated! Size: ${totalMb} MB. Use Save to keep it.`,
           "success"
         );
       }
@@ -447,6 +472,29 @@ export default function EncoderScreen() {
     }
   };
 
+  const handlePickCover = async () => {
+    try {
+      const result = await withSystemUI(() =>
+        ImagePicker.launchImageLibraryAsync({
+          mediaTypes: ImagePicker.MediaTypeOptions.Images,
+          quality: 1,
+        })
+      );
+      if (!result.canceled && result.assets && result.assets.length > 0) {
+        const asset = result.assets[0];
+        setCover({ uri: asset.uri, width: asset.width, height: asset.height });
+        setOutputs([]);
+      }
+    } catch (error: any) {
+      showToastMessage(`Couldn't open your photos: ${error.message}`, "error");
+    }
+  };
+
+  const chooseFormat = (next: BackupFormat) => {
+    setFormat(next);
+    setOutputs([]);
+  };
+
   const handleSharePress = async () => {
     if (outputs.length === 0) return;
 
@@ -454,7 +502,7 @@ export default function EncoderScreen() {
     // The share sheet takes one file at a time, so parts are offered one after another.
     let shared = 0;
     for (const file of outputs) {
-      if (!(await shareFile(file.uri, "image/png"))) break;
+      if (!(await shareFile(file.uri, mimeTypeOf(file)))) break;
       shared++;
     }
     setLoading(false);
@@ -480,7 +528,7 @@ export default function EncoderScreen() {
     setLoading(true);
 
     try {
-      const result = await saveFilesWithSAF(outputs, "image/png");
+      const result = await saveFilesWithSAF(outputs, mimeTypeOf(outputs[0]));
 
       if (result.success) {
         if (!result.viaShareSheet) {
@@ -632,68 +680,100 @@ export default function EncoderScreen() {
                   color: theme.colors.textPrimary,
                   fontFamily: theme.typography.fontBold,
                   fontSize: theme.typography.sizeMd,
-                  marginBottom: theme.spacing.xs,
+                  marginBottom: theme.spacing.sm,
                 },
               ]}
             >
-              Output
+              Save backup as
             </Text>
+            <TourTarget id="encoder-output">
+              <Segmented
+                options={FORMAT_OPTIONS.map((o) => ({ key: o.key, label: o.label }))}
+                value={format}
+                onChange={(key) => chooseFormat(key as BackupFormat)}
+                theme={theme}
+              />
+            </TourTarget>
             <Text
               style={{
                 color: theme.colors.textMuted,
                 fontFamily: theme.typography.fontRegular,
                 fontSize: theme.typography.sizeSm,
-                marginBottom: theme.spacing.sm,
+                marginTop: theme.spacing.sm,
               }}
             >
-              Big backup? Split it into smaller images. You will need every part to decode it.
+              {FORMAT_OPTIONS.find((o) => o.key === format)?.hint}
             </Text>
-            <TourTarget id="encoder-output">
-              <View
-                style={[
-                  styles.segmented,
+
+            {format === "image" && (
+              <View style={{ marginTop: theme.spacing.md }}>
+                <Segmented
+                  options={PART_SIZE_OPTIONS.map((o) => ({ key: String(o.mb), label: o.label }))}
+                  value={String(partSizeMb)}
+                  onChange={(key) => setPartSizeMb(key === "null" ? null : Number(key))}
+                  theme={theme}
+                />
+              </View>
+            )}
+
+            {format === "photo" && (
+              <Pressable
+                onPress={handlePickCover}
+                accessibilityRole="button"
+                style={({ pressed }) => [
+                  styles.coverPicker,
                   {
                     ...theme.surfaces.control,
                     borderColor: theme.colors.surfaceBorder,
                     borderRadius: theme.shapes.radiusMd,
+                    marginTop: theme.spacing.md,
+                    opacity: pressed ? 0.8 : 1,
                   },
                 ]}
               >
-                {PART_SIZE_OPTIONS.map((option) => {
-                  const active = option.mb === partSizeMb;
-                  return (
-                    <Pressable
-                      key={option.label}
-                      onPress={() => {
-                        setPartSizeMb(option.mb);
-                      }}
-                      accessibilityRole="radio"
-                      accessibilityState={{ selected: active }}
-                      style={[
-                        styles.segment,
-                        {
-                          backgroundColor: active ? theme.colors.accent : "transparent",
-                          borderRadius: Math.max(theme.shapes.radiusMd - 3, 4),
-                        },
-                      ]}
-                    >
-                      <Text
-                        numberOfLines={1}
-                        style={{
-                          color: active ? theme.colors.onAccent : theme.colors.textSecondary,
-                          fontFamily: active
-                            ? theme.typography.fontBold
-                            : theme.typography.fontRegular,
-                          fontSize: 13,
-                        }}
-                      >
-                        {option.label}
-                      </Text>
-                    </Pressable>
-                  );
-                })}
-              </View>
-            </TourTarget>
+                {cover ? (
+                  <Image
+                    source={{ uri: cover.uri }}
+                    style={[styles.coverThumb, { borderRadius: theme.shapes.radiusSm }]}
+                  />
+                ) : (
+                  <View
+                    style={[
+                      styles.coverThumb,
+                      {
+                        borderRadius: theme.shapes.radiusSm,
+                        backgroundColor: theme.colors.accentMuted,
+                        alignItems: "center",
+                        justifyContent: "center",
+                      },
+                    ]}
+                  >
+                    <Ionicons name="image-outline" size={24} color={theme.colors.accent} />
+                  </View>
+                )}
+                <View style={{ flex: 1 }}>
+                  <Text
+                    style={{
+                      color: theme.colors.textPrimary,
+                      fontFamily: theme.typography.fontBold,
+                      fontSize: theme.typography.sizeMd,
+                    }}
+                  >
+                    {cover ? "Cover photo chosen" : "Choose a cover photo"}
+                  </Text>
+                  <Text
+                    style={{
+                      color: theme.colors.textMuted,
+                      fontFamily: theme.typography.fontRegular,
+                      fontSize: theme.typography.sizeSm,
+                    }}
+                  >
+                    {cover ? "Tap to pick a different one" : "Any photo from your gallery"}
+                  </Text>
+                </View>
+                <Ionicons name="chevron-forward" size={18} color={theme.colors.textMuted} />
+              </Pressable>
+            )}
           </View>
 
           {showProgress && (
@@ -1016,20 +1096,49 @@ export default function EncoderScreen() {
               >
                 {outputs.length > 1
                   ? `Backup in ${outputs.length} parts`
-                  : "Generated Backup Image"}
+                  : format === "photo"
+                    ? "Photo with your hidden backup"
+                    : format === "file"
+                      ? "Encrypted backup file"
+                      : "Generated Backup Image"}
               </Text>
-              <Image
-                source={{ uri: imageUri }}
-                style={[
-                  styles.imagePreview,
-                  {
-                    borderRadius: theme.shapes.radiusMd,
-                    borderWidth: theme.shapes.borderThin,
-                    borderColor: theme.colors.surfaceBorder,
-                  },
-                ]}
-                resizeMode="contain"
-              />
+              {format === "file" ? (
+                <View
+                  style={[
+                    styles.filePreview,
+                    {
+                      ...theme.surfaces.card,
+                      borderColor: theme.colors.surfaceBorder,
+                      borderRadius: theme.shapes.radiusMd,
+                    },
+                  ]}
+                >
+                  <Ionicons name="document-lock-outline" size={40} color={theme.colors.accent} />
+                  <Text
+                    style={{
+                      color: theme.colors.textSecondary,
+                      fontFamily: theme.typography.fontRegular,
+                      fontSize: theme.typography.sizeSm,
+                      textAlign: "center",
+                    }}
+                  >
+                    Keep it in any cloud drive or email it to yourself. Only your password opens it.
+                  </Text>
+                </View>
+              ) : (
+                <Image
+                  source={{ uri: imageUri }}
+                  style={[
+                    styles.imagePreview,
+                    {
+                      borderRadius: theme.shapes.radiusMd,
+                      borderWidth: theme.shapes.borderThin,
+                      borderColor: theme.colors.surfaceBorder,
+                    },
+                  ]}
+                  resizeMode="contain"
+                />
+              )}
               <View style={{ marginTop: theme.spacing.sm, gap: 4 }}>
                 {outputs.map((file) => (
                   <Text
@@ -1138,6 +1247,87 @@ export default function EncoderScreen() {
   );
 }
 
+type BackupFormat = "image" | "photo" | "file";
+
+const FORMAT_OPTIONS: { key: BackupFormat; label: string; hint: string }[] = [
+  {
+    key: "image",
+    label: "Colour image",
+    hint: "A block of coloured pixels. Big backups can be split into several images; you need every part to decode.",
+  },
+  {
+    key: "photo",
+    label: "Hidden in photo",
+    hint: "Looks like an ordinary photo in your gallery. Keep it as the saved PNG: chat apps and photo editors that recompress it destroy the backup.",
+  },
+  {
+    key: "file",
+    label: ".passify file",
+    hint: "One encrypted file for any cloud drive or email.",
+  },
+];
+
+function mimeTypeOf(file: BackupImageFile): string {
+  return file.filename.endsWith(".passify") ? "application/octet-stream" : "image/png";
+}
+
+function Segmented({
+  options,
+  value,
+  onChange,
+  theme,
+}: {
+  options: { key: string; label: string }[];
+  value: string;
+  onChange: (key: string) => void;
+  theme: ReturnType<typeof useAppTheme>;
+}) {
+  return (
+    <View
+      accessibilityRole="radiogroup"
+      style={[
+        styles.segmented,
+        {
+          ...theme.surfaces.control,
+          borderColor: theme.colors.surfaceBorder,
+          borderRadius: theme.shapes.radiusMd,
+        },
+      ]}
+    >
+      {options.map((option) => {
+        const active = option.key === value;
+        return (
+          <Pressable
+            key={option.key}
+            onPress={() => onChange(option.key)}
+            accessibilityRole="radio"
+            accessibilityState={{ selected: active }}
+            style={[
+              styles.segment,
+              {
+                backgroundColor: active ? theme.colors.accent : "transparent",
+                borderRadius: Math.max(theme.shapes.radiusMd - 3, 4),
+              },
+            ]}
+          >
+            <Text
+              numberOfLines={1}
+              adjustsFontSizeToFit
+              style={{
+                color: active ? theme.colors.onAccent : theme.colors.textSecondary,
+                fontFamily: active ? theme.typography.fontBold : theme.typography.fontRegular,
+                fontSize: 13,
+              }}
+            >
+              {option.label}
+            </Text>
+          </Pressable>
+        );
+      })}
+    </View>
+  );
+}
+
 const PART_SIZE_OPTIONS: { label: string; mb: number | null }[] = [
   { label: "One image", mb: null },
   { label: "5 MB parts", mb: 5 },
@@ -1222,6 +1412,21 @@ const styles = StyleSheet.create({
   accountCheckbox: { width: 20, height: 20 },
   accountName: { fontSize: 14, flex: 1 },
   imagePreview: { width: "100%", height: 300, marginTop: 8 },
+  filePreview: {
+    alignItems: "center",
+    gap: 10,
+    padding: 24,
+    borderWidth: 1,
+    marginTop: 8,
+  },
+  coverPicker: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+    padding: 10,
+    borderWidth: 1,
+  },
+  coverThumb: { width: 52, height: 52 },
   fileInfo: { fontStyle: "italic" },
   infoText: { textAlign: "center", paddingHorizontal: 16 },
 });

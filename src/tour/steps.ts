@@ -123,8 +123,8 @@ export const TOUR_STEPS: TourStep[] = [
   {
     target: "encoder-output",
     route: "/encoder",
-    title: "One image or parts",
-    body: "Big backups can be split into several smaller images.",
+    title: "Choose how to save it",
+    body: "A colour image (split into parts if it's big), an ordinary-looking photo with the backup hidden inside, or a .passify file for any cloud drive.",
     action: "info",
   },
   {
@@ -138,7 +138,7 @@ export const TOUR_STEPS: TourStep[] = [
     target: "decoder-pick",
     route: "/decoder",
     title: "Pick the backup",
-    body: "Select the backup image, or every part of a split backup, then enter its password.",
+    body: "Select the backup image, photo or .passify file (or every part of a split backup), then enter its password.",
     action: "info",
   },
   {

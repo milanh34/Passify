@@ -1,9 +1,9 @@
 // src/utils/image.ts
 
 import * as FileSystem from "expo-file-system/legacy";
-import { encodePNG, decodePNG, PNGProgressCallback } from "./pngEncoder";
+import { encodePNG, PNGProgressCallback } from "./pngEncoder";
 import { log } from "./logger";
-import { base64ToBytes, bytesToBase64 } from "./base64";
+import { bytesToBase64 } from "./base64";
 
 export async function savePixelsAsPNG(
   pixels: Uint8Array,
@@ -48,42 +48,6 @@ export async function savePixelsAsPNG(
   onProgress?.("writeFile", 100);
 
   return { cacheUri, base64 };
-}
-
-export async function loadPNGAsPixels(
-  fileUri: string,
-  onProgress?: (phase: string, percent: number) => void
-): Promise<{ pixels: Uint8Array; width: number; height: number }> {
-  onProgress?.("readFile", 0);
-
-  const info = await FileSystem.getInfoAsync(fileUri);
-  if (!info.exists) {
-    throw new Error(`File does not exist at ${fileUri}`);
-  }
-  if (info.size === 0) {
-    throw new Error(`File is empty at ${fileUri}`);
-  }
-
-  const base64 = await FileSystem.readAsStringAsync(fileUri, {
-    encoding: FileSystem.EncodingType.Base64,
-  });
-
-  const pngData = base64ToBytes(base64);
-  onProgress?.("readFile", 100);
-
-  const pngProgress: PNGProgressCallback = (phase, percent) => {
-    if (phase === "Parsing PNG structure") {
-      onProgress?.("decodePNG", percent);
-    } else if (phase === "Decompressing image data") {
-      onProgress?.("decodePNG", percent);
-    } else if (phase === "Extracting pixel data") {
-      onProgress?.("decodePNG", percent);
-    } else {
-      onProgress?.("decodePNG", percent);
-    }
-  };
-
-  return decodePNG(pngData, pngProgress);
 }
 
 export async function getBase64FromUri(uri: string): Promise<string> {

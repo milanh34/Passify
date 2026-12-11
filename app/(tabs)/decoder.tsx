@@ -43,7 +43,7 @@ import { groupsForImport, readBackupGroups } from "../../src/utils/backupGroups"
 import { bytesToBase64 } from "../../src/utils/base64";
 import { isBackupContainer, unpackBackup } from "../../src/utils/backupContainer";
 import { joinParts, type BackupPart } from "../../src/utils/backupParts";
-import { readBackupImage, RECOMPRESSED_IMAGE_MESSAGE } from "../../src/utils/backupImages";
+import { readBackupSource, RECOMPRESSED_IMAGE_MESSAGE } from "../../src/utils/backupImages";
 
 interface DecodedData {
   database: Record<string, any[]>;
@@ -277,7 +277,8 @@ export default function DecoderScreen() {
     try {
       const result = await withSystemUI(() =>
         DocumentPicker.getDocumentAsync({
-          type: "image/png",
+          // Backup images, photos with a hidden backup and .passify files.
+          type: ["image/png", "application/octet-stream", "*/*"],
           copyToCacheDirectory: true,
           // A split backup is several images; they can be picked together, in any order.
           multiple: true,
@@ -287,7 +288,7 @@ export default function DecoderScreen() {
       if (!result.canceled && result.assets && result.assets.length > 0) {
         setImages(result.assets.map((asset) => ({ uri: asset.uri, name: asset.name })));
         showToastMessage(
-          result.assets.length > 1 ? `${result.assets.length} images loaded` : "Image loaded",
+          result.assets.length > 1 ? `${result.assets.length} files loaded` : "File loaded",
           "info"
         );
       }
@@ -345,7 +346,7 @@ export default function DecoderScreen() {
         if (!isProcessingRef.current) return;
         let read;
         try {
-          read = await readBackupImage(file.uri, onProgress);
+          read = await readBackupSource(file.uri, onProgress);
         } catch (error: any) {
           throw new Error(images.length > 1 ? `${file.name}: ${error.message}` : error.message);
         }
@@ -728,7 +729,8 @@ export default function DecoderScreen() {
                 fontSize: theme.typography.sizeLg,
               }}
             >
-              Recover your account data from a colored encrypted image.
+              Recover your accounts from a backup image, a photo with a hidden backup, or a .passify
+              file.
             </Text>
           </View>
 
@@ -756,7 +758,7 @@ export default function DecoderScreen() {
                   color: theme.colors.accent,
                 }}
               >
-                {images.length > 0 ? "Change Images" : "Select Image"}
+                {images.length > 0 ? "Change backup" : "Select backup"}
               </Text>
             </Pressable>
           </TourTarget>
@@ -771,7 +773,7 @@ export default function DecoderScreen() {
                     fontSize: theme.typography.sizeSm,
                   }}
                 >
-                  {images.length} images selected
+                  {images.length} files selected
                 </Text>
               )}
               {images.map((file) => (
@@ -797,7 +799,8 @@ export default function DecoderScreen() {
                 fontSize: theme.typography.sizeSm,
               }}
             >
-              For a backup split into parts, select all the parts together.
+              Pick one backup image, hidden-backup photo or .passify file. For a backup split into
+              parts, select all the parts together.
             </Text>
           )}
 
