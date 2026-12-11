@@ -3,10 +3,9 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import * as SecureStore from "expo-secure-store";
 import * as Crypto from "expo-crypto";
-import aesjs from "aes-js";
 import { log } from "./logger";
 import { isDemoMode } from "./demoModeUtils";
-import { hmacSha256, constantTimeEqual } from "./hmac";
+import { hmacSha256, constantTimeEqual, createAesCtr } from "./cryptoPrimitives";
 
 const DEK_KEY = "Passify_database_encryption_key";
 // Older versions also stored an IV here; only deleted now (IVs live with the data).
@@ -55,10 +54,12 @@ async function generateRandomIV(): Promise<Uint8Array> {
   return new Uint8Array(randomBytes);
 }
 
+const HEX = Array.from({ length: 256 }, (_, i) => i.toString(16).padStart(2, "0"));
+
 function bytesToHex(bytes: Uint8Array): string {
-  return Array.from(bytes)
-    .map((b) => b.toString(16).padStart(2, "0"))
-    .join("");
+  const out = new Array<string>(bytes.length);
+  for (let i = 0; i < bytes.length; i++) out[i] = HEX[bytes[i]];
+  return out.join("");
 }
 
 function hexToBytes(hex: string): Uint8Array {
@@ -140,8 +141,7 @@ async function encryptData(data: string): Promise<string> {
     const iv = await generateRandomIV();
 
     const textBytes = textEncoder.encode(data);
-    const aesCtr = new aesjs.ModeOfOperation.ctr(key, new aesjs.Counter(Array.from(iv)));
-    const encryptedBytes = aesCtr.encrypt(textBytes);
+    const encryptedBytes = createAesCtr(key, iv)(textBytes);
 
     const body = new Uint8Array(iv.length + encryptedBytes.length);
     body.set(iv);
@@ -186,8 +186,7 @@ async function decryptData(stored: string): Promise<string> {
     const iv = body.slice(0, 16);
     const ciphertext = body.slice(16);
 
-    const aesCtr = new aesjs.ModeOfOperation.ctr(key, new aesjs.Counter(Array.from(iv)));
-    const decryptedBytes = aesCtr.decrypt(ciphertext);
+    const decryptedBytes = createAesCtr(key, iv)(ciphertext);
 
     return textDecoder.decode(decryptedBytes);
   } catch (error) {
