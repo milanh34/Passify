@@ -257,6 +257,51 @@ export interface ThemeComponents {
   };
 }
 
+/**
+ * How the bottom tab bar is drawn.
+ * - floating: a rounded capsule that floats above the bottom edge, sliding pill inside
+ * - material: Material 3 navigation bar, pill behind the active icon only
+ * - segmented: square cells, a bar across the top of the active one
+ * - minimal: no chrome, icons with a dot under the active one
+ * - terminal: boxed cells with thick rules, the active one filled solid
+ * - dock: a sheet with rounded top corners rising from the bottom edge
+ * - glass: a translucent capsule (Liquid Glass on iOS 26, blur or frosted tint elsewhere)
+ */
+export type TabBarVariant =
+  "floating" | "material" | "segmented" | "minimal" | "terminal" | "dock" | "glass";
+
+/**
+ * How cards, buttons and sheets are drawn.
+ * - elevated: soft layered shadow
+ * - tonal: filled colour, no border or shadow (Material 3)
+ * - notched: square corners, accent rule down the left edge
+ * - outlined: hairline border only
+ * - brutal: thick border with a hard offset shadow
+ * - glow: soft accent-tinted glow and a light sheen
+ * - deep: borderless, lit from above by an inner highlight
+ * - editorial: thin border with an accent rule across the top
+ * - industrial: a solid ledge under each surface, like a physical tag
+ * - glass: translucent fill, bright edge highlight, soft drop shadow
+ */
+export type SurfaceVariant =
+  | "elevated"
+  | "tonal"
+  | "notched"
+  | "outlined"
+  | "brutal"
+  | "glow"
+  | "deep"
+  | "editorial"
+  | "industrial"
+  | "glass";
+
+export interface ThemeLook {
+  tabBar: TabBarVariant;
+  surface: SurfaceVariant;
+  /** CSS background-image layered over the background colour behind every screen. */
+  backdrop?: string;
+}
+
 export interface CompleteTheme {
   name: GlobalThemeName;
   displayName: string;
@@ -270,6 +315,7 @@ export interface CompleteTheme {
   shadows: ThemeShadows;
   animations: ThemeAnimations;
   components: ThemeComponents;
+  look: ThemeLook;
 }
 
 export interface GlobalThemeContextValue {

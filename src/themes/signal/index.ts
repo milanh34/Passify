@@ -216,4 +216,5 @@ export const signalTheme: CompleteTheme = {
     toast: { radius: 6, padding: 14, position: "top", offset: 56 },
     listItem: { minHeight: 54, padding: 14, separatorStyle: "line" },
   },
+  look: { tabBar: "segmented", surface: "industrial" },
 };

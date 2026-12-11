@@ -257,4 +257,5 @@ export const originalTheme: CompleteTheme = {
       separatorStyle: "space",
     },
   },
+  look: { tabBar: "floating", surface: "elevated" },
 };

@@ -13,8 +13,8 @@ export const materialTheme: CompleteTheme = {
     backgroundSecondary: "#F3EDF7",
     backgroundTertiary: "#E8DEF8",
 
-    surface: "#FFFFFF",
-    surfaceElevated: "#F7F2FA",
+    surface: "#F3EDF7",
+    surfaceElevated: "#ECE6F0",
     surfaceBorder: "#CAC4D0",
 
     textPrimary: "#1D1B20",
@@ -263,4 +263,5 @@ export const materialTheme: CompleteTheme = {
       separatorStyle: "line",
     },
   },
+  look: { tabBar: "material", surface: "tonal" },
 };

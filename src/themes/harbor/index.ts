@@ -211,8 +211,14 @@ export const harborTheme: CompleteTheme = {
     modal: { radius: 24, padding: 24, backdropOpacity: 0.72, maxWidth: 420 },
     fab: { size: 58, radius: 29, iconSize: 26 },
     header: { height: 60, titleSize: 22, backButtonSize: 42, backButtonRadius: 21 },
-    tabBar: { height: 78, iconSize: 23, labelSize: 11, indicatorStyle: "dot" },
+    tabBar: { height: 78, iconSize: 23, labelSize: 11, indicatorStyle: "underline" },
     toast: { radius: 16, padding: 16, position: "bottom", offset: 32 },
     listItem: { minHeight: 56, padding: 16, separatorStyle: "space" },
+  },
+  look: {
+    tabBar: "dock",
+    surface: "editorial",
+    backdrop:
+      "radial-gradient(circle at 100% 0%, rgba(255, 122, 102, 0.12) 0%, rgba(255, 122, 102, 0) 55%)",
   },
 };

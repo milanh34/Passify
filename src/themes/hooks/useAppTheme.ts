@@ -4,6 +4,8 @@ import { useMemo } from "react";
 import { useTheme } from "../../context/ThemeContext";
 import { useGlobalTheme } from "../../context/GlobalThemeContext";
 import { textColorOn } from "../contrast";
+import { buildSurfaces, ThemeSurfaces } from "../surfaces";
+import type { ThemeLook } from "../types";
 
 export interface AppThemeValues {
   colors: {
@@ -104,6 +106,11 @@ export interface AppThemeValues {
     lg: object;
   };
 
+  /** Which tab bar and surface style the theme uses. */
+  look: ThemeLook;
+  /** Ready-made styles for cards, controls, sheets, primary buttons and screens. */
+  surfaces: ThemeSurfaces;
+
   isOriginalTheme: boolean;
   globalThemeName: string;
   isDark: boolean;
@@ -122,6 +129,14 @@ export function useAppTheme(): AppThemeValues {
     const isOriginal = currentTheme === "original";
 
     if (isOriginal) {
+      const look: ThemeLook = {
+        tabBar: "floating",
+        surface: "elevated",
+        backdrop:
+          legacyColors.bg[1] && legacyColors.bg[1] !== legacyColors.bg[0]
+            ? `linear-gradient(180deg, ${legacyColors.bg[0]} 0%, ${legacyColors.bg[1]} 100%)`
+            : undefined,
+      };
       return {
         colors: {
           background: legacyColors.bg[0],
@@ -223,6 +238,14 @@ export function useAppTheme(): AppThemeValues {
             elevation: 8,
           },
         },
+        look,
+        surfaces: buildSurfaces(look, {
+          background: legacyColors.bg[0],
+          surface: legacyColors.card,
+          surfaceBorder: legacyColors.cardBorder,
+          accent: legacyColors.accent,
+          isDark: legacyColors.isDark,
+        }),
         isOriginalTheme: true,
         globalThemeName: "original",
         isDark: legacyColors.isDark,
@@ -348,6 +371,14 @@ export function useAppTheme(): AppThemeValues {
         md: gt.shadows.md,
         lg: gt.shadows.lg,
       },
+      look: gt.look,
+      surfaces: buildSurfaces(gt.look, {
+        background: gt.colors.background,
+        surface: gt.colors.surface,
+        surfaceBorder: gt.colors.surfaceBorder,
+        accent: gt.colors.accent,
+        isDark: gt.isDark,
+      }),
       isOriginalTheme: false,
       globalThemeName: currentTheme,
       isDark: gt.isDark,

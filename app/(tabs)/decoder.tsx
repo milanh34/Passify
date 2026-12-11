@@ -674,7 +674,7 @@ export default function DecoderScreen() {
   };
 
   return (
-    <View style={[styles.container, { backgroundColor: theme.colors.background }]}>
+    <View style={styles.container}>
       <MotiView
         key={animationKey}
         from={{ opacity: 0, translateY: 20 }}

@@ -23,7 +23,7 @@ export default function TransferScreen() {
   );
 
   return (
-    <View style={[styles.root, { backgroundColor: theme.colors.background }]}>
+    <View style={styles.root}>
       <MotiView
         key={animationKey}
         from={{ opacity: 0, translateY: 20 }}

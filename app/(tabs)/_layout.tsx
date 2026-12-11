@@ -17,9 +17,7 @@ export default function TabsLayout() {
       screenOptions={{
         headerShown: false,
         animation: reduceMotion ? "none" : "shift",
-        sceneStyle: {
-          backgroundColor: theme.colors.background,
-        },
+        sceneStyle: { backgroundColor: "transparent" },
       }}
     >
       <Tabs.Screen

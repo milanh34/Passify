@@ -324,7 +324,7 @@ export default function ConnectedAccountsScreen() {
   };
 
   return (
-    <View style={[styles.container, { backgroundColor: theme.colors.background }]}>
+    <View style={[styles.container, theme.surfaces.screen]}>
       <Stack.Screen options={{ headerShown: false }} />
 
       <View

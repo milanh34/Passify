@@ -596,20 +596,13 @@ export default function AccountsScreen() {
   const maskedText = "••••••••";
 
   return (
-    <View
-      style={[
-        styles.root,
-        {
-          backgroundColor: theme.colors.background,
-        },
-      ]}
-    >
+    <View style={[styles.root, theme.surfaces.screen]}>
       <View
         style={[
           styles.customHeader,
           {
             paddingTop: insets.top + 12,
-            backgroundColor: theme.colors.background,
+            backgroundColor: "transparent",
             borderBottomColor: theme.colors.surfaceBorder,
             height: insets.top + theme.components.header.height,
           },

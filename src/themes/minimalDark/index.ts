@@ -239,4 +239,5 @@ export const minimalDarkTheme: CompleteTheme = {
       separatorStyle: "line",
     },
   },
+  look: { tabBar: "minimal", surface: "outlined" },
 };

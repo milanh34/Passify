@@ -471,7 +471,6 @@ export default function ManageScreen() {
         style={[
           styles.root,
           {
-            backgroundColor: theme.colors.background,
             paddingTop: insets.top,
             justifyContent: "center",
             alignItems: "center",
@@ -496,7 +495,6 @@ export default function ManageScreen() {
       style={[
         styles.root,
         {
-          backgroundColor: theme.colors.background,
           paddingTop: insets.top,
           paddingHorizontal: theme.spacing.screenPadding,
         },

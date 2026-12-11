@@ -143,7 +143,7 @@ function RootStack() {
   };
 
   return (
-    <View style={{ flex: 1, backgroundColor: theme.colors.background }}>
+    <View style={[{ flex: 1 }, theme.surfaces.screen]}>
       <OnboardingGate>
         <AuthGate>
           <DatabaseGate>
@@ -154,7 +154,10 @@ function RootStack() {
                 animationDuration: theme.animations.durationNormal,
               }}
             >
-              <Stack.Screen name="(tabs)" options={{ animation: "none" }} />
+              <Stack.Screen
+                name="(tabs)"
+                options={{ animation: "none", contentStyle: { backgroundColor: "transparent" } }}
+              />
               <Stack.Screen name="settings" options={pushOptions} />
               <Stack.Screen
                 name="onboarding"

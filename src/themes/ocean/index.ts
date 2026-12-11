@@ -260,4 +260,10 @@ export const oceanTheme: CompleteTheme = {
       separatorStyle: "space",
     },
   },
+  look: {
+    tabBar: "dock",
+    surface: "deep",
+    backdrop:
+      "radial-gradient(circle at 50% 0%, rgba(0, 160, 176, 0.35) 0%, rgba(0, 160, 176, 0) 60%)",
+  },
 };

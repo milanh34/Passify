@@ -257,4 +257,5 @@ export const sharpTheme: CompleteTheme = {
       separatorStyle: "line",
     },
   },
+  look: { tabBar: "segmented", surface: "notched" },
 };

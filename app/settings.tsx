@@ -38,11 +38,11 @@ export default function Settings() {
   };
 
   if (!fontsLoaded) {
-    return <View style={[styles.root, { backgroundColor: theme.colors.background }]} />;
+    return <View style={[styles.root, theme.surfaces.screen]} />;
   }
 
   return (
-    <View style={[styles.root, { backgroundColor: theme.colors.background }]}>
+    <View style={[styles.root, theme.surfaces.screen]}>
       <Stack.Screen options={{ headerShown: false }} />
 
       <View

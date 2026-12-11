@@ -264,4 +264,9 @@ export const duskTheme: CompleteTheme = {
       separatorStyle: "space",
     },
   },
+  look: {
+    tabBar: "floating",
+    surface: "glow",
+    backdrop: "linear-gradient(180deg, #3B3463 0%, #312C51 45%, #29244A 100%)",
+  },
 };

@@ -257,4 +257,5 @@ export const retroTheme: CompleteTheme = {
       separatorStyle: "line",
     },
   },
+  look: { tabBar: "terminal", surface: "brutal" },
 };
