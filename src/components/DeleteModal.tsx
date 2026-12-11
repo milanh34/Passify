@@ -41,7 +41,7 @@ export default function DeleteModal({
             style={[
               styles.card,
               {
-                backgroundColor: theme.colors.surface,
+                ...theme.surfaces.card,
                 borderColor: theme.colors.surfaceBorder,
                 borderRadius: theme.components.modal.radius,
                 padding: theme.components.modal.padding,

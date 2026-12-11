@@ -574,7 +574,7 @@ export default function EncoderScreen() {
               style={[
                 styles.inputContainer,
                 {
-                  backgroundColor: theme.colors.surface,
+                  ...theme.surfaces.control,
                   borderColor: theme.colors.surfaceBorder,
                   borderWidth: theme.shapes.borderThin,
                   borderRadius: theme.components.input.radius,
@@ -649,7 +649,7 @@ export default function EncoderScreen() {
               style={[
                 styles.segmented,
                 {
-                  backgroundColor: theme.colors.surface,
+                  ...theme.surfaces.control,
                   borderColor: theme.colors.surfaceBorder,
                   borderRadius: theme.shapes.radiusMd,
                 },
@@ -710,6 +710,7 @@ export default function EncoderScreen() {
               styles.button,
               {
                 backgroundColor: theme.colors.buttonPrimary,
+                ...theme.surfaces.primary,
                 opacity:
                   loading || !password.trim() || selectedCount === 0 ? 0.5 : pressed ? 0.8 : 1,
                 borderRadius: theme.components.button.radius,
@@ -743,7 +744,7 @@ export default function EncoderScreen() {
               style={[
                 styles.masterToggleHeader,
                 {
-                  backgroundColor: theme.colors.surface,
+                  ...theme.surfaces.card,
                   borderColor: theme.colors.surfaceBorder,
                   borderRadius: theme.shapes.radiusMd,
                 },
@@ -789,7 +790,7 @@ export default function EncoderScreen() {
                       style={[
                         styles.selectButton,
                         {
-                          backgroundColor: theme.colors.surface,
+                          ...theme.surfaces.control,
                           borderColor: theme.colors.accent,
                           borderRadius: theme.shapes.radiusMd,
                         },
@@ -811,7 +812,7 @@ export default function EncoderScreen() {
                       style={[
                         styles.selectButton,
                         {
-                          backgroundColor: theme.colors.surface,
+                          ...theme.surfaces.control,
                           borderColor: theme.colors.accent,
                           borderRadius: theme.shapes.radiusMd,
                         },
@@ -846,7 +847,7 @@ export default function EncoderScreen() {
                           style={[
                             styles.platformCard,
                             {
-                              backgroundColor: theme.colors.surface,
+                              ...theme.surfaces.card,
                               borderColor: isPlatformSelected
                                 ? theme.colors.accent
                                 : theme.colors.surfaceBorder,
@@ -1055,7 +1056,7 @@ export default function EncoderScreen() {
                   style={({ pressed }) => [
                     styles.buttonHalf,
                     {
-                      backgroundColor: theme.colors.surface,
+                      ...theme.surfaces.control,
                       borderWidth: theme.shapes.borderThick,
                       borderColor: theme.colors.accent,
                       borderRadius: theme.components.button.radius,
@@ -1084,6 +1085,7 @@ export default function EncoderScreen() {
                     styles.buttonHalf,
                     {
                       backgroundColor: theme.colors.accent,
+                      ...theme.surfaces.primary,
                       borderRadius: theme.components.button.radius,
                       opacity: pressed ? 0.8 : 1,
                     },

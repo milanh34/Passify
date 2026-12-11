@@ -238,7 +238,7 @@ export default function SchemaModal({
               style={[
                 styles.headerButton,
                 {
-                  backgroundColor: theme.colors.surface,
+                  ...theme.surfaces.control,
                   borderColor: theme.colors.surfaceBorder,
                   borderRadius: theme.components.header.backButtonRadius,
                   width: theme.components.header.backButtonSize,
@@ -273,6 +273,7 @@ export default function SchemaModal({
                 styles.saveButton,
                 {
                   backgroundColor: theme.colors.accent,
+                  ...theme.surfaces.primary,
                   borderRadius: theme.components.header.backButtonRadius,
                   width: theme.components.header.backButtonSize,
                   height: theme.components.header.backButtonSize,
@@ -332,7 +333,7 @@ export default function SchemaModal({
                 style={[
                   styles.fieldsCard,
                   {
-                    backgroundColor: theme.colors.surface,
+                    ...theme.surfaces.card,
                     borderColor: theme.colors.surfaceBorder,
                     borderRadius: theme.components.card.radius,
                   },
@@ -513,7 +514,7 @@ export default function SchemaModal({
                 style={[
                   styles.displayFieldContainer,
                   {
-                    backgroundColor: theme.colors.surface,
+                    ...theme.surfaces.card,
                     borderColor: theme.colors.surfaceBorder,
                     borderRadius: theme.shapes.radiusMd,
                     padding: theme.spacing.sm,
@@ -594,7 +595,7 @@ export default function SchemaModal({
                 style={[
                   styles.displayFieldContainer,
                   {
-                    backgroundColor: theme.colors.surface,
+                    ...theme.surfaces.card,
                     borderColor: theme.colors.surfaceBorder,
                     borderRadius: theme.shapes.radiusMd,
                     padding: theme.spacing.sm,
@@ -655,6 +656,7 @@ export default function SchemaModal({
                   styles.addButton,
                   {
                     backgroundColor: theme.colors.accent,
+                    ...theme.surfaces.primary,
                     borderColor: theme.colors.accent,
                     borderRadius: theme.components.button.radius,
                     height: theme.components.button.height,
@@ -679,7 +681,7 @@ export default function SchemaModal({
                     style={[
                       styles.suggestionsToggle,
                       {
-                        backgroundColor: theme.colors.surface,
+                        ...theme.surfaces.control,
                         borderColor: theme.colors.surfaceBorder,
                         borderRadius: theme.shapes.radiusMd,
                         padding: theme.spacing.md,
@@ -713,7 +715,7 @@ export default function SchemaModal({
                       style={[
                         styles.suggestionsContainer,
                         {
-                          backgroundColor: theme.colors.surface,
+                          ...theme.surfaces.card,
                           borderColor: theme.colors.surfaceBorder,
                           borderRadius: theme.shapes.radiusMd,
                         },
@@ -800,6 +802,7 @@ export default function SchemaModal({
                 styles.submitButton,
                 {
                   backgroundColor: theme.colors.buttonPrimary,
+                  ...theme.surfaces.primary,
                   borderRadius: theme.components.button.radius,
                   height: theme.components.button.height,
                 },

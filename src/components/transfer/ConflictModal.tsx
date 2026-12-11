@@ -45,7 +45,7 @@ export default function ConflictModal({ visible, conflict, onDecision }: Conflic
           style={[
             styles.modalCard,
             {
-              backgroundColor: theme.colors.surface,
+              ...theme.surfaces.sheet,
               borderColor: theme.colors.accent,
               borderRadius: theme.components.modal.radius,
               padding: theme.components.modal.padding,
@@ -168,7 +168,7 @@ export default function ConflictModal({ visible, conflict, onDecision }: Conflic
               style={[
                 styles.modalButton,
                 {
-                  backgroundColor: theme.colors.surface,
+                  ...theme.surfaces.control,
                   borderColor: theme.colors.accent,
                   borderRadius: theme.components.button.radius,
                 },
@@ -190,6 +190,7 @@ export default function ConflictModal({ visible, conflict, onDecision }: Conflic
                 styles.modalButton,
                 {
                   backgroundColor: theme.colors.accent,
+                  ...theme.surfaces.primary,
                   borderRadius: theme.components.button.radius,
                 },
               ]}

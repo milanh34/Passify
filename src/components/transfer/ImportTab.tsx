@@ -428,7 +428,7 @@ export default function ImportTab() {
           style={[
             styles.formatSelector,
             {
-              backgroundColor: theme.colors.surface,
+              ...theme.surfaces.control,
               borderColor: theme.colors.surfaceBorder,
               borderRadius: theme.shapes.radiusMd,
             },
@@ -451,7 +451,7 @@ export default function ImportTab() {
               style={[
                 styles.formatModal,
                 {
-                  backgroundColor: theme.colors.surface,
+                  ...theme.surfaces.sheet,
                   borderRadius: theme.components.modal.radius,
                 },
               ]}
@@ -560,7 +560,7 @@ export default function ImportTab() {
           style={[
             styles.guideCard,
             {
-              backgroundColor: theme.colors.surface,
+              ...theme.surfaces.card,
               borderColor: isGuideExpanded ? theme.colors.accent : theme.colors.surfaceBorder,
               borderRadius: theme.components.card.radius,
               padding: theme.components.card.padding,
@@ -646,7 +646,7 @@ export default function ImportTab() {
           style={[
             styles.inputCard,
             {
-              backgroundColor: theme.colors.surface,
+              ...theme.surfaces.card,
               borderColor: theme.colors.surfaceBorder,
               borderRadius: theme.components.card.radius,
             },
@@ -711,7 +711,7 @@ export default function ImportTab() {
               styles.button,
               styles.clearButton,
               {
-                backgroundColor: theme.colors.surface,
+                ...theme.surfaces.control,
                 borderColor: theme.colors.accent,
                 borderRadius: theme.components.button.radius,
               },
@@ -736,6 +736,7 @@ export default function ImportTab() {
               styles.importButton,
               {
                 backgroundColor: theme.colors.buttonPrimary,
+                ...theme.surfaces.primary,
                 borderRadius: theme.components.button.radius,
               },
               isProcessing && { opacity: 0.6 },
@@ -779,7 +780,7 @@ export default function ImportTab() {
               style={[
                 styles.expandModalHeaderButton,
                 {
-                  backgroundColor: theme.colors.surface,
+                  ...theme.surfaces.control,
                   borderColor: theme.colors.surfaceBorder,
                   borderRadius: theme.shapes.radiusMd,
                 },
@@ -803,6 +804,7 @@ export default function ImportTab() {
                 styles.expandModalHeaderButton,
                 {
                   backgroundColor: theme.colors.accent,
+                  ...theme.surfaces.primary,
                   borderRadius: theme.shapes.radiusMd,
                 },
               ]}
@@ -895,6 +897,7 @@ export default function ImportTab() {
                 styles.expandModalFooterButton,
                 {
                   backgroundColor: theme.colors.buttonPrimary,
+                  ...theme.surfaces.primary,
                   borderRadius: theme.components.button.radius,
                 },
               ]}

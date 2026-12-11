@@ -28,7 +28,7 @@ export default function SortModal({ visible, currentSort, onSelect, onClose }: S
           style={[
             styles.modalContent,
             {
-              backgroundColor: theme.colors.surface,
+              ...theme.surfaces.sheet,
               borderRadius: theme.components.modal.radius,
               ...theme.shadows.lg,
             },

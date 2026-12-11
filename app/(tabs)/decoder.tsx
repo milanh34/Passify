@@ -737,7 +737,7 @@ export default function DecoderScreen() {
             style={({ pressed }) => [
               styles.button,
               {
-                backgroundColor: theme.colors.surface,
+                ...theme.surfaces.control,
                 borderWidth: theme.shapes.borderThick,
                 borderColor: theme.colors.accent,
                 opacity: loading ? 0.7 : pressed ? 0.8 : 1,
@@ -812,7 +812,7 @@ export default function DecoderScreen() {
               style={[
                 styles.inputContainer,
                 {
-                  backgroundColor: theme.colors.surface,
+                  ...theme.surfaces.control,
                   borderColor: theme.colors.surfaceBorder,
                   borderWidth: theme.shapes.borderThin,
                   borderRadius: theme.components.input.radius,
@@ -890,6 +890,7 @@ export default function DecoderScreen() {
               styles.button,
               {
                 backgroundColor: theme.colors.buttonPrimary,
+                ...theme.surfaces.primary,
                 opacity: !imageUri || loading ? 0.5 : pressed ? 0.8 : 1,
                 borderRadius: theme.components.button.radius,
                 height: theme.components.button.height,
@@ -925,7 +926,7 @@ export default function DecoderScreen() {
                 style={[
                   styles.successCard,
                   {
-                    backgroundColor: theme.colors.surface,
+                    ...theme.surfaces.card,
                     borderColor: theme.colors.accent,
                     borderWidth: theme.shapes.borderThick,
                     borderRadius: theme.components.card.radius,
@@ -965,6 +966,7 @@ export default function DecoderScreen() {
                     styles.button,
                     {
                       backgroundColor: theme.colors.buttonPrimary,
+                      ...theme.surfaces.primary,
                       borderRadius: theme.components.button.radius,
                       height: theme.components.button.height,
                       opacity: loading ? 0.6 : pressed ? 0.8 : 1,
@@ -999,7 +1001,7 @@ export default function DecoderScreen() {
                     style={({ pressed }) => [
                       styles.button,
                       {
-                        backgroundColor: theme.colors.surface,
+                        ...theme.surfaces.control,
                         borderColor: theme.colors.surfaceBorder,
                         borderWidth: theme.shapes.borderThin,
                         borderRadius: theme.components.button.radius,
@@ -1024,7 +1026,7 @@ export default function DecoderScreen() {
                     style={({ pressed }) => [
                       styles.button,
                       {
-                        backgroundColor: theme.colors.surface,
+                        ...theme.surfaces.control,
                         borderColor: theme.colors.surfaceBorder,
                         borderWidth: theme.shapes.borderThin,
                         borderRadius: theme.components.button.radius,
@@ -1065,7 +1067,7 @@ export default function DecoderScreen() {
                       style={[
                         styles.buttonHalf,
                         {
-                          backgroundColor: theme.colors.surface,
+                          ...theme.surfaces.control,
                           borderWidth: 1,
                           borderColor: theme.colors.accent,
                           borderRadius: theme.shapes.radiusMd,
@@ -1097,7 +1099,7 @@ export default function DecoderScreen() {
                       style={[
                         styles.buttonHalf,
                         {
-                          backgroundColor: theme.colors.surface,
+                          ...theme.surfaces.control,
                           borderWidth: 1,
                           borderColor: theme.colors.accent,
                           borderRadius: theme.shapes.radiusMd,
@@ -1152,7 +1154,7 @@ export default function DecoderScreen() {
                     style={[
                       styles.outputBox,
                       {
-                        backgroundColor: theme.colors.surface,
+                        ...theme.surfaces.card,
                         borderColor: theme.colors.surfaceBorder,
                         borderWidth: theme.shapes.borderThin,
                         borderRadius: theme.shapes.radiusMd,

@@ -65,7 +65,7 @@ export default function DisplaySection({ showToast }: DisplaySectionProps) {
           style={[
             styles.collapsibleHeader,
             {
-              backgroundColor: theme.colors.surface,
+              ...theme.surfaces.card,
               borderColor: showDateFormats ? theme.colors.accent : theme.colors.surfaceBorder,
               borderRadius: theme.shapes.radiusMd,
             },
@@ -180,7 +180,7 @@ export default function DisplaySection({ showToast }: DisplaySectionProps) {
           style={[
             styles.collapsibleHeader,
             {
-              backgroundColor: theme.colors.surface,
+              ...theme.surfaces.card,
               borderColor: showPhoneFormats ? theme.colors.accent : theme.colors.surfaceBorder,
               borderRadius: theme.shapes.radiusMd,
             },

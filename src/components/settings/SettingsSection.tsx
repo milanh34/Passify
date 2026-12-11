@@ -29,7 +29,7 @@ export default function SettingsSection({
         style={[
           styles.header,
           {
-            backgroundColor: theme.colors.surface,
+            ...theme.surfaces.card,
             borderColor: theme.colors.surfaceBorder,
             borderRadius: theme.shapes.cardRadius,
           },

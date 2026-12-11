@@ -255,7 +255,7 @@ export default function PINInputModal({
                     style={[
                       styles.keyButton,
                       {
-                        backgroundColor: theme.colors.surface,
+                        ...theme.surfaces.control,
                         borderColor: theme.colors.surfaceBorder,
                         borderRadius: theme.shapes.radiusLg,
                         opacity: isDisabled ? 0.5 : 1,
@@ -284,7 +284,7 @@ export default function PINInputModal({
                   style={[
                     styles.keyButton,
                     {
-                      backgroundColor: theme.colors.surface,
+                      ...theme.surfaces.control,
                       borderColor: theme.colors.surfaceBorder,
                       borderRadius: theme.shapes.radiusLg,
                       opacity: isDisabled ? 0.5 : 1,
@@ -352,7 +352,7 @@ export default function PINInputModal({
           style={[
             styles.lockoutCard,
             {
-              backgroundColor: theme.colors.surface,
+              ...theme.surfaces.card,
               borderColor: theme.colors.error,
               borderRadius: theme.components.modal.radius,
             },
@@ -436,7 +436,7 @@ export default function PINInputModal({
           style={[
             styles.loadingCard,
             {
-              backgroundColor: theme.colors.surface,
+              ...theme.surfaces.card,
               borderColor: theme.colors.accent,
               borderRadius: theme.components.modal.radius,
             },

@@ -44,7 +44,7 @@ export default function TransferScreen() {
           style={[
             styles.tabContainer,
             {
-              backgroundColor: theme.colors.surface,
+              ...theme.surfaces.control,
               borderColor: theme.colors.surfaceBorder,
               borderWidth: theme.shapes.borderThin,
               borderRadius: theme.shapes.radiusMd,

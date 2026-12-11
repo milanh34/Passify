@@ -132,7 +132,7 @@ export default function ManageGroupsModal({ visible, onClose }: ManageGroupsModa
           style={[
             styles.modalContent,
             {
-              backgroundColor: theme.colors.surface,
+              ...theme.surfaces.sheet,
               borderRadius: theme.shapes.radiusLg,
               ...(theme.shadows?.lg || {}),
             },
@@ -247,6 +247,7 @@ export default function ManageGroupsModal({ visible, onClose }: ManageGroupsModa
                   styles.saveButton,
                   {
                     backgroundColor: theme.colors.buttonPrimary,
+                    ...theme.surfaces.primary,
                     borderRadius: theme.components.button.radius,
                   },
                 ]}
@@ -288,6 +289,7 @@ export default function ManageGroupsModal({ visible, onClose }: ManageGroupsModa
                     styles.addButton,
                     {
                       backgroundColor: theme.colors.buttonPrimary,
+                      ...theme.surfaces.primary,
                       borderRadius: theme.shapes.radiusMd,
                     },
                   ]}

@@ -165,7 +165,7 @@ export default function Slide3SecurityTools() {
                 style={[
                   styles.featureCard,
                   {
-                    backgroundColor: theme.colors.surface,
+                    ...theme.surfaces.card,
                     borderColor: theme.colors.surfaceBorder,
                     borderRadius: theme.shapes.radiusLg,
                   },

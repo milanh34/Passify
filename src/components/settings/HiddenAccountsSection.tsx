@@ -108,7 +108,7 @@ export default function HiddenAccountsSection({ showToast }: HiddenAccountsSecti
               style={[
                 styles.resetButton,
                 {
-                  backgroundColor: theme.colors.surface,
+                  ...theme.surfaces.control,
                   borderColor: theme.colors.surfaceBorder,
                   borderRadius: theme.shapes.radiusSm,
                 },
@@ -130,7 +130,7 @@ export default function HiddenAccountsSection({ showToast }: HiddenAccountsSecti
             style={[
               styles.collapseButton,
               {
-                backgroundColor: theme.colors.surface,
+                ...theme.surfaces.control,
                 borderColor: theme.colors.surfaceBorder,
                 borderRadius: theme.shapes.radiusSm,
               },
@@ -189,7 +189,7 @@ export default function HiddenAccountsSection({ showToast }: HiddenAccountsSecti
                 style={[
                   styles.platformCard,
                   {
-                    backgroundColor: theme.colors.surface,
+                    ...theme.surfaces.card,
                     borderColor: theme.colors.surfaceBorder,
                     borderRadius: theme.components.card.radius,
                     marginBottom: 12,

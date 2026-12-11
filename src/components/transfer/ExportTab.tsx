@@ -331,7 +331,7 @@ export default function ExportTab() {
           style={[
             styles.formatSelector,
             {
-              backgroundColor: theme.colors.surface,
+              ...theme.surfaces.control,
               borderColor: theme.colors.surfaceBorder,
               borderRadius: theme.shapes.radiusMd,
             },
@@ -354,7 +354,7 @@ export default function ExportTab() {
               style={[
                 styles.formatModal,
                 {
-                  backgroundColor: theme.colors.surface,
+                  ...theme.surfaces.sheet,
                   borderRadius: theme.components.modal.radius,
                 },
               ]}
@@ -466,7 +466,7 @@ export default function ExportTab() {
             style={[
               styles.previewCard,
               {
-                backgroundColor: theme.colors.surface,
+                ...theme.surfaces.card,
                 borderColor: theme.colors.accent + "40",
                 borderRadius: theme.components.card.radius,
               },
@@ -517,7 +517,7 @@ export default function ExportTab() {
           style={[
             styles.masterToggleHeader,
             {
-              backgroundColor: theme.colors.surface,
+              ...theme.surfaces.card,
               borderColor: theme.colors.surfaceBorder,
               borderRadius: theme.shapes.radiusMd,
             },
@@ -563,7 +563,7 @@ export default function ExportTab() {
                   style={[
                     styles.selectButton,
                     {
-                      backgroundColor: theme.colors.surface,
+                      ...theme.surfaces.control,
                       borderColor: theme.colors.accent,
                       borderRadius: theme.shapes.radiusMd,
                     },
@@ -585,7 +585,7 @@ export default function ExportTab() {
                   style={[
                     styles.selectButton,
                     {
-                      backgroundColor: theme.colors.surface,
+                      ...theme.surfaces.control,
                       borderColor: theme.colors.accent,
                       borderRadius: theme.shapes.radiusMd,
                     },
@@ -651,7 +651,7 @@ export default function ExportTab() {
                       style={[
                         styles.platformCard,
                         {
-                          backgroundColor: theme.colors.surface,
+                          ...theme.surfaces.card,
                           borderColor: isPlatformSelected
                             ? theme.colors.accent
                             : theme.colors.surfaceBorder,
@@ -816,6 +816,7 @@ export default function ExportTab() {
               styles.exportButton,
               {
                 backgroundColor: theme.colors.buttonPrimary,
+                ...theme.surfaces.primary,
                 borderRadius: theme.components.button.radius,
                 ...theme.shadows.lg,
               },

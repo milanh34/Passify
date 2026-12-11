@@ -108,7 +108,7 @@ export default function Slide4ManageAccounts() {
               style={[
                 styles.capabilitiesCard,
                 {
-                  backgroundColor: theme.colors.surface,
+                  ...theme.surfaces.card,
                   borderColor: theme.colors.surfaceBorder,
                   borderRadius: theme.shapes.radiusLg,
                 },
@@ -177,7 +177,7 @@ export default function Slide4ManageAccounts() {
               style={[
                 styles.formatsCard,
                 {
-                  backgroundColor: theme.colors.surface,
+                  ...theme.surfaces.card,
                   borderColor: theme.colors.surfaceBorder,
                   borderRadius: theme.shapes.radiusLg,
                 },

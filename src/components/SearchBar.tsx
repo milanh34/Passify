@@ -78,7 +78,7 @@ export default function SearchBar({
         style={[
           styles.searchBar,
           {
-            backgroundColor: theme.colors.surface,
+            ...theme.surfaces.control,
             borderColor: isFocused ? theme.colors.accent : theme.colors.surfaceBorder,
             borderWidth: isFocused ? theme.shapes.borderThick : theme.shapes.borderThin,
             borderRadius: theme.components.input.radius,

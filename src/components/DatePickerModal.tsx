@@ -151,7 +151,7 @@ export default function DatePickerModal({
           style={[
             styles.modalContent,
             {
-              backgroundColor: theme.colors.surface,
+              ...theme.surfaces.sheet,
               borderColor: theme.colors.surfaceBorder,
               borderRadius: theme.components.modal.radius,
               ...theme.shadows.lg,
@@ -300,6 +300,7 @@ export default function DatePickerModal({
                 styles.confirmButton,
                 {
                   backgroundColor: theme.colors.accent,
+                  ...theme.surfaces.primary,
                   borderRadius: theme.components.button.radius,
                 },
               ]}

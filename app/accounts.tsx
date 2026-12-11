@@ -613,7 +613,7 @@ export default function AccountsScreen() {
           style={[
             styles.headerButton,
             {
-              backgroundColor: theme.colors.surface,
+              ...theme.surfaces.control,
               borderRadius: theme.components.header.backButtonRadius,
               borderWidth: theme.shapes.borderThin,
               borderColor: theme.colors.surfaceBorder,
@@ -630,7 +630,7 @@ export default function AccountsScreen() {
             style={[
               styles.headerButton,
               {
-                backgroundColor: theme.colors.surface,
+                ...theme.surfaces.control,
                 borderRadius: theme.components.header.backButtonRadius,
                 borderWidth: theme.shapes.borderThin,
                 borderColor: theme.colors.surfaceBorder,
@@ -676,7 +676,7 @@ export default function AccountsScreen() {
                 style={[
                   styles.headerActionButton,
                   {
-                    backgroundColor: theme.colors.surface,
+                    ...theme.surfaces.control,
                     borderRadius: theme.shapes.radiusMd,
                     borderWidth: theme.shapes.borderThin,
                     borderColor: theme.colors.surfaceBorder,
@@ -701,7 +701,7 @@ export default function AccountsScreen() {
                 style={[
                   styles.headerActionButton,
                   {
-                    backgroundColor: theme.colors.surface,
+                    ...theme.surfaces.control,
                     borderRadius: theme.shapes.radiusMd,
                     borderWidth: theme.shapes.borderThin,
                     borderColor: theme.colors.surfaceBorder,
@@ -747,7 +747,7 @@ export default function AccountsScreen() {
                 style={[
                   styles.headerButton,
                   {
-                    backgroundColor: theme.colors.surface,
+                    ...theme.surfaces.control,
                     borderRadius: theme.shapes.radiusMd,
                     borderWidth: theme.shapes.borderThin,
                     borderColor: theme.colors.surfaceBorder,
@@ -817,7 +817,7 @@ export default function AccountsScreen() {
                 style={[
                   styles.sortButton,
                   {
-                    backgroundColor: theme.colors.surface,
+                    ...theme.surfaces.control,
                     borderColor: theme.colors.surfaceBorder,
                     borderRadius: theme.shapes.radiusMd,
                   },
@@ -897,7 +897,7 @@ export default function AccountsScreen() {
                   style={[
                     styles.card,
                     {
-                      backgroundColor: theme.colors.surface,
+                      ...theme.surfaces.card,
                       borderColor: isHighlighted
                         ? theme.colors.accent
                         : selectedAccounts.has(item.id)

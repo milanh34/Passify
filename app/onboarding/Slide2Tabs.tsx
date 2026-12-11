@@ -90,7 +90,7 @@ export default function Slide2Tabs() {
                 style={[
                   styles.tabCard,
                   {
-                    backgroundColor: theme.colors.surface,
+                    ...theme.surfaces.card,
                     borderColor: theme.colors.surfaceBorder,
                     borderRadius: theme.shapes.radiusLg,
                   },

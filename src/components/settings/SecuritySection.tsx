@@ -195,7 +195,7 @@ export default function SecuritySection({ showToast }: SecuritySectionProps) {
               style={[
                 styles.actionButton,
                 {
-                  backgroundColor: theme.colors.surface,
+                  ...theme.surfaces.control,
                   borderColor: theme.colors.surfaceBorder,
                   borderRadius: theme.shapes.radiusMd,
                 },
@@ -216,7 +216,7 @@ export default function SecuritySection({ showToast }: SecuritySectionProps) {
               style={[
                 styles.actionButton,
                 {
-                  backgroundColor: theme.colors.surface,
+                  ...theme.surfaces.control,
                   borderColor: theme.colors.surfaceBorder,
                   borderRadius: theme.shapes.radiusMd,
                 },
@@ -238,7 +238,7 @@ export default function SecuritySection({ showToast }: SecuritySectionProps) {
                 style={[
                   styles.actionButton,
                   {
-                    backgroundColor: theme.colors.surface,
+                    ...theme.surfaces.control,
                     borderColor: theme.colors.surfaceBorder,
                     borderRadius: theme.shapes.radiusMd,
                   },

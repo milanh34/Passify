@@ -183,7 +183,7 @@ export default function PasswordGeneratorModal({
           style={[
             styles.modalContent,
             {
-              backgroundColor: theme.colors.surface,
+              ...theme.surfaces.sheet,
               borderColor: theme.colors.surfaceBorder,
               borderRadius: theme.shapes.modalRadius,
               maxHeight: screenHeight * 0.85,

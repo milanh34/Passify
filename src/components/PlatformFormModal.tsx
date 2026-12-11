@@ -596,7 +596,7 @@ export default function PlatformFormModal({
               style={[
                 styles.button,
                 {
-                  backgroundColor: theme.colors.surface,
+                  ...theme.surfaces.control,
                   borderColor: theme.colors.surfaceBorder,
                   borderWidth: 1,
                   borderRadius: theme.components.button.radius,
@@ -615,6 +615,7 @@ export default function PlatformFormModal({
                 styles.button,
                 {
                   backgroundColor: theme.colors.buttonPrimary,
+                  ...theme.surfaces.primary,
                   borderRadius: theme.components.button.radius,
                 },
               ]}

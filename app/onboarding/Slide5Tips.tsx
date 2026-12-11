@@ -76,7 +76,7 @@ export default function Slide5Tips() {
           style={[
             styles.themesShowcase,
             {
-              backgroundColor: theme.colors.surface,
+              ...theme.surfaces.card,
               borderColor: theme.colors.surfaceBorder,
               borderRadius: theme.shapes.radiusLg,
             },
@@ -135,7 +135,7 @@ export default function Slide5Tips() {
             style={[
               styles.categoryCard,
               {
-                backgroundColor: theme.colors.surface,
+                ...theme.surfaces.card,
                 borderColor: theme.colors.surfaceBorder,
                 borderRadius: theme.shapes.radiusLg,
               },

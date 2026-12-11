@@ -126,7 +126,7 @@ export default function ConnectedAccountsScreen() {
           style={[
             styles.platformCard,
             {
-              backgroundColor: theme.colors.surface,
+              ...theme.surfaces.card,
               borderColor: isSourcePlatform ? theme.colors.accent : theme.colors.surfaceBorder,
               borderWidth: isSourcePlatform ? theme.shapes.borderThick : theme.shapes.borderThin,
               borderRadius: theme.components.card.radius,
@@ -347,7 +347,7 @@ export default function ConnectedAccountsScreen() {
           style={[
             styles.backButton,
             {
-              backgroundColor: theme.colors.surface,
+              ...theme.surfaces.control,
               borderColor: theme.colors.surfaceBorder,
               borderRadius: theme.components.header.backButtonRadius,
             },
@@ -409,7 +409,7 @@ export default function ConnectedAccountsScreen() {
           style={[
             styles.summaryCard,
             {
-              backgroundColor: theme.colors.surface,
+              ...theme.surfaces.card,
               borderColor: theme.colors.surfaceBorder,
               borderRadius: theme.shapes.radiusMd,
             },
@@ -491,7 +491,7 @@ export default function ConnectedAccountsScreen() {
           style={[
             styles.securityTip,
             {
-              backgroundColor: theme.colors.surface,
+              ...theme.surfaces.card,
               borderTopColor: theme.colors.surfaceBorder,
               paddingBottom: insets.bottom + 16,
             },

@@ -117,7 +117,7 @@ export default function CustomFormatModal({
           style={[
             styles.modalContent,
             {
-              backgroundColor: theme.colors.surface,
+              ...theme.surfaces.sheet,
               borderRadius: theme.components.modal.radius,
             },
           ]}
@@ -316,7 +316,7 @@ export default function CustomFormatModal({
                 styles.button,
                 styles.cancelButton,
                 {
-                  backgroundColor: theme.colors.surface,
+                  ...theme.surfaces.control,
                   borderColor: theme.colors.surfaceBorder,
                   borderRadius: theme.components.button.radius,
                 },
@@ -335,6 +335,7 @@ export default function CustomFormatModal({
                 styles.saveButton,
                 {
                   backgroundColor: theme.colors.buttonPrimary,
+                  ...theme.surfaces.primary,
                   borderRadius: theme.components.button.radius,
                 },
               ]}

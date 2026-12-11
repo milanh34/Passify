@@ -32,7 +32,7 @@ export default function SearchSuggestionsDropdown({
       style={[
         styles.container,
         {
-          backgroundColor: theme.colors.surface,
+          ...theme.surfaces.sheet,
           borderColor: theme.colors.surfaceBorder,
           borderWidth: theme.shapes.borderThin,
           borderRadius: theme.components.card.radius,

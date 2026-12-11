@@ -64,7 +64,7 @@ export default function ConfirmModal({
             style={[
               styles.modalContainer,
               {
-                backgroundColor: theme.colors.surface,
+                ...theme.surfaces.sheet,
                 borderColor: theme.colors.surfaceBorder,
                 borderRadius: theme.components.modal.radius,
                 padding: theme.components.modal.padding,

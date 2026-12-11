@@ -195,7 +195,7 @@ export default function LegalScreen() {
           style={[
             styles.backButton,
             {
-              backgroundColor: theme.colors.surface,
+              ...theme.surfaces.control,
               borderColor: theme.colors.surfaceBorder,
               borderRadius: theme.components.header.backButtonRadius,
             },

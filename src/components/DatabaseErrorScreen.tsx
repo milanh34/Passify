@@ -92,7 +92,7 @@ export default function DatabaseErrorScreen({ error, onRetry, onReset }: Databas
           style={[
             styles.errorBox,
             {
-              backgroundColor: theme.colors.surface,
+              ...theme.surfaces.card,
               borderColor: theme.colors.surfaceBorder,
               borderRadius: theme.shapes.radiusMd,
             },
@@ -123,6 +123,7 @@ export default function DatabaseErrorScreen({ error, onRetry, onReset }: Databas
             styles.retryButton,
             {
               backgroundColor: theme.colors.buttonPrimary,
+              ...theme.surfaces.primary,
               borderRadius: theme.components.button.radius,
               height: theme.components.button.height,
             },

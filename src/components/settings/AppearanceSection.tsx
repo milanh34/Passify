@@ -210,7 +210,7 @@ function CollapsibleSection({
         style={[
           styles.collapsibleHeader,
           {
-            backgroundColor: theme.colors.surface,
+            ...theme.surfaces.card,
             borderColor: expanded ? theme.colors.accent : theme.colors.surfaceBorder,
             borderRadius: theme.shapes.radiusMd,
           },

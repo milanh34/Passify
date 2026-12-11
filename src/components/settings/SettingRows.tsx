@@ -21,7 +21,7 @@ export function SectionCard({
       style={[
         styles.sectionCard,
         {
-          backgroundColor: theme.colors.surface,
+          ...theme.surfaces.card,
           borderColor: theme.colors.surfaceBorder,
           borderRadius: theme.shapes.radiusMd,
         },

@@ -536,7 +536,7 @@ export default function ManageScreen() {
                   styles.selectAllBtn,
                   {
                     borderColor: theme.colors.surfaceBorder,
-                    backgroundColor: theme.colors.surface,
+                    ...theme.surfaces.control,
                     borderRadius: theme.shapes.radiusMd,
                   },
                 ]}
@@ -560,7 +560,7 @@ export default function ManageScreen() {
                   styles.selectAllBtn,
                   {
                     borderColor: theme.colors.surfaceBorder,
-                    backgroundColor: theme.colors.surface,
+                    ...theme.surfaces.control,
                     borderRadius: theme.shapes.radiusMd,
                   },
                 ]}
@@ -586,7 +586,7 @@ export default function ManageScreen() {
                   styles.settingsBtn,
                   {
                     borderColor: theme.colors.surfaceBorder,
-                    backgroundColor: theme.colors.surface,
+                    ...theme.surfaces.control,
                     borderRadius: theme.shapes.radiusMd,
                     marginRight: 8,
                   },
@@ -606,7 +606,7 @@ export default function ManageScreen() {
                   styles.settingsBtn,
                   {
                     borderColor: theme.colors.surfaceBorder,
-                    backgroundColor: theme.colors.surface,
+                    ...theme.surfaces.control,
                     borderRadius: theme.shapes.radiusMd,
                   },
                 ]}
@@ -644,7 +644,7 @@ export default function ManageScreen() {
                 style={[
                   styles.sortButton,
                   {
-                    backgroundColor: theme.colors.surface,
+                    ...theme.surfaces.control,
                     borderColor: theme.colors.surfaceBorder,
                     borderRadius: theme.shapes.radiusMd,
                     width: theme.components.input.height,
@@ -689,7 +689,7 @@ export default function ManageScreen() {
               style={[
                 styles.sortButton,
                 {
-                  backgroundColor: theme.colors.surface,
+                  ...theme.surfaces.control,
                   borderColor: theme.colors.surfaceBorder,
                   borderRadius: theme.shapes.radiusMd,
                   width: theme.components.input.height,
@@ -809,7 +809,7 @@ export default function ManageScreen() {
                   style={[
                     styles.card,
                     {
-                      backgroundColor: theme.colors.surface,
+                      ...theme.surfaces.card,
                       borderColor: selectedPlatforms.has(platformItem.key)
                         ? theme.colors.accent
                         : theme.colors.surfaceBorder,

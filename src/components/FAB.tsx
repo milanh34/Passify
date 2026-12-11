@@ -31,6 +31,7 @@ export default function FAB({
           backgroundColor,
           transform: [{ scale: pressed ? theme.animations.fabPressScale : 1 }],
           ...theme.shadows.lg,
+          ...theme.surfaces.primary,
         },
         style,
       ]}

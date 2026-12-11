@@ -153,7 +153,7 @@ export default function DecodedDataDisplay({
               style={[
                 styles.platformCard,
                 {
-                  backgroundColor: theme.colors.surface,
+                  ...theme.surfaces.card,
                   borderColor: isPlatformSelected
                     ? theme.colors.accent
                     : theme.colors.surfaceBorder,

@@ -605,7 +605,7 @@ export default function FormModal({
                 style={[
                   styles.headerButton,
                   {
-                    backgroundColor: theme.colors.surface,
+                    ...theme.surfaces.control,
                     borderColor: theme.colors.surfaceBorder,
                     borderRadius: theme.components.header.backButtonRadius,
                     width: theme.components.header.backButtonSize,
@@ -642,6 +642,7 @@ export default function FormModal({
                   styles.saveButton,
                   {
                     backgroundColor: theme.colors.accent,
+                    ...theme.surfaces.primary,
                     borderRadius: theme.components.header.backButtonRadius,
                     width: theme.components.header.backButtonSize,
                     height: theme.components.header.backButtonSize,
@@ -679,7 +680,7 @@ export default function FormModal({
                   style={[
                     styles.fieldsCard,
                     {
-                      backgroundColor: theme.colors.surface,
+                      ...theme.surfaces.card,
                       borderColor: theme.colors.surfaceBorder,
                       borderRadius: theme.shapes.cardRadius,
                       padding: theme.spacing.cardPadding,
@@ -755,6 +756,7 @@ export default function FormModal({
                   styles.submitButton,
                   {
                     backgroundColor: theme.colors.buttonPrimary,
+                    ...theme.surfaces.primary,
                     borderRadius: theme.shapes.buttonRadius,
                     height: theme.components.button.height,
                   },
@@ -814,7 +816,7 @@ export default function FormModal({
               style={[
                 styles.resizeModalContainer,
                 {
-                  backgroundColor: theme.colors.surface,
+                  ...theme.surfaces.sheet,
                   borderColor: theme.colors.surfaceBorder,
                   borderRadius: theme.components.modal.radius,
                   padding: theme.components.modal.padding,

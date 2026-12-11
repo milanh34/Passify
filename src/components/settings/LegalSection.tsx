@@ -42,7 +42,7 @@ export default function LegalSection() {
           style={[
             styles.item,
             {
-              backgroundColor: theme.colors.surface,
+              ...theme.surfaces.card,
               borderColor: theme.colors.surfaceBorder,
               borderRadius: theme.shapes.radiusMd,
             },

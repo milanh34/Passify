@@ -79,7 +79,7 @@ export default function Slide6GetStarted() {
           style={[
             styles.quickStartCard,
             {
-              backgroundColor: theme.colors.surface,
+              ...theme.surfaces.card,
               borderColor: theme.colors.surfaceBorder,
               borderRadius: theme.shapes.radiusLg,
             },
@@ -183,7 +183,7 @@ function TrustBadge({
       style={[
         styles.trustBadge,
         {
-          backgroundColor: theme.colors.surface,
+          ...theme.surfaces.card,
           borderColor: theme.colors.surfaceBorder,
           borderRadius: theme.shapes.radiusMd,
         },

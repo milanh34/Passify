@@ -33,7 +33,7 @@ export default function AccountSortModal({
           style={[
             styles.modalContent,
             {
-              backgroundColor: theme.colors.surface,
+              ...theme.surfaces.sheet,
               borderRadius: theme.components.modal.radius,
               ...theme.shadows.lg,
             },

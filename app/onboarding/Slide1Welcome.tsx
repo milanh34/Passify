@@ -101,7 +101,7 @@ export default function Slide1Welcome() {
           style={[
             styles.trustBadge,
             {
-              backgroundColor: theme.colors.surface,
+              ...theme.surfaces.card,
               borderColor: theme.colors.surfaceBorder,
               borderRadius: theme.shapes.radiusLg,
             },
@@ -157,7 +157,7 @@ function StatItem({
       style={[
         styles.statItem,
         {
-          backgroundColor: theme.colors.surface,
+          ...theme.surfaces.card,
           borderRadius: theme.shapes.radiusMd,
           borderWidth: theme.shapes.borderThin,
           borderColor: theme.colors.surfaceBorder,
