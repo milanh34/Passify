@@ -6,7 +6,7 @@
 
 <br/><br/>
 
-<a href="https://git.io/typing-svg"><img src="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=600&size=22&duration=3000&pause=1000&color=6366F1&center=true&vCenter=true&multiline=true&repeat=true&width=720&height=100&lines=Zero+Network+Requests+%7C+Zero+Telemetry+%7C+Zero+Servers;AES-256-CTR+%7C+PBKDF2+100K+%7C+HMAC-SHA256;100%25+Offline+%7C+100%25+Yours" alt="Typing SVG" /></a>
+<a href="https://git.io/typing-svg"><img src="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=600&size=22&duration=3000&pause=1000&color=6366F1&center=true&vCenter=true&multiline=true&repeat=true&width=720&height=100&lines=Zero+Network+Requests+%7C+Zero+Telemetry+%7C+Zero+Servers;AES-256-CTR+%7C+PBKDF2+600K+%7C+HMAC-SHA256;100%25+Offline+%7C+100%25+Yours" alt="Typing SVG" /></a>
 
 <br/>
 
@@ -80,7 +80,7 @@
 
 |     | Feature                 | Description                                             |
 | :-: | :---------------------- | :------------------------------------------------------ |
-| 🔐  | **Military Encryption** | AES-256-CTR, PBKDF2 100K iterations, HMAC-SHA256        |
+| 🔐  | **Military Encryption** | AES-256-CTR, PBKDF2 600K iterations, HMAC-SHA256        |
 | 🔗  | **Connected Accounts**  | Auto-detect accounts sharing emails for security audits |
 | 📸  | **Image Backups**       | Export encrypted database to PNG, store anywhere        |
 | 🔑  | **Password Generator**  | 8-64 chars, passphrases, entropy calculation            |
@@ -180,7 +180,7 @@ flowchart TD
     end
 
     subgraph KDF["Key Derivation"]
-        PBKDF["⚡ PBKDF2-SHA256<br/>100,000 iterations"]
+        PBKDF["⚡ PBKDF2-SHA256<br/>600,000 iterations"]
     end
 
     subgraph OUTPUTS["Derived Keys"]

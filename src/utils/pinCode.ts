@@ -10,11 +10,14 @@ import {
 } from "./pinAttemptTracker";
 import { wipeAllUserData } from "./dataWipe";
 import { log } from "./logger";
+import { pbkdf2Sha256, sha256 } from "./cryptoPrimitives";
 
 const PIN_HASH_KEY = "Passify_pin_hash";
 const PIN_SALT_KEY = "Passify_pin_salt";
 
-const PIN_HASH_ITERATIONS = 10000;
+// PIN hashes live in the device keychain; this makes each guess costly if one leaks.
+const PIN_HASH_ITERATIONS = 210_000;
+const LEGACY_PIN_HASH_ITERATIONS = 10_000;
 
 export interface PINValidation {
   isValid: boolean;
@@ -69,24 +72,46 @@ async function getUserSalt(): Promise<string> {
   return salt;
 }
 
-async function hashPIN(pin: string): Promise<string> {
+// Current hashes look like "pbkdf2-sha256$<iterations>$<hex>". Older versions stored a
+// bare hex string from 10,000 rounds of plain SHA-256; those are upgraded on the next
+// correct entry.
+const HASH_SCHEME = "pbkdf2-sha256";
+
+const textEncoder = new TextEncoder();
+
+function toHex(bytes: Uint8Array): string {
+  let hex = "";
+  for (let i = 0; i < bytes.length; i++) hex += bytes[i].toString(16).padStart(2, "0");
+  return hex;
+}
+
+async function hashPIN(pin: string, iterations: number = PIN_HASH_ITERATIONS): Promise<string> {
   try {
     const salt = await getUserSalt();
-    const combined = pin + salt;
-
-    let hash = combined;
-
-    for (let i = 0; i < PIN_HASH_ITERATIONS; i++) {
-      hash = await Crypto.digestStringAsync(Crypto.CryptoDigestAlgorithm.SHA256, hash);
-    }
-
-    return hash;
+    const key = await pbkdf2Sha256(textEncoder.encode(pin), textEncoder.encode(salt), iterations);
+    return `${HASH_SCHEME}$${iterations}$${toHex(key)}`;
   } catch (error) {
     if (__DEV__) {
       log.error("Hash PIN error:", error);
     }
     throw new Error("Failed to hash PIN");
   }
+}
+
+async function hashPINLegacy(pin: string): Promise<string> {
+  const salt = await getUserSalt();
+  let hash = pin + salt;
+  for (let i = 0; i < LEGACY_PIN_HASH_ITERATIONS; i++) {
+    hash = toHex(sha256(textEncoder.encode(hash)));
+  }
+  return hash;
+}
+
+/** Hashes the PIN the same way the stored hash was made, so the two can be compared. */
+async function hashLikeStored(pin: string, storedHash: string): Promise<string> {
+  const [scheme, iterations] = storedHash.split("$");
+  if (scheme === HASH_SCHEME) return hashPIN(pin, Number(iterations));
+  return hashPINLegacy(pin);
 }
 
 function constantTimeCompare(a: string, b: string): boolean {
@@ -157,11 +182,15 @@ export async function verifyPINWithDetails(
       };
     }
 
-    const inputHash = await hashPIN(pin);
+    const inputHash = await hashLikeStored(pin, storedHash);
     const isCorrect = constantTimeCompare(inputHash, storedHash);
 
     if (isCorrect) {
       await recordSuccessfulAttempt();
+      if (!storedHash.startsWith(`${HASH_SCHEME}$${PIN_HASH_ITERATIONS}$`)) {
+        // Upgrade an older hash now that we know the PIN is right.
+        await storePIN(pin);
+      }
       return { success: true };
     } else {
       const attemptResult = await recordFailedAttempt();

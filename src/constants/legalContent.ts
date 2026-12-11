@@ -34,8 +34,8 @@ All your data is stored **exclusively on your device** using:
 
 ### Encryption Details
 - **Algorithm**: AES-256-CTR with HMAC-SHA256 authentication
-- **Key Derivation**: PBKDF2-style with 100,000 iterations
-- **PIN Storage**: Hashed with 10,000 iterations, never stored in plaintext
+- **Key Derivation**: PBKDF2-HMAC-SHA256 with 600,000 iterations
+- **PIN Storage**: Hashed with PBKDF2-HMAC-SHA256 (210,000 iterations), never stored in plaintext
 - **Database Encryption Key**: Stored in device's secure hardware, never exposed
 
 ## Connected Accounts Feature
@@ -268,6 +268,8 @@ Passify is built with the following open-source libraries:
 - **React Native QRCode SVG** - MIT License
 
 ## Security & Encryption
+- **react-native-quick-crypto** - MIT License
+- **@noble/hashes** - MIT License
 - **aes-js** - MIT License
 - **expo-crypto** - MIT License
 - **expo-secure-store** - MIT License
