@@ -68,10 +68,13 @@ export function unpackHeader(bytes: Uint8Array): ImageHeader {
   return header;
 }
 
+/** Sum of the bytes, wrapped to an unsigned 32-bit number (as the header stores it). */
 export function calculateChecksum(data: Uint8Array): number {
   let sum = 0;
   for (let i = 0; i < data.length; i++) {
-    sum = (sum + data[i]) & 0xffffffff;
+    // `>>> 0` keeps it unsigned; `& 0xffffffff` turned large sums negative, so big
+    // backups never matched the header and were reported as corrupted.
+    sum = (sum + data[i]) >>> 0;
   }
   return sum;
 }
