@@ -7,6 +7,7 @@ import { MotiView, AnimatePresence } from "../../src/lib/moti";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import { useAppTheme } from "../../src/themes/hooks/useAppTheme";
+import { TourTarget } from "../../src/tour/TourContext";
 import ImportTab from "../../src/components/transfer/ImportTab";
 import ExportTab from "../../src/components/transfer/ExportTab";
 
@@ -40,79 +41,81 @@ export default function TransferScreen() {
           },
         ]}
       >
-        <View
-          style={[
-            styles.tabContainer,
-            {
-              ...theme.surfaces.control,
-              borderColor: theme.colors.surfaceBorder,
-              borderWidth: theme.shapes.borderThin,
-              borderRadius: theme.shapes.radiusMd,
-              padding: 3,
-              marginBottom: theme.spacing.lg,
-            },
-          ]}
-        >
-          <Pressable
-            onPress={() => setActiveTab("import")}
+        <TourTarget id="transfer-switch">
+          <View
             style={[
-              styles.tab,
+              styles.tabContainer,
               {
-                borderRadius: theme.shapes.radiusSm,
-                backgroundColor: activeTab === "import" ? theme.colors.accent : "transparent",
+                ...theme.surfaces.control,
+                borderColor: theme.colors.surfaceBorder,
+                borderWidth: theme.shapes.borderThin,
+                borderRadius: theme.shapes.radiusMd,
+                padding: 3,
+                marginBottom: theme.spacing.lg,
               },
             ]}
           >
-            <Ionicons
-              name={activeTab === "import" ? "cloud-upload" : "cloud-upload-outline"}
-              size={16}
-              color={activeTab === "import" ? theme.colors.textInverse : theme.colors.textPrimary}
-            />
-            <Text
+            <Pressable
+              onPress={() => setActiveTab("import")}
               style={[
-                styles.tabText,
+                styles.tab,
                 {
-                  color:
-                    activeTab === "import" ? theme.colors.textInverse : theme.colors.textPrimary,
-                  fontFamily: theme.typography.fontBold,
-                  fontSize: theme.typography.sizeMd,
+                  borderRadius: theme.shapes.radiusSm,
+                  backgroundColor: activeTab === "import" ? theme.colors.accent : "transparent",
                 },
               ]}
             >
-              Import
-            </Text>
-          </Pressable>
+              <Ionicons
+                name={activeTab === "import" ? "cloud-upload" : "cloud-upload-outline"}
+                size={16}
+                color={activeTab === "import" ? theme.colors.textInverse : theme.colors.textPrimary}
+              />
+              <Text
+                style={[
+                  styles.tabText,
+                  {
+                    color:
+                      activeTab === "import" ? theme.colors.textInverse : theme.colors.textPrimary,
+                    fontFamily: theme.typography.fontBold,
+                    fontSize: theme.typography.sizeMd,
+                  },
+                ]}
+              >
+                Import
+              </Text>
+            </Pressable>
 
-          <Pressable
-            onPress={() => setActiveTab("export")}
-            style={[
-              styles.tab,
-              {
-                borderRadius: theme.shapes.radiusSm,
-                backgroundColor: activeTab === "export" ? theme.colors.accent : "transparent",
-              },
-            ]}
-          >
-            <Ionicons
-              name={activeTab === "export" ? "cloud-download" : "cloud-download-outline"}
-              size={16}
-              color={activeTab === "export" ? theme.colors.textInverse : theme.colors.textPrimary}
-            />
-            <Text
+            <Pressable
+              onPress={() => setActiveTab("export")}
               style={[
-                styles.tabText,
+                styles.tab,
                 {
-                  color:
-                    activeTab === "export" ? theme.colors.textInverse : theme.colors.textPrimary,
-                  fontFamily: theme.typography.fontBold,
-                  fontSize: theme.typography.sizeMd,
+                  borderRadius: theme.shapes.radiusSm,
+                  backgroundColor: activeTab === "export" ? theme.colors.accent : "transparent",
                 },
               ]}
             >
-              Export
-            </Text>
-          </Pressable>
-        </View>
+              <Ionicons
+                name={activeTab === "export" ? "cloud-download" : "cloud-download-outline"}
+                size={16}
+                color={activeTab === "export" ? theme.colors.textInverse : theme.colors.textPrimary}
+              />
+              <Text
+                style={[
+                  styles.tabText,
+                  {
+                    color:
+                      activeTab === "export" ? theme.colors.textInverse : theme.colors.textPrimary,
+                    fontFamily: theme.typography.fontBold,
+                    fontSize: theme.typography.sizeMd,
+                  },
+                ]}
+              >
+                Export
+              </Text>
+            </Pressable>
+          </View>
+        </TourTarget>
 
         <AnimatePresence exitBeforeEnter>
           {activeTab === "import" ? (

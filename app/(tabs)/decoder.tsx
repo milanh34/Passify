@@ -23,6 +23,7 @@ import Toast from "../../src/components/Toast";
 import ProgressBar from "../../src/components/ProgressBar";
 import DecodedDataDisplay, { DecodeSelection } from "../../src/components/DecodedDataDisplay";
 import * as DocumentPicker from "expo-document-picker";
+import { TourTarget } from "../../src/tour/TourContext";
 import { copySensitive, CLIPBOARD_CLEAR_BULK_MS } from "../../src/utils/secureClipboard";
 import { decryptBytes } from "../../src/utils/crypto";
 import {
@@ -731,32 +732,34 @@ export default function DecoderScreen() {
             </Text>
           </View>
 
-          <Pressable
-            onPress={handlePickImage}
-            disabled={loading}
-            style={({ pressed }) => [
-              styles.button,
-              {
-                ...theme.surfaces.control,
-                borderWidth: theme.shapes.borderThick,
-                borderColor: theme.colors.accent,
-                opacity: loading ? 0.7 : pressed ? 0.8 : 1,
-                borderRadius: theme.components.button.radius,
-                height: theme.components.button.height,
-              },
-            ]}
-          >
-            <Ionicons name="folder-open" size={20} color={theme.colors.accent} />
-            <Text
-              style={{
-                fontFamily: theme.typography.fontBold,
-                fontSize: theme.components.button.fontSize,
-                color: theme.colors.accent,
-              }}
+          <TourTarget id="decoder-pick">
+            <Pressable
+              onPress={handlePickImage}
+              disabled={loading}
+              style={({ pressed }) => [
+                styles.button,
+                {
+                  ...theme.surfaces.control,
+                  borderWidth: theme.shapes.borderThick,
+                  borderColor: theme.colors.accent,
+                  opacity: loading ? 0.7 : pressed ? 0.8 : 1,
+                  borderRadius: theme.components.button.radius,
+                  height: theme.components.button.height,
+                },
+              ]}
             >
-              {images.length > 0 ? "Change Images" : "Select Image"}
-            </Text>
-          </Pressable>
+              <Ionicons name="folder-open" size={20} color={theme.colors.accent} />
+              <Text
+                style={{
+                  fontFamily: theme.typography.fontBold,
+                  fontSize: theme.components.button.fontSize,
+                  color: theme.colors.accent,
+                }}
+              >
+                {images.length > 0 ? "Change Images" : "Select Image"}
+              </Text>
+            </Pressable>
+          </TourTarget>
 
           {images.length > 0 ? (
             <View style={{ gap: 2 }}>

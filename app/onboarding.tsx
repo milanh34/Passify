@@ -1,305 +1,206 @@
 // app/onboarding.tsx
+//
+// First-run welcome. "Show me around" starts the guided tour over the real app with
+// sample data; skipping goes straight to an empty vault.
 
-import React, { useState } from "react";
-import { View, Text, StyleSheet, Pressable, useWindowDimensions } from "react-native";
+import React, { useEffect, useState } from "react";
+import { View, Text, StyleSheet, Pressable, ActivityIndicator } from "react-native";
 import { useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
+import { useReducedMotion } from "react-native-reanimated";
 import { MotiView } from "../src/lib/moti";
-import { Gesture, GestureDetector } from "react-native-gesture-handler";
-import Animated, {
-  useAnimatedStyle,
-  useSharedValue,
-  withTiming,
-  runOnJS,
-} from "react-native-reanimated";
 import { completeOnboarding } from "../src/utils/onboardingState";
-import ConfirmModal from "../src/components/ConfirmModal";
 import { useAppTheme } from "../src/themes/hooks/useAppTheme";
+import { useTour, endTourDemoMode } from "../src/tour/TourContext";
+import { useDemoMode } from "../src/context/DemoModeContext";
+import { useDb } from "../src/context/DbContext";
+import { log } from "../src/utils/logger";
 
-import Slide1Welcome from "./onboarding/Slide1Welcome";
-import Slide2Tabs from "./onboarding/Slide2Tabs";
-import Slide3SecurityTools from "./onboarding/Slide3SecurityTools";
-import Slide4ManageAccounts from "./onboarding/Slide4ManageAccounts";
-import Slide5Tips from "./onboarding/Slide5Tips";
-import Slide6GetStarted from "./onboarding/Slide6GetStarted";
-import { log } from "@/src/utils/logger";
-
-const SLIDES = [
-  Slide1Welcome,
-  Slide2Tabs,
-  Slide3SecurityTools,
-  Slide4ManageAccounts,
-  Slide5Tips,
-  Slide6GetStarted,
+const POINTS: { icon: keyof typeof Ionicons.glyphMap; text: string }[] = [
+  { icon: "lock-closed-outline", text: "Encrypted and stored only on this phone" },
+  { icon: "image-outline", text: "Back up your vault as an encrypted image" },
+  { icon: "cloud-offline-outline", text: "No account, no servers, no tracking" },
 ];
 
 export default function OnboardingScreen() {
-  const { width: screenWidth } = useWindowDimensions();
-  const [currentSlide, setCurrentSlide] = useState(0);
-  const [showSkipModal, setShowSkipModal] = useState(false);
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const theme = useAppTheme();
+  const reduceMotion = useReducedMotion();
+  const tour = useTour();
+  const { setDemoModeEnabled } = useDemoMode();
+  const { refreshDatabase } = useDb();
+  const [starting, setStarting] = useState(false);
 
-  const translateX = useSharedValue(0);
-  const isTransitioning = useSharedValue(false);
+  // A tour that was cut short (app closed mid-way) leaves demo mode on; undo that.
+  useEffect(() => {
+    endTourDemoMode(setDemoModeEnabled)
+      .then(refreshDatabase)
+      .catch((error) => log.error("Failed to reset demo mode:", error));
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const isFirstSlide = currentSlide === 0;
-  const isLastSlide = currentSlide === SLIDES.length - 1;
-
-  const handleNext = () => {
-    if (isLastSlide) {
-      handleComplete();
-    } else {
-      animateToSlide(currentSlide + 1, "next");
+  const startTour = async () => {
+    setStarting(true);
+    try {
+      await tour.start();
+    } catch (error) {
+      log.error("Failed to start the tour:", error);
+      setStarting(false);
     }
   };
 
-  const handlePrevious = () => {
-    if (!isFirstSlide) {
-      animateToSlide(currentSlide - 1, "prev");
-    }
-  };
-
-  const animateToSlide = (newIndex: number, direction: "next" | "prev") => {
-    if (isTransitioning.value) return;
-
-    isTransitioning.value = true;
-    const targetX = direction === "next" ? -screenWidth : screenWidth;
-
-    translateX.value = withTiming(
-      targetX,
-      { duration: theme.animations.durationNormal },
-      (finished) => {
-        if (finished) {
-          runOnJS(setCurrentSlide)(newIndex);
-          translateX.value = direction === "next" ? screenWidth : -screenWidth;
-          translateX.value = withTiming(0, { duration: theme.animations.durationNormal }, () => {
-            isTransitioning.value = false;
-          });
-        }
-      }
-    );
-  };
-
-  const handleSkipAll = () => {
-    setShowSkipModal(true);
-  };
-
-  const handleComplete = async () => {
+  const skip = async () => {
     try {
       await completeOnboarding();
-      router.replace("/(tabs)");
     } catch (error) {
       log.error("Failed to save onboarding state:", error);
-      router.replace("/(tabs)");
     }
+    if (router.canDismiss()) router.dismissAll();
+    else router.replace("/(tabs)");
   };
 
-  const panGesture = Gesture.Pan()
-    .activeOffsetX([-10, 10])
-    .failOffsetY([-10, 10])
-    .onUpdate((event) => {
-      if (!isTransitioning.value && Math.abs(event.translationX) > Math.abs(event.translationY)) {
-        translateX.value = event.translationX;
-      }
-    })
-    .onEnd((event) => {
-      if (isTransitioning.value) return;
-
-      const SWIPE_THRESHOLD = 50;
-      const velocity = event.velocityX;
-
-      if ((event.translationX < -SWIPE_THRESHOLD || velocity < -500) && !isLastSlide) {
-        runOnJS(handleNext)();
-      } else if ((event.translationX > SWIPE_THRESHOLD || velocity > 500) && !isFirstSlide) {
-        runOnJS(handlePrevious)();
-      } else {
-        translateX.value = withTiming(0, { duration: theme.animations.durationFast });
-      }
-    });
-
-  const animatedStyle = useAnimatedStyle(() => {
-    return {
-      transform: [{ translateX: translateX.value }],
-    };
+  const enter = (delay: number) => ({
+    from: { opacity: 0, translateY: reduceMotion ? 0 : 16 },
+    animate: { opacity: 1, translateY: 0 },
+    transition: { type: "timing" as const, duration: reduceMotion ? 0 : 420, delay },
   });
 
-  const CurrentSlideComponent = SLIDES[currentSlide];
-
   return (
-    <View style={[styles.container, { backgroundColor: theme.colors.background }]}>
-      <View
-        style={[
-          styles.header,
-          {
-            paddingTop: insets.top + theme.spacing.lg,
-            backgroundColor: theme.colors.background,
-            borderBottomColor: theme.colors.surfaceBorder,
-          },
-        ]}
-      >
+    <View
+      style={[
+        styles.container,
+        theme.surfaces.screen,
+        { paddingTop: insets.top + 48, paddingBottom: insets.bottom + 24 },
+      ]}
+    >
+      <View style={styles.hero}>
+        <MotiView {...enter(0)}>
+          <View
+            style={[
+              styles.badge,
+              {
+                backgroundColor: theme.colors.accentMuted,
+                borderColor: theme.colors.accent,
+                borderRadius: theme.shapes.radiusXl + 8,
+              },
+            ]}
+          >
+            <Ionicons name="shield-checkmark" size={44} color={theme.colors.accent} />
+          </View>
+        </MotiView>
+
+        <MotiView {...enter(90)}>
+          <Text
+            style={[
+              styles.title,
+              {
+                color: theme.colors.textPrimary,
+                fontFamily: theme.typography.fontDisplay,
+                fontSize: theme.typography.sizeHero + 4,
+              },
+            ]}
+            accessibilityRole="header"
+          >
+            Welcome to Passify
+          </Text>
+          <Text
+            style={[
+              styles.subtitle,
+              {
+                color: theme.colors.textSecondary,
+                fontFamily: theme.typography.fontRegular,
+                fontSize: theme.typography.sizeLg,
+              },
+            ]}
+          >
+            A password vault that never leaves your phone.
+          </Text>
+        </MotiView>
+
+        <MotiView
+          {...enter(180)}
+          style={[
+            styles.points,
+            {
+              ...theme.surfaces.card,
+              borderColor: theme.colors.surfaceBorder,
+              borderRadius: theme.components.card.radius,
+            },
+          ]}
+        >
+          {POINTS.map((point) => (
+            <View key={point.text} style={styles.point}>
+              <Ionicons name={point.icon} size={20} color={theme.colors.accent} />
+              <Text
+                style={{
+                  flex: 1,
+                  color: theme.colors.textPrimary,
+                  fontFamily: theme.typography.fontRegular,
+                  fontSize: theme.typography.sizeMd,
+                }}
+              >
+                {point.text}
+              </Text>
+            </View>
+          ))}
+        </MotiView>
+      </View>
+
+      <MotiView {...enter(270)} style={styles.actions}>
+        <Pressable
+          onPress={startTour}
+          disabled={starting}
+          accessibilityRole="button"
+          style={({ pressed }) => [
+            styles.primary,
+            {
+              backgroundColor: theme.colors.buttonPrimary,
+              ...theme.surfaces.primary,
+              borderRadius: theme.components.button.radius,
+              height: theme.components.button.height + 4,
+              transform: [{ scale: pressed ? 0.97 : 1 }],
+            },
+          ]}
+        >
+          {starting ? (
+            <ActivityIndicator color={theme.colors.onAccent} />
+          ) : (
+            <Text
+              style={{
+                color: theme.colors.onAccent,
+                fontFamily: theme.typography.fontBold,
+                fontSize: theme.typography.sizeLg,
+              }}
+            >
+              Show me around
+            </Text>
+          )}
+        </Pressable>
         <Text
           style={[
-            styles.slideCounter,
+            styles.caption,
             {
-              color: theme.colors.textSecondary,
+              color: theme.colors.textMuted,
               fontFamily: theme.typography.fontRegular,
-              fontSize: theme.typography.sizeMd,
+              fontSize: theme.typography.sizeSm,
             },
           ]}
         >
-          {currentSlide + 1} / {SLIDES.length}
+          A two-minute tour of the real app, using sample data.
         </Text>
-
-        {!isLastSlide && (
-          <Pressable
-            onPress={handleSkipAll}
-            style={({ pressed }) => [
-              styles.skipButton,
-              {
-                backgroundColor: pressed ? theme.colors.accentMuted : theme.colors.accentMuted,
-                borderRadius: theme.shapes.radiusXl,
-              },
-            ]}
-          >
-            <Text
-              style={[
-                styles.skipButtonText,
-                {
-                  color: theme.colors.accent,
-                  fontFamily: theme.typography.fontBold,
-                  fontSize: theme.typography.sizeMd,
-                },
-              ]}
-            >
-              Skip
-            </Text>
-          </Pressable>
-        )}
-      </View>
-
-      <GestureDetector gesture={panGesture}>
-        <Animated.View style={[styles.slideContainer, animatedStyle]}>
-          <CurrentSlideComponent key={`slide-${currentSlide}`} />
-        </Animated.View>
-      </GestureDetector>
-
-      <View style={[styles.dotContainer, { backgroundColor: theme.colors.background }]}>
-        {SLIDES.map((_, index) => (
-          <MotiView
-            key={index}
-            animate={{
-              width: index === currentSlide ? 24 : 8,
-              backgroundColor:
-                index === currentSlide ? theme.colors.accent : theme.colors.accentMuted,
-            }}
-            transition={{
-              type: "timing",
-              duration: theme.animations.durationNormal,
-            }}
-            style={[styles.dot, { borderRadius: theme.shapes.radiusSm }]}
-          />
-        ))}
-      </View>
-
-      <View
-        style={[
-          styles.footer,
-          {
-            paddingBottom: insets.bottom + theme.spacing.xl,
-            backgroundColor: theme.colors.background,
-            paddingHorizontal: theme.spacing.xl,
-            gap: theme.spacing.md,
-          },
-        ]}
-      >
-        <Pressable
-          onPress={handlePrevious}
-          disabled={isFirstSlide}
-          style={({ pressed }) => [
-            styles.navButton,
-            styles.previousButton,
-            {
-              backgroundColor: isFirstSlide
-                ? theme.colors.surface
-                : pressed
-                  ? theme.colors.accentMuted
-                  : theme.colors.surface,
-              borderColor: theme.colors.surfaceBorder,
-              borderRadius: theme.components.button.radius,
-              opacity: isFirstSlide ? 0.5 : 1,
-              height: theme.components.button.height,
-            },
-          ]}
-        >
-          <Ionicons
-            name="arrow-back"
-            size={20}
-            color={isFirstSlide ? theme.colors.textMuted : theme.colors.textPrimary}
-          />
+        <Pressable onPress={skip} hitSlop={10} accessibilityRole="button" style={styles.skip}>
           <Text
-            style={[
-              styles.navButtonText,
-              {
-                color: isFirstSlide ? theme.colors.textMuted : theme.colors.textPrimary,
-                fontFamily: theme.typography.fontBold,
-                fontSize: theme.typography.sizeLg,
-              },
-            ]}
-            numberOfLines={1}
+            style={{
+              color: theme.colors.textSecondary,
+              fontFamily: theme.typography.fontBold,
+              fontSize: theme.typography.sizeMd,
+            }}
           >
-            Back
+            Skip the tour
           </Text>
         </Pressable>
-
-        <Pressable
-          onPress={handleNext}
-          style={({ pressed }) => [
-            styles.navButton,
-            styles.nextButton,
-            {
-              backgroundColor: pressed ? theme.colors.accentSecondary : theme.colors.accent,
-              borderRadius: theme.components.button.radius,
-              height: theme.components.button.height,
-            },
-          ]}
-        >
-          <Text
-            style={[
-              styles.navButtonText,
-              {
-                color: theme.colors.textInverse,
-                fontFamily: theme.typography.fontBold,
-                fontSize: theme.typography.sizeLg,
-              },
-            ]}
-            numberOfLines={1}
-          >
-            {isLastSlide ? "Let's Go!" : "Next"}
-          </Text>
-          <Ionicons
-            name={isLastSlide ? "rocket" : "arrow-forward"}
-            size={20}
-            color={theme.colors.textInverse}
-          />
-        </Pressable>
-      </View>
-
-      <ConfirmModal
-        visible={showSkipModal}
-        title="Skip Tutorial?"
-        message="You can always replay this from Settings > Tutorial & Help whenever you want!"
-        confirmText="Skip"
-        cancelText="Continue"
-        type="warning"
-        onConfirm={() => {
-          setShowSkipModal(false);
-          handleComplete();
-        }}
-        onCancel={() => setShowSkipModal(false)}
-      />
+      </MotiView>
     </View>
   );
 }
@@ -307,52 +208,47 @@ export default function OnboardingScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-  },
-  header: {
-    flexDirection: "row",
+    paddingHorizontal: 24,
     justifyContent: "space-between",
-    alignItems: "center",
-    paddingHorizontal: 20,
-    paddingBottom: 16,
-    borderBottomWidth: 1,
   },
-  slideCounter: {},
-  skipButton: {
-    paddingHorizontal: 16,
-    paddingVertical: 8,
+  hero: {
+    gap: 24,
   },
-  skipButtonText: {},
-  slideContainer: {
-    flex: 1,
-  },
-  dotContainer: {
-    flexDirection: "row",
-    justifyContent: "center",
-    alignItems: "center",
-    paddingVertical: 16,
-    gap: 8,
-  },
-  dot: {
-    height: 8,
-  },
-  footer: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    paddingTop: 16,
-  },
-  navButton: {
-    flexDirection: "row",
+  badge: {
+    width: 88,
+    height: 88,
     alignItems: "center",
     justifyContent: "center",
-    paddingHorizontal: 20,
-    gap: 8,
+    borderWidth: 1.5,
   },
-  previousButton: {
-    flex: 1,
-    borderWidth: 1,
+  title: {
+    letterSpacing: -0.8,
+    marginBottom: 8,
   },
-  nextButton: {
-    flex: 2,
+  subtitle: {
+    lineHeight: 26,
   },
-  navButtonText: {},
+  points: {
+    padding: 18,
+    gap: 16,
+  },
+  point: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 14,
+  },
+  actions: {
+    gap: 10,
+  },
+  primary: {
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  caption: {
+    textAlign: "center",
+  },
+  skip: {
+    alignSelf: "center",
+    paddingVertical: 10,
+  },
 });

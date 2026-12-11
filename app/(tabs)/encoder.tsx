@@ -30,6 +30,7 @@ import { ProgressUpdate } from "../../src/types/progress";
 import { log } from "@/src/utils/logger";
 import { toTitleCase } from "../../src/utils/transferParser";
 import GroupPicker from "../../src/components/GroupPicker";
+import { TourTarget } from "../../src/tour/TourContext";
 import type { CustomGroup } from "../../src/utils/platformGroups";
 import { groupsForBackup } from "../../src/utils/backupGroups";
 import { pickKeys } from "../../src/utils/pickKeys";
@@ -570,55 +571,57 @@ export default function EncoderScreen() {
             >
               Encryption Password
             </Text>
-            <View
-              style={[
-                styles.inputContainer,
-                {
-                  ...theme.surfaces.control,
-                  borderColor: theme.colors.surfaceBorder,
-                  borderWidth: theme.shapes.borderThin,
-                  borderRadius: theme.components.input.radius,
-                  height: theme.components.input.height,
-                },
-              ]}
-            >
-              <TextInput
+            <TourTarget id="encoder-password">
+              <View
                 style={[
-                  styles.input,
+                  styles.inputContainer,
                   {
-                    color: theme.colors.textPrimary,
-                    fontFamily: theme.typography.fontRegular,
-                    fontSize: theme.components.input.fontSize,
+                    ...theme.surfaces.control,
+                    borderColor: theme.colors.surfaceBorder,
+                    borderWidth: theme.shapes.borderThin,
+                    borderRadius: theme.components.input.radius,
+                    height: theme.components.input.height,
                   },
                 ]}
-                value={password}
-                onChangeText={(text) => {
-                  setPassword(text);
-                  if (isAuthEnabled) {
-                    updateActivity();
-                  }
-                }}
-                secureTextEntry={!showPassword}
-                editable={!loading}
-                placeholder="Enter a strong password"
-                placeholderTextColor={theme.colors.textMuted}
-              />
-              <Pressable
-                onPress={() => {
-                  setShowPassword(!showPassword);
-                  if (isAuthEnabled) {
-                    updateActivity();
-                  }
-                }}
-                style={styles.eyeIcon}
               >
-                <Ionicons
-                  name={showPassword ? "eye-off" : "eye"}
-                  size={20}
-                  color={theme.colors.textMuted}
+                <TextInput
+                  style={[
+                    styles.input,
+                    {
+                      color: theme.colors.textPrimary,
+                      fontFamily: theme.typography.fontRegular,
+                      fontSize: theme.components.input.fontSize,
+                    },
+                  ]}
+                  value={password}
+                  onChangeText={(text) => {
+                    setPassword(text);
+                    if (isAuthEnabled) {
+                      updateActivity();
+                    }
+                  }}
+                  secureTextEntry={!showPassword}
+                  editable={!loading}
+                  placeholder="Enter a strong password"
+                  placeholderTextColor={theme.colors.textMuted}
                 />
-              </Pressable>
-            </View>
+                <Pressable
+                  onPress={() => {
+                    setShowPassword(!showPassword);
+                    if (isAuthEnabled) {
+                      updateActivity();
+                    }
+                  }}
+                  style={styles.eyeIcon}
+                >
+                  <Ionicons
+                    name={showPassword ? "eye-off" : "eye"}
+                    size={20}
+                    color={theme.colors.textMuted}
+                  />
+                </Pressable>
+              </View>
+            </TourTarget>
           </View>
 
           <View style={styles.section}>
@@ -645,50 +648,52 @@ export default function EncoderScreen() {
             >
               Big backup? Split it into smaller images. You will need every part to decode it.
             </Text>
-            <View
-              style={[
-                styles.segmented,
-                {
-                  ...theme.surfaces.control,
-                  borderColor: theme.colors.surfaceBorder,
-                  borderRadius: theme.shapes.radiusMd,
-                },
-              ]}
-            >
-              {PART_SIZE_OPTIONS.map((option) => {
-                const active = option.mb === partSizeMb;
-                return (
-                  <Pressable
-                    key={option.label}
-                    onPress={() => {
-                      setPartSizeMb(option.mb);
-                    }}
-                    accessibilityRole="radio"
-                    accessibilityState={{ selected: active }}
-                    style={[
-                      styles.segment,
-                      {
-                        backgroundColor: active ? theme.colors.accent : "transparent",
-                        borderRadius: Math.max(theme.shapes.radiusMd - 3, 4),
-                      },
-                    ]}
-                  >
-                    <Text
-                      numberOfLines={1}
-                      style={{
-                        color: active ? theme.colors.onAccent : theme.colors.textSecondary,
-                        fontFamily: active
-                          ? theme.typography.fontBold
-                          : theme.typography.fontRegular,
-                        fontSize: 13,
+            <TourTarget id="encoder-output">
+              <View
+                style={[
+                  styles.segmented,
+                  {
+                    ...theme.surfaces.control,
+                    borderColor: theme.colors.surfaceBorder,
+                    borderRadius: theme.shapes.radiusMd,
+                  },
+                ]}
+              >
+                {PART_SIZE_OPTIONS.map((option) => {
+                  const active = option.mb === partSizeMb;
+                  return (
+                    <Pressable
+                      key={option.label}
+                      onPress={() => {
+                        setPartSizeMb(option.mb);
                       }}
+                      accessibilityRole="radio"
+                      accessibilityState={{ selected: active }}
+                      style={[
+                        styles.segment,
+                        {
+                          backgroundColor: active ? theme.colors.accent : "transparent",
+                          borderRadius: Math.max(theme.shapes.radiusMd - 3, 4),
+                        },
+                      ]}
                     >
-                      {option.label}
-                    </Text>
-                  </Pressable>
-                );
-              })}
-            </View>
+                      <Text
+                        numberOfLines={1}
+                        style={{
+                          color: active ? theme.colors.onAccent : theme.colors.textSecondary,
+                          fontFamily: active
+                            ? theme.typography.fontBold
+                            : theme.typography.fontRegular,
+                          fontSize: 13,
+                        }}
+                      >
+                        {option.label}
+                      </Text>
+                    </Pressable>
+                  );
+                })}
+              </View>
+            </TourTarget>
           </View>
 
           {showProgress && (

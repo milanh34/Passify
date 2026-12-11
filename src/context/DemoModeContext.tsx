@@ -6,6 +6,7 @@ import { setDemoMode, isDemoMode as checkDemoMode } from "../utils/demoModeUtils
 interface DemoModeContextType {
   isDemoMode: boolean;
   toggleDemoMode: () => Promise<void>;
+  setDemoModeEnabled: (enabled: boolean) => Promise<void>;
 }
 
 const DemoModeContext = createContext<DemoModeContextType | undefined>(undefined);
@@ -21,16 +22,17 @@ export function DemoModeProvider({ children }: { children: React.ReactNode }) {
     });
   }, []);
 
-  const toggleDemoMode = async () => {
-    const newValue = !isDemoMode;
-    await setDemoMode(newValue);
-    setIsDemoMode(newValue);
+  const setDemoModeEnabled = async (enabled: boolean) => {
+    await setDemoMode(enabled);
+    setIsDemoMode(enabled);
   };
+
+  const toggleDemoMode = () => setDemoModeEnabled(!isDemoMode);
 
   if (!loaded) return null;
 
   return (
-    <DemoModeContext.Provider value={{ isDemoMode, toggleDemoMode }}>
+    <DemoModeContext.Provider value={{ isDemoMode, toggleDemoMode, setDemoModeEnabled }}>
       {children}
     </DemoModeContext.Provider>
   );

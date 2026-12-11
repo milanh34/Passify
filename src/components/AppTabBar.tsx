@@ -27,6 +27,7 @@ import { GlassView, isLiquidGlassAvailable } from "expo-glass-effect";
 import { useAppTheme, AppThemeValues } from "../themes/hooks/useAppTheme";
 import { withAlpha } from "../themes/surfaces";
 import type { TabBarVariant } from "../themes/types";
+import { TourTarget } from "../tour/TourContext";
 
 const FLOATING_VARIANTS: TabBarVariant[] = ["floating", "glass"];
 
@@ -98,48 +99,54 @@ export default function AppTabBar({
         };
 
         return (
-          <Pressable
+          <TourTarget
             key={route.key}
-            onPress={onPress}
-            onLongPress={() => emitter.emit({ type: "tabLongPress", target: route.key })}
-            accessibilityRole="tab"
-            accessibilityState={{ selected: focused }}
-            accessibilityLabel={options.tabBarAccessibilityLabel ?? label}
-            style={[
-              styles.tab,
-              variant === "material" && styles.materialTab,
-              variant === "terminal" && [
-                styles.terminalCell,
-                { borderColor: focused ? "#000000" : theme.colors.surfaceBorder },
-              ],
-            ]}
+            id={`tab-${route.name}`}
+            style={styles.tabSlot}
+            onActivate={onPress}
           >
-            {options.tabBarIcon?.({
-              focused,
-              color,
-              size: theme.components.tabBar.iconSize + (showLabels ? 0 : 3),
-            })}
-            {showLabels && (
-              <Text
-                numberOfLines={1}
-                style={[
-                  styles.label,
-                  {
-                    color,
-                    fontFamily:
-                      variant === "terminal"
-                        ? theme.typography.fontMono
-                        : focused
-                          ? theme.typography.fontBold
-                          : theme.typography.fontRegular,
-                    fontSize: theme.components.tabBar.labelSize,
-                  },
-                ]}
-              >
-                {variant === "terminal" && focused ? `>${label}` : label}
-              </Text>
-            )}
-          </Pressable>
+            <Pressable
+              onPress={onPress}
+              onLongPress={() => emitter.emit({ type: "tabLongPress", target: route.key })}
+              accessibilityRole="tab"
+              accessibilityState={{ selected: focused }}
+              accessibilityLabel={options.tabBarAccessibilityLabel ?? label}
+              style={[
+                styles.tab,
+                variant === "material" && styles.materialTab,
+                variant === "terminal" && [
+                  styles.terminalCell,
+                  { borderColor: focused ? "#000000" : theme.colors.surfaceBorder },
+                ],
+              ]}
+            >
+              {options.tabBarIcon?.({
+                focused,
+                color,
+                size: theme.components.tabBar.iconSize + (showLabels ? 0 : 3),
+              })}
+              {showLabels && (
+                <Text
+                  numberOfLines={1}
+                  style={[
+                    styles.label,
+                    {
+                      color,
+                      fontFamily:
+                        variant === "terminal"
+                          ? theme.typography.fontMono
+                          : focused
+                            ? theme.typography.fontBold
+                            : theme.typography.fontRegular,
+                      fontSize: theme.components.tabBar.labelSize,
+                    },
+                  ]}
+                >
+                  {variant === "terminal" && focused ? `>${label}` : label}
+                </Text>
+              )}
+            </Pressable>
+          </TourTarget>
         );
       })}
     </View>
@@ -425,6 +432,9 @@ const styles = StyleSheet.create({
   },
   row: {
     flexDirection: "row",
+  },
+  tabSlot: {
+    flex: 1,
   },
   tab: {
     flex: 1,

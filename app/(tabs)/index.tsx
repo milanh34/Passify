@@ -28,6 +28,7 @@ import SortModal from "../../src/components/SortModal";
 import PlatformIcon from "../../src/components/PlatformIcon";
 import PlatformFormModal, { PlatformFormResult } from "../../src/components/PlatformFormModal";
 import ManageGroupsModal from "../../src/components/ManageGroupsModal";
+import { TourTarget } from "../../src/tour/TourContext";
 import { toTitleCase } from "@/src/utils/transferParser";
 import { searchPlatforms, debounce } from "../../src/utils/searchFilter";
 import {
@@ -482,6 +483,7 @@ export default function ManageScreen() {
     );
   }
 
+  const firstPlatformKey = platformRows.find((row) => row.type === "platform")?.platform.key;
   const editingPlatformKey = platformModal.editing?.key;
   const initialGroupIds = editingPlatformKey
     ? customGroups.filter((g) => g.assignedPlatforms.includes(editingPlatformKey)).map((g) => g.id)
@@ -580,49 +582,53 @@ export default function ManageScreen() {
             )
           ) : (
             <View style={{ flexDirection: "row", alignItems: "center" }}>
-              <Pressable
-                onPress={togglePrivacyMode}
-                style={[
-                  styles.settingsBtn,
-                  {
-                    borderColor: theme.colors.surfaceBorder,
-                    ...theme.surfaces.control,
-                    borderRadius: theme.shapes.radiusMd,
-                    marginRight: 8,
-                  },
-                ]}
-                android_ripple={{ color: theme.colors.accentMuted }}
-              >
-                <Ionicons
-                  name={privacySettings?.publicModeEnabled ? "toggle" : "toggle-outline"}
-                  size={20}
-                  color={theme.colors.accent}
-                />
-              </Pressable>
-
-              <Pressable
-                onPress={() => router.push("/settings")}
-                style={[
-                  styles.settingsBtn,
-                  {
-                    borderColor: theme.colors.surfaceBorder,
-                    ...theme.surfaces.control,
-                    borderRadius: theme.shapes.radiusMd,
-                  },
-                ]}
-                android_ripple={{ color: theme.colors.accentMuted }}
-              >
-                <Ionicons name="settings-outline" size={18} color={theme.colors.accent} />
-                <Text
-                  style={{
-                    color: theme.colors.accent,
-                    fontFamily: theme.typography.fontRegular,
-                    fontSize: theme.typography.sizeMd,
-                  }}
+              <TourTarget id="manage-privacy">
+                <Pressable
+                  onPress={togglePrivacyMode}
+                  style={[
+                    styles.settingsBtn,
+                    {
+                      borderColor: theme.colors.surfaceBorder,
+                      ...theme.surfaces.control,
+                      borderRadius: theme.shapes.radiusMd,
+                      marginRight: 8,
+                    },
+                  ]}
+                  android_ripple={{ color: theme.colors.accentMuted }}
                 >
-                  Settings
-                </Text>
-              </Pressable>
+                  <Ionicons
+                    name={privacySettings?.publicModeEnabled ? "toggle" : "toggle-outline"}
+                    size={20}
+                    color={theme.colors.accent}
+                  />
+                </Pressable>
+              </TourTarget>
+
+              <TourTarget id="manage-settings" onActivate={() => router.push("/settings")}>
+                <Pressable
+                  onPress={() => router.push("/settings")}
+                  style={[
+                    styles.settingsBtn,
+                    {
+                      borderColor: theme.colors.surfaceBorder,
+                      ...theme.surfaces.control,
+                      borderRadius: theme.shapes.radiusMd,
+                    },
+                  ]}
+                  android_ripple={{ color: theme.colors.accentMuted }}
+                >
+                  <Ionicons name="settings-outline" size={18} color={theme.colors.accent} />
+                  <Text
+                    style={{
+                      color: theme.colors.accent,
+                      fontFamily: theme.typography.fontRegular,
+                      fontSize: theme.typography.sizeMd,
+                    }}
+                  >
+                    Settings
+                  </Text>
+                </Pressable>
+              </TourTarget>
             </View>
           )}
         </View>
@@ -630,12 +636,14 @@ export default function ManageScreen() {
         {!isSelectionMode && (
           <View style={[styles.searchSortRow, { marginBottom: theme.spacing.sm }]}>
             <View style={styles.searchContainer}>
-              <SearchBar
-                value={searchQuery}
-                onChangeText={handleSearchChange}
-                onClear={handleClearSearch}
-                suggestions={platforms.map((p) => p.name)}
-              />
+              <TourTarget id="manage-search">
+                <SearchBar
+                  value={searchQuery}
+                  onChangeText={handleSearchChange}
+                  onClear={handleClearSearch}
+                  suggestions={platforms.map((p) => p.name)}
+                />
+              </TourTarget>
             </View>
 
             {viewMode === "grouped" && (
@@ -661,45 +669,49 @@ export default function ManageScreen() {
               </Pressable>
             )}
 
-            <Pressable
-              onPress={toggleViewMode}
-              style={[
-                styles.sortButton,
-                {
-                  backgroundColor:
-                    viewMode === "grouped" ? theme.colors.accentMuted : theme.colors.surface,
-                  borderColor:
-                    viewMode === "grouped" ? theme.colors.accent : theme.colors.surfaceBorder,
-                  borderRadius: theme.shapes.radiusMd,
-                  width: theme.components.input.height,
-                  height: theme.components.input.height,
-                },
-              ]}
-              android_ripple={{ color: theme.colors.accentMuted }}
-            >
-              <Ionicons
-                name={viewMode === "grouped" ? "albums" : "albums-outline"}
-                size={20}
-                color={theme.colors.accent}
-              />
-            </Pressable>
+            <TourTarget id="manage-view">
+              <Pressable
+                onPress={toggleViewMode}
+                style={[
+                  styles.sortButton,
+                  {
+                    backgroundColor:
+                      viewMode === "grouped" ? theme.colors.accentMuted : theme.colors.surface,
+                    borderColor:
+                      viewMode === "grouped" ? theme.colors.accent : theme.colors.surfaceBorder,
+                    borderRadius: theme.shapes.radiusMd,
+                    width: theme.components.input.height,
+                    height: theme.components.input.height,
+                  },
+                ]}
+                android_ripple={{ color: theme.colors.accentMuted }}
+              >
+                <Ionicons
+                  name={viewMode === "grouped" ? "albums" : "albums-outline"}
+                  size={20}
+                  color={theme.colors.accent}
+                />
+              </Pressable>
+            </TourTarget>
 
-            <Pressable
-              onPress={() => setSortModalVisible(true)}
-              style={[
-                styles.sortButton,
-                {
-                  ...theme.surfaces.control,
-                  borderColor: theme.colors.surfaceBorder,
-                  borderRadius: theme.shapes.radiusMd,
-                  width: theme.components.input.height,
-                  height: theme.components.input.height,
-                },
-              ]}
-              android_ripple={{ color: theme.colors.accentMuted }}
-            >
-              <Ionicons name="funnel-outline" size={20} color={theme.colors.accent} />
-            </Pressable>
+            <TourTarget id="manage-sort">
+              <Pressable
+                onPress={() => setSortModalVisible(true)}
+                style={[
+                  styles.sortButton,
+                  {
+                    ...theme.surfaces.control,
+                    borderColor: theme.colors.surfaceBorder,
+                    borderRadius: theme.shapes.radiusMd,
+                    width: theme.components.input.height,
+                    height: theme.components.input.height,
+                  },
+                ]}
+                android_ripple={{ color: theme.colors.accentMuted }}
+              >
+                <Ionicons name="funnel-outline" size={20} color={theme.colors.accent} />
+              </Pressable>
+            </TourTarget>
           </View>
         )}
 
@@ -801,138 +813,147 @@ export default function ManageScreen() {
                   delay: Math.min(index, 10) * 30,
                 }}
               >
-                <Pressable
-                  onPress={() => handlePlatformPress(platformItem.key, platformItem.name)}
-                  onLongPress={() => handleLongPress(platformItem.key)}
-                  delayLongPress={500}
-                  android_ripple={{ color: theme.colors.accentMuted }}
-                  style={[
-                    styles.card,
-                    {
-                      ...theme.surfaces.card,
-                      borderColor: selectedPlatforms.has(platformItem.key)
-                        ? theme.colors.accent
-                        : theme.colors.surfaceBorder,
-                      borderWidth: selectedPlatforms.has(platformItem.key)
-                        ? theme.shapes.borderThick
-                        : theme.shapes.borderThin,
-                      borderRadius: theme.components.card.radius,
-                      padding: theme.components.card.padding,
-                      marginBottom: theme.spacing.md,
-                    },
-                  ]}
+                <TourTarget
+                  id={
+                    platformItem.key === firstPlatformKey
+                      ? "manage-platform"
+                      : `platform-${platformItem.key}`
+                  }
+                  onActivate={() => handlePlatformPress(platformItem.key, platformItem.name)}
                 >
-                  {isSelectionMode && (
-                    <View style={styles.selectionIndicator}>
-                      <Ionicons
-                        name={
-                          selectedPlatforms.has(platformItem.key)
-                            ? "checkmark-circle"
-                            : "ellipse-outline"
-                        }
-                        size={24}
-                        color={
-                          selectedPlatforms.has(platformItem.key)
-                            ? theme.colors.accent
-                            : theme.colors.textMuted
-                        }
-                      />
-                    </View>
-                  )}
-
-                  <View style={styles.cardContent}>
-                    <View style={styles.cardLeft}>
-                      <PlatformIcon
-                        platformName={platformItem.name}
-                        iconKey={platformItem.icon}
-                        iconColor={platformItem.iconColor}
-                        size={48}
-                      />
-                      <View style={styles.cardInfo}>
-                        <Text
-                          style={{
-                            color: theme.colors.textPrimary,
-                            fontFamily: theme.typography.fontBold,
-                            fontSize: theme.typography.sizeXl,
-                          }}
-                          numberOfLines={1}
-                        >
-                          {privacyOn && privacySettings?.hidePlatformNames
-                            ? "Hidden Platform"
-                            : platformItem.name}
-                        </Text>
-                        {!(privacyOn && privacySettings?.hidePlatformAccountCounts) && (
-                          <Text
-                            style={{
-                              color: theme.colors.textSecondary,
-                              fontFamily: theme.typography.fontRegular,
-                              fontSize: theme.typography.sizeMd,
-                              marginTop: 4,
-                            }}
-                          >
-                            {platformItem.count} account{platformItem.count !== 1 ? "s" : ""}
-                          </Text>
-                        )}
-                        {showAccountMatchIndicator && (
-                          <Text
-                            style={{
-                              color: theme.colors.accent,
-                              fontFamily: theme.typography.fontRegular,
-                              fontSize: theme.typography.sizeSm,
-                              marginTop: 4,
-                              fontStyle: "italic",
-                            }}
-                          >
-                            <Ionicons name="search" size={12} color={theme.colors.accent} />{" "}
-                            {matchInfo.matchedAccounts!.length} matching account
-                            {matchInfo.matchedAccounts!.length !== 1 ? "s" : ""}
-                          </Text>
-                        )}
-                      </View>
-                    </View>
-
-                    {!isSelectionMode && (
-                      <View style={styles.actions}>
-                        <Pressable
-                          onPress={(e) => {
-                            e.stopPropagation();
-                            setPlatformModal({
-                              visible: true,
-                              editing: platformItem,
-                            });
-                            if (isAuthEnabled) {
-                              updateActivity();
-                            }
-                          }}
-                          style={[styles.iconBtn, { borderRadius: theme.shapes.radiusMd }]}
-                          android_ripple={{ color: theme.colors.accentMuted }}
-                        >
-                          <Ionicons
-                            name="create-outline"
-                            size={20}
-                            color={theme.colors.textPrimary}
-                          />
-                        </Pressable>
-                        <Pressable
-                          onPress={(e) => {
-                            e.stopPropagation();
-                            setDeleteModal({
-                              visible: true,
-                              item: platformItem,
-                            });
-                            if (isAuthEnabled) {
-                              updateActivity();
-                            }
-                          }}
-                          style={[styles.iconBtn, { borderRadius: theme.shapes.radiusMd }]}
-                          android_ripple={{ color: theme.colors.error + "33" }}
-                        >
-                          <Ionicons name="trash-outline" size={20} color={theme.colors.error} />
-                        </Pressable>
+                  <Pressable
+                    onPress={() => handlePlatformPress(platformItem.key, platformItem.name)}
+                    onLongPress={() => handleLongPress(platformItem.key)}
+                    delayLongPress={500}
+                    android_ripple={{ color: theme.colors.accentMuted }}
+                    style={[
+                      styles.card,
+                      {
+                        ...theme.surfaces.card,
+                        borderColor: selectedPlatforms.has(platformItem.key)
+                          ? theme.colors.accent
+                          : theme.colors.surfaceBorder,
+                        borderWidth: selectedPlatforms.has(platformItem.key)
+                          ? theme.shapes.borderThick
+                          : theme.shapes.borderThin,
+                        borderRadius: theme.components.card.radius,
+                        padding: theme.components.card.padding,
+                        marginBottom: theme.spacing.md,
+                      },
+                    ]}
+                  >
+                    {isSelectionMode && (
+                      <View style={styles.selectionIndicator}>
+                        <Ionicons
+                          name={
+                            selectedPlatforms.has(platformItem.key)
+                              ? "checkmark-circle"
+                              : "ellipse-outline"
+                          }
+                          size={24}
+                          color={
+                            selectedPlatforms.has(platformItem.key)
+                              ? theme.colors.accent
+                              : theme.colors.textMuted
+                          }
+                        />
                       </View>
                     )}
-                  </View>
-                </Pressable>
+
+                    <View style={styles.cardContent}>
+                      <View style={styles.cardLeft}>
+                        <PlatformIcon
+                          platformName={platformItem.name}
+                          iconKey={platformItem.icon}
+                          iconColor={platformItem.iconColor}
+                          size={48}
+                        />
+                        <View style={styles.cardInfo}>
+                          <Text
+                            style={{
+                              color: theme.colors.textPrimary,
+                              fontFamily: theme.typography.fontBold,
+                              fontSize: theme.typography.sizeXl,
+                            }}
+                            numberOfLines={1}
+                          >
+                            {privacyOn && privacySettings?.hidePlatformNames
+                              ? "Hidden Platform"
+                              : platformItem.name}
+                          </Text>
+                          {!(privacyOn && privacySettings?.hidePlatformAccountCounts) && (
+                            <Text
+                              style={{
+                                color: theme.colors.textSecondary,
+                                fontFamily: theme.typography.fontRegular,
+                                fontSize: theme.typography.sizeMd,
+                                marginTop: 4,
+                              }}
+                            >
+                              {platformItem.count} account{platformItem.count !== 1 ? "s" : ""}
+                            </Text>
+                          )}
+                          {showAccountMatchIndicator && (
+                            <Text
+                              style={{
+                                color: theme.colors.accent,
+                                fontFamily: theme.typography.fontRegular,
+                                fontSize: theme.typography.sizeSm,
+                                marginTop: 4,
+                                fontStyle: "italic",
+                              }}
+                            >
+                              <Ionicons name="search" size={12} color={theme.colors.accent} />{" "}
+                              {matchInfo.matchedAccounts!.length} matching account
+                              {matchInfo.matchedAccounts!.length !== 1 ? "s" : ""}
+                            </Text>
+                          )}
+                        </View>
+                      </View>
+
+                      {!isSelectionMode && (
+                        <View style={styles.actions}>
+                          <Pressable
+                            onPress={(e) => {
+                              e.stopPropagation();
+                              setPlatformModal({
+                                visible: true,
+                                editing: platformItem,
+                              });
+                              if (isAuthEnabled) {
+                                updateActivity();
+                              }
+                            }}
+                            style={[styles.iconBtn, { borderRadius: theme.shapes.radiusMd }]}
+                            android_ripple={{ color: theme.colors.accentMuted }}
+                          >
+                            <Ionicons
+                              name="create-outline"
+                              size={20}
+                              color={theme.colors.textPrimary}
+                            />
+                          </Pressable>
+                          <Pressable
+                            onPress={(e) => {
+                              e.stopPropagation();
+                              setDeleteModal({
+                                visible: true,
+                                item: platformItem,
+                              });
+                              if (isAuthEnabled) {
+                                updateActivity();
+                              }
+                            }}
+                            style={[styles.iconBtn, { borderRadius: theme.shapes.radiusMd }]}
+                            android_ripple={{ color: theme.colors.error + "33" }}
+                          >
+                            <Ionicons name="trash-outline" size={20} color={theme.colors.error} />
+                          </Pressable>
+                        </View>
+                      )}
+                    </View>
+                  </Pressable>
+                </TourTarget>
               </MotiView>
             );
           }}
@@ -984,16 +1005,18 @@ export default function ManageScreen() {
           )}
 
           <View style={[styles.fabContainer, { bottom: insets.bottom + 20 }]}>
-            <FAB
-              onPress={() => {
-                setPlatformModal({ visible: true });
-                if (isAuthEnabled) {
-                  updateActivity();
-                }
-              }}
-              icon="add"
-              color={theme.colors.buttonPrimary}
-            />
+            <TourTarget id="manage-add">
+              <FAB
+                onPress={() => {
+                  setPlatformModal({ visible: true });
+                  if (isAuthEnabled) {
+                    updateActivity();
+                  }
+                }}
+                icon="add"
+                color={theme.colors.buttonPrimary}
+              />
+            </TourTarget>
           </View>
         </>
       )}

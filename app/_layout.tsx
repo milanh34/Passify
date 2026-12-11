@@ -19,6 +19,8 @@ import { initializeScreenSecurity } from "../src/utils/screenSecurity";
 import { errorHandler, safeAsync } from "../src/utils/errorHandler";
 import { useAppTheme } from "../src/themes/hooks/useAppTheme";
 import { DemoModeProvider } from "../src/context/DemoModeContext";
+import { TourProvider } from "../src/tour/TourContext";
+import TourOverlay from "../src/tour/TourOverlay";
 import DemoModeBanner from "../src/components/DemoModeBanner";
 
 LogBox.ignoreLogs(["Non-serializable values were found in the navigation state"]);
@@ -188,9 +190,12 @@ export default function RootLayout() {
               <AnimationProvider>
                 <AuthProvider>
                   <DbProvider>
-                    <StatusBar style="auto" />
-                    <RootStack />
-                    <DemoModeBanner />
+                    <TourProvider>
+                      <StatusBar style="auto" />
+                      <RootStack />
+                      <DemoModeBanner />
+                      <TourOverlay />
+                    </TourProvider>
                   </DbProvider>
                 </AuthProvider>
               </AnimationProvider>

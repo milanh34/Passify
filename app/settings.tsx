@@ -7,6 +7,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTheme } from "../src/context/ThemeContext";
 import { useAppTheme } from "../src/themes/hooks/useAppTheme";
+import { TourTarget } from "../src/tour/TourContext";
 import {
   AppearanceSection,
   SecuritySection,
@@ -88,7 +89,9 @@ export default function Settings() {
         showsVerticalScrollIndicator={false}
         contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + 80 }]}
       >
-        <AppearanceSection />
+        <TourTarget id="settings-appearance">
+          <AppearanceSection />
+        </TourTarget>
         <SecuritySection showToast={showToastMessage} />
         <PrivacySection showToast={showToastMessage} />
         <DisplaySection showToast={showToastMessage} />
