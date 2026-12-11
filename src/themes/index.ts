@@ -11,6 +11,7 @@ import { duskTheme } from "./dusk";
 import { oceanTheme } from "./ocean";
 import { harborTheme } from "./harbor";
 import { signalTheme } from "./signal";
+import { frostTheme } from "./frost";
 
 export * from "./types";
 export { originalTheme } from "./original";
@@ -23,6 +24,7 @@ export { duskTheme } from "./dusk";
 export { oceanTheme } from "./ocean";
 export { harborTheme } from "./harbor";
 export { signalTheme } from "./signal";
+export { frostTheme } from "./frost";
 
 export { useAppTheme } from "./hooks/useAppTheme";
 export type { AppThemeValues } from "./hooks/useAppTheme";
@@ -38,6 +40,7 @@ export const themes: Record<GlobalThemeName, CompleteTheme> = {
   ocean: oceanTheme,
   harbor: harborTheme,
   signal: signalTheme,
+  frost: frostTheme,
 };
 
 export const themeList: { id: GlobalThemeName; theme: CompleteTheme }[] = [
@@ -51,6 +54,7 @@ export const themeList: { id: GlobalThemeName; theme: CompleteTheme }[] = [
   { id: "ocean", theme: oceanTheme },
   { id: "harbor", theme: harborTheme },
   { id: "signal", theme: signalTheme },
+  { id: "frost", theme: frostTheme },
 ];
 
 export function getTheme(name: GlobalThemeName): CompleteTheme {

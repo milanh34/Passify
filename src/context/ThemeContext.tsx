@@ -20,6 +20,11 @@ import { SourceSans3_400Regular, SourceSans3_700Bold } from "@expo-google-fonts/
 import { IBMPlexSans_400Regular, IBMPlexSans_700Bold } from "@expo-google-fonts/ibm-plex-sans";
 import { JetBrainsMono_400Regular, JetBrainsMono_700Bold } from "@expo-google-fonts/jetbrains-mono";
 import { SpaceGrotesk_400Regular, SpaceGrotesk_700Bold } from "@expo-google-fonts/space-grotesk";
+import {
+  PlusJakartaSans_400Regular,
+  PlusJakartaSans_700Bold,
+  PlusJakartaSans_800ExtraBold,
+} from "@expo-google-fonts/plus-jakarta-sans";
 
 // Every font the app's themes and font picker can use, loaded together at startup.
 const APP_FONTS = {
@@ -47,6 +52,9 @@ const APP_FONTS = {
   JetBrainsMono_700Bold,
   SpaceGrotesk_400Regular,
   SpaceGrotesk_700Bold,
+  PlusJakartaSans_400Regular,
+  PlusJakartaSans_700Bold,
+  PlusJakartaSans_800ExtraBold,
 };
 
 type ThemeColors = {

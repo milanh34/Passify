@@ -10,7 +10,8 @@ export type GlobalThemeName =
   | "dusk"
   | "ocean"
   | "harbor"
-  | "signal";
+  | "signal"
+  | "frost";
 
 export interface ThemeColors {
   background: string;
