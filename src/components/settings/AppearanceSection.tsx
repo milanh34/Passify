@@ -1,7 +1,7 @@
 // src/components/settings/AppearanceSection.tsx
 
 import React, { useEffect, useState } from "react";
-import { View, Text, StyleSheet, Pressable, Switch } from "react-native";
+import { View, Text, StyleSheet, Pressable } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { MotiView, AnimatePresence } from "../../lib/moti";
 import Animated, {
@@ -21,8 +21,6 @@ import { useAnimation } from "../../context/AnimationContext";
 import { themeList } from "../../themes";
 import { useAppTheme } from "../../themes/hooks/useAppTheme";
 import SettingsSection from "./SettingsSection";
-import { SectionCard, SettingRow } from "./SettingRows";
-import { haptics, isHapticsEnabled, setHapticsEnabled } from "../../utils/haptics";
 
 const LIGHT_THEMES = ["light", "pastel", "mint", "lavender", "peach", "sky"];
 const DARK_THEMES = [
@@ -49,7 +47,6 @@ export default function AppearanceSection() {
   const [showColorThemes, setShowColorThemes] = useState(false);
   const [showFonts, setShowFonts] = useState(false);
   const [showAnimations, setShowAnimations] = useState(false);
-  const [hapticsOn, setHapticsOn] = useState(isHapticsEnabled);
 
   return (
     <SettingsSection title="Appearance" icon="color-palette">
@@ -174,27 +171,6 @@ export default function AppearanceSection() {
           ))}
         </View>
       </CollapsibleSection>
-
-      <SectionCard style={styles.feedbackCard}>
-        <SettingRow
-          icon="pulse-outline"
-          title="Haptic feedback"
-          subtitle="Vibrate softly on keypad taps, results and errors"
-          showBorder={false}
-          rightElement={
-            <Switch
-              value={hapticsOn}
-              onValueChange={(value) => {
-                setHapticsOn(value);
-                setHapticsEnabled(value);
-                if (value) haptics.selection();
-              }}
-              trackColor={{ false: theme.colors.surfaceBorder, true: theme.colors.accent + "60" }}
-              thumbColor={hapticsOn ? theme.colors.accent : theme.colors.surface}
-            />
-          }
-        />
-      </SectionCard>
     </SettingsSection>
   );
 }
@@ -764,9 +740,6 @@ function AnimationPreviewCard({
 }
 
 const styles = StyleSheet.create({
-  feedbackCard: {
-    marginTop: 16,
-  },
   subsectionLabel: {
     fontSize: 12,
     marginBottom: 12,

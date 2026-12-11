@@ -13,7 +13,6 @@ import {
   DATA_WIPE_WARNING_THRESHOLD,
 } from "../utils/pinAttemptTracker";
 import { log } from "../utils/logger";
-import { haptics } from "../utils/haptics";
 
 interface PINInputModalProps {
   visible: boolean;
@@ -135,7 +134,6 @@ export default function PINInputModal({
     if (isLockedOut || isLoading || isVerifying) return;
 
     if (pin.length < maxLength) {
-      haptics.selection();
       const newPin = pin + num.toString();
       setPin(newPin);
       setError("");
@@ -148,7 +146,6 @@ export default function PINInputModal({
 
   const handleBackspace = () => {
     if (isLockedOut || isLoading || isVerifying) return;
-    if (pin.length > 0) haptics.selection();
     setPin(pin.slice(0, -1));
     setError("");
   };
@@ -158,20 +155,17 @@ export default function PINInputModal({
 
     if (mode === "unlock" && isLockedOut) {
       setError(`Locked out. Wait ${formatRemainingTime(lockoutRemainingMs)}`);
-      haptics.error();
       return;
     }
 
     if (currentPin.length < minLength) {
       setError(`PIN must be at least ${minLength} digits`);
-      haptics.error();
       return;
     }
 
     const validation = validatePINFormat(currentPin);
     if (!validation.isValid) {
       setError(`PIN must be ${minLength}-${maxLength} digits`);
-      haptics.error();
       return;
     }
 
@@ -210,7 +204,6 @@ export default function PINInputModal({
         }
 
         setPin("");
-        haptics.error();
         setIsLoading(false);
         setIsVerifying(false);
       }

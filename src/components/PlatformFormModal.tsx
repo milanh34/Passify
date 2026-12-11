@@ -28,7 +28,6 @@ import { useDb } from "../context/DbContext";
 import { DEFAULT_GROUP_LABELS } from "../utils/platformGroups";
 import { withSystemUI } from "../utils/inactivityTracker";
 import { depsChanged } from "../utils/depsChanged";
-import { haptics } from "../utils/haptics";
 
 const NO_GROUPS: string[] = [];
 
@@ -487,7 +486,6 @@ export default function PlatformFormModal({
                         <Pressable
                           key={g.id}
                           onPress={() => {
-                            haptics.selection();
                             setGroupIds((prev) =>
                               prev.includes(g.id)
                                 ? prev.filter((id) => id !== g.id)

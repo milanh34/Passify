@@ -36,7 +36,6 @@ import { pickKeys } from "../../src/utils/pickKeys";
 import { base64ToBytes } from "../../src/utils/base64";
 import { packBackup } from "../../src/utils/backupContainer";
 import { writeBackupImages, type BackupImageFile } from "../../src/utils/backupImages";
-import { haptics } from "../../src/utils/haptics";
 
 type Selection = {
   [platformId: string]: {
@@ -662,7 +661,6 @@ export default function EncoderScreen() {
                   <Pressable
                     key={option.label}
                     onPress={() => {
-                      haptics.selection();
                       setPartSizeMb(option.mb);
                     }}
                     accessibilityRole="radio"

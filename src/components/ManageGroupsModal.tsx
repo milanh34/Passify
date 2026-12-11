@@ -17,7 +17,6 @@ import { useAppTheme } from "../themes/hooks/useAppTheme";
 import { useDb } from "../context/DbContext";
 import DeleteModal from "./DeleteModal";
 import { DEFAULT_GROUP_LABELS, getPlatformName } from "../utils/platformGroups";
-import { haptics } from "../utils/haptics";
 
 interface ManageGroupsModalProps {
   visible: boolean;
@@ -59,7 +58,6 @@ export default function ManageGroupsModal({ visible, onClose }: ManageGroupsModa
   };
 
   const toggleMember = (key: string) => {
-    haptics.selection();
     setDraftMembers((prev) =>
       prev.includes(key) ? prev.filter((k) => k !== key) : [...prev, key]
     );
@@ -72,7 +70,6 @@ export default function ManageGroupsModal({ visible, onClose }: ManageGroupsModa
         membersGroupId,
         draftMembers.filter((k) => database[k])
       );
-      haptics.success();
     }
     setMembersGroupId(null);
   };

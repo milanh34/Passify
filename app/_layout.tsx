@@ -16,7 +16,6 @@ import { useState, useEffect, useEffectEvent } from "react";
 import { Stack, useRouter, useSegments, useRootNavigationState } from "expo-router";
 import { isOnboardingComplete } from "../src/utils/onboardingState";
 import { initializeScreenSecurity } from "../src/utils/screenSecurity";
-import { loadHapticsPreference } from "../src/utils/haptics";
 import { errorHandler, safeAsync } from "../src/utils/errorHandler";
 import { useAppTheme } from "../src/themes/hooks/useAppTheme";
 import { DemoModeProvider } from "../src/context/DemoModeContext";
@@ -67,7 +66,6 @@ function AuthGate({ children }: { children: React.ReactNode }) {
     safeAsync(() => initializeScreenSecurity(), {
       context: "initializeScreenSecurity",
     });
-    loadHapticsPreference();
   }, []);
 
   if (!isInitialized) {

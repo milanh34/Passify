@@ -6,7 +6,6 @@ import { MotiView, AnimatePresence } from "../lib/moti";
 import { Ionicons } from "@expo/vector-icons";
 import { useAppTheme } from "../themes/hooks/useAppTheme";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { haptics } from "../utils/haptics";
 
 interface ToastProps {
   message: string;
@@ -32,15 +31,6 @@ export default function Toast({
     setPrevVisible(visible);
     setInternalVisible(visible);
   }
-
-  // Feel the outcome as well as seeing it: success, warning and error toasts mark the
-  // result of an action (copied, saved, failed).
-  useEffect(() => {
-    if (!visible) return;
-    if (type === "success") haptics.success();
-    else if (type === "warning") haptics.warning();
-    else if (type === "error") haptics.error();
-  }, [visible, type]);
 
   useEffect(() => {
     if (visible && duration > 0) {

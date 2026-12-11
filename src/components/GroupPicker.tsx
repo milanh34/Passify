@@ -8,7 +8,6 @@ import { ScrollView, Pressable, Text, StyleSheet, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useAppTheme } from "../themes/hooks/useAppTheme";
 import type { CustomGroup } from "../utils/platformGroups";
-import { haptics } from "../utils/haptics";
 
 interface GroupPickerProps {
   groups: CustomGroup[];
@@ -54,7 +53,6 @@ export default function GroupPicker({
             <Pressable
               key={group.id}
               onPress={() => {
-                haptics.selection();
                 onSelectGroup(group);
               }}
               accessibilityRole="button"

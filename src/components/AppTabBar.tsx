@@ -13,7 +13,6 @@ import Animated, {
   withSpring,
 } from "react-native-reanimated";
 import { useAppTheme } from "../themes/hooks/useAppTheme";
-import { haptics } from "../utils/haptics";
 
 export default function AppTabBar({
   state,
@@ -103,7 +102,6 @@ export default function AppTabBar({
               canPreventDefault: true,
             });
             if (!focused && !event.defaultPrevented) {
-              haptics.selection();
               navigateToTab(route.key);
             }
           };
