@@ -224,5 +224,6 @@ export const frostTheme: CompleteTheme = {
       "radial-gradient(circle at 12% 8%, rgba(124, 92, 255, 0.55) 0%, rgba(124, 92, 255, 0) 55%), " +
       "radial-gradient(circle at 95% 35%, rgba(0, 190, 255, 0.38) 0%, rgba(0, 190, 255, 0) 50%), " +
       "radial-gradient(circle at 40% 100%, rgba(255, 90, 170, 0.30) 0%, rgba(255, 90, 170, 0) 55%)",
+    spotlight: true,
   },
 };

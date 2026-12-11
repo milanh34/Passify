@@ -12,6 +12,7 @@ const USER_DATA_KEYS = [
   "@PM:hidden_accounts",
   "@PM:db_version",
   "@PM:migration_log",
+  "@PM:recent_accounts",
 ];
 
 /** Deletes saved attachment files (images are stored as img_*.ext in the app folder). */

@@ -301,6 +301,8 @@ export interface ThemeLook {
   surface: SurfaceVariant;
   /** CSS background-image layered over the background colour behind every screen. */
   backdrop?: string;
+  /** Shows the Spotlight row of recently used accounts at the top of Manage. */
+  spotlight?: boolean;
 }
 
 export interface CompleteTheme {

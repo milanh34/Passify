@@ -26,6 +26,7 @@ import Toast from "../../src/components/Toast";
 import SearchBar from "../../src/components/SearchBar";
 import SortModal from "../../src/components/SortModal";
 import PlatformIcon from "../../src/components/PlatformIcon";
+import SpotlightRow from "../../src/components/SpotlightRow";
 import PlatformFormModal, { PlatformFormResult } from "../../src/components/PlatformFormModal";
 import ManageGroupsModal from "../../src/components/ManageGroupsModal";
 import { TourTarget } from "../../src/tour/TourContext";
@@ -742,6 +743,28 @@ export default function ManageScreen() {
           }
           contentContainerStyle={{ paddingBottom: insets.bottom + 120 }}
           showsVerticalScrollIndicator={false}
+          ListHeaderComponent={
+            theme.look.spotlight && !isSelectionMode && !debouncedQuery ? (
+              <SpotlightRow
+                database={database}
+                platformsMetadata={platformsMetadata}
+                hideIdentity={
+                  (privacySettings?.publicModeEnabled ?? false) &&
+                  (privacySettings?.hideAccountCardIdentity ?? true)
+                }
+                onOpen={(platformKey, platformName, accountId) =>
+                  router.push({
+                    pathname: "/accounts",
+                    params: {
+                      platform: platformName,
+                      key: platformKey,
+                      expandAccountId: accountId,
+                    },
+                  })
+                }
+              />
+            ) : undefined
+          }
           /* CRITICAL FLATLIST PERFORMANCE OPTIMIZATIONS */
           initialNumToRender={10}
           maxToRenderPerBatch={10}
