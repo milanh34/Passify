@@ -19,6 +19,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { MotiView } from "../lib/moti";
 import { useAppTheme } from "../themes/hooks/useAppTheme";
 import { useTour, TourRect } from "./TourContext";
+import TourHint from "./TourHint";
 
 const AnimatedPath = Animated.createAnimatedComponent(Path);
 
@@ -130,6 +131,14 @@ export default function TourOverlay() {
               onStartShouldSetResponder={swallow}
             />
           )}
+          <TourHint
+            key={`hint-${index}`}
+            kind={step.hint ?? (step.action === "tap" ? "tap" : "point")}
+            hole={hole}
+            cardBelow={"top" in cardPosition}
+            accent={theme.colors.accent}
+            ink={theme.isDark ? "#0B1020" : "#FFFFFF"}
+          />
           <MotiView
             key={`ring-${index}`}
             pointerEvents="none"

@@ -4,6 +4,9 @@
 // moves on when the person taps the highlighted control (or presses Next, which does
 // the same thing for them); an "info" step only moves on with Next.
 
+/** The looping animation on the spotlight: press it, look at it, or type into it. */
+export type TourHintKind = "tap" | "point" | "type";
+
 export type TourStep = {
   /** TourTarget id to spotlight; null shows the card centred with no spotlight. */
   target: string | null;
@@ -12,6 +15,8 @@ export type TourStep = {
   title: string;
   body: string;
   action: "info" | "tap";
+  /** Defaults to "tap" for tap steps and "point" for the rest. */
+  hint?: TourHintKind;
 };
 
 export const TOUR_STEPS: TourStep[] = [
@@ -26,6 +31,7 @@ export const TOUR_STEPS: TourStep[] = [
     target: "manage-search",
     route: "/",
     title: "Search everything",
+    hint: "type",
     body: "Find a platform, or any account inside one, by name, email or username.",
     action: "info",
   },
@@ -117,6 +123,7 @@ export const TOUR_STEPS: TourStep[] = [
     target: "encoder-password",
     route: "/encoder",
     title: "Backup password",
+    hint: "type",
     body: "The backup is locked with this password. Without it the image is useless, so keep it safe.",
     action: "info",
   },
