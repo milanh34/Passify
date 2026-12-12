@@ -15,12 +15,15 @@ import {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useDb } from "../../context/DbContext";
 import { useAppTheme } from "../../themes/hooks/useAppTheme";
-import { groupBox, sitsOnPage, inputStyle } from "../../themes/layouts";
-import PageTitle from "../ui/PageTitle";
+import { inputStyle } from "../../themes/layouts";
+import ToolHero from "../tool/ToolHero";
+import ToolStep from "../tool/ToolStep";
+import ToolButton from "../tool/ToolButton";
+import FormatPicker from "../tool/FormatPicker";
+import ToolLink from "../tool/ToolLink";
 import ScreenHeader from "../ui/ScreenHeader";
 import IconButton from "../IconButton";
 import { Ionicons } from "@expo/vector-icons";
-import { MotiView, AnimatePresence } from "../../lib/moti";
 import Toast from "../Toast";
 import { useTabBarSpace } from "../tabBarLayout";
 import ConflictModal, { ConflictResolution } from "./ConflictModal";
@@ -63,7 +66,6 @@ export default function ImportTab() {
   const [toastType, setToastType] = useState<"success" | "error" | "info" | "warning">("success");
 
   const [selectedFormatId, setSelectedFormatId] = useState<string>("passify");
-  const [showFormatPicker, setShowFormatPicker] = useState(false);
   const [customFormats, setCustomFormats] = useState<CustomFormat[]>([]);
   const [showCustomModal, setShowCustomModal] = useState(false);
   const [editingCustom, setEditingCustom] = useState<CustomFormat | null>(null);
@@ -401,330 +403,118 @@ export default function ImportTab() {
   };
 
   const currentFormat = getCurrentFormat();
+  const guideText = {
+    color: theme.colors.textSecondary,
+    fontFamily: theme.typography.fontRegular,
+    fontSize: theme.typography.sizeSm,
+    lineHeight: 19,
+  };
 
   return (
     <>
       <ScrollView
         keyboardShouldPersistTaps="handled"
-        contentContainerStyle={{ paddingBottom: tabBarSpace + 30 }}
+        style={{ marginHorizontal: -theme.spacing.screenPadding }}
+        contentContainerStyle={{
+          paddingHorizontal: theme.spacing.screenPadding,
+          paddingBottom: tabBarSpace + 30,
+        }}
         showsVerticalScrollIndicator={false}
       >
-        <View style={{ marginBottom: theme.spacing.lg }}>
-          <PageTitle title="Import Data" subtitle="Paste your formatted text below" />
-        </View>
+        <ToolHero
+          title="Import from text"
+          subtitle="Paste accounts from a text export or another app."
+          icon="download-outline"
+          hue={0}
+        />
 
-        <Pressable
-          onPress={() => setShowFormatPicker(true)}
-          style={[styles.formatSelector, inputStyle(theme)]}
-        >
-          <Text
-            style={{
-              color: theme.colors.textPrimary,
-              fontFamily: theme.typography.fontRegular,
-            }}
-          >
-            Format: {currentFormat?.name || selectedFormatId}
-          </Text>
-          <Ionicons name="chevron-down" size={20} color={theme.colors.accent} />
-        </Pressable>
-
-        <Modal visible={showFormatPicker} transparent animationType="fade">
-          <Pressable style={styles.modalOverlay} onPress={() => setShowFormatPicker(false)}>
-            <View
-              style={[
-                styles.formatModal,
-                {
-                  ...theme.surfaces.sheet,
-                  borderRadius: theme.components.modal.radius,
-                },
-              ]}
-            >
-              <ScrollView style={{ maxHeight: 400 }}>
-                {BUILTIN_FORMATS.map((format) => (
-                  <Pressable
-                    key={format.id}
-                    onPress={() => {
-                      setSelectedFormatId(format.id);
-                      setShowFormatPicker(false);
-                    }}
-                    style={[
-                      styles.formatOption,
-                      {
-                        backgroundColor:
-                          selectedFormatId === format.id ? theme.colors.accentMuted : "transparent",
-                      },
-                    ]}
-                  >
-                    <Text
-                      style={{
-                        color: theme.colors.textPrimary,
-                        fontFamily: theme.typography.fontRegular,
-                      }}
-                    >
-                      {format.name}
-                    </Text>
-                    {selectedFormatId === format.id && (
-                      <Ionicons name="checkmark" size={18} color={theme.colors.accent} />
-                    )}
-                  </Pressable>
-                ))}
-                {customFormats.map((format) => (
-                  <Pressable
-                    key={format.id}
-                    onPress={() => {
-                      setSelectedFormatId(format.id);
-                      setShowFormatPicker(false);
-                    }}
-                    style={[
-                      styles.formatOption,
-                      {
-                        backgroundColor:
-                          selectedFormatId === format.id ? theme.colors.accentMuted : "transparent",
-                      },
-                    ]}
-                  >
-                    <View style={{ flex: 1, flexDirection: "row", alignItems: "center", gap: 8 }}>
-                      <Text
-                        style={{
-                          color: theme.colors.textPrimary,
-                          fontFamily: theme.typography.fontRegular,
-                        }}
-                      >
-                        Custom: {format.name}
-                      </Text>
-                      <Pressable
-                        onPress={(e) => {
-                          e.stopPropagation();
-                          handleEditCustomFormat(format);
-                        }}
-                      >
-                        <Ionicons name="create-outline" size={16} color={theme.colors.accent} />
-                      </Pressable>
-                      <Pressable
-                        onPress={(e) => {
-                          e.stopPropagation();
-                          handleDeleteCustomFormat(format.id);
-                        }}
-                      >
-                        <Ionicons name="trash-outline" size={16} color={theme.colors.error} />
-                      </Pressable>
-                    </View>
-                    {selectedFormatId === format.id && (
-                      <Ionicons name="checkmark" size={18} color={theme.colors.accent} />
-                    )}
-                  </Pressable>
-                ))}
-                <Pressable
-                  onPress={() => {
-                    setShowFormatPicker(false);
-                    setEditingCustom(null);
-                    setShowCustomModal(true);
-                  }}
-                  style={[styles.formatOption, { justifyContent: "center" }]}
-                >
-                  <Ionicons name="add-circle-outline" size={20} color={theme.colors.accent} />
-                  <Text
-                    style={{
-                      color: theme.colors.accent,
-                      fontFamily: theme.typography.fontBold,
-                      marginLeft: 8,
-                    }}
-                  >
-                    Create New Custom Format
-                  </Text>
-                </Pressable>
-              </ScrollView>
-            </View>
-          </Pressable>
-        </Modal>
-
-        <Pressable
-          onPress={() => setIsGuideExpanded(!isGuideExpanded)}
-          style={[
-            styles.guideCard,
-            groupBox(theme),
-            { paddingVertical: 14, paddingHorizontal: sitsOnPage(theme) ? 4 : 14 },
-          ]}
-        >
-          <View style={styles.guideHeader}>
-            <Text
-              style={[
-                styles.guideTitle,
-                { color: theme.colors.textPrimary, fontFamily: theme.typography.fontBold },
-              ]}
-            >
-              Format guide
-            </Text>
-            <Ionicons
-              name={isGuideExpanded ? "chevron-up" : "chevron-down"}
-              size={20}
-              color={theme.colors.accent}
+        <ToolStep
+          step={1}
+          title="Format"
+          aside={
+            <ToolLink
+              label={isGuideExpanded ? "Hide guide" : "Guide"}
+              onPress={() => setIsGuideExpanded(!isGuideExpanded)}
             />
-          </View>
-
-          <AnimatePresence>
-            {isGuideExpanded && (
-              <MotiView
-                from={{ opacity: 0, height: 0 }}
-                animate={{ opacity: 1, height: "auto" }}
-                exit={{ opacity: 0, height: 0 }}
-                transition={{ type: "timing", duration: theme.animations.durationNormal }}
-              >
-                <View style={styles.guideContent}>
-                  <Text
-                    style={[
-                      styles.guideText,
-                      {
-                        color: theme.colors.textSecondary,
-                        fontFamily: theme.typography.fontRegular,
-                      },
-                    ]}
-                  >
-                    {getFormatGuide()}
+          }
+        >
+          <FormatPicker
+            formats={BUILTIN_FORMATS}
+            customFormats={customFormats}
+            selectedId={selectedFormatId}
+            onSelect={setSelectedFormatId}
+            onCreate={() => {
+              setEditingCustom(null);
+              setShowCustomModal(true);
+            }}
+            onEdit={handleEditCustomFormat}
+            onDelete={handleDeleteCustomFormat}
+          />
+          {isGuideExpanded && (
+            <View style={styles.guide}>
+              <Text style={guideText}>{getFormatGuide()}</Text>
+              {currentFormat?.example && (
+                <View
+                  style={[
+                    styles.example,
+                    {
+                      backgroundColor: theme.colors.buttonSecondary,
+                      borderRadius: theme.shapes.radiusMd,
+                    },
+                  ]}
+                >
+                  <Text style={[guideText, { color: theme.colors.textPrimary }]}>
+                    {currentFormat.example}
                   </Text>
-
-                  {currentFormat?.example && (
-                    <View
-                      style={[
-                        styles.exampleBox,
-                        {
-                          backgroundColor: theme.colors.background,
-                          borderColor: theme.colors.accentMuted,
-                          borderRadius: theme.shapes.radiusMd,
-                        },
-                      ]}
-                    >
-                      <Text
-                        style={[
-                          styles.exampleTitle,
-                          { color: theme.colors.accent, fontFamily: theme.typography.fontBold },
-                        ]}
-                      >
-                        Example:
-                      </Text>
-                      <Text
-                        style={[
-                          styles.exampleText,
-                          {
-                            color: theme.colors.textPrimary,
-                            fontFamily: theme.typography.fontRegular,
-                          },
-                        ]}
-                      >
-                        {currentFormat.example}
-                      </Text>
-                    </View>
-                  )}
                 </View>
-              </MotiView>
-            )}
-          </AnimatePresence>
-        </Pressable>
+              )}
+            </View>
+          )}
+        </ToolStep>
 
-        <View style={styles.inputCard}>
-          <View style={styles.inputHeader}>
-            <Text
-              style={{
-                color: theme.colors.textPrimary,
-                fontFamily: theme.typography.fontBold,
-                fontSize: theme.typography.sizeMd,
-              }}
-            >
-              Paste your data
-            </Text>
-            <Pressable
-              onPress={handleOpenExpandModal}
-              style={[
-                styles.expandButton,
-                {
-                  backgroundColor: theme.colors.accentMuted,
-                  borderRadius: theme.shapes.radiusSm,
-                },
-              ]}
-            >
-              <Ionicons name="expand-outline" size={18} color={theme.colors.accent} />
-              <Text
-                style={[
-                  styles.expandButtonText,
-                  { color: theme.colors.accent, fontFamily: theme.typography.fontBold },
-                ]}
-              >
-                Expand
-              </Text>
-            </Pressable>
-          </View>
-
+        <ToolStep
+          step={2}
+          title="Your data"
+          wide
+          aside={<ToolLink label="Full screen" onPress={handleOpenExpandModal} />}
+        >
           <TextInput
             value={inputText}
             onChangeText={setInputText}
-            placeholder="Paste your data here..."
+            placeholder="Paste it here"
             placeholderTextColor={theme.colors.textMuted}
             multiline
-            numberOfLines={8}
             style={[
               inputStyle(theme, { multiline: true }),
               styles.textInput,
               {
                 color: theme.colors.textPrimary,
                 fontFamily: theme.typography.fontRegular,
+                fontSize: theme.typography.sizeMd,
               },
             ]}
             textAlignVertical="top"
           />
-        </View>
+        </ToolStep>
 
         <View style={styles.buttonRow}>
-          <Pressable
-            onPress={handleClear}
-            style={[
-              styles.button,
-              styles.clearButton,
-              {
-                ...theme.surfaces.control,
-                borderColor: theme.colors.accent,
-                borderRadius: theme.components.button.radius,
-              },
-            ]}
-          >
-            <Ionicons name="trash-outline" size={18} color={theme.colors.accent} />
-            <Text
-              style={[
-                styles.buttonText,
-                { color: theme.colors.accent, fontFamily: theme.typography.fontBold },
-              ]}
-            >
-              Clear
-            </Text>
-          </Pressable>
-
-          <Pressable
-            onPress={handleImport}
-            disabled={isProcessing}
-            style={[
-              styles.button,
-              styles.importButton,
-              {
-                backgroundColor: theme.colors.buttonPrimary,
-                ...theme.surfaces.primary,
-                borderRadius: theme.components.button.radius,
-              },
-              isProcessing && { opacity: 0.6 },
-            ]}
-          >
-            <Ionicons
-              name={isProcessing ? "hourglass-outline" : "download-outline"}
-              size={18}
-              color={theme.colors.textInverse}
+          {inputText.length > 0 && (
+            <ToolButton
+              label="Clear"
+              icon="trash-outline"
+              kind="secondary"
+              onPress={handleClear}
+              style={styles.grow}
             />
-            <Text
-              style={[
-                styles.buttonText,
-                { color: theme.colors.textInverse, fontFamily: theme.typography.fontBold },
-              ]}
-            >
-              {isProcessing ? "Importing..." : "Import"}
-            </Text>
-          </Pressable>
+          )}
+          <ToolButton
+            label="Import"
+            icon="download-outline"
+            onPress={handleImport}
+            disabled={!inputText.trim()}
+            loading={isProcessing}
+            style={styles.importButton}
+          />
         </View>
       </ScrollView>
 
@@ -868,92 +658,26 @@ export default function ImportTab() {
 }
 
 const styles = StyleSheet.create({
-  formatSelector: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
+  grow: { flex: 1 },
+  guide: {
+    marginTop: 12,
+    gap: 12,
+  },
+  example: {
     padding: 12,
-    marginBottom: 12,
-  },
-  modalOverlay: {
-    flex: 1,
-    backgroundColor: "rgba(0,0,0,0.5)",
-    justifyContent: "center",
-    alignItems: "center",
-  },
-  formatModal: {
-    width: 280,
-    padding: 16,
-    gap: 8,
-    maxHeight: "80%",
-  },
-  formatOption: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    padding: 12,
-  },
-  guideCard: {
-    marginBottom: 14,
-  },
-  guideHeader: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-  },
-  guideTitle: { fontSize: 15 },
-  guideContent: { marginTop: 12 },
-  guideText: { fontSize: 12, lineHeight: 20, marginBottom: 12 },
-  exampleBox: {
-    padding: 12,
-    borderWidth: 1,
-  },
-  exampleTitle: { fontSize: 13, marginBottom: 6 },
-  exampleText: { fontSize: 11, lineHeight: 16 },
-  inputCard: {
-    marginBottom: 14,
-  },
-  inputHeader: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    marginBottom: 10,
-  },
-  expandButton: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 6,
-    paddingVertical: 6,
-    paddingHorizontal: 10,
-  },
-  expandButtonText: {
-    fontSize: 12,
   },
   textInput: {
-    fontSize: 13,
-    lineHeight: 19,
-    height: 180,
-    textAlignVertical: "top",
-    padding: 12,
+    height: 190,
+    padding: 14,
   },
-  buttonRow: { flexDirection: "row", gap: 10 },
-  button: {
-    flex: 1,
+  buttonRow: {
     flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    paddingVertical: 12,
-    gap: 6,
+    gap: 10,
+    marginTop: 24,
   },
-  clearButton: { borderWidth: 1 },
   importButton: {
-    elevation: 4,
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.25,
-    shadowRadius: 4,
+    flex: 1.4,
   },
-  buttonText: { fontSize: 14 },
 
   expandModalContainer: {
     flex: 1,

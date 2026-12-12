@@ -4,11 +4,9 @@ import React, { useState, useRef, useEffect, useMemo } from "react";
 import {
   View,
   Text,
-  TextInput,
   StyleSheet,
   Pressable,
   ScrollView,
-  ActivityIndicator,
   Image,
   RefreshControl,
   Platform,
@@ -19,20 +17,24 @@ import { useDb } from "../../src/context/DbContext";
 import { useAuth } from "../../src/context/AuthContext";
 import { useInactivityTracker, withSystemUI } from "../../src/utils/inactivityTracker";
 import { useAppTheme } from "../../src/themes/hooks/useAppTheme";
-import { inputStyle, choiceBox } from "../../src/themes/layouts";
-import PageTitle from "../../src/components/ui/PageTitle";
+import ToolHero from "../../src/components/tool/ToolHero";
+import ToolStep from "../../src/components/tool/ToolStep";
+import ToolButton from "../../src/components/tool/ToolButton";
+import ToolLink from "../../src/components/tool/ToolLink";
+import ChoiceList, { type Choice } from "../../src/components/tool/ChoiceList";
+import PasswordField from "../../src/components/tool/PasswordField";
+import AccountPicker from "../../src/components/tool/AccountPicker";
 import ProgressBar from "../../src/components/ProgressBar";
 import Toast from "../../src/components/Toast";
 import { useTabBarSpace } from "../../src/components/tabBarLayout";
 import { Ionicons } from "@expo/vector-icons";
-import { MotiView, AnimatePresence } from "../../src/lib/moti";
+import { MotiView } from "../../src/lib/moti";
 import { encryptData } from "../../src/utils/crypto";
 import { bundleImagesForExport } from "../../src/utils/imageFields";
 import { saveFilesWithSAF, shareFile } from "../../src/utils/safFileManager";
 import { ProgressUpdate } from "../../src/types/progress";
 import { log } from "@/src/utils/logger";
 import { toTitleCase } from "../../src/utils/transferParser";
-import GroupPicker from "../../src/components/GroupPicker";
 import { TourTarget } from "../../src/tour/TourContext";
 import type { CustomGroup } from "../../src/utils/platformGroups";
 import { groupsForBackup } from "../../src/utils/backupGroups";
@@ -66,7 +68,6 @@ export default function EncoderScreen() {
 
   const [animationKey, setAnimationKey] = useState(0);
   const [password, setPassword] = useState("");
-  const [showPassword, setShowPassword] = useState(false);
   const [outputs, setOutputs] = useState<BackupImageFile[]>([]);
   const imageUri = outputs[0]?.uri ?? "";
   const [partSizeMb, setPartSizeMb] = useState<number | null>(null);
@@ -88,8 +89,7 @@ export default function EncoderScreen() {
   const [showProgress, setShowProgress] = useState(false);
 
   const [selection, setSelection] = useState<Selection>({});
-  const [expandedPlatforms, setExpandedPlatforms] = useState<Set<string>>(new Set());
-  const [isSelectionListExpanded, setIsSelectionListExpanded] = useState(true);
+  const [isChoosingAccounts, setIsChoosingAccounts] = useState(false);
 
   const isMountedRef = useRef(true);
   const isProcessingRef = useRef(false);
@@ -240,18 +240,6 @@ export default function EncoderScreen() {
     });
   };
 
-  const toggleExpanded = (platformId: string) => {
-    setExpandedPlatforms((prev) => {
-      const newSet = new Set(prev);
-      if (newSet.has(platformId)) {
-        newSet.delete(platformId);
-      } else {
-        newSet.add(platformId);
-      }
-      return newSet;
-    });
-  };
-
   const selectGroup = (group: CustomGroup) => {
     const members = new Set(group.assignedPlatforms);
     const newSelection: Selection = {};
@@ -311,7 +299,6 @@ export default function EncoderScreen() {
 
   const selectedCount = countSelected();
   const encodeDisabled = loading || !password.trim() || selectedCount === 0;
-  const encodeLabelColor = encodeDisabled ? theme.colors.textMuted : theme.colors.onAccent;
 
   const handleEncode = async () => {
     if (selectedCount === 0) {
@@ -443,7 +430,6 @@ export default function EncoderScreen() {
 
       if (isMountedRef.current) {
         setOutputs(files);
-        setIsSelectionListExpanded(false);
         onProgress({ phase: "done", processedBytes: 100, totalBytes: 100, percent: 100 });
 
         const totalMb = formatMb(files.reduce((sum, f) => sum + f.sizeBytes, 0));
@@ -568,7 +554,6 @@ export default function EncoderScreen() {
         <ScrollView
           keyboardShouldPersistTaps="handled"
           contentContainerStyle={[
-            styles.content,
             {
               paddingTop: insets.top + theme.spacing.xl,
               paddingHorizontal: theme.spacing.screenPadding,
@@ -584,123 +569,31 @@ export default function EncoderScreen() {
             />
           }
         >
-          <View style={{ marginBottom: theme.spacing.xl }}>
-            <PageTitle
-              title="Encode to image"
-              subtitle="Create an encrypted backup image from your account data"
-            />
-          </View>
+          <ToolHero
+            title="Encode to image"
+            subtitle="Lock your accounts inside a picture only your password can open."
+            icon="lock-closed"
+            hue={1}
+          />
 
-          <View style={[styles.section, { marginBottom: theme.spacing.lg }]}>
-            <Text
-              style={[
-                styles.label,
-                {
-                  color: theme.colors.textPrimary,
-                  fontFamily: theme.typography.fontBold,
-                  fontSize: theme.typography.sizeMd,
-                  marginBottom: theme.spacing.sm,
-                },
-              ]}
-            >
-              Encryption Password
-            </Text>
+          <ToolStep step={1} title="Password">
             <TourTarget id="encoder-password">
-              <View style={[styles.inputContainer, inputStyle(theme)]}>
-                <TextInput
-                  style={[
-                    styles.input,
-                    {
-                      color: theme.colors.textPrimary,
-                      fontFamily: theme.typography.fontRegular,
-                      fontSize: theme.components.input.fontSize,
-                    },
-                  ]}
-                  value={password}
-                  onChangeText={(text) => {
-                    setPassword(text);
-                    if (isAuthEnabled) {
-                      updateActivity();
-                    }
-                  }}
-                  secureTextEntry={!showPassword}
-                  editable={!loading}
-                  placeholder="Enter a strong password"
-                  placeholderTextColor={theme.colors.textMuted}
-                />
-                <Pressable
-                  onPress={() => {
-                    setShowPassword(!showPassword);
-                    if (isAuthEnabled) {
-                      updateActivity();
-                    }
-                  }}
-                  style={styles.eyeIcon}
-                >
-                  <Ionicons
-                    name={showPassword ? "eye-off" : "eye"}
-                    size={20}
-                    color={theme.colors.textMuted}
-                  />
-                </Pressable>
-              </View>
-            </TourTarget>
-          </View>
-
-          <View style={[styles.section, { marginBottom: theme.spacing.xl }]}>
-            <Text
-              style={[
-                styles.label,
-                {
-                  color: theme.colors.textPrimary,
-                  fontFamily: theme.typography.fontBold,
-                  fontSize: theme.typography.sizeMd,
-                  marginBottom: theme.spacing.sm,
-                },
-              ]}
-            >
-              Save backup as
-            </Text>
-            <TourTarget id="encoder-output">
-              <OptionButtons
-                options={FORMAT_OPTIONS}
-                value={format}
-                onChange={(key) => chooseFormat(key as BackupFormat)}
-                theme={theme}
+              <PasswordField
+                value={password}
+                onChangeText={(text) => {
+                  setPassword(text);
+                  if (isAuthEnabled) updateActivity();
+                }}
+                placeholder="Choose a strong password"
+                editable={!loading}
               />
             </TourTarget>
-            <Text
-              style={{
-                color: theme.colors.textMuted,
-                fontFamily: theme.typography.fontRegular,
-                fontSize: theme.typography.sizeSm,
-                marginTop: theme.spacing.sm,
-              }}
-            >
-              {FORMAT_OPTIONS.find((o) => o.key === format)?.hint}
-            </Text>
+          </ToolStep>
 
-            {format === "image" && (
-              <View style={{ marginTop: theme.spacing.lg }}>
-                <Text
-                  style={{
-                    color: theme.colors.textPrimary,
-                    fontFamily: theme.typography.fontBold,
-                    fontSize: theme.typography.sizeMd,
-                    marginBottom: theme.spacing.sm,
-                  }}
-                >
-                  Largest image size
-                </Text>
-                <OptionButtons
-                  options={PART_SIZE_OPTIONS.map((o) => ({ key: String(o.mb), label: o.label }))}
-                  value={String(partSizeMb)}
-                  onChange={(key) => setPartSizeMb(key === "null" ? null : Number(key))}
-                  theme={theme}
-                />
-              </View>
-            )}
-
+          <ToolStep step={2} title="Save as">
+            <TourTarget id="encoder-output">
+              <ChoiceList options={FORMAT_OPTIONS} value={format} onChange={chooseFormat} />
+            </TourTarget>
             {format === "photo" && (
               <Pressable
                 onPress={handlePickCover}
@@ -711,7 +604,6 @@ export default function EncoderScreen() {
                     ...theme.surfaces.control,
                     borderColor: theme.colors.surfaceBorder,
                     borderRadius: theme.shapes.radiusMd,
-                    marginTop: theme.spacing.md,
                     opacity: pressed ? 0.8 : 1,
                   },
                 ]}
@@ -759,10 +651,55 @@ export default function EncoderScreen() {
                 <Ionicons name="chevron-forward" size={18} color={theme.colors.textMuted} />
               </Pressable>
             )}
-          </View>
+          </ToolStep>
+
+          {format === "image" && (
+            <ToolStep step={3} title="Size limit">
+              <ChoiceList
+                options={PART_SIZE_OPTIONS}
+                value={String(partSizeMb)}
+                onChange={(key) => setPartSizeMb(key === "null" ? null : Number(key))}
+              />
+            </ToolStep>
+          )}
+
+          <ToolStep
+            step={format === "image" ? 4 : 3}
+            title="Accounts"
+            wide={isChoosingAccounts}
+            aside={
+              <ToolLink
+                label={isChoosingAccounts ? "Done" : "Change"}
+                onPress={() => setIsChoosingAccounts(!isChoosingAccounts)}
+              />
+            }
+          >
+            {isChoosingAccounts ? (
+              <AccountPicker
+                platformIds={platformIds}
+                selection={selection}
+                activeGroupId={activeGroupId}
+                onSelectGroup={selectGroup}
+                onTogglePlatform={togglePlatform}
+                onToggleAccount={toggleAccount}
+                onSelectAll={selectAll}
+                onDeselectAll={deselectAll}
+              />
+            ) : (
+              <Text
+                style={{
+                  color: theme.colors.textPrimary,
+                  fontFamily: theme.typography.fontRegular,
+                  fontSize: theme.typography.sizeLg,
+                }}
+              >
+                {selectedCount} account{selectedCount !== 1 ? "s" : ""} in this backup
+              </Text>
+            )}
+          </ToolStep>
 
           {showProgress && (
-            <View style={{ marginBottom: theme.spacing.lg, width: "100%" }}>
+            <View style={styles.progress}>
               <ProgressBar
                 percent={progressUpdate.percent}
                 phase={progressUpdate.phase}
@@ -773,304 +710,24 @@ export default function EncoderScreen() {
             </View>
           )}
 
-          <Pressable
+          <ToolButton
+            label={`Encode ${selectedCount} account${selectedCount !== 1 ? "s" : ""}`}
+            icon="lock-closed"
             onPress={handleEncode}
-            disabled={encodeDisabled}
-            style={({ pressed }) => [
-              styles.button,
-              {
-                backgroundColor: theme.colors.buttonPrimary,
-                ...theme.surfaces.primary,
-                ...(encodeDisabled && theme.surfaces.disabled),
-                opacity: pressed ? 0.8 : 1,
-                borderRadius: theme.components.button.radius,
-                height: theme.components.button.height,
-                marginBottom: theme.spacing.xl,
-              },
-            ]}
-          >
-            {loading && !imageUri ? (
-              <ActivityIndicator color={encodeLabelColor} />
-            ) : (
-              <Ionicons name="lock-closed" size={20} color={encodeLabelColor} />
-            )}
-            <Text
-              style={[
-                styles.buttonText,
-                {
-                  fontFamily: theme.typography.fontBold,
-                  fontSize: theme.components.button.fontSize,
-                  color: encodeLabelColor,
-                },
-              ]}
-            >
-              Encode {selectedCount} Account{selectedCount !== 1 ? "s" : ""}
-            </Text>
-          </Pressable>
-
-          <View style={[styles.section, { marginBottom: theme.spacing.lg }]}>
-            <Pressable
-              onPress={() => setIsSelectionListExpanded(!isSelectionListExpanded)}
-              style={[
-                styles.masterToggleHeader,
-                {
-                  ...theme.surfaces.card,
-                  borderColor: theme.colors.surfaceBorder,
-                  borderRadius: theme.shapes.radiusMd,
-                },
-              ]}
-              android_ripple={{ color: theme.colors.accentMuted }}
-            >
-              <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
-                <Ionicons name="list" size={20} color={theme.colors.accent} />
-                <Text
-                  style={{
-                    color: theme.colors.textPrimary,
-                    fontFamily: theme.typography.fontBold,
-                    fontSize: 16,
-                  }}
-                >
-                  Select Accounts ({selectedCount})
-                </Text>
-              </View>
-              <Ionicons
-                name={isSelectionListExpanded ? "chevron-up" : "chevron-down"}
-                size={20}
-                color={theme.colors.textMuted}
-              />
-            </Pressable>
-
-            <AnimatePresence>
-              {isSelectionListExpanded && (
-                <MotiView
-                  from={{ opacity: 0, height: 0 }}
-                  animate={{ opacity: 1, height: "auto" }}
-                  exit={{ opacity: 0, height: 0 }}
-                  transition={{ type: "timing", duration: theme.animations.durationNormal }}
-                >
-                  <GroupPicker
-                    groups={customGroups}
-                    activeGroupId={activeGroupId}
-                    onSelectGroup={selectGroup}
-                    availableKeys={platformIds}
-                  />
-                  <View style={styles.buttonRow}>
-                    <Pressable
-                      onPress={selectAll}
-                      style={[
-                        styles.selectButton,
-                        {
-                          ...theme.surfaces.control,
-                          borderColor: theme.colors.accent,
-                          borderRadius: theme.shapes.radiusMd,
-                        },
-                      ]}
-                    >
-                      <Ionicons name="checkmark-done" size={16} color={theme.colors.accent} />
-                      <Text
-                        style={[
-                          styles.selectButtonText,
-                          { color: theme.colors.accent, fontFamily: theme.typography.fontBold },
-                        ]}
-                      >
-                        Select All
-                      </Text>
-                    </Pressable>
-
-                    <Pressable
-                      onPress={deselectAll}
-                      style={[
-                        styles.selectButton,
-                        {
-                          ...theme.surfaces.control,
-                          borderColor: theme.colors.accent,
-                          borderRadius: theme.shapes.radiusMd,
-                        },
-                      ]}
-                    >
-                      <Ionicons name="close-circle" size={16} color={theme.colors.accent} />
-                      <Text
-                        style={[
-                          styles.selectButtonText,
-                          { color: theme.colors.accent, fontFamily: theme.typography.fontBold },
-                        ]}
-                      >
-                        Deselect All
-                      </Text>
-                    </Pressable>
-                  </View>
-
-                  <View style={styles.selectionList}>
-                    {platformIds.map((platformId) => {
-                      const rawAccounts = database[platformId] || [];
-                      const platformName =
-                        rawAccounts[0]?.platform || toTitleCase(platformId.replace(/_/g, " "));
-                      const isExpanded = expandedPlatforms.has(platformId);
-                      const isPlatformSelected = selection[platformId]?.selected || false;
-                      const displayField = platformsMetadata[platformId]?.displayField || "name";
-
-                      if (rawAccounts.length === 0) return null;
-
-                      return (
-                        <MotiView
-                          key={platformId}
-                          style={[
-                            styles.platformCard,
-                            {
-                              ...theme.surfaces.card,
-                              borderColor: isPlatformSelected
-                                ? theme.colors.accent
-                                : theme.colors.surfaceBorder,
-                              borderRadius: theme.components.card.radius,
-                              padding: theme.components.card.padding,
-                            },
-                          ]}
-                        >
-                          <Pressable
-                            onPress={() => toggleExpanded(platformId)}
-                            style={styles.platformHeader}
-                          >
-                            <View style={styles.platformLeft}>
-                              <Pressable
-                                onPress={() => togglePlatform(platformId)}
-                                style={[
-                                  styles.checkbox,
-                                  {
-                                    borderColor: theme.colors.accent,
-                                    backgroundColor: isPlatformSelected
-                                      ? theme.colors.accent
-                                      : "transparent",
-                                    borderRadius: theme.shapes.radiusSm,
-                                  },
-                                ]}
-                              >
-                                {isPlatformSelected && (
-                                  <Ionicons
-                                    name="checkmark"
-                                    size={16}
-                                    color={theme.colors.textInverse}
-                                  />
-                                )}
-                              </Pressable>
-
-                              <View>
-                                <Text
-                                  style={[
-                                    styles.platformName,
-                                    {
-                                      color: theme.colors.textPrimary,
-                                      fontFamily: theme.typography.fontBold,
-                                    },
-                                  ]}
-                                >
-                                  {platformName}
-                                </Text>
-                                <Text
-                                  style={[
-                                    styles.platformCount,
-                                    {
-                                      color: theme.colors.textSecondary,
-                                      fontFamily: theme.typography.fontRegular,
-                                    },
-                                  ]}
-                                >
-                                  {rawAccounts.length} account{rawAccounts.length !== 1 ? "s" : ""}
-                                </Text>
-                              </View>
-                            </View>
-
-                            <Ionicons
-                              name={isExpanded ? "chevron-up" : "chevron-down"}
-                              size={20}
-                              color={theme.colors.accent}
-                            />
-                          </Pressable>
-
-                          <AnimatePresence>
-                            {isExpanded && (
-                              <MotiView
-                                from={{ opacity: 0, height: 0 }}
-                                animate={{ opacity: 1, height: "auto" }}
-                                exit={{ opacity: 0, height: 0 }}
-                                transition={{
-                                  type: "timing",
-                                  duration: theme.animations.durationFast,
-                                }}
-                              >
-                                <View style={styles.accountsList}>
-                                  {rawAccounts.map((account: any) => {
-                                    const isSelected =
-                                      selection[platformId]?.accounts[account.id] || false;
-                                    const accountName =
-                                      account[displayField] || account.name || "Unnamed";
-
-                                    return (
-                                      <Pressable
-                                        key={account.id}
-                                        onPress={() => toggleAccount(platformId, account.id)}
-                                        style={styles.accountItem}
-                                      >
-                                        <Pressable
-                                          onPress={() => toggleAccount(platformId, account.id)}
-                                          style={[
-                                            styles.checkbox,
-                                            styles.accountCheckbox,
-                                            {
-                                              borderColor: theme.colors.accent,
-                                              backgroundColor: isSelected
-                                                ? theme.colors.accent
-                                                : "transparent",
-                                              borderRadius: theme.shapes.radiusSm,
-                                            },
-                                          ]}
-                                        >
-                                          {isSelected && (
-                                            <Ionicons
-                                              name="checkmark"
-                                              size={14}
-                                              color={theme.colors.textInverse}
-                                            />
-                                          )}
-                                        </Pressable>
-
-                                        <Text
-                                          style={[
-                                            styles.accountName,
-                                            {
-                                              color: theme.colors.textPrimary,
-                                              fontFamily: theme.typography.fontRegular,
-                                            },
-                                          ]}
-                                          numberOfLines={1}
-                                        >
-                                          {accountName}
-                                        </Text>
-                                      </Pressable>
-                                    );
-                                  })}
-                                </View>
-                              </MotiView>
-                            )}
-                          </AnimatePresence>
-                        </MotiView>
-                      );
-                    })}
-                  </View>
-                </MotiView>
-              )}
-            </AnimatePresence>
-          </View>
+            disabled={encodeDisabled && !loading}
+            loading={loading && !imageUri}
+            style={styles.mainButton}
+          />
 
           {imageUri && !loading && (
             <MotiView
               from={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
               transition={{ type: "timing", duration: theme.animations.durationNormal }}
-              style={styles.section}
+              style={styles.result}
             >
               <Text
                 style={[
-                  styles.label,
                   {
                     color: theme.colors.textPrimary,
                     fontFamily: theme.typography.fontBold,
@@ -1131,7 +788,6 @@ export default function EncoderScreen() {
                     numberOfLines={1}
                     ellipsizeMode="middle"
                     style={[
-                      styles.fileInfo,
                       {
                         color: theme.colors.textMuted,
                         fontFamily: theme.typography.fontRegular,
@@ -1150,60 +806,19 @@ export default function EncoderScreen() {
                   { marginVertical: theme.spacing.md, gap: theme.spacing.md },
                 ]}
               >
-                <Pressable
+                <ToolButton
+                  label="Share"
+                  icon="share-outline"
+                  kind="secondary"
                   onPress={handleSharePress}
-                  style={({ pressed }) => [
-                    styles.buttonHalf,
-                    {
-                      ...theme.surfaces.control,
-                      borderWidth: theme.shapes.borderThick,
-                      borderColor: theme.colors.accent,
-                      borderRadius: theme.components.button.radius,
-                      opacity: pressed ? 0.8 : 1,
-                    },
-                  ]}
-                >
-                  <Ionicons name="share-outline" size={20} color={theme.colors.accent} />
-                  <Text
-                    style={[
-                      styles.buttonText,
-                      {
-                        fontFamily: theme.typography.fontBold,
-                        color: theme.colors.accent,
-                        marginLeft: 8,
-                      },
-                    ]}
-                  >
-                    Share
-                  </Text>
-                </Pressable>
-
-                <Pressable
+                  style={styles.grow}
+                />
+                <ToolButton
+                  label={outputs.length > 1 ? "Save all" : "Save"}
+                  icon="download-outline"
                   onPress={handleDownloadPress}
-                  style={({ pressed }) => [
-                    styles.buttonHalf,
-                    {
-                      backgroundColor: theme.colors.accent,
-                      ...theme.surfaces.primary,
-                      borderRadius: theme.components.button.radius,
-                      opacity: pressed ? 0.8 : 1,
-                    },
-                  ]}
-                >
-                  <Ionicons name="download-outline" size={20} color={theme.colors.onAccent} />
-                  <Text
-                    style={[
-                      styles.buttonText,
-                      {
-                        fontFamily: theme.typography.fontBold,
-                        color: theme.colors.onAccent,
-                        marginLeft: 8,
-                      },
-                    ]}
-                  >
-                    {outputs.length > 1 ? "Save all" : "Save"}
-                  </Text>
-                </Pressable>
+                  style={styles.grow}
+                />
               </View>
 
               {Platform.OS === "android" && (
@@ -1234,23 +849,18 @@ export default function EncoderScreen() {
 
 type BackupFormat = "image" | "photo" | "file";
 
-const FORMAT_OPTIONS: {
-  key: BackupFormat;
-  label: string;
-  icon: keyof typeof Ionicons.glyphMap;
-  hint: string;
-}[] = [
+const FORMAT_OPTIONS: readonly Choice<BackupFormat>[] = [
   {
     key: "image",
     label: "Colour image",
     icon: "color-palette-outline",
-    hint: "A block of coloured pixels. Big backups can be split into several images; you need every part to decode.",
+    hint: "A block of coloured pixels. Big backups can be split into parts, and you need every part to decode.",
   },
   {
     key: "photo",
     label: "Hidden photo",
     icon: "image-outline",
-    hint: "Looks like an ordinary photo in your gallery. Keep it as the saved PNG: chat apps and photo editors that recompress it destroy the backup.",
+    hint: "Looks like an ordinary photo. Keep the saved PNG as it is: chat apps and photo editors that recompress it destroy the backup.",
   },
   {
     key: "file",
@@ -1264,58 +874,11 @@ function mimeTypeOf(file: BackupImageFile): string {
   return file.filename.endsWith(".passify") ? "application/octet-stream" : "image/png";
 }
 
-/** A row of separate buttons, one of which is chosen. */
-function OptionButtons({
-  options,
-  value,
-  onChange,
-  theme,
-}: {
-  options: { key: string; label: string; icon?: keyof typeof Ionicons.glyphMap }[];
-  value: string;
-  onChange: (key: string) => void;
-  theme: ReturnType<typeof useAppTheme>;
-}) {
-  return (
-    <View accessibilityRole="radiogroup" style={styles.options}>
-      {options.map((option) => {
-        const active = option.key === value;
-        const color = active ? theme.colors.accent : theme.colors.textSecondary;
-        return (
-          <Pressable
-            key={option.key}
-            onPress={() => onChange(option.key)}
-            accessibilityRole="radio"
-            accessibilityState={{ selected: active }}
-            style={[
-              styles.option,
-              choiceBox(theme, active),
-              { paddingVertical: option.icon ? 12 : 11 },
-            ]}
-          >
-            {option.icon && <Ionicons name={option.icon} size={20} color={color} />}
-            <Text
-              numberOfLines={1}
-              style={{
-                color,
-                fontFamily: active ? theme.typography.fontBold : theme.typography.fontRegular,
-                fontSize: theme.typography.sizeSm,
-              }}
-            >
-              {option.label}
-            </Text>
-          </Pressable>
-        );
-      })}
-    </View>
-  );
-}
-
-const PART_SIZE_OPTIONS: { label: string; mb: number | null }[] = [
-  { label: "No limit", mb: null },
-  { label: "5 MB", mb: 5 },
-  { label: "10 MB", mb: 10 },
-  { label: "25 MB", mb: 25 },
+const PART_SIZE_OPTIONS: readonly Choice<string>[] = [
+  { label: "None", key: "null" },
+  { label: "5 MB", key: "5" },
+  { label: "10 MB", key: "10" },
+  { label: "25 MB", key: "25" },
 ];
 
 function formatMb(bytes: number): string {
@@ -1324,70 +887,11 @@ function formatMb(bytes: number): string {
 
 const styles = StyleSheet.create({
   container: { flex: 1 },
-  options: {
-    flexDirection: "row",
-    gap: 10,
-  },
-  option: {
-    flex: 1,
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 6,
-    paddingHorizontal: 4,
-  },
-  content: {},
-  section: {},
-  label: {},
-  masterToggleHeader: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    padding: 16,
-    borderWidth: 1,
-    marginBottom: 12,
-  },
-  inputContainer: { flexDirection: "row", alignItems: "center", paddingHorizontal: 16 },
-  input: { flex: 1, paddingVertical: 10 },
-  eyeIcon: { paddingLeft: 12 },
-  button: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8 },
-  buttonText: {},
-  buttonRow: { flexDirection: "row", gap: 10, marginBottom: 12 },
-  buttonHalf: {
-    flex: 1,
-    paddingVertical: 14,
-    alignItems: "center",
-    flexDirection: "row",
-    justifyContent: "center",
-  },
-  selectButton: {
-    flex: 1,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    paddingVertical: 10,
-    gap: 6,
-    borderWidth: 1,
-  },
-  selectButtonText: { fontSize: 13 },
-  selectionList: {
-    marginBottom: 12,
-  },
-  platformCard: { marginBottom: 10, borderWidth: 1 },
-  platformHeader: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
-  platformLeft: { flexDirection: "row", alignItems: "center", gap: 12, flex: 1 },
-  checkbox: {
-    width: 24,
-    height: 24,
-    borderWidth: 2,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  platformName: { fontSize: 16 },
-  platformCount: { fontSize: 12, marginTop: 2 },
-  accountsList: { marginTop: 12, gap: 8 },
-  accountItem: { flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 6 },
-  accountCheckbox: { width: 20, height: 20 },
-  accountName: { fontSize: 14, flex: 1 },
+  grow: { flex: 1 },
+  progress: { marginTop: 24 },
+  mainButton: { marginTop: 24 },
+  result: { marginTop: 32 },
+  buttonRow: { flexDirection: "row" },
   imagePreview: { width: "100%", height: 300, marginTop: 8 },
   filePreview: {
     alignItems: "center",
@@ -1404,6 +908,5 @@ const styles = StyleSheet.create({
     borderWidth: 1,
   },
   coverThumb: { width: 52, height: 52 },
-  fileInfo: { fontStyle: "italic" },
   infoText: { textAlign: "center", paddingHorizontal: 16 },
 });

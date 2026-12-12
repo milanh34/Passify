@@ -1,21 +1,16 @@
 // src/components/transfer/ExportTab.tsx
 
 import React, { useEffect, useState } from "react";
-import {
-  View,
-  Text,
-  StyleSheet,
-  ScrollView,
-  Pressable,
-  ActivityIndicator,
-  Modal,
-} from "react-native";
+import { View, Text, StyleSheet, ScrollView } from "react-native";
 import { useDb } from "../../context/DbContext";
 import { useAppTheme } from "../../themes/hooks/useAppTheme";
-import { inputStyle } from "../../themes/layouts";
-import PageTitle from "../ui/PageTitle";
-import { Ionicons } from "@expo/vector-icons";
-import { MotiView, AnimatePresence } from "../../lib/moti";
+import ToolHero from "../tool/ToolHero";
+import ToolStep from "../tool/ToolStep";
+import ToolButton from "../tool/ToolButton";
+import FormatPicker from "../tool/FormatPicker";
+import AccountPicker from "../tool/AccountPicker";
+import ToolLink from "../tool/ToolLink";
+import { MotiView } from "../../lib/moti";
 import { toTitleCase } from "../../utils/transferParser";
 import Toast from "../Toast";
 import { useTabBarSpace } from "../tabBarLayout";
@@ -30,7 +25,6 @@ import {
 } from "../../utils/formats/custom";
 import { CustomFormat } from "../../utils/formats/types";
 import { log } from "@/src/utils/logger";
-import GroupPicker from "../GroupPicker";
 import type { CustomGroup } from "../../utils/platformGroups";
 
 type Selection = {
@@ -43,19 +37,15 @@ type Selection = {
 export default function ExportTab() {
   const theme = useAppTheme();
   const tabBarSpace = useTabBarSpace();
-  const { database, schemas, platformsMetadata, customGroups } = useDb();
+  const { database, schemas, platformsMetadata } = useDb();
   const [activeGroupId, setActiveGroupId] = useState<string | null>(null);
 
   const [selection, setSelection] = useState<Selection>({});
-  const [expandedPlatforms, setExpandedPlatforms] = useState<Set<string>>(new Set());
   const [showToast, setShowToast] = useState(false);
   const [toastMessage, setToastMessage] = useState("");
   const [toastType, setToastType] = useState<"success" | "error" | "info" | "warning">("success");
   const [exportedText, setExportedText] = useState("");
-  const [isLoading, setIsLoading] = useState(true);
-  const [isSelectionListExpanded, setIsSelectionListExpanded] = useState(true);
   const [selectedFormatId, setSelectedFormatId] = useState<string>("passify");
-  const [showFormatPicker, setShowFormatPicker] = useState(false);
   const [customFormats, setCustomFormats] = useState<CustomFormat[]>([]);
   const [showCustomModal, setShowCustomModal] = useState(false);
   const [editingCustom, setEditingCustom] = useState<CustomFormat | null>(null);
@@ -65,20 +55,6 @@ export default function ExportTab() {
     const nameB = (database[b]?.[0]?.platform || toTitleCase(b.replace(/_/g, " "))).toLowerCase();
     return nameA.localeCompare(nameB);
   });
-
-  // Show the loading state briefly whenever the data changes.
-  const [loadingFor, setLoadingFor] = useState(database);
-  if (loadingFor !== database) {
-    setLoadingFor(database);
-    setIsLoading(true);
-  }
-
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      setIsLoading(false);
-    }, 300);
-    return () => clearTimeout(timer);
-  }, [database]);
 
   useEffect(() => {
     getCustomFormats().then(setCustomFormats);
@@ -137,25 +113,8 @@ export default function ExportTab() {
     });
   };
 
-  const toggleExpanded = (platformId: string) => {
-    setExpandedPlatforms((prev) => {
-      const newSet = new Set(prev);
-      if (newSet.has(platformId)) {
-        newSet.delete(platformId);
-      } else {
-        newSet.add(platformId);
-      }
-      return newSet;
-    });
-  };
-
   const getDisplayField = (platformId: string): string => {
     return platformsMetadata[platformId]?.displayField || "name";
-  };
-
-  const getAccountDisplayValue = (account: any, platformId: string): string => {
-    const displayField = getDisplayField(platformId);
-    return account[displayField] || account.name || "Unnamed Account";
   };
 
   const getSortedAccounts = (accounts: any[], platformId: string): any[] => {
@@ -255,8 +214,6 @@ export default function ExportTab() {
 
       setExportedText(exportText);
       showToastMessage("Data exported successfully!", "success");
-
-      setIsSelectionListExpanded(false);
     } catch (error) {
       log.error("Export error:", error);
       showToastMessage("Export failed. Please try again", "error");
@@ -300,491 +257,73 @@ export default function ExportTab() {
     setShowCustomModal(true);
   };
 
-  const getCurrentFormat = () => {
-    if (selectedFormatId.startsWith("custom_")) {
-      return customFormats.find((f) => f.id === selectedFormatId);
-    }
-    return BUILTIN_FORMATS.find((f) => f.id === selectedFormatId);
-  };
-
   return (
     <View style={{ flex: 1 }}>
       <ScrollView
-        contentContainerStyle={{ paddingBottom: tabBarSpace + (selectedCount > 0 ? 100 : 24) }}
+        style={{ marginHorizontal: -theme.spacing.screenPadding }}
+        contentContainerStyle={{
+          paddingHorizontal: theme.spacing.screenPadding,
+          paddingBottom: tabBarSpace + (selectedCount > 0 ? 110 : 24),
+        }}
         showsVerticalScrollIndicator={false}
       >
-        <View style={{ marginBottom: theme.spacing.lg }}>
-          <PageTitle title="Export Data" subtitle="Select formats and generate text backups" />
-        </View>
+        <ToolHero
+          title="Export to text"
+          subtitle="Turn accounts into plain text you can paste anywhere. It is not encrypted."
+          icon="share-outline"
+          hue={4}
+        />
 
-        <Pressable
-          onPress={() => setShowFormatPicker(true)}
-          style={[styles.formatSelector, inputStyle(theme)]}
-        >
-          <Text
-            style={{
-              color: theme.colors.textPrimary,
-              fontFamily: theme.typography.fontRegular,
+        <ToolStep step={1} title="Format">
+          <FormatPicker
+            formats={BUILTIN_FORMATS}
+            customFormats={customFormats}
+            selectedId={selectedFormatId}
+            onSelect={setSelectedFormatId}
+            onCreate={() => {
+              setEditingCustom(null);
+              setShowCustomModal(true);
             }}
-          >
-            Format: {getCurrentFormat()?.name || selectedFormatId}
-          </Text>
-          <Ionicons name="chevron-down" size={20} color={theme.colors.accent} />
-        </Pressable>
-
-        <Modal visible={showFormatPicker} transparent animationType="fade">
-          <Pressable style={styles.modalOverlay} onPress={() => setShowFormatPicker(false)}>
-            <View
-              style={[
-                styles.formatModal,
-                {
-                  ...theme.surfaces.sheet,
-                  borderRadius: theme.components.modal.radius,
-                },
-              ]}
-            >
-              <ScrollView style={{ maxHeight: 400 }}>
-                {BUILTIN_FORMATS.map((format) => (
-                  <Pressable
-                    key={format.id}
-                    onPress={() => {
-                      setSelectedFormatId(format.id);
-                      setShowFormatPicker(false);
-                    }}
-                    style={[
-                      styles.formatOption,
-                      {
-                        backgroundColor:
-                          selectedFormatId === format.id ? theme.colors.accentMuted : "transparent",
-                      },
-                    ]}
-                  >
-                    <Text
-                      style={{
-                        color: theme.colors.textPrimary,
-                        fontFamily: theme.typography.fontRegular,
-                      }}
-                    >
-                      {format.name}
-                    </Text>
-                    {selectedFormatId === format.id && (
-                      <Ionicons name="checkmark" size={18} color={theme.colors.accent} />
-                    )}
-                  </Pressable>
-                ))}
-                {customFormats.map((format) => (
-                  <Pressable
-                    key={format.id}
-                    onPress={() => {
-                      setSelectedFormatId(format.id);
-                      setShowFormatPicker(false);
-                    }}
-                    style={[
-                      styles.formatOption,
-                      {
-                        backgroundColor:
-                          selectedFormatId === format.id ? theme.colors.accentMuted : "transparent",
-                      },
-                    ]}
-                  >
-                    <View style={{ flex: 1, flexDirection: "row", alignItems: "center", gap: 8 }}>
-                      <Text
-                        style={{
-                          color: theme.colors.textPrimary,
-                          fontFamily: theme.typography.fontRegular,
-                        }}
-                      >
-                        Custom: {format.name}
-                      </Text>
-                      <Pressable
-                        onPress={(e) => {
-                          e.stopPropagation();
-                          handleEditCustomFormat(format);
-                        }}
-                      >
-                        <Ionicons name="create-outline" size={16} color={theme.colors.accent} />
-                      </Pressable>
-                      <Pressable
-                        onPress={(e) => {
-                          e.stopPropagation();
-                          handleDeleteCustomFormat(format.id);
-                        }}
-                      >
-                        <Ionicons name="trash-outline" size={16} color={theme.colors.error} />
-                      </Pressable>
-                    </View>
-                    {selectedFormatId === format.id && (
-                      <Ionicons name="checkmark" size={18} color={theme.colors.accent} />
-                    )}
-                  </Pressable>
-                ))}
-                <Pressable
-                  onPress={() => {
-                    setShowFormatPicker(false);
-                    setEditingCustom(null);
-                    setShowCustomModal(true);
-                  }}
-                  style={[styles.formatOption, { justifyContent: "center" }]}
-                >
-                  <Ionicons name="add-circle-outline" size={20} color={theme.colors.accent} />
-                  <Text
-                    style={{
-                      color: theme.colors.accent,
-                      fontFamily: theme.typography.fontBold,
-                      marginLeft: 8,
-                    }}
-                  >
-                    Create New Custom Format
-                  </Text>
-                </Pressable>
-              </ScrollView>
-            </View>
-          </Pressable>
-        </Modal>
+            onEdit={handleEditCustomFormat}
+            onDelete={handleDeleteCustomFormat}
+          />
+        </ToolStep>
 
         {exportedText ? (
-          <MotiView
-            from={{ opacity: 0, scale: 0.95, translateY: -10 }}
-            animate={{ opacity: 1, scale: 1, translateY: 0 }}
-            transition={{ type: "timing", duration: theme.animations.durationNormal }}
-            style={[
-              styles.previewCard,
-              {
-                ...theme.surfaces.card,
-                borderColor: theme.colors.accent + "40",
-                borderRadius: theme.components.card.radius,
-              },
-            ]}
+          <ToolStep
+            step={2}
+            title="Your text"
+            wide
+            aside={<ToolLink label="Copy" onPress={handleCopyExport} />}
           >
-            <View style={styles.previewHeader}>
-              <Text
-                style={[
-                  styles.previewTitle,
-                  { color: theme.colors.textPrimary, fontFamily: theme.typography.fontBold },
-                ]}
-              >
-                Exported Data
-              </Text>
-              <Pressable
-                onPress={handleCopyExport}
-                style={[
-                  styles.copyButton,
-                  { backgroundColor: theme.colors.accent, borderRadius: theme.shapes.radiusMd },
-                ]}
-              >
-                <Ionicons name="copy-outline" size={16} color={theme.colors.textInverse} />
-                <Text
-                  style={[
-                    styles.copyButtonText,
-                    { color: theme.colors.textInverse, fontFamily: theme.typography.fontBold },
-                  ]}
-                >
-                  Copy
-                </Text>
-              </Pressable>
-            </View>
             <ScrollView style={styles.previewScroll} nestedScrollEnabled>
               <Text
-                style={[
-                  styles.previewText,
-                  { color: theme.colors.textPrimary, fontFamily: theme.typography.fontRegular },
-                ]}
+                selectable
+                style={{
+                  color: theme.colors.textPrimary,
+                  fontFamily: theme.typography.fontRegular,
+                  fontSize: theme.typography.sizeSm,
+                  lineHeight: 19,
+                }}
               >
                 {exportedText}
               </Text>
             </ScrollView>
-          </MotiView>
+          </ToolStep>
         ) : null}
 
-        <Pressable
-          onPress={() => setIsSelectionListExpanded(!isSelectionListExpanded)}
-          style={[
-            styles.masterToggleHeader,
-            {
-              ...theme.surfaces.card,
-              borderColor: theme.colors.surfaceBorder,
-              borderRadius: theme.shapes.radiusMd,
-            },
-          ]}
-          android_ripple={{ color: theme.colors.accentMuted }}
-        >
-          <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
-            <Ionicons name="list" size={20} color={theme.colors.accent} />
-            <Text
-              style={{
-                color: theme.colors.textPrimary,
-                fontFamily: theme.typography.fontBold,
-                fontSize: 16,
-              }}
-            >
-              Select Accounts ({selectedCount})
-            </Text>
-          </View>
-          <Ionicons
-            name={isSelectionListExpanded ? "chevron-up" : "chevron-down"}
-            size={20}
-            color={theme.colors.textMuted}
+        <ToolStep step={exportedText ? 3 : 2} title="Accounts" wide>
+          <AccountPicker
+            platformIds={platformIds}
+            selection={selection}
+            activeGroupId={activeGroupId}
+            onSelectGroup={selectGroup}
+            onTogglePlatform={togglePlatform}
+            onToggleAccount={toggleAccount}
+            onSelectAll={selectAll}
+            onDeselectAll={deselectAll}
           />
-        </Pressable>
-
-        <AnimatePresence>
-          {isSelectionListExpanded && (
-            <MotiView
-              from={{ opacity: 0, height: 0 }}
-              animate={{ opacity: 1, height: "auto" }}
-              exit={{ opacity: 0, height: 0 }}
-              transition={{ type: "timing", duration: theme.animations.durationNormal }}
-            >
-              <GroupPicker
-                groups={customGroups}
-                activeGroupId={activeGroupId}
-                onSelectGroup={selectGroup}
-                availableKeys={platformIds}
-              />
-              <View style={styles.buttonRow}>
-                <Pressable
-                  onPress={selectAll}
-                  style={[
-                    styles.selectButton,
-                    {
-                      ...theme.surfaces.control,
-                      borderColor: theme.colors.accent,
-                      borderRadius: theme.shapes.radiusMd,
-                    },
-                  ]}
-                >
-                  <Ionicons name="checkmark-done" size={16} color={theme.colors.accent} />
-                  <Text
-                    style={[
-                      styles.selectButtonText,
-                      { color: theme.colors.accent, fontFamily: theme.typography.fontBold },
-                    ]}
-                  >
-                    Select All
-                  </Text>
-                </Pressable>
-
-                <Pressable
-                  onPress={deselectAll}
-                  style={[
-                    styles.selectButton,
-                    {
-                      ...theme.surfaces.control,
-                      borderColor: theme.colors.accent,
-                      borderRadius: theme.shapes.radiusMd,
-                    },
-                  ]}
-                >
-                  <Ionicons name="close-circle" size={16} color={theme.colors.accent} />
-                  <Text
-                    style={[
-                      styles.selectButtonText,
-                      { color: theme.colors.accent, fontFamily: theme.typography.fontBold },
-                    ]}
-                  >
-                    Deselect All
-                  </Text>
-                </Pressable>
-              </View>
-
-              {isLoading ? (
-                <View style={styles.loadingContainer}>
-                  <ActivityIndicator size="large" color={theme.colors.accent} />
-                  <Text
-                    style={[
-                      styles.loadingText,
-                      {
-                        color: theme.colors.textSecondary,
-                        fontFamily: theme.typography.fontRegular,
-                      },
-                    ]}
-                  >
-                    Loading platforms...
-                  </Text>
-                </View>
-              ) : platformIds.length === 0 ? (
-                <View style={styles.emptyState}>
-                  <Ionicons name="folder-open-outline" size={64} color={theme.colors.textMuted} />
-                  <Text
-                    style={[
-                      styles.emptyText,
-                      {
-                        color: theme.colors.textSecondary,
-                        fontFamily: theme.typography.fontRegular,
-                      },
-                    ]}
-                  >
-                    No platforms found. Add some accounts first!
-                  </Text>
-                </View>
-              ) : (
-                platformIds.map((platformId) => {
-                  const rawAccounts = database[platformId] || [];
-                  const accounts = getSortedAccounts(rawAccounts, platformId);
-                  const platformName =
-                    accounts[0]?.platform || toTitleCase(platformId.replace(/_/g, " "));
-                  const isExpanded = expandedPlatforms.has(platformId);
-                  const isPlatformSelected = selection[platformId]?.selected || false;
-
-                  return (
-                    <MotiView
-                      key={platformId}
-                      from={{ opacity: 0, scale: 0.95 }}
-                      animate={{ opacity: 1, scale: 1 }}
-                      transition={{ type: "timing", duration: theme.animations.durationNormal }}
-                      style={[
-                        styles.platformCard,
-                        {
-                          ...theme.surfaces.card,
-                          borderColor: isPlatformSelected
-                            ? theme.colors.accent
-                            : theme.colors.surfaceBorder,
-                          borderRadius: theme.components.card.radius,
-                          padding: theme.components.card.padding,
-                        },
-                      ]}
-                    >
-                      <Pressable
-                        onPress={() => toggleExpanded(platformId)}
-                        style={styles.platformHeader}
-                      >
-                        <View style={styles.platformLeft}>
-                          <Pressable
-                            onPress={() => togglePlatform(platformId)}
-                            style={[
-                              styles.checkbox,
-                              {
-                                borderColor: theme.colors.accent,
-                                backgroundColor: isPlatformSelected
-                                  ? theme.colors.accent
-                                  : "transparent",
-                                borderRadius: theme.shapes.radiusSm,
-                              },
-                            ]}
-                          >
-                            {isPlatformSelected && (
-                              <Ionicons
-                                name="checkmark"
-                                size={16}
-                                color={theme.colors.textInverse}
-                              />
-                            )}
-                          </Pressable>
-
-                          <View>
-                            <Text
-                              style={[
-                                styles.platformName,
-                                {
-                                  color: theme.colors.textPrimary,
-                                  fontFamily: theme.typography.fontBold,
-                                },
-                              ]}
-                            >
-                              {platformName}
-                            </Text>
-                            <Text
-                              style={[
-                                styles.platformCount,
-                                {
-                                  color: theme.colors.textSecondary,
-                                  fontFamily: theme.typography.fontRegular,
-                                },
-                              ]}
-                            >
-                              {accounts.length} account{accounts.length !== 1 ? "s" : ""}
-                            </Text>
-                          </View>
-                        </View>
-
-                        <Ionicons
-                          name={isExpanded ? "chevron-up" : "chevron-down"}
-                          size={20}
-                          color={theme.colors.accent}
-                        />
-                      </Pressable>
-
-                      <AnimatePresence>
-                        {isExpanded && (
-                          <MotiView
-                            from={{ opacity: 0, height: 0 }}
-                            animate={{ opacity: 1, height: "auto" }}
-                            exit={{ opacity: 0, height: 0 }}
-                            transition={{
-                              type: "timing",
-                              duration: theme.animations.durationNormal,
-                            }}
-                          >
-                            <View style={styles.accountsList}>
-                              {accounts.map((account: any, index: number) => {
-                                const isSelected =
-                                  selection[platformId]?.accounts[account.id] || false;
-
-                                return (
-                                  <MotiView
-                                    key={account.id}
-                                    from={{ opacity: 0, translateX: -20 }}
-                                    animate={{ opacity: 1, translateX: 0 }}
-                                    transition={{
-                                      type: "timing",
-                                      duration: theme.animations.durationNormal,
-                                      delay: index * 50,
-                                    }}
-                                  >
-                                    <Pressable
-                                      onPress={() => toggleAccount(platformId, account.id)}
-                                      style={styles.accountItem}
-                                    >
-                                      <Pressable
-                                        onPress={() => toggleAccount(platformId, account.id)}
-                                        style={[
-                                          styles.checkbox,
-                                          styles.accountCheckbox,
-                                          {
-                                            borderColor: theme.colors.accent,
-                                            backgroundColor: isSelected
-                                              ? theme.colors.accent
-                                              : "transparent",
-                                            borderRadius: theme.shapes.radiusSm,
-                                          },
-                                        ]}
-                                      >
-                                        {isSelected && (
-                                          <Ionicons
-                                            name="checkmark"
-                                            size={14}
-                                            color={theme.colors.textInverse}
-                                          />
-                                        )}
-                                      </Pressable>
-
-                                      <Text
-                                        style={[
-                                          styles.accountName,
-                                          {
-                                            color: theme.colors.textPrimary,
-                                            fontFamily: theme.typography.fontRegular,
-                                          },
-                                        ]}
-                                        numberOfLines={1}
-                                      >
-                                        {getAccountDisplayValue(account, platformId)}
-                                      </Text>
-                                    </Pressable>
-                                  </MotiView>
-                                );
-                              })}
-                            </View>
-                          </MotiView>
-                        )}
-                      </AnimatePresence>
-                    </MotiView>
-                  );
-                })
-              )}
-            </MotiView>
-          )}
-        </AnimatePresence>
+        </ToolStep>
       </ScrollView>
 
       {selectedCount > 0 && (
@@ -792,30 +331,13 @@ export default function ExportTab() {
           from={{ opacity: 0, translateY: 50 }}
           animate={{ opacity: 1, translateY: 0 }}
           transition={{ type: "timing", duration: theme.animations.durationNormal }}
-          style={[styles.exportButtonContainer, { bottom: tabBarSpace }]}
+          style={[styles.exportButtonContainer, { bottom: tabBarSpace + 10 }]}
         >
-          <Pressable
+          <ToolButton
+            label={`Export ${selectedCount} account${selectedCount !== 1 ? "s" : ""}`}
+            icon="share-outline"
             onPress={handleExport}
-            style={[
-              styles.exportButton,
-              {
-                backgroundColor: theme.colors.buttonPrimary,
-                ...theme.surfaces.primary,
-                borderRadius: theme.components.button.radius,
-                ...theme.shadows.lg,
-              },
-            ]}
-          >
-            <Ionicons name="share-outline" size={20} color={theme.colors.textInverse} />
-            <Text
-              style={[
-                styles.exportButtonText,
-                { color: theme.colors.textInverse, fontFamily: theme.typography.fontBold },
-              ]}
-            >
-              Export {selectedCount} Account{selectedCount !== 1 ? "s" : ""}
-            </Text>
-          </Pressable>
+          />
         </MotiView>
       )}
 
@@ -835,135 +357,13 @@ export default function ExportTab() {
 }
 
 const styles = StyleSheet.create({
-  formatSelector: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    padding: 12,
-    marginBottom: 12,
-  },
-  masterToggleHeader: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    padding: 16,
-    borderWidth: 1,
-    marginBottom: 12,
-  },
-  modalOverlay: {
-    flex: 1,
-    backgroundColor: "rgba(0,0,0,0.5)",
-    justifyContent: "center",
-    alignItems: "center",
-  },
-  formatModal: {
-    width: 280,
-    padding: 16,
-    gap: 8,
-    maxHeight: "80%",
-  },
-  formatOption: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    padding: 12,
-  },
-  buttonRow: { flexDirection: "row", gap: 10, marginBottom: 16 },
-  selectButton: {
-    flex: 1,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    paddingVertical: 10,
-    gap: 6,
-    borderWidth: 1,
-  },
-  selectButtonText: { fontSize: 13 },
-  emptyState: { alignItems: "center", marginTop: 60, gap: 16 },
-  emptyText: { fontSize: 15, textAlign: "center" },
-  platformCard: {
-    marginBottom: 10,
-    borderWidth: 1,
-  },
-  platformHeader: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-  },
-  platformLeft: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 12,
-    flex: 1,
-  },
-  checkbox: {
-    width: 24,
-    height: 24,
-    borderWidth: 2,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  platformName: { fontSize: 17 },
-  platformCount: { fontSize: 12, marginTop: 2 },
-  accountsList: { marginTop: 12, gap: 8 },
-  accountItem: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 12,
-    paddingVertical: 6,
-  },
-  accountCheckbox: { width: 20, height: 20 },
-  accountName: { fontSize: 14 },
-  previewCard: {
-    padding: 14,
-    marginBottom: 16,
-    borderWidth: 1,
-    maxHeight: 300,
-  },
-  previewHeader: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    marginBottom: 12,
-  },
-  previewTitle: { fontSize: 16 },
-  copyButton: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 6,
-    paddingVertical: 8,
-    paddingHorizontal: 12,
-  },
-  copyButtonText: { fontSize: 13 },
-  previewScroll: {
-    maxHeight: 220,
-  },
-  previewText: {
-    fontSize: 12,
-    lineHeight: 18,
-  },
   exportButtonContainer: {
     position: "absolute",
     left: 0,
     right: 0,
     paddingVertical: 12,
   },
-  exportButton: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    paddingVertical: 14,
-    gap: 8,
-  },
-  exportButtonText: { fontSize: 16 },
-  loadingContainer: {
-    alignItems: "center",
-    justifyContent: "center",
-    paddingVertical: 80,
-    gap: 16,
-  },
-  loadingText: {
-    fontSize: 15,
-    marginTop: 8,
+  previewScroll: {
+    maxHeight: 220,
   },
 });

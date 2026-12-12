@@ -20,7 +20,7 @@ import { useAppTheme, AppThemeValues } from "../themes/hooks/useAppTheme";
 import type { TabBarVariant } from "../themes/types";
 import { TourTarget } from "../tour/TourContext";
 import { POP_INK, popColor } from "../themes/pop";
-import { FLOATING_BAR_HEIGHT, floatingBarBottom, isFloatingBar } from "./tabBarLayout";
+import { FLOATING_BAR_HEIGHT, TAB_HOP, floatingBarBottom, isFloatingBar } from "./tabBarLayout";
 
 /** Space between a floating bar's edge and its active-tab highlight, on every side. */
 const HIGHLIGHT_INSET = 5;
@@ -253,7 +253,7 @@ function HopBlock({
 
   const hop = useAnimatedStyle(() => ({
     transform: [
-      { translateY: -14 * up.get() },
+      { translateY: -TAB_HOP * up.get() },
       { rotate: `${-7 * up.get()}deg` },
       { scale: 1 + 0.06 * up.get() },
     ],

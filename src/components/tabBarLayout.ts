@@ -9,6 +9,8 @@ import type { TabBarVariant } from "../themes/types";
 /** Outer height of a floating bar, borders included. */
 export const FLOATING_BAR_HEIGHT = 68;
 const FLOATING_BAR_GAP = 10;
+/** How far Pop's chosen tab rises above its bar. */
+export const TAB_HOP = 14;
 
 export function isFloatingBar(variant: TabBarVariant): boolean {
   return variant === "blocks" || variant === "pill";
@@ -26,7 +28,7 @@ export function floatingBarBottom(bottomInset: number): number {
 export function useTabBarSpace(): number {
   const theme = useAppTheme();
   const insets = useSafeAreaInsets();
-  return isFloatingBar(theme.look.tabBar)
-    ? floatingBarBottom(insets.bottom) + FLOATING_BAR_HEIGHT
-    : 0;
+  if (!isFloatingBar(theme.look.tabBar)) return 0;
+  const hop = theme.look.tabBar === "blocks" ? TAB_HOP : 0;
+  return floatingBarBottom(insets.bottom) + FLOATING_BAR_HEIGHT + hop;
 }
