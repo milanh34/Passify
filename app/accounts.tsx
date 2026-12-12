@@ -498,6 +498,9 @@ export default function AccountsScreen() {
       });
       exitSelectionMode();
       displayToast(`Successfully deleted ${count} account(s)`, "success");
+    } else if (deleteModal.item && platformKey) {
+      deleteAccount(String(platformKey), deleteModal.item.id);
+      displayToast("Account deleted", "success");
     }
 
     setDeleteModal({ visible: false });
