@@ -14,6 +14,8 @@ import { pbkdf2Sha256, sha256 } from "./cryptoPrimitives";
 
 const PIN_HASH_KEY = "Passify_pin_hash";
 const PIN_SALT_KEY = "Passify_pin_salt";
+// How many digits the PIN has, so the keypad can submit as soon as they are entered.
+const PIN_LENGTH_KEY = "Passify_pin_length";
 
 // PIN hashes live in the device keychain; this makes each guess costly if one leaks.
 const PIN_HASH_ITERATIONS = 210_000;
@@ -138,6 +140,7 @@ export async function storePIN(pin: string): Promise<boolean> {
     await SecureStore.setItemAsync(PIN_HASH_KEY, hashedPIN, {
       keychainAccessible: SecureStore.WHEN_UNLOCKED_THIS_DEVICE_ONLY,
     });
+    await savePINLength(pin.length);
     return true;
   } catch (error) {
     if (__DEV__) {
@@ -190,6 +193,9 @@ export async function verifyPINWithDetails(
       if (!storedHash.startsWith(`${HASH_SCHEME}$${PIN_HASH_ITERATIONS}$`)) {
         // Upgrade an older hash now that we know the PIN is right.
         await storePIN(pin);
+      } else if ((await getStoredPINLength()) !== pin.length) {
+        // PINs set before the length was saved learn it on their first unlock.
+        await savePINLength(pin.length);
       }
       return { success: true };
     } else {
@@ -242,6 +248,26 @@ export async function getPINLockoutStatus(): Promise<{
   };
 }
 
+/** The number of digits in the saved PIN, or null if it isn't known yet. */
+export async function getStoredPINLength(): Promise<number | null> {
+  try {
+    const value = Number(await SecureStore.getItemAsync(PIN_LENGTH_KEY));
+    return Number.isInteger(value) && value >= 4 && value <= 6 ? value : null;
+  } catch {
+    return null;
+  }
+}
+
+async function savePINLength(length: number): Promise<void> {
+  try {
+    await SecureStore.setItemAsync(PIN_LENGTH_KEY, String(length), {
+      keychainAccessible: SecureStore.WHEN_UNLOCKED_THIS_DEVICE_ONLY,
+    });
+  } catch (error) {
+    log.warn("Failed to save PIN length:", error);
+  }
+}
+
 export async function isPINSet(): Promise<boolean> {
   try {
     const storedHash = await SecureStore.getItemAsync(PIN_HASH_KEY);
@@ -258,6 +284,7 @@ export async function removePIN(): Promise<boolean> {
   try {
     await SecureStore.deleteItemAsync(PIN_HASH_KEY);
     await SecureStore.deleteItemAsync(PIN_SALT_KEY);
+    await SecureStore.deleteItemAsync(PIN_LENGTH_KEY);
     return true;
   } catch (error) {
     if (__DEV__) {

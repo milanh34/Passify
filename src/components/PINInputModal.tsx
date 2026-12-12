@@ -5,7 +5,7 @@ import { View, Text, StyleSheet, Pressable, Modal, ActivityIndicator } from "rea
 import { Ionicons } from "@expo/vector-icons";
 import { MotiView, AnimatePresence } from "../lib/moti";
 import { useAppTheme } from "../themes/hooks/useAppTheme";
-import { validatePINFormat, getPINLockoutStatus } from "../utils/pinCode";
+import { getStoredPINLength, validatePINFormat, getPINLockoutStatus } from "../utils/pinCode";
 import {
   formatRemainingTime,
   getAttemptsUntilNextLockout,
@@ -55,6 +55,9 @@ export default function PINInputModal({
   const [isLoading, setIsLoading] = useState(false);
   const [isVerifying, setIsVerifying] = useState(false);
 
+  // Unlock mode: the saved PIN's length, so entry submits on the last digit. Null for
+  // PINs saved before the length was recorded; those get a ✓ key instead.
+  const [expectedLength, setExpectedLength] = useState<number | null>(null);
   const [isLockedOut, setIsLockedOut] = useState(false);
   const [lockoutRemainingMs, setLockoutRemainingMs] = useState(0);
   const [failedAttempts, setFailedAttempts] = useState(0);
@@ -106,6 +109,7 @@ export default function PINInputModal({
 
   useEffect(() => {
     if (visible && mode === "unlock") {
+      getStoredPINLength().then(setExpectedLength);
       fetchLockoutInfo()
         .then(applyLockoutStatus)
         .catch((error) => log.error("Failed to check lockout status:", error));
@@ -138,7 +142,7 @@ export default function PINInputModal({
       setPin(newPin);
       setError("");
 
-      if (mode === "unlock" && newPin.length === maxLength) {
+      if (mode === "unlock" && newPin.length === (expectedLength ?? maxLength)) {
         handleSubmit(newPin);
       }
     }
@@ -243,7 +247,34 @@ export default function PINInputModal({
           <View key={rowIndex} style={styles.keypadRow}>
             {row.map((key, keyIndex) => {
               if (key === "") {
-                return <View key={keyIndex} style={styles.keyButton} />;
+                if (mode !== "unlock" || expectedLength !== null) {
+                  return <View key={keyIndex} style={styles.keyButton} />;
+                }
+                const canSubmit = pin.length >= minLength && !isDisabled;
+                return (
+                  <Pressable
+                    key={keyIndex}
+                    onPress={() => handleSubmit()}
+                    disabled={!canSubmit}
+                    accessibilityRole="button"
+                    accessibilityLabel="Unlock"
+                    style={[
+                      styles.keyButton,
+                      {
+                        backgroundColor: canSubmit ? theme.colors.accent : "transparent",
+                        borderColor: theme.colors.surfaceBorder,
+                        borderRadius: theme.shapes.radiusLg,
+                        opacity: canSubmit ? 1 : 0.4,
+                      },
+                    ]}
+                  >
+                    <Ionicons
+                      name="checkmark"
+                      size={28}
+                      color={canSubmit ? theme.colors.onAccent : theme.colors.textSecondary}
+                    />
+                  </Pressable>
+                );
               }
 
               if (key === "backspace") {
@@ -280,7 +311,10 @@ export default function PINInputModal({
                 <Pressable
                   key={keyIndex}
                   onPress={() => handleNumberPress(key as number)}
-                  disabled={pin.length >= maxLength || isDisabled}
+                  disabled={
+                    pin.length >= (mode === "unlock" ? (expectedLength ?? maxLength) : maxLength) ||
+                    isDisabled
+                  }
                   style={[
                     styles.keyButton,
                     {
@@ -315,7 +349,9 @@ export default function PINInputModal({
   const renderPINDots = () => {
     return (
       <View style={styles.pinDotsContainer}>
-        {Array.from({ length: maxLength }).map((_, index) => (
+        {Array.from({
+          length: mode === "unlock" ? (expectedLength ?? maxLength) : maxLength,
+        }).map((_, index) => (
           <MotiView
             key={index}
             from={{ scale: 0.8, opacity: 0.5 }}
