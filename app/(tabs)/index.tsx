@@ -586,6 +586,19 @@ export default function ManageScreen() {
             )
           ) : (
             <View style={styles.headerActions}>
+              <TourTarget id="manage-add">
+                <IconButton
+                  icon="add"
+                  label="Add platform"
+                  filled
+                  onPress={() => {
+                    setPlatformModal({ visible: true });
+                    if (isAuthEnabled) {
+                      updateActivity();
+                    }
+                  }}
+                />
+              </TourTarget>
               <TourTarget id="manage-privacy">
                 <IconButton
                   icon={privacySettings?.publicModeEnabled ? "shield-checkmark" : "shield-outline"}
@@ -599,19 +612,6 @@ export default function ManageScreen() {
                   icon="settings-outline"
                   label="Settings"
                   onPress={() => router.push("/settings")}
-                />
-              </TourTarget>
-              <TourTarget id="manage-add">
-                <IconButton
-                  icon="add"
-                  label="Add platform"
-                  filled
-                  onPress={() => {
-                    setPlatformModal({ visible: true });
-                    if (isAuthEnabled) {
-                      updateActivity();
-                    }
-                  }}
                 />
               </TourTarget>
             </View>
