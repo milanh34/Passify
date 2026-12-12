@@ -19,8 +19,10 @@ import { useTheme } from "../../src/context/ThemeContext";
 import { useDb } from "../../src/context/DbContext";
 import { useAuth } from "../../src/context/AuthContext";
 import { useInactivityTracker } from "../../src/utils/inactivityTracker";
-import { useAppTheme } from "../../src/themes/hooks/useAppTheme";
+import { useAppTheme, type AppThemeValues } from "../../src/themes/hooks/useAppTheme";
 import FAB from "../../src/components/FAB";
+import IconButton from "../../src/components/IconButton";
+import { useTabBarSpace } from "../../src/components/tabBarLayout";
 import DeleteModal from "../../src/components/DeleteModal";
 import Toast from "../../src/components/Toast";
 import SearchBar from "../../src/components/SearchBar";
@@ -59,6 +61,8 @@ type PlatformRow =
 export default function ManageScreen() {
   const { fontsLoaded } = useTheme();
   const theme = useAppTheme();
+  const tabBarSpace = useTabBarSpace();
+  const list = getListLayout(theme);
   const router = useRouter();
   const {
     database,
@@ -524,7 +528,7 @@ export default function ManageScreen() {
               {
                 color: theme.colors.textPrimary,
                 fontFamily: theme.typography.fontDisplay,
-                fontSize: theme.typography.sizeHero,
+                fontSize: theme.typography.sizeXxl,
               },
             ]}
           >
@@ -581,60 +585,41 @@ export default function ManageScreen() {
               </Pressable>
             )
           ) : (
-            <View style={{ flexDirection: "row", alignItems: "center" }}>
+            <View style={styles.headerActions}>
               <TourTarget id="manage-privacy">
-                <Pressable
+                <IconButton
+                  icon={privacySettings?.publicModeEnabled ? "shield-checkmark" : "shield-outline"}
+                  label="Privacy mode"
+                  active={privacySettings?.publicModeEnabled}
                   onPress={togglePrivacyMode}
-                  style={[
-                    styles.settingsBtn,
-                    {
-                      borderColor: theme.colors.surfaceBorder,
-                      ...theme.surfaces.control,
-                      borderRadius: theme.shapes.radiusMd,
-                      marginRight: 8,
-                    },
-                  ]}
-                  android_ripple={{ color: theme.colors.accentMuted }}
-                >
-                  <Ionicons
-                    name={privacySettings?.publicModeEnabled ? "toggle" : "toggle-outline"}
-                    size={20}
-                    color={theme.colors.accent}
-                  />
-                </Pressable>
+                />
               </TourTarget>
-
               <TourTarget id="manage-settings" onActivate={() => router.push("/settings")}>
-                <Pressable
+                <IconButton
+                  icon="settings-outline"
+                  label="Settings"
                   onPress={() => router.push("/settings")}
-                  style={[
-                    styles.settingsBtn,
-                    {
-                      borderColor: theme.colors.surfaceBorder,
-                      ...theme.surfaces.control,
-                      borderRadius: theme.shapes.radiusMd,
-                    },
-                  ]}
-                  android_ripple={{ color: theme.colors.accentMuted }}
-                >
-                  <Ionicons name="settings-outline" size={18} color={theme.colors.accent} />
-                  <Text
-                    style={{
-                      color: theme.colors.accent,
-                      fontFamily: theme.typography.fontRegular,
-                      fontSize: theme.typography.sizeMd,
-                    }}
-                  >
-                    Settings
-                  </Text>
-                </Pressable>
+                />
+              </TourTarget>
+              <TourTarget id="manage-add">
+                <IconButton
+                  icon="add"
+                  label="Add platform"
+                  filled
+                  onPress={() => {
+                    setPlatformModal({ visible: true });
+                    if (isAuthEnabled) {
+                      updateActivity();
+                    }
+                  }}
+                />
               </TourTarget>
             </View>
           )}
         </View>
 
         {!isSelectionMode && (
-          <View style={[styles.searchSortRow, { marginBottom: theme.spacing.sm }]}>
+          <View style={[styles.searchSortRow, { marginBottom: theme.spacing.md }]}>
             <View style={styles.searchContainer}>
               <TourTarget id="manage-search">
                 <SearchBar
@@ -647,70 +632,31 @@ export default function ManageScreen() {
             </View>
 
             {viewMode === "grouped" && (
-              <Pressable
+              <IconButton
+                icon={collapsedGroups.size > 0 ? "expand" : "contract"}
+                label={collapsedGroups.size > 0 ? "Expand all groups" : "Collapse all groups"}
+                size={theme.components.input.height}
                 onPress={toggleAllGroups}
-                style={[
-                  styles.sortButton,
-                  {
-                    ...theme.surfaces.control,
-                    borderColor: theme.colors.surfaceBorder,
-                    borderRadius: theme.shapes.radiusMd,
-                    width: theme.components.input.height,
-                    height: theme.components.input.height,
-                  },
-                ]}
-                android_ripple={{ color: theme.colors.accentMuted }}
-              >
-                <Ionicons
-                  name={collapsedGroups.size > 0 ? "expand" : "contract"}
-                  size={20}
-                  color={theme.colors.accent}
-                />
-              </Pressable>
+              />
             )}
 
             <TourTarget id="manage-view">
-              <Pressable
+              <IconButton
+                icon={viewMode === "grouped" ? "albums" : "albums-outline"}
+                label="Show in groups"
+                size={theme.components.input.height}
+                active={viewMode === "grouped"}
                 onPress={toggleViewMode}
-                style={[
-                  styles.sortButton,
-                  {
-                    backgroundColor:
-                      viewMode === "grouped" ? theme.colors.accentMuted : theme.colors.surface,
-                    borderColor:
-                      viewMode === "grouped" ? theme.colors.accent : theme.colors.surfaceBorder,
-                    borderRadius: theme.shapes.radiusMd,
-                    width: theme.components.input.height,
-                    height: theme.components.input.height,
-                  },
-                ]}
-                android_ripple={{ color: theme.colors.accentMuted }}
-              >
-                <Ionicons
-                  name={viewMode === "grouped" ? "albums" : "albums-outline"}
-                  size={20}
-                  color={theme.colors.accent}
-                />
-              </Pressable>
+              />
             </TourTarget>
 
             <TourTarget id="manage-sort">
-              <Pressable
+              <IconButton
+                icon="funnel-outline"
+                label="Sort"
+                size={theme.components.input.height}
                 onPress={() => setSortModalVisible(true)}
-                style={[
-                  styles.sortButton,
-                  {
-                    ...theme.surfaces.control,
-                    borderColor: theme.colors.surfaceBorder,
-                    borderRadius: theme.shapes.radiusMd,
-                    width: theme.components.input.height,
-                    height: theme.components.input.height,
-                  },
-                ]}
-                android_ripple={{ color: theme.colors.accentMuted }}
-              >
-                <Ionicons name="funnel-outline" size={20} color={theme.colors.accent} />
-              </Pressable>
+              />
             </TourTarget>
           </View>
         )}
@@ -740,7 +686,36 @@ export default function ManageScreen() {
                 ? `${i.group}-${i.platform.key}`
                 : i.platform.key
           }
-          contentContainerStyle={{ paddingBottom: insets.bottom + 120 }}
+          contentContainerStyle={{
+            // Room for the stacked buttons shown while selecting.
+            paddingBottom: tabBarSpace + (isSelectionMode ? 160 : theme.spacing.xl),
+          }}
+          ListHeaderComponent={
+            isSelectionMode ? undefined : (
+              <>
+                {viewMode === "grouped" && (
+                  <Pressable
+                    onPress={() => setManageGroupsModalVisible(true)}
+                    accessibilityRole="button"
+                    android_ripple={{ color: theme.colors.accentMuted }}
+                    style={styles.manageGroups}
+                  >
+                    <Ionicons name="folder-open-outline" size={18} color={theme.colors.accent} />
+                    <Text
+                      style={{
+                        color: theme.colors.accent,
+                        fontFamily: theme.typography.fontBold,
+                        fontSize: theme.typography.sizeMd,
+                      }}
+                    >
+                      Manage groups
+                    </Text>
+                  </Pressable>
+                )}
+                {list.countColumn && platformRows.length > 0 && <LedgerColumns theme={theme} />}
+              </>
+            )
+          }
           showsVerticalScrollIndicator={false}
           /* CRITICAL FLATLIST PERFORMANCE OPTIMIZATIONS */
           initialNumToRender={10}
@@ -795,6 +770,7 @@ export default function ManageScreen() {
 
             const platformItem = item.platform;
             const privacyOn = privacySettings?.publicModeEnabled ?? false;
+            const showCount = !(privacyOn && privacySettings?.hidePlatformAccountCounts);
             const matchInfo = searchMatchMap.get(platformItem.key);
             const showAccountMatchIndicator =
               debouncedQuery.trim() &&
@@ -828,18 +804,8 @@ export default function ManageScreen() {
                     android_ripple={{ color: theme.colors.accentMuted }}
                     style={[
                       styles.card,
-                      {
-                        ...theme.surfaces.card,
-                        borderColor: selectedPlatforms.has(platformItem.key)
-                          ? theme.colors.accent
-                          : theme.colors.surfaceBorder,
-                        borderWidth: selectedPlatforms.has(platformItem.key)
-                          ? theme.shapes.borderThick
-                          : theme.shapes.borderThin,
-                        borderRadius: theme.components.card.radius,
-                        padding: theme.components.card.padding,
-                        marginBottom: theme.spacing.md,
-                      },
+                      list.item,
+                      selectedPlatforms.has(platformItem.key) && list.selectedItem,
                     ]}
                   >
                     {isSelectionMode && (
@@ -866,14 +832,14 @@ export default function ManageScreen() {
                           platformName={platformItem.name}
                           iconKey={platformItem.icon}
                           iconColor={platformItem.iconColor}
-                          size={48}
+                          size={list.iconSize}
                         />
                         <View style={styles.cardInfo}>
                           <Text
                             style={{
                               color: theme.colors.textPrimary,
                               fontFamily: theme.typography.fontBold,
-                              fontSize: theme.typography.sizeXl,
+                              fontSize: list.nameSize,
                             }}
                             numberOfLines={1}
                           >
@@ -881,13 +847,13 @@ export default function ManageScreen() {
                               ? "Hidden Platform"
                               : platformItem.name}
                           </Text>
-                          {!(privacyOn && privacySettings?.hidePlatformAccountCounts) && (
+                          {!list.countColumn && showCount && (
                             <Text
                               style={{
                                 color: theme.colors.textSecondary,
                                 fontFamily: theme.typography.fontRegular,
-                                fontSize: theme.typography.sizeMd,
-                                marginTop: 4,
+                                fontSize: theme.typography.sizeSm + 1,
+                                marginTop: 1,
                               }}
                             >
                               {platformItem.count} account{platformItem.count !== 1 ? "s" : ""}
@@ -911,6 +877,20 @@ export default function ManageScreen() {
                         </View>
                       </View>
 
+                      {list.countColumn && showCount && (
+                        <Text
+                          accessibilityLabel={`${platformItem.count} accounts`}
+                          style={{
+                            color: theme.colors.textSecondary,
+                            fontFamily: theme.typography.fontMono,
+                            fontSize: theme.typography.sizeMd,
+                            marginRight: isSelectionMode ? 40 : theme.spacing.sm,
+                          }}
+                        >
+                          {platformItem.count}
+                        </Text>
+                      )}
+
                       {!isSelectionMode && (
                         <View style={styles.actions}>
                           <Pressable
@@ -930,7 +910,7 @@ export default function ManageScreen() {
                             <Ionicons
                               name="create-outline"
                               size={20}
-                              color={theme.colors.textPrimary}
+                              color={theme.colors.textSecondary}
                             />
                           </Pressable>
                           <Pressable
@@ -975,50 +955,28 @@ export default function ManageScreen() {
               >
                 {debouncedQuery.trim()
                   ? "No platforms or accounts match your search."
-                  : "No platforms yet. Tap + to add one!"}
+                  : "No platforms yet. Tap + at the top to add one."}
               </Text>
             </View>
           }
         />
       </MotiView>
 
-      {isSelectionMode && selectedPlatforms.size > 0 ? (
-        <>
-          <View style={[styles.fabContainer, { bottom: insets.bottom + 90 }]}>
-            <FAB onPress={handleDeleteSelected} icon="trash" color={theme.colors.error} />
-          </View>
-          <View style={[styles.fabContainer, { bottom: insets.bottom + 20 }]}>
-            <FAB onPress={exitSelectionMode} icon="close" color={theme.colors.surfaceBorder} />
-          </View>
-        </>
-      ) : (
-        <>
-          {/* FIX: VERTICAL STACKING PREVENTS FAB OVERLAP */}
-          {viewMode === "grouped" && (
-            <View style={[styles.fabContainer, { bottom: insets.bottom + 90 }]}>
-              <FAB
-                onPress={() => setManageGroupsModalVisible(true)}
-                icon="folder-open"
-                color={theme.colors.accent}
-              />
-            </View>
-          )}
-
-          <View style={[styles.fabContainer, { bottom: insets.bottom + 20 }]}>
-            <TourTarget id="manage-add">
-              <FAB
-                onPress={() => {
-                  setPlatformModal({ visible: true });
-                  if (isAuthEnabled) {
-                    updateActivity();
-                  }
-                }}
-                icon="add"
-                color={theme.colors.buttonPrimary}
-              />
-            </TourTarget>
-          </View>
-        </>
+      {isSelectionMode && selectedPlatforms.size > 0 && (
+        <View
+          style={[
+            styles.selectionFabs,
+            { bottom: tabBarSpace + theme.spacing.lg, right: theme.spacing.screenPadding },
+          ]}
+        >
+          <FAB onPress={handleDeleteSelected} icon="trash" color={theme.colors.error} />
+          <FAB
+            onPress={exitSelectionMode}
+            icon="close"
+            color={theme.colors.buttonSecondary}
+            iconColor={theme.colors.textPrimary}
+          />
+        </View>
       )}
 
       <PlatformFormModal
@@ -1059,24 +1017,89 @@ export default function ManageScreen() {
   );
 }
 
+/** How each platform is drawn in the theme's list style (see ListVariant). */
+function getListLayout(theme: AppThemeValues) {
+  const { colors, shapes, spacing, surfaces, typography } = theme;
+
+  if (theme.look.list === "ledger" || theme.look.list === "plain") {
+    const ruled = theme.look.list === "ledger";
+    return {
+      item: {
+        paddingVertical: 10,
+        paddingHorizontal: 4,
+        borderBottomWidth: ruled ? 1 : 0,
+        borderBottomColor: colors.surfaceBorder,
+      },
+      selectedItem: { backgroundColor: colors.accentMuted },
+      iconSize: 38,
+      nameSize: typography.sizeLg,
+      countColumn: ruled,
+    };
+  }
+
+  const roomy = theme.look.list === "cards";
+  return {
+    item: {
+      ...surfaces.card,
+      borderColor: colors.surfaceBorder,
+      borderRadius: shapes.cardRadius,
+      paddingVertical: roomy ? 14 : 10,
+      paddingHorizontal: roomy ? 16 : 14,
+      marginBottom: roomy ? spacing.md : spacing.sm,
+    },
+    selectedItem: { borderColor: colors.accent, backgroundColor: colors.accentMuted },
+    iconSize: roomy ? 46 : 40,
+    nameSize: roomy ? typography.sizeLg + 1 : typography.sizeLg,
+    countColumn: false,
+  };
+}
+
+/** Column headings above Ledger's ruled rows. */
+function LedgerColumns({ theme }: { theme: AppThemeValues }) {
+  const text = {
+    color: theme.colors.textMuted,
+    fontFamily: theme.typography.fontRegular,
+    fontSize: theme.typography.sizeSm,
+  };
+  return (
+    <View style={[styles.ledgerColumns, { borderBottomColor: theme.colors.textMuted }]}>
+      <Text style={text}>Platform</Text>
+      <Text style={[text, { marginRight: ROW_ACTIONS_WIDTH + theme.spacing.sm }]}>Accounts</Text>
+    </View>
+  );
+}
+
+// Two 36-point icon buttons and the gap between them.
+const ROW_ACTIONS_WIDTH = 78;
+
 const styles = StyleSheet.create({
   root: { flex: 1 },
   headerRow: {
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
-    paddingVertical: 10,
+    minHeight: 44,
   },
-  title: {
-    letterSpacing: -0.5,
+  headerActions: {
+    flexDirection: "row",
+    gap: 8,
   },
-  settingsBtn: {
+  manageGroups: {
     flexDirection: "row",
     alignItems: "center",
     gap: 8,
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-    borderWidth: 1,
+    paddingVertical: 10,
+    paddingHorizontal: 4,
+  },
+  ledgerColumns: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    paddingHorizontal: 4,
+    paddingBottom: 6,
+    borderBottomWidth: 1,
+  },
+  title: {
+    letterSpacing: -0.5,
   },
   selectAllBtn: {
     flexDirection: "row",
@@ -1092,11 +1115,6 @@ const styles = StyleSheet.create({
   },
   searchContainer: {
     flex: 1,
-  },
-  sortButton: {
-    borderWidth: 1,
-    alignItems: "center",
-    justifyContent: "center",
   },
   resultCount: {
     paddingHorizontal: 4,
@@ -1153,8 +1171,8 @@ const styles = StyleSheet.create({
     paddingVertical: 60,
     gap: 16,
   },
-  fabContainer: {
+  selectionFabs: {
     position: "absolute",
-    right: 20,
+    gap: 12,
   },
 });

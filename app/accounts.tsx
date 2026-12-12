@@ -605,7 +605,7 @@ export default function AccountsScreen() {
             paddingTop: insets.top + 12,
             backgroundColor: "transparent",
             borderBottomColor: theme.colors.surfaceBorder,
-            height: insets.top + theme.components.header.height,
+            minHeight: insets.top + theme.components.header.height,
           },
         ]}
       >
@@ -740,8 +740,8 @@ export default function AccountsScreen() {
                 android_ripple={{ color: theme.colors.accentMuted, borderless: false }}
               >
                 <Ionicons
-                  name={privacyOn ? "toggle" : "toggle-outline"}
-                  size={24}
+                  name={privacyOn ? "shield-checkmark" : "shield-outline"}
+                  size={20}
                   color={theme.colors.accent}
                 />
               </Pressable>
@@ -1492,16 +1492,17 @@ export default function AccountsScreen() {
       </View>
 
       {isSelectionMode && selectedAccounts.size > 0 ? (
-        <>
-          <View style={[styles.fabContainer, { bottom: insets.bottom + 90 }]}>
-            <FAB onPress={handleDeleteSelected} icon="trash" color={theme.colors.error} />
-          </View>
-          <View style={[styles.fabContainer, { bottom: insets.bottom + 20 }]}>
-            <FAB onPress={exitSelectionMode} icon="close" color={theme.colors.surfaceBorder} />
-          </View>
-        </>
+        <View style={[styles.fabContainer, { bottom: insets.bottom + theme.spacing.lg }]}>
+          <FAB onPress={handleDeleteSelected} icon="trash" color={theme.colors.error} />
+          <FAB
+            onPress={exitSelectionMode}
+            icon="close"
+            color={theme.colors.buttonSecondary}
+            iconColor={theme.colors.textPrimary}
+          />
+        </View>
       ) : (
-        <View style={[styles.fabContainer, { bottom: insets.bottom + 20 }]}>
+        <View style={[styles.fabContainer, { bottom: insets.bottom + theme.spacing.lg }]}>
           <TourTarget id="accounts-add">
             <FAB
               onPress={() => {
@@ -1739,6 +1740,7 @@ const styles = StyleSheet.create({
   fabContainer: {
     position: "absolute",
     right: 20,
+    gap: 12,
   },
   connectedPlatformsButton: {
     flexDirection: "row",

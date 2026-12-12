@@ -4,17 +4,20 @@ import React from "react";
 import { Pressable, StyleSheet, ViewStyle } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useAppTheme } from "../themes/hooks/useAppTheme";
+import { textColorOn } from "../themes/contrast";
 
 export default function FAB({
   onPress,
   icon = "add",
   style,
   color,
+  iconColor,
 }: {
   onPress: () => void;
   icon?: keyof typeof Ionicons.glyphMap;
   style?: ViewStyle;
   color?: string;
+  iconColor?: string;
 }) {
   const theme = useAppTheme();
 
@@ -41,7 +44,7 @@ export default function FAB({
       <Ionicons
         name={icon as any}
         size={theme.components.fab.iconSize}
-        color={theme.colors.textInverse}
+        color={iconColor ?? textColorOn(backgroundColor, ["#FFFFFF", "#0B0F14"])}
       />
     </Pressable>
   );
@@ -49,9 +52,6 @@ export default function FAB({
 
 const styles = StyleSheet.create({
   fab: {
-    position: "absolute",
-    bottom: 24,
-    right: 20,
     alignItems: "center",
     justifyContent: "center",
   },
