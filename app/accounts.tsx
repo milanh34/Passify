@@ -23,7 +23,16 @@ import { useDb } from "../src/context/DbContext";
 import { useAuth } from "../src/context/AuthContext";
 import { useInactivityTracker } from "../src/utils/inactivityTracker";
 import { useAppTheme } from "../src/themes/hooks/useAppTheme";
+import { getListLayout, nestedRow } from "../src/themes/layouts";
 import FAB from "../src/components/FAB";
+import IconButton from "../src/components/IconButton";
+import AccountField, {
+  AccountFieldGroup,
+  type FieldAction,
+} from "../src/components/ui/AccountField";
+import ActionButton, { ActionRow } from "../src/components/ui/ActionButton";
+import Avatar from "../src/components/ui/Avatar";
+import ScreenHeader from "../src/components/ui/ScreenHeader";
 import { TourTarget } from "../src/tour/TourContext";
 import FormModal from "../src/components/FormModal";
 import SchemaModal from "../src/components/SchemaModal";
@@ -40,7 +49,7 @@ import {
   getPrimaryIdentifier,
   countConnectedPlatforms,
 } from "../src/utils/connectedAccounts";
-import { sortFieldsByOrder, isSensitiveField, isPasswordField } from "../src/utils/fieldOrder";
+import { sortFieldsByOrder, isPasswordField } from "../src/utils/fieldOrder";
 import { formatDate, getDateFormat, DateFormatOption } from "../src/utils/dateFormat";
 import { formatPhone, getPhoneFormat, PhoneFormatOption } from "../src/utils/phoneFormat";
 import { getFieldType } from "../src/utils/formValidation";
@@ -593,179 +602,82 @@ export default function AccountsScreen() {
     }
   };
 
+  const allSelected = selectedAccounts.size === sortedAccounts.length;
+  const list = getListLayout(theme);
   const privacyOn = privacySettings?.publicModeEnabled ?? false;
   const maskedText = "••••••••";
 
   return (
     <View style={[styles.root, theme.surfaces.screen]}>
-      <View
-        style={[
-          styles.customHeader,
-          {
-            paddingTop: insets.top + 12,
-            backgroundColor: "transparent",
-            borderBottomColor: theme.colors.surfaceBorder,
-            minHeight: insets.top + theme.components.header.height,
-          },
-        ]}
-      >
-        <TourTarget id="accounts-back" onActivate={handleBackPress}>
-          <Pressable
-            onPress={handleBackPress}
-            style={[
-              styles.headerButton,
-              {
-                ...theme.surfaces.control,
-                borderRadius: theme.components.header.backButtonRadius,
-                borderWidth: theme.shapes.borderThin,
-                borderColor: theme.colors.surfaceBorder,
-              },
-            ]}
-            android_ripple={{ color: theme.colors.accentMuted, borderless: false }}
-          >
-            <Ionicons name="arrow-back" size={20} color={theme.colors.textPrimary} />
-          </Pressable>
-        </TourTarget>
-
-        {hasHidden && !isSelectionMode && (
-          <Pressable
-            onPress={() => setRevealHidden(!revealHidden)}
-            style={[
-              styles.headerButton,
-              {
-                ...theme.surfaces.control,
-                borderRadius: theme.components.header.backButtonRadius,
-                borderWidth: theme.shapes.borderThin,
-                borderColor: theme.colors.surfaceBorder,
-              },
-            ]}
-            android_ripple={{ color: theme.colors.accentMuted, borderless: false }}
-          >
-            <Ionicons
-              name={revealHidden ? "eye" : "eye-off"}
-              size={20}
-              color={theme.colors.accent}
-            />
-          </Pressable>
-        )}
-
-        <View style={styles.headerTitleContainer}>
+      <ScreenHeader
+        title={platform || "Accounts"}
+        onBack={handleBackPress}
+        backTourId="accounts-back"
+        icon={
           <PlatformIcon
             platformName={platform || "Accounts"}
             iconKey={platformIcon}
             iconColor={platformIconColor}
-            size={32}
+            size={theme.look.surface === "editorial" ? 44 : 30}
           />
-          <Text
-            style={[
-              styles.headerTitle,
-              {
-                color: theme.colors.textPrimary,
-                fontFamily: theme.typography.fontDisplay,
-                fontSize: theme.typography.sizeXl,
-              },
-            ]}
-            numberOfLines={1}
-          >
-            {platform || "Accounts"}
-          </Text>
-        </View>
-
-        <View style={styles.headerRightContainer}>
-          {isSelectionMode ? (
-            selectedAccounts.size === sortedAccounts.length ? (
-              <Pressable
-                onPress={deselectAllAccounts}
-                style={[
-                  styles.headerActionButton,
-                  {
-                    ...theme.surfaces.control,
-                    borderRadius: theme.shapes.radiusMd,
-                    borderWidth: theme.shapes.borderThin,
-                    borderColor: theme.colors.surfaceBorder,
-                  },
-                ]}
-                android_ripple={{ color: theme.colors.accentMuted, borderless: false }}
+        }
+        actions={
+          isSelectionMode ? (
+            <Pressable
+              onPress={allSelected ? deselectAllAccounts : selectAllAccounts}
+              accessibilityRole="button"
+              android_ripple={{ color: theme.colors.accentMuted }}
+              style={[
+                styles.selectAllButton,
+                theme.surfaces.control,
+                {
+                  borderRadius: theme.shapes.radiusMd,
+                  borderColor: theme.colors.surfaceBorder,
+                },
+              ]}
+            >
+              <Ionicons
+                name={allSelected ? "close-circle-outline" : "checkmark-done-outline"}
+                size={18}
+                color={theme.colors.accent}
+              />
+              <Text
+                style={{
+                  color: theme.colors.accent,
+                  fontFamily: theme.typography.fontBold,
+                  fontSize: theme.typography.sizeSm,
+                }}
               >
-                <Ionicons name="close-circle-outline" size={18} color={theme.colors.accent} />
-                <Text
-                  style={{
-                    color: theme.colors.accent,
-                    fontFamily: theme.typography.fontBold,
-                    fontSize: theme.typography.sizeSm,
-                  }}
-                >
-                  Deselect
-                </Text>
-              </Pressable>
-            ) : (
-              <Pressable
-                onPress={selectAllAccounts}
-                style={[
-                  styles.headerActionButton,
-                  {
-                    ...theme.surfaces.control,
-                    borderRadius: theme.shapes.radiusMd,
-                    borderWidth: theme.shapes.borderThin,
-                    borderColor: theme.colors.surfaceBorder,
-                  },
-                ]}
-                android_ripple={{ color: theme.colors.accentMuted, borderless: false }}
-              >
-                <Ionicons name="checkmark-done-outline" size={18} color={theme.colors.accent} />
-                <Text
-                  style={{
-                    color: theme.colors.accent,
-                    fontFamily: theme.typography.fontBold,
-                    fontSize: theme.typography.sizeSm,
-                  }}
-                >
-                  Select All
-                </Text>
-              </Pressable>
-            )
+                {allSelected ? "Deselect" : "Select all"}
+              </Text>
+            </Pressable>
           ) : (
             <>
-              <Pressable
-                onPress={togglePrivacyMode}
-                style={[
-                  styles.headerButton,
-                  {
-                    backgroundColor: privacyOn ? theme.colors.accentMuted : theme.colors.surface,
-                    borderRadius: theme.shapes.radiusMd,
-                    borderWidth: theme.shapes.borderThin,
-                    borderColor: privacyOn ? theme.colors.accent : theme.colors.surfaceBorder,
-                  },
-                ]}
-                android_ripple={{ color: theme.colors.accentMuted, borderless: false }}
-              >
-                <Ionicons
-                  name={privacyOn ? "shield-checkmark" : "shield-outline"}
-                  size={20}
-                  color={theme.colors.accent}
+              {hasHidden && (
+                <IconButton
+                  icon={revealHidden ? "eye" : "eye-off"}
+                  label="Show hidden accounts"
+                  active={revealHidden}
+                  onPress={() => setRevealHidden(!revealHidden)}
                 />
-              </Pressable>
+              )}
+              <IconButton
+                icon={privacyOn ? "shield-checkmark" : "shield-outline"}
+                label="Privacy mode"
+                active={privacyOn}
+                onPress={togglePrivacyMode}
+              />
               <TourTarget id="accounts-fields">
-                <Pressable
+                <IconButton
+                  icon="settings-outline"
+                  label="Platform fields"
                   onPress={handleSettingsPress}
-                  style={[
-                    styles.headerButton,
-                    {
-                      ...theme.surfaces.control,
-                      borderRadius: theme.shapes.radiusMd,
-                      borderWidth: theme.shapes.borderThin,
-                      borderColor: theme.colors.surfaceBorder,
-                    },
-                  ]}
-                  android_ripple={{ color: theme.colors.accentMuted, borderless: false }}
-                >
-                  <Ionicons name="settings-outline" size={20} color={theme.colors.textPrimary} />
-                </Pressable>
+                />
               </TourTarget>
             </>
-          )}
-        </View>
-      </View>
+          )
+        }
+      />
 
       <View style={{ flex: 1 }}>
         {showHighlightBanner && highlightedAccountIds.size > 0 && (
@@ -812,25 +724,17 @@ export default function AccountsScreen() {
                   suggestions={accountNames}
                 />
               </View>
-              <Pressable
+              <IconButton
+                icon="funnel-outline"
+                label="Sort"
+                size={theme.components.input.height}
                 onPress={() => {
                   setSortModalVisible(true);
                   if (isAuthEnabled) {
                     updateActivity();
                   }
                 }}
-                style={[
-                  styles.sortButton,
-                  {
-                    ...theme.surfaces.control,
-                    borderColor: theme.colors.surfaceBorder,
-                    borderRadius: theme.shapes.radiusMd,
-                  },
-                ]}
-                android_ripple={{ color: theme.colors.accentMuted }}
-              >
-                <Ionicons name="funnel-outline" size={20} color={theme.colors.accent} />
-              </Pressable>
+              />
             </View>
 
             {debouncedQuery.trim() && (
@@ -905,20 +809,9 @@ export default function AccountsScreen() {
                     delayLongPress={500}
                     style={[
                       styles.card,
-                      {
-                        ...theme.surfaces.card,
-                        borderColor: isHighlighted
-                          ? theme.colors.accent
-                          : selectedAccounts.has(item.id)
-                            ? theme.colors.accent
-                            : theme.colors.surfaceBorder,
-                        borderWidth:
-                          isHighlighted || selectedAccounts.has(item.id)
-                            ? theme.shapes.borderThick
-                            : theme.shapes.borderThin,
-                        borderRadius: theme.components.card.radius,
-                        padding: theme.components.card.padding,
-                      },
+                      list.item,
+                      isExpanded && !isSelectionMode && list.expandedItem,
+                      (isHighlighted || selectedAccounts.has(item.id)) && list.selectedItem,
                     ]}
                     android_ripple={{ color: theme.colors.accentMuted }}
                   >
@@ -939,14 +832,14 @@ export default function AccountsScreen() {
                     )}
                     <View style={styles.cardHeader}>
                       <View style={styles.cardHeaderLeft}>
-                        <Ionicons name="person-circle" size={28} color={theme.colors.accent} />
+                        <Avatar name={String(cardTitleText)} index={index} />
                         <View style={{ flex: 1 }}>
                           <Text
                             style={[
-                              styles.cardTitle,
                               {
                                 color: theme.colors.textPrimary,
                                 fontFamily: theme.typography.fontBold,
+                                fontSize: list.nameSize,
                               },
                             ]}
                             numberOfLines={2}
@@ -986,325 +879,140 @@ export default function AccountsScreen() {
                           exit={{ opacity: 0, height: 0 }}
                           transition={{ type: "timing", duration: theme.animations.durationFast }}
                         >
-                          <View
-                            style={[
-                              styles.cardBody,
-                              { borderTopColor: theme.colors.surfaceBorder },
-                            ]}
-                          >
-                            {sortedFields.map((fieldName) => {
-                              const value = item[fieldName];
-                              const fieldKey = `${item.id}-${fieldName}`;
+                          <View style={styles.cardBody}>
+                            <AccountFieldGroup>
+                              {sortedFields.map((fieldName, fieldIndex) => {
+                                const value = item[fieldName];
+                                const fieldKey = `${item.id}-${fieldName}`;
 
-                              const hiddenFieldsList = platformMeta?.hiddenFields || [
-                                "password",
-                                "pin",
-                                "secret",
-                              ];
-                              const isPassword =
-                                isPasswordField(fieldName) ||
-                                hiddenFieldsList.includes(
-                                  fieldName.toLowerCase().replace(/\s+/g, "_")
-                                );
+                                const hiddenFieldsList = platformMeta?.hiddenFields || [
+                                  "password",
+                                  "pin",
+                                  "secret",
+                                ];
+                                const isPassword =
+                                  isPasswordField(fieldName) ||
+                                  hiddenFieldsList.includes(
+                                    fieldName.toLowerCase().replace(/\s+/g, "_")
+                                  );
 
-                              const isPwVisible = visiblePw[fieldKey];
-                              const fieldType = getFieldType(fieldName);
-                              const isSensitive = isSensitiveField(fieldName);
-                              const imageField = isImageField(fieldName);
-                              const fieldPrivacyMasked =
-                                privacyOn && !!privacySettings?.maskExpandedDetails;
-                              const shouldMaskField = fieldPrivacyMasked && !isPwVisible;
+                                const isPwVisible = visiblePw[fieldKey];
+                                const fieldType = getFieldType(fieldName);
+                                const imageField = isImageField(fieldName);
+                                const fieldPrivacyMasked =
+                                  privacyOn && !!privacySettings?.maskExpandedDetails;
+                                const shouldMaskField = fieldPrivacyMasked && !isPwVisible;
 
-                              let displayValue = value || "—";
-                              if (fieldType === "date" && value) {
-                                displayValue = formatDate(value, dateFormat);
-                              } else if (fieldType === "phone" && value) {
-                                displayValue = formatPhone(value, phoneFormat);
-                              }
+                                let displayValue = value || "—";
+                                if (fieldType === "date" && value) {
+                                  displayValue = formatDate(value, dateFormat);
+                                } else if (fieldType === "phone" && value) {
+                                  displayValue = formatPhone(value, phoneFormat);
+                                }
 
-                              if (imageField) {
-                                const images = normalizeImageArray(value);
+                                const label =
+                                  fieldName.charAt(0).toUpperCase() +
+                                  fieldName.slice(1).replace(/_/g, " ");
+                                const isMasked = shouldMaskField || (isPassword && !isPwVisible);
+
+                                const actions: FieldAction[] = [];
+                                if (isPassword || fieldPrivacyMasked) {
+                                  actions.push({
+                                    icon: isPwVisible ? "eye-off-outline" : "eye-outline",
+                                    label: isPwVisible ? "Hide" : "Show",
+                                    onPress: () => {
+                                      setVisiblePw((prev) => ({
+                                        ...prev,
+                                        [fieldKey]: !prev[fieldKey],
+                                      }));
+                                      if (isAuthEnabled) updateActivity();
+                                    },
+                                  });
+                                }
+                                if (!imageField && !shouldMaskField) {
+                                  const copied = copiedField === fieldKey;
+                                  actions.push({
+                                    icon: copied ? "checkmark" : "copy-outline",
+                                    label: "Copy",
+                                    active: copied,
+                                    onPress: () =>
+                                      copyToClipboard(
+                                        isPassword && !isPwVisible ? value : displayValue,
+                                        fieldKey,
+                                        item.id
+                                      ),
+                                  });
+                                }
+
+                                const images = imageField ? normalizeImageArray(value) : [];
                                 return (
-                                  <View key={fieldName} style={styles.fieldRow}>
-                                    <View style={styles.fieldLabelRow}>
-                                      <Ionicons
-                                        name="images-outline"
-                                        size={14}
-                                        color={
-                                          isSensitive ? theme.colors.accent : theme.colors.textMuted
-                                        }
-                                      />
-                                      <Text
-                                        style={[
-                                          styles.fieldLabel,
-                                          {
-                                            color: theme.colors.textSecondary,
-                                            fontFamily: theme.typography.fontRegular,
-                                          },
-                                        ]}
-                                      >
-                                        {fieldName.charAt(0).toUpperCase() +
-                                          fieldName.slice(1).replace(/_/g, " ")}
-                                      </Text>
-                                    </View>
-
-                                    <View style={styles.fieldValueContainer}>
-                                      <View style={{ flex: 1 }}>
-                                        {shouldMaskField || (isPassword && !isPwVisible) ? (
-                                          <Text
-                                            style={[
-                                              styles.fieldValue,
-                                              { color: theme.colors.textPrimary },
-                                            ]}
-                                          >
-                                            {maskedText}
-                                          </Text>
-                                        ) : images.length > 0 ? (
-                                          <View style={styles.imageGrid}>
-                                            {images.map((image) => (
-                                              <Pressable
-                                                key={image.id}
-                                                onPress={(e) => {
-                                                  e.stopPropagation();
-                                                  setViewingImages(images);
-                                                  setCurrentImageIndex(0);
-                                                }}
-                                                style={[
-                                                  styles.imageTile,
-                                                  {
-                                                    borderColor: theme.colors.surfaceBorder,
-                                                    backgroundColor: theme.colors.background,
-                                                  },
-                                                ]}
-                                              >
-                                                <Image
-                                                  source={{ uri: getImageDataUri(image) }}
-                                                  style={styles.imageThumb}
-                                                />
-                                              </Pressable>
-                                            ))}
-                                          </View>
-                                        ) : (
-                                          <Text
-                                            style={[
-                                              styles.fieldValue,
-                                              { color: theme.colors.textMuted },
-                                            ]}
-                                          >
-                                            No images added
-                                          </Text>
-                                        )}
-                                      </View>
-
-                                      <View style={styles.fieldActions}>
-                                        {(isPassword || fieldPrivacyMasked) && (
+                                  <AccountField
+                                    key={fieldName}
+                                    icon={getFieldIcon(fieldType, isPassword, imageField)}
+                                    label={label}
+                                    text={
+                                      isMasked
+                                        ? maskedText
+                                        : imageField
+                                          ? "No images added"
+                                          : displayValue
+                                    }
+                                    mono={isPassword && isPwVisible}
+                                    selectable={!isMasked}
+                                    actions={actions}
+                                    last={fieldIndex === sortedFields.length - 1}
+                                  >
+                                    {images.length > 0 && !isMasked ? (
+                                      <View style={styles.imageGrid}>
+                                        {images.map((image) => (
                                           <Pressable
-                                            onPress={() => {
-                                              setVisiblePw((prev) => ({
-                                                ...prev,
-                                                [fieldKey]: !prev[fieldKey],
-                                              }));
-                                              if (isAuthEnabled) updateActivity();
+                                            key={image.id}
+                                            onPress={(e) => {
+                                              e.stopPropagation();
+                                              setViewingImages(images);
+                                              setCurrentImageIndex(0);
                                             }}
-                                            style={styles.iconButton}
-                                            android_ripple={{ color: theme.colors.accentMuted }}
+                                            style={[
+                                              styles.imageTile,
+                                              {
+                                                borderColor: theme.colors.surfaceBorder,
+                                                borderRadius: theme.shapes.radiusSm,
+                                                backgroundColor: theme.colors.background,
+                                              },
+                                            ]}
                                           >
-                                            <Ionicons
-                                              name={isPwVisible ? "eye-off-outline" : "eye-outline"}
-                                              size={18}
-                                              color={theme.colors.textMuted}
+                                            <Image
+                                              source={{ uri: getImageDataUri(image) }}
+                                              style={styles.imageThumb}
                                             />
                                           </Pressable>
-                                        )}
+                                        ))}
                                       </View>
-                                    </View>
-                                  </View>
+                                    ) : undefined}
+                                  </AccountField>
                                 );
-                              }
-
-                              return (
-                                <View key={fieldName} style={styles.fieldRow}>
-                                  <View style={styles.fieldLabelRow}>
-                                    <Ionicons
-                                      name={
-                                        fieldType === "email"
-                                          ? "mail-outline"
-                                          : fieldType === "phone"
-                                            ? "call-outline"
-                                            : fieldType === "date"
-                                              ? "calendar-outline"
-                                              : isPassword
-                                                ? "lock-closed-outline"
-                                                : "text-outline"
-                                      }
-                                      size={14}
-                                      color={
-                                        isSensitive ? theme.colors.accent : theme.colors.textMuted
-                                      }
-                                    />
-                                    <Text
-                                      style={[
-                                        styles.fieldLabel,
-                                        {
-                                          color: theme.colors.textSecondary,
-                                          fontFamily: theme.typography.fontRegular,
-                                        },
-                                      ]}
-                                    >
-                                      {fieldName.charAt(0).toUpperCase() +
-                                        fieldName.slice(1).replace(/_/g, " ")}
-                                    </Text>
-                                  </View>
-                                  <View style={styles.fieldValueContainer}>
-                                    <Text
-                                      style={[
-                                        styles.fieldValue,
-                                        {
-                                          color: theme.colors.textPrimary,
-                                          // A revealed password is read character by character:
-                                          // monospace keeps l, I and 1 apart.
-                                          fontFamily:
-                                            isPassword && isPwVisible
-                                              ? theme.typography.fontMono
-                                              : theme.typography.fontRegular,
-                                        },
-                                      ]}
-                                      selectable={!shouldMaskField && (!isPassword || isPwVisible)}
-                                    >
-                                      {isPassword && !isPwVisible
-                                        ? maskedText
-                                        : shouldMaskField
-                                          ? maskedText
-                                          : displayValue}
-                                    </Text>
-                                    <View style={styles.fieldActions}>
-                                      {(isPassword || fieldPrivacyMasked) && (
-                                        <Pressable
-                                          onPress={() => {
-                                            setVisiblePw((prev) => ({
-                                              ...prev,
-                                              [fieldKey]: !prev[fieldKey],
-                                            }));
-                                            if (isAuthEnabled) {
-                                              updateActivity();
-                                            }
-                                          }}
-                                          style={styles.iconButton}
-                                          android_ripple={{
-                                            color: theme.colors.accentMuted,
-                                          }}
-                                        >
-                                          <Ionicons
-                                            name={isPwVisible ? "eye-off-outline" : "eye-outline"}
-                                            size={18}
-                                            color={theme.colors.textMuted}
-                                          />
-                                        </Pressable>
-                                      )}
-                                      {!shouldMaskField && (
-                                        <Pressable
-                                          onPress={() =>
-                                            copyToClipboard(
-                                              isPassword && !isPwVisible ? value : displayValue,
-                                              fieldKey,
-                                              item.id
-                                            )
-                                          }
-                                          style={styles.iconButton}
-                                          android_ripple={{
-                                            color: theme.colors.accentMuted,
-                                          }}
-                                        >
-                                          <Ionicons
-                                            name={
-                                              copiedField === fieldKey
-                                                ? "checkmark"
-                                                : "copy-outline"
-                                            }
-                                            size={18}
-                                            color={
-                                              copiedField === fieldKey
-                                                ? theme.colors.accent
-                                                : theme.colors.textMuted
-                                            }
-                                          />
-                                        </Pressable>
-                                      )}
-                                    </View>
-                                  </View>
-                                </View>
-                              );
-                            })}
-                            <View style={styles.cardActions}>
-                              <Pressable
+                              })}
+                            </AccountFieldGroup>
+                            <ActionRow>
+                              <ActionButton
+                                icon="create-outline"
+                                label="Edit"
+                                tone="accent"
                                 onPress={() => {
                                   setAccModal({ visible: true, editing: item });
-                                  if (isAuthEnabled) {
-                                    updateActivity();
-                                  }
+                                  if (isAuthEnabled) updateActivity();
                                 }}
-                                style={[
-                                  styles.actionButton,
-                                  {
-                                    backgroundColor: theme.colors.accentMuted,
-                                    borderColor: theme.colors.accent,
-                                    borderRadius: theme.components.button.radius,
-                                  },
-                                ]}
-                                android_ripple={{ color: theme.colors.accentMuted }}
-                              >
-                                <Ionicons
-                                  name="create-outline"
-                                  size={18}
-                                  color={theme.colors.accent}
-                                />
-                                <Text
-                                  style={[
-                                    styles.actionButtonText,
-                                    {
-                                      color: theme.colors.accent,
-                                      fontFamily: theme.typography.fontBold,
-                                    },
-                                  ]}
-                                >
-                                  Edit
-                                </Text>
-                              </Pressable>
-                              <Pressable
+                              />
+                              <ActionButton
+                                icon="trash-outline"
+                                label="Delete"
+                                tone="danger"
                                 onPress={() => {
                                   setDeleteModal({ visible: true, item });
-                                  if (isAuthEnabled) {
-                                    updateActivity();
-                                  }
+                                  if (isAuthEnabled) updateActivity();
                                 }}
-                                style={[
-                                  styles.actionButton,
-                                  {
-                                    backgroundColor: theme.colors.error + "15",
-                                    borderColor: theme.colors.error + "30",
-                                    borderRadius: theme.components.button.radius,
-                                  },
-                                ]}
-                                android_ripple={{ color: theme.colors.error + "33" }}
-                              >
-                                <Ionicons
-                                  name="trash-outline"
-                                  size={18}
-                                  color={theme.colors.error}
-                                />
-                                <Text
-                                  style={[
-                                    styles.actionButtonText,
-                                    {
-                                      color: theme.colors.error,
-                                      fontFamily: theme.typography.fontBold,
-                                    },
-                                  ]}
-                                >
-                                  Delete
-                                </Text>
-                              </Pressable>
-                            </View>
+                              />
+                            </ActionRow>
                             {isConnectionSupportedPlatform &&
                               (() => {
                                 const primaryIdentifier = getPrimaryIdentifier(item);
@@ -1317,20 +1025,7 @@ export default function AccountsScreen() {
                                 return (
                                   <Pressable
                                     onPress={() => handleViewConnectedPlatforms(item)}
-                                    style={[
-                                      styles.connectedPlatformsButton,
-                                      {
-                                        backgroundColor:
-                                          connectedCount > 0
-                                            ? theme.colors.accentMuted
-                                            : theme.colors.surface,
-                                        borderColor:
-                                          connectedCount > 0
-                                            ? theme.colors.accent + "40"
-                                            : theme.colors.surfaceBorder,
-                                        borderRadius: theme.shapes.radiusMd,
-                                      },
-                                    ]}
+                                    style={[styles.connectedPlatformsButton, nestedRow(theme)]}
                                     android_ripple={{ color: theme.colors.accentMuted }}
                                   >
                                     <View style={styles.connectedPlatformsLeft}>
@@ -1356,7 +1051,7 @@ export default function AccountsScreen() {
                                             },
                                           ]}
                                         >
-                                          View Connected Platforms
+                                          View connected platforms
                                         </Text>
                                         {connectedCount > 0 && (
                                           <Text
@@ -1564,45 +1259,28 @@ export default function AccountsScreen() {
   );
 }
 
+function getFieldIcon(
+  type: string,
+  isPassword: boolean,
+  isImage: boolean
+): keyof typeof Ionicons.glyphMap {
+  if (isImage) return "images-outline";
+  if (type === "email") return "mail-outline";
+  if (type === "phone") return "call-outline";
+  if (type === "date") return "calendar-outline";
+  return isPassword ? "lock-closed-outline" : "text-outline";
+}
+
 const styles = StyleSheet.create({
   root: { flex: 1 },
-  customHeader: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    paddingHorizontal: 15,
-    paddingBottom: 12,
-    borderBottomWidth: 1,
-    zIndex: 100,
-  },
-  headerButton: {
-    padding: 10,
-    minWidth: 44,
-    minHeight: 44,
-    justifyContent: "center",
-    alignItems: "center",
-  },
-  headerTitleContainer: {
-    flex: 1,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 12,
-    paddingHorizontal: 12,
-  },
-  headerTitle: {},
-  headerRightContainer: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 8,
-  },
-  headerActionButton: {
+  selectAllButton: {
     flexDirection: "row",
     alignItems: "center",
     gap: 6,
     paddingHorizontal: 12,
     paddingVertical: 10,
     minHeight: 44,
+    borderWidth: 1,
   },
   highlightBanner: {
     flexDirection: "row",
@@ -1632,20 +1310,12 @@ const styles = StyleSheet.create({
   searchContainer: {
     flex: 1,
   },
-  sortButton: {
-    width: 48,
-    height: 48,
-    borderWidth: 1,
-    alignItems: "center",
-    justifyContent: "center",
-  },
   resultCount: {
     fontSize: 13,
     paddingHorizontal: 22,
     marginBottom: 8,
   },
   card: {
-    marginBottom: 12,
     overflow: "hidden",
     position: "relative",
   },
@@ -1669,62 +1339,14 @@ const styles = StyleSheet.create({
   cardHeaderRight: {
     marginLeft: 8,
   },
-  cardTitle: {
-    fontSize: 18,
-  },
   matchBadge: {
     fontSize: 11,
     marginTop: 4,
     fontStyle: "italic",
   },
   cardBody: {
-    marginTop: 16,
-    paddingTop: 16,
-    borderTopWidth: 1,
-    gap: 12,
-  },
-  fieldRow: {
-    gap: 6,
-  },
-  fieldLabel: {
-    fontSize: 12,
-    textTransform: "uppercase",
-    letterSpacing: 0.5,
-  },
-  fieldValueContainer: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    gap: 8,
-  },
-  fieldValue: {
-    fontSize: 15,
-    flex: 1,
-  },
-  fieldActions: {
-    flexDirection: "row",
-    gap: 4,
-  },
-  iconButton: {
-    padding: 8,
-    borderRadius: 8,
-  },
-  cardActions: {
-    flexDirection: "row",
-    gap: 10,
-    marginTop: 16,
-  },
-  actionButton: {
-    flex: 1,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 6,
-    paddingVertical: 10,
-    borderWidth: 1,
-  },
-  actionButtonText: {
-    fontSize: 14,
+    marginTop: 14,
+    gap: 14,
   },
   emptyState: {
     alignItems: "center",
@@ -1746,9 +1368,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    marginTop: 12,
     padding: 14,
-    borderWidth: 1,
   },
   connectedPlatformsLeft: {
     flexDirection: "row",
@@ -1763,11 +1383,6 @@ const styles = StyleSheet.create({
     fontSize: 12,
     marginTop: 2,
   },
-  fieldLabelRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 6,
-  },
   imageGrid: {
     flexDirection: "row",
     flexWrap: "wrap",
@@ -1776,7 +1391,6 @@ const styles = StyleSheet.create({
   imageTile: {
     width: 92,
     height: 92,
-    borderRadius: 12,
     borderWidth: 1,
     overflow: "hidden",
     position: "relative",
@@ -1785,15 +1399,5 @@ const styles = StyleSheet.create({
     width: "100%",
     height: "100%",
     resizeMode: "cover",
-  },
-  imageExportButton: {
-    position: "absolute",
-    right: 6,
-    bottom: 6,
-    width: 30,
-    height: 30,
-    borderRadius: 15,
-    alignItems: "center",
-    justifyContent: "center",
   },
 });

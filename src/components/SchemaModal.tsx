@@ -16,6 +16,10 @@ import { MotiView } from "../lib/moti";
 import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useAppTheme } from "../themes/hooks/useAppTheme";
+import { groupBox, choiceBox } from "../themes/layouts";
+import SectionLabel from "./ui/SectionLabel";
+import ScreenHeader from "./ui/ScreenHeader";
+import IconButton from "./IconButton";
 import { useDb } from "../context/DbContext";
 import { fuzzySearchStrings } from "../utils/fuzzySearch";
 import { depsChanged } from "../utils/depsChanged";
@@ -217,72 +221,18 @@ export default function SchemaModal({
 
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
-      <View style={[styles.modalContainer, { backgroundColor: theme.colors.background }]}>
+      <View style={[styles.modalContainer, theme.surfaces.screen]}>
         <KeyboardAvoidingView
           behavior={Platform.OS === "ios" ? "padding" : "height"}
           style={styles.keyboardView}
         >
-          <View
-            style={[
-              styles.header,
-              {
-                paddingTop: insets.top + 12,
-                borderBottomColor: theme.colors.surfaceBorder,
-                backgroundColor: theme.colors.background,
-                height: insets.top + theme.components.header.height,
-              },
-            ]}
-          >
-            <Pressable
-              onPress={onClose}
-              style={[
-                styles.headerButton,
-                {
-                  ...theme.surfaces.control,
-                  borderColor: theme.colors.surfaceBorder,
-                  borderRadius: theme.components.header.backButtonRadius,
-                  width: theme.components.header.backButtonSize,
-                  height: theme.components.header.backButtonSize,
-                },
-              ]}
-            >
-              <Ionicons name="close" size={22} color={theme.colors.textPrimary} />
-            </Pressable>
-            <View style={styles.headerCenter}>
-              <Text
-                style={[
-                  styles.headerTitle,
-                  { color: theme.colors.textPrimary, fontFamily: theme.typography.fontDisplay },
-                ]}
-              >
-                Edit Schema
-              </Text>
-              <Text
-                style={[
-                  styles.headerSubtitle,
-                  { color: theme.colors.textMuted, fontFamily: theme.typography.fontRegular },
-                ]}
-              >
-                {fields.length} field{fields.length !== 1 ? "s" : ""}
-              </Text>
-            </View>
-            <Pressable
-              onPress={handleSave}
-              style={[
-                styles.headerButton,
-                styles.saveButton,
-                {
-                  backgroundColor: theme.colors.accent,
-                  ...theme.surfaces.primary,
-                  borderRadius: theme.components.header.backButtonRadius,
-                  width: theme.components.header.backButtonSize,
-                  height: theme.components.header.backButtonSize,
-                },
-              ]}
-            >
-              <Ionicons name="checkmark" size={22} color={theme.colors.textInverse} />
-            </Pressable>
-          </View>
+          <ScreenHeader
+            title="Platform fields"
+            subtitle={`${fields.length} field${fields.length !== 1 ? "s" : ""}`}
+            onBack={onClose}
+            backIcon="close"
+            actions={<IconButton icon="checkmark" label="Save" filled onPress={handleSave} />}
+          />
 
           <ScrollView
             style={styles.scrollView}
@@ -317,28 +267,9 @@ export default function SchemaModal({
             </View>
 
             <View style={[styles.section, { gap: theme.spacing.md }]}>
-              <View style={styles.sectionHeader}>
-                <Ionicons name="list-outline" size={18} color={theme.colors.accent} />
-                <Text
-                  style={[
-                    styles.sectionTitle,
-                    { color: theme.colors.textPrimary, fontFamily: theme.typography.fontBold },
-                  ]}
-                >
-                  Schema Fields
-                </Text>
-              </View>
+              <SectionLabel first>Schema Fields</SectionLabel>
 
-              <View
-                style={[
-                  styles.fieldsCard,
-                  {
-                    ...theme.surfaces.card,
-                    borderColor: theme.colors.surfaceBorder,
-                    borderRadius: theme.components.card.radius,
-                  },
-                ]}
-              >
+              <View style={[styles.fieldsCard, groupBox(theme)]}>
                 {fields.length === 0 ? (
                   <View style={[styles.emptyState, { padding: theme.spacing.xxl }]}>
                     <Ionicons name="document-outline" size={40} color={theme.colors.textMuted} />
@@ -491,17 +422,7 @@ export default function SchemaModal({
             </View>
 
             <View style={[styles.section, { gap: theme.spacing.md }]}>
-              <View style={styles.sectionHeader}>
-                <Ionicons name="eye-outline" size={18} color={theme.colors.accent} />
-                <Text
-                  style={[
-                    styles.sectionTitle,
-                    { color: theme.colors.textPrimary, fontFamily: theme.typography.fontBold },
-                  ]}
-                >
-                  Card Display Field
-                </Text>
-              </View>
+              <SectionLabel first>Card Display Field</SectionLabel>
               <Text
                 style={[
                   styles.displayFieldHint,
@@ -510,17 +431,7 @@ export default function SchemaModal({
               >
                 Choose which field to show on collapsed account cards
               </Text>
-              <View
-                style={[
-                  styles.displayFieldContainer,
-                  {
-                    ...theme.surfaces.card,
-                    borderColor: theme.colors.surfaceBorder,
-                    borderRadius: theme.shapes.radiusMd,
-                    padding: theme.spacing.sm,
-                  },
-                ]}
-              >
+              <View style={[styles.displayFieldContainer]}>
                 {fields
                   .filter((f) => f.value.trim() !== "" && f.value.toLowerCase() !== "password")
                   .map((field) => {
@@ -530,18 +441,7 @@ export default function SchemaModal({
                       <Pressable
                         key={field.id}
                         onPress={() => setSelectedDisplayField(fieldName)}
-                        style={[
-                          styles.displayFieldOption,
-                          {
-                            backgroundColor: isSelected
-                              ? theme.colors.accentMuted
-                              : theme.colors.background,
-                            borderColor: isSelected
-                              ? theme.colors.accent
-                              : theme.colors.surfaceBorder,
-                            borderRadius: theme.shapes.radiusSm,
-                          },
-                        ]}
+                        style={[styles.displayFieldOption, choiceBox(theme, isSelected)]}
                       >
                         <Ionicons
                           name={getFieldIcon(field.value) as any}
@@ -572,17 +472,7 @@ export default function SchemaModal({
             </View>
 
             <View style={[styles.section, { gap: theme.spacing.md }]}>
-              <View style={styles.sectionHeader}>
-                <Ionicons name="shield-half-outline" size={18} color={theme.colors.accent} />
-                <Text
-                  style={[
-                    styles.sectionTitle,
-                    { color: theme.colors.textPrimary, fontFamily: theme.typography.fontBold },
-                  ]}
-                >
-                  Hidden & Sensitive Fields
-                </Text>
-              </View>
+              <SectionLabel first>Hidden & Sensitive Fields</SectionLabel>
               <Text
                 style={[
                   styles.displayFieldHint,
@@ -591,17 +481,7 @@ export default function SchemaModal({
               >
                 Select fields to obscure with dots (••••) by default
               </Text>
-              <View
-                style={[
-                  styles.displayFieldContainer,
-                  {
-                    ...theme.surfaces.card,
-                    borderColor: theme.colors.surfaceBorder,
-                    borderRadius: theme.shapes.radiusMd,
-                    padding: theme.spacing.sm,
-                  },
-                ]}
-              >
+              <View style={[styles.displayFieldContainer]}>
                 {fields
                   .filter((f) => f.value.trim() !== "")
                   .map((field) => {
@@ -613,15 +493,8 @@ export default function SchemaModal({
                         onPress={() => toggleHiddenField(fieldName)}
                         style={[
                           styles.displayFieldOption,
-                          {
-                            backgroundColor: isHidden
-                              ? theme.colors.error + "15"
-                              : theme.colors.background,
-                            borderColor: isHidden
-                              ? theme.colors.error + "80"
-                              : theme.colors.surfaceBorder,
-                            borderRadius: theme.shapes.radiusSm,
-                          },
+                          choiceBox(theme, isHidden),
+                          isHidden && { borderColor: theme.colors.error },
                         ]}
                       >
                         <Ionicons
@@ -832,27 +705,6 @@ export default function SchemaModal({
 const styles = StyleSheet.create({
   modalContainer: { flex: 1 },
   keyboardView: { flex: 1 },
-  header: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    paddingHorizontal: 16,
-    paddingBottom: 12,
-    borderBottomWidth: 1,
-  },
-  headerButton: {
-    alignItems: "center",
-    justifyContent: "center",
-    borderWidth: 1,
-  },
-  saveButton: { borderWidth: 0 },
-  headerCenter: {
-    flex: 1,
-    alignItems: "center",
-    paddingHorizontal: 12,
-  },
-  headerTitle: { fontSize: 18 },
-  headerSubtitle: { fontSize: 12, marginTop: 2 },
   scrollView: { flex: 1 },
   scrollContent: { padding: 16 },
   infoBox: {
@@ -863,15 +715,7 @@ const styles = StyleSheet.create({
   },
   infoText: { flex: 1, fontSize: 13, lineHeight: 18 },
   section: {},
-  sectionHeader: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 8,
-    paddingHorizontal: 4,
-  },
-  sectionTitle: { fontSize: 16 },
   fieldsCard: {
-    borderWidth: 1,
     overflow: "hidden",
   },
   emptyState: { alignItems: "center", gap: 12 },
@@ -952,7 +796,6 @@ const styles = StyleSheet.create({
   bottomButtonText: { fontSize: 15 },
   displayFieldHint: { fontSize: 12, marginBottom: 8, paddingHorizontal: 4 },
   displayFieldContainer: {
-    borderWidth: 1,
     flexDirection: "row",
     flexWrap: "wrap",
     gap: 8,
@@ -963,7 +806,6 @@ const styles = StyleSheet.create({
     gap: 6,
     paddingVertical: 8,
     paddingHorizontal: 12,
-    borderWidth: 1,
   },
   displayFieldOptionText: { fontSize: 13 },
 });

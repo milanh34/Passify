@@ -12,6 +12,9 @@ import { useReducedMotion } from "react-native-reanimated";
 import { MotiView } from "../src/lib/moti";
 import { completeOnboarding } from "../src/utils/onboardingState";
 import { useAppTheme } from "../src/themes/hooks/useAppTheme";
+import { headingText, groupBox, sitsOnPage } from "../src/themes/layouts";
+import BrandMark from "../src/components/ui/BrandMark";
+import IconTile from "../src/components/ui/IconTile";
 import { useTour, endTourDemoMode } from "../src/tour/TourContext";
 import { useDemoMode } from "../src/context/DemoModeContext";
 import { useDb } from "../src/context/DbContext";
@@ -60,6 +63,9 @@ export default function OnboardingScreen() {
     else router.replace("/(tabs)");
   };
 
+  const variant = theme.look.surface;
+  const centered = variant === "glass" || variant === "solid" || variant === "ruled";
+
   const enter = (delay: number) => ({
     from: { opacity: 0, translateY: reduceMotion ? 0 : 16 },
     animate: { opacity: 1, translateY: 0 },
@@ -76,17 +82,8 @@ export default function OnboardingScreen() {
     >
       <View style={styles.hero}>
         <MotiView {...enter(0)}>
-          <View
-            style={[
-              styles.badge,
-              {
-                backgroundColor: theme.colors.accentMuted,
-                borderColor: theme.colors.accent,
-                borderRadius: theme.shapes.radiusXl + 8,
-              },
-            ]}
-          >
-            <Ionicons name="shield-checkmark" size={44} color={theme.colors.accent} />
+          <View style={centered && styles.centered}>
+            <BrandMark icon="shield-checkmark" size={variant === "flat" ? 104 : 88} />
           </View>
         </MotiView>
 
@@ -97,12 +94,13 @@ export default function OnboardingScreen() {
               {
                 color: theme.colors.textPrimary,
                 fontFamily: theme.typography.fontDisplay,
-                fontSize: theme.typography.sizeHero + 4,
+                fontSize: theme.typography.sizeHero + (variant === "flat" ? 12 : 4),
               },
+              centered && styles.textCentered,
             ]}
             accessibilityRole="header"
           >
-            Welcome to Passify
+            {headingText(theme, "Welcome to Passify")}
           </Text>
           <Text
             style={[
@@ -112,6 +110,7 @@ export default function OnboardingScreen() {
                 fontFamily: theme.typography.fontRegular,
                 fontSize: theme.typography.sizeLg,
               },
+              centered && styles.textCentered,
             ]}
           >
             A password vault that never leaves your phone.
@@ -121,17 +120,22 @@ export default function OnboardingScreen() {
         <MotiView
           {...enter(180)}
           style={[
-            styles.points,
-            {
-              ...theme.surfaces.card,
-              borderColor: theme.colors.surfaceBorder,
-              borderRadius: theme.components.card.radius,
-            },
+            variant !== "flat" && groupBox(theme),
+            !sitsOnPage(theme) && variant !== "flat" && styles.pointsBoxed,
           ]}
         >
           {POINTS.map((point) => (
-            <View key={point.text} style={styles.point}>
-              <Ionicons name={point.icon} size={20} color={theme.colors.accent} />
+            <View
+              key={point.text}
+              style={[
+                styles.point,
+                sitsOnPage(theme) && {
+                  borderTopWidth: 1,
+                  borderTopColor: theme.colors.surfaceBorder,
+                },
+              ]}
+            >
+              <IconTile icon={point.icon} />
               <Text
                 style={{
                   flex: 1,
@@ -214,12 +218,11 @@ const styles = StyleSheet.create({
   hero: {
     gap: 24,
   },
-  badge: {
-    width: 88,
-    height: 88,
+  centered: {
     alignItems: "center",
-    justifyContent: "center",
-    borderWidth: 1.5,
+  },
+  textCentered: {
+    textAlign: "center",
   },
   title: {
     letterSpacing: -0.8,
@@ -228,14 +231,15 @@ const styles = StyleSheet.create({
   subtitle: {
     lineHeight: 26,
   },
-  points: {
-    padding: 18,
-    gap: 16,
+  pointsBoxed: {
+    paddingHorizontal: 16,
+    paddingVertical: 6,
   },
   point: {
     flexDirection: "row",
     alignItems: "center",
     gap: 14,
+    minHeight: 52,
   },
   actions: {
     gap: 10,

@@ -20,6 +20,7 @@ import { useDb } from "../../src/context/DbContext";
 import { useAuth } from "../../src/context/AuthContext";
 import { useInactivityTracker } from "../../src/utils/inactivityTracker";
 import { useAppTheme, type AppThemeValues } from "../../src/themes/hooks/useAppTheme";
+import { getListLayout, headingText } from "../../src/themes/layouts";
 import FAB from "../../src/components/FAB";
 import IconButton from "../../src/components/IconButton";
 import { useTabBarSpace } from "../../src/components/tabBarLayout";
@@ -745,7 +746,7 @@ export default function ManageScreen() {
                         },
                       ]}
                     >
-                      {item.group}
+                      {headingText(theme, item.group)}
                     </Text>
                     <Text
                       style={[
@@ -1017,43 +1018,6 @@ export default function ManageScreen() {
   );
 }
 
-/** How each platform is drawn in the theme's list style (see ListVariant). */
-function getListLayout(theme: AppThemeValues) {
-  const { colors, shapes, spacing, surfaces, typography } = theme;
-
-  if (theme.look.list === "ledger" || theme.look.list === "plain") {
-    const ruled = theme.look.list === "ledger";
-    return {
-      item: {
-        paddingVertical: 10,
-        paddingHorizontal: 4,
-        borderBottomWidth: ruled ? 1 : 0,
-        borderBottomColor: colors.surfaceBorder,
-      },
-      selectedItem: { backgroundColor: colors.accentMuted },
-      iconSize: 38,
-      nameSize: typography.sizeLg,
-      countColumn: ruled,
-    };
-  }
-
-  const roomy = theme.look.list === "cards";
-  return {
-    item: {
-      ...surfaces.card,
-      borderColor: colors.surfaceBorder,
-      borderRadius: shapes.cardRadius,
-      paddingVertical: roomy ? 14 : 10,
-      paddingHorizontal: roomy ? 16 : 14,
-      marginBottom: roomy ? spacing.md : spacing.sm,
-    },
-    selectedItem: { borderColor: colors.accent, backgroundColor: colors.accentMuted },
-    iconSize: roomy ? 46 : 40,
-    nameSize: roomy ? typography.sizeLg + 1 : typography.sizeLg,
-    countColumn: false,
-  };
-}
-
 /** Column headings above Ledger's ruled rows. */
 function LedgerColumns({ theme }: { theme: AppThemeValues }) {
   const text = {
@@ -1129,7 +1093,6 @@ const styles = StyleSheet.create({
   },
   groupTitle: {
     fontSize: 13,
-    textTransform: "uppercase",
     letterSpacing: 0.8,
   },
   groupCount: {

@@ -12,6 +12,8 @@ import {
 } from "react-native";
 import { useDb } from "../../context/DbContext";
 import { useAppTheme } from "../../themes/hooks/useAppTheme";
+import { inputStyle } from "../../themes/layouts";
+import PageTitle from "../ui/PageTitle";
 import { Ionicons } from "@expo/vector-icons";
 import { MotiView, AnimatePresence } from "../../lib/moti";
 import { toTitleCase } from "../../utils/transferParser";
@@ -311,36 +313,13 @@ export default function ExportTab() {
         contentContainerStyle={{ paddingBottom: tabBarSpace + (selectedCount > 0 ? 100 : 24) }}
         showsVerticalScrollIndicator={false}
       >
-        <View style={styles.header}>
-          <Ionicons name="cloud-upload" size={36} color={theme.colors.accent} />
-          <Text
-            style={[
-              styles.title,
-              { color: theme.colors.textPrimary, fontFamily: theme.typography.fontDisplay },
-            ]}
-          >
-            Export Data
-          </Text>
-          <Text
-            style={[
-              styles.subtitle,
-              { color: theme.colors.textSecondary, fontFamily: theme.typography.fontRegular },
-            ]}
-          >
-            Select formats and generate text backups
-          </Text>
+        <View style={{ marginBottom: theme.spacing.lg }}>
+          <PageTitle title="Export Data" subtitle="Select formats and generate text backups" />
         </View>
 
         <Pressable
           onPress={() => setShowFormatPicker(true)}
-          style={[
-            styles.formatSelector,
-            {
-              ...theme.surfaces.control,
-              borderColor: theme.colors.surfaceBorder,
-              borderRadius: theme.shapes.radiusMd,
-            },
-          ]}
+          style={[styles.formatSelector, inputStyle(theme)]}
         >
           <Text
             style={{
@@ -856,15 +835,11 @@ export default function ExportTab() {
 }
 
 const styles = StyleSheet.create({
-  header: { alignItems: "center", marginVertical: 12, gap: 6 },
-  title: { fontSize: 24, marginTop: 6 },
-  subtitle: { fontSize: 13, textAlign: "center", paddingHorizontal: 20 },
   formatSelector: {
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
     padding: 12,
-    borderWidth: 1,
     marginBottom: 12,
   },
   masterToggleHeader: {

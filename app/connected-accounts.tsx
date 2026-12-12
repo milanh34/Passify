@@ -10,6 +10,10 @@ import { useDb } from "../src/context/DbContext";
 import { useAuth } from "../src/context/AuthContext";
 import { useInactivityTracker } from "../src/utils/inactivityTracker";
 import { useAppTheme } from "../src/themes/hooks/useAppTheme";
+import { getListLayout, nestedRow, groupBox, sitsOnPage } from "../src/themes/layouts";
+import ScreenHeader from "../src/components/ui/ScreenHeader";
+import Avatar from "../src/components/ui/Avatar";
+import IconTile from "../src/components/ui/IconTile";
 import PlatformIcon from "../src/components/PlatformIcon";
 import {
   findConnectedAccounts,
@@ -108,6 +112,8 @@ export default function ConnectedAccountsScreen() {
     });
   };
 
+  const list = getListLayout(theme);
+
   const renderPlatformCard = ({ item, index }: { item: ConnectedPlatform; index: number }) => {
     const isSourcePlatform = item.platformKey === sourcePlatform;
     const isExpanded = expandedPlatforms.has(item.platformKey);
@@ -125,12 +131,9 @@ export default function ConnectedAccountsScreen() {
         <View
           style={[
             styles.platformCard,
-            {
-              ...theme.surfaces.card,
-              borderColor: isSourcePlatform ? theme.colors.accent : theme.colors.surfaceBorder,
-              borderWidth: isSourcePlatform ? theme.shapes.borderThick : theme.shapes.borderThin,
-              borderRadius: theme.components.card.radius,
-            },
+            list.item,
+            isExpanded && list.expandedItem,
+            isSourcePlatform && { borderColor: theme.colors.accent },
           ]}
         >
           <Pressable
@@ -143,21 +146,33 @@ export default function ConnectedAccountsScreen() {
                 platformName={item.platformName}
                 iconKey={item.icon}
                 iconColor={item.iconColor}
-                size={48}
+                size={list.iconSize}
               />
               <View style={styles.platformInfo}>
                 <View style={styles.platformNameRow}>
                   <Text
                     style={[
                       styles.platformName,
-                      { color: theme.colors.textPrimary, fontFamily: theme.typography.fontBold },
+                      {
+                        color: theme.colors.textPrimary,
+                        fontFamily: theme.typography.fontBold,
+                        fontSize: list.nameSize,
+                      },
                     ]}
                     numberOfLines={1}
                   >
                     {toTitleCase(item.platformName)}
                   </Text>
                   {isSourcePlatform && (
-                    <View style={[styles.currentBadge, { backgroundColor: theme.colors.accent }]}>
+                    <View
+                      style={[
+                        styles.currentBadge,
+                        {
+                          backgroundColor: theme.colors.accent,
+                          borderRadius: theme.shapes.radiusSm,
+                        },
+                      ]}
+                    >
                       <Text
                         style={[
                           styles.currentBadgeText,
@@ -175,7 +190,7 @@ export default function ConnectedAccountsScreen() {
                     { color: theme.colors.textSecondary, fontFamily: theme.typography.fontRegular },
                   ]}
                 >
-                  {item.accountCount} account{item.accountCount !== 1 ? "s" : ""} using this email
+                  {item.accountCount} account{item.accountCount !== 1 ? "s" : ""}
                 </Text>
               </View>
             </View>
@@ -187,14 +202,8 @@ export default function ConnectedAccountsScreen() {
                     const firstAccountId = item.accounts[0]?.accountId;
                     handleNavigateToPlatform(item.platformKey, item.platformName, firstAccountId);
                   }}
-                  style={[
-                    styles.goButton,
-                    {
-                      backgroundColor: theme.colors.accentMuted,
-                      borderColor: theme.colors.accent + "30",
-                      borderRadius: theme.shapes.radiusSm,
-                    },
-                  ]}
+                  style={styles.goButton}
+                  hitSlop={6}
                   android_ripple={{ color: theme.colors.accentMuted }}
                 >
                   <Text
@@ -224,7 +233,7 @@ export default function ConnectedAccountsScreen() {
                 exit={{ opacity: 0, height: 0 }}
                 transition={{ type: "timing", duration: theme.animations.durationFast }}
               >
-                <View style={[styles.accountsList, { borderTopColor: theme.colors.surfaceBorder }]}>
+                <View style={[styles.accountsList, { gap: sitsOnPage(theme) ? 0 : 8 }]}>
                   {item.accounts.map((account, accIndex) => {
                     const isSourceAccount =
                       isSourcePlatform && account.accountId === sourceAccountId;
@@ -252,25 +261,14 @@ export default function ConnectedAccountsScreen() {
                           }}
                           style={[
                             styles.accountItem,
-                            {
-                              backgroundColor: isSourceAccount
-                                ? theme.colors.accentMuted
-                                : theme.colors.background,
-                              borderColor: isSourceAccount
-                                ? theme.colors.accent + "40"
-                                : theme.colors.surfaceBorder,
-                              borderRadius: theme.shapes.radiusMd,
-                            },
+                            nestedRow(theme),
+                            isSourceAccount && { backgroundColor: theme.colors.accentMuted },
                           ]}
                           android_ripple={
                             !isSourcePlatform ? { color: theme.colors.accentMuted } : undefined
                           }
                         >
-                          <Ionicons
-                            name="person-circle"
-                            size={24}
-                            color={isSourceAccount ? theme.colors.accent : theme.colors.textMuted}
-                          />
+                          <Avatar name={account.accountName} index={accIndex} size={28} />
                           <View style={styles.accountInfo}>
                             <Text
                               style={[
@@ -304,7 +302,10 @@ export default function ConnectedAccountsScreen() {
                             <View
                               style={[
                                 styles.sourceIndicator,
-                                { backgroundColor: theme.colors.accent },
+                                {
+                                  backgroundColor: theme.colors.accent,
+                                  borderRadius: theme.shapes.radiusSm,
+                                },
                               ]}
                             >
                               <Ionicons name="checkmark" size={12} color={theme.colors.onAccent} />
@@ -327,133 +328,51 @@ export default function ConnectedAccountsScreen() {
     <View style={[styles.container, theme.surfaces.screen]}>
       <Stack.Screen options={{ headerShown: false }} />
 
+      <ScreenHeader
+        title="Connected platforms"
+        subtitle={`From ${sourceAccountName || "this account"}`}
+        onBack={() => {
+          router.back();
+          if (isAuthEnabled) {
+            updateActivity();
+          }
+        }}
+      />
+
       <View
         style={[
-          styles.header,
+          styles.summary,
+          groupBox(theme),
           {
-            paddingTop: insets.top + 12,
-            borderBottomColor: theme.colors.surfaceBorder,
-            minHeight: insets.top + theme.components.header.height,
+            marginHorizontal: theme.spacing.screenPadding,
+            paddingHorizontal: sitsOnPage(theme) ? 4 : 14,
           },
         ]}
       >
-        <Pressable
-          onPress={() => {
-            router.back();
-            if (isAuthEnabled) {
-              updateActivity();
-            }
-          }}
-          style={[
-            styles.backButton,
-            {
-              ...theme.surfaces.control,
-              borderColor: theme.colors.surfaceBorder,
-              borderRadius: theme.components.header.backButtonRadius,
-            },
-          ]}
-          android_ripple={{ color: theme.colors.accentMuted }}
-        >
-          <Ionicons name="arrow-back" size={22} color={theme.colors.textPrimary} />
-        </Pressable>
-
-        <View style={styles.headerCenter}>
+        <IconTile icon="mail" size={38} />
+        <View style={styles.summaryText}>
           <Text
-            style={[
-              styles.headerTitle,
-              { color: theme.colors.textPrimary, fontFamily: theme.typography.fontDisplay },
-            ]}
-          >
-            Connected Platforms
-          </Text>
-          <Text
-            style={[
-              styles.headerSubtitle,
-              { color: theme.colors.textSecondary, fontFamily: theme.typography.fontRegular },
-            ]}
-            numberOfLines={1}
-          >
-            From: {sourceAccountName || "Account"}
-          </Text>
-        </View>
-
-        <View style={{ width: 42 }} />
-      </View>
-
-      <View style={styles.emailBadgeContainer}>
-        <View
-          style={[
-            styles.emailBadge,
-            {
-              backgroundColor: theme.colors.accentMuted,
-              borderColor: theme.colors.accent + "30",
-              borderRadius: theme.shapes.radiusMd,
-            },
-          ]}
-        >
-          <Ionicons name="mail" size={20} color={theme.colors.accent} />
-          <Text
-            style={[
-              styles.emailText,
-              { color: theme.colors.accent, fontFamily: theme.typography.fontBold },
-            ]}
+            style={{
+              color: theme.colors.textPrimary,
+              fontFamily: theme.typography.fontBold,
+              fontSize: theme.typography.sizeMd + 1,
+            }}
             numberOfLines={1}
           >
             {email}
           </Text>
-        </View>
-      </View>
-
-      <View style={styles.summary}>
-        <View
-          style={[
-            styles.summaryCard,
-            {
-              ...theme.surfaces.card,
-              borderColor: theme.colors.surfaceBorder,
-              borderRadius: theme.shapes.radiusMd,
-            },
-          ]}
-        >
-          <View style={styles.summaryItem}>
-            <Ionicons name="layers" size={24} color={theme.colors.accent} />
-            <Text
-              style={[
-                styles.summaryNumber,
-                { color: theme.colors.textPrimary, fontFamily: theme.typography.fontBold },
-              ]}
-            >
-              {connectedData.totalPlatforms}
-            </Text>
-            <Text
-              style={[
-                styles.summaryLabel,
-                { color: theme.colors.textSecondary, fontFamily: theme.typography.fontRegular },
-              ]}
-            >
-              Platform{connectedData.totalPlatforms !== 1 ? "s" : ""}
-            </Text>
-          </View>
-          <View style={[styles.summaryDivider, { backgroundColor: theme.colors.surfaceBorder }]} />
-          <View style={styles.summaryItem}>
-            <Ionicons name="people" size={24} color={theme.colors.accent} />
-            <Text
-              style={[
-                styles.summaryNumber,
-                { color: theme.colors.textPrimary, fontFamily: theme.typography.fontBold },
-              ]}
-            >
-              {connectedData.totalAccounts}
-            </Text>
-            <Text
-              style={[
-                styles.summaryLabel,
-                { color: theme.colors.textSecondary, fontFamily: theme.typography.fontRegular },
-              ]}
-            >
-              Account{connectedData.totalAccounts !== 1 ? "s" : ""}
-            </Text>
-          </View>
+          <Text
+            style={{
+              color: theme.colors.textSecondary,
+              fontFamily: theme.typography.fontRegular,
+              fontSize: theme.typography.sizeSm,
+            }}
+          >
+            Used by {connectedData.totalAccounts} account
+            {connectedData.totalAccounts !== 1 ? "s" : ""} on {connectedData.totalPlatforms}{" "}
+            platform
+            {connectedData.totalPlatforms !== 1 ? "s" : ""}
+          </Text>
         </View>
       </View>
 
@@ -461,7 +380,10 @@ export default function ConnectedAccountsScreen() {
         data={connectedData.platforms}
         keyExtractor={(item) => item.platformKey}
         renderItem={renderPlatformCard}
-        contentContainerStyle={[styles.listContent, { paddingBottom: insets.bottom + 24 }]}
+        contentContainerStyle={{
+          paddingHorizontal: theme.spacing.screenPadding,
+          paddingBottom: insets.bottom + 24,
+        }}
         showsVerticalScrollIndicator={false}
         refreshControl={
           <RefreshControl
@@ -491,9 +413,8 @@ export default function ConnectedAccountsScreen() {
           style={[
             styles.securityTip,
             {
-              ...theme.surfaces.card,
-              borderTopColor: theme.colors.surfaceBorder,
-              paddingBottom: insets.bottom + 16,
+              backgroundColor: theme.colors.backgroundSecondary,
+              paddingBottom: insets.bottom + 12,
             },
           ]}
         >
@@ -516,92 +437,25 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
   },
-  header: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    paddingHorizontal: 16,
-    paddingBottom: 12,
-    borderBottomWidth: 1,
-  },
-  backButton: {
-    width: 42,
-    height: 42,
-    alignItems: "center",
-    justifyContent: "center",
-    borderWidth: 1,
-  },
-  headerCenter: {
-    flex: 1,
-    alignItems: "center",
-    paddingHorizontal: 12,
-  },
-  headerTitle: {
-    fontSize: 18,
-    textAlign: "center",
-  },
-  headerSubtitle: {
-    fontSize: 12,
-    marginTop: 2,
-    textAlign: "center",
-  },
-  emailBadgeContainer: {
-    paddingHorizontal: 16,
-    paddingTop: 16,
-    paddingBottom: 8,
-  },
-  emailBadge: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 10,
-    paddingVertical: 12,
-    paddingHorizontal: 16,
-    borderWidth: 1,
-  },
-  emailText: {
-    fontSize: 16,
-    flex: 1,
-  },
   summary: {
-    paddingHorizontal: 16,
-    paddingBottom: 16,
-  },
-  summaryCard: {
     flexDirection: "row",
     alignItems: "center",
-    justifyContent: "center",
-    padding: 16,
-    borderWidth: 1,
-  },
-  summaryItem: {
-    flex: 1,
-    alignItems: "center",
-    gap: 4,
-  },
-  summaryDivider: {
-    width: 1,
-    height: 40,
-    marginHorizontal: 16,
-  },
-  summaryNumber: {
-    fontSize: 28,
-  },
-  summaryLabel: {
-    fontSize: 12,
-  },
-  listContent: {
-    paddingHorizontal: 16,
     gap: 12,
+    paddingVertical: 12,
+    marginTop: 8,
+    marginBottom: 14,
+  },
+  summaryText: {
+    flex: 1,
+    gap: 2,
   },
   platformCard: {
     overflow: "hidden",
-    marginBottom: 12,
   },
   platformHeader: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    padding: 16,
   },
   platformHeaderLeft: {
     flexDirection: "row",
@@ -618,13 +472,11 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   platformName: {
-    fontSize: 17,
-    flex: 1,
+    flexShrink: 1,
   },
   currentBadge: {
     paddingHorizontal: 8,
     paddingVertical: 3,
-    borderRadius: 10,
   },
   currentBadgeText: {
     fontSize: 10,
@@ -643,18 +495,13 @@ const styles = StyleSheet.create({
     alignItems: "center",
     gap: 4,
     paddingVertical: 6,
-    paddingHorizontal: 12,
-    borderWidth: 1,
+    paddingHorizontal: 6,
   },
   goButtonText: {
     fontSize: 13,
   },
   accountsList: {
-    paddingHorizontal: 16,
-    paddingBottom: 16,
-    paddingTop: 12,
-    borderTopWidth: 1,
-    gap: 8,
+    paddingTop: 14,
   },
   accountItem: {
     flexDirection: "row",
@@ -662,7 +509,6 @@ const styles = StyleSheet.create({
     gap: 10,
     paddingVertical: 10,
     paddingHorizontal: 12,
-    borderWidth: 1,
   },
   accountInfo: {
     flex: 1,
@@ -677,7 +523,6 @@ const styles = StyleSheet.create({
   sourceIndicator: {
     width: 20,
     height: 20,
-    borderRadius: 10,
     alignItems: "center",
     justifyContent: "center",
   },
@@ -698,7 +543,6 @@ const styles = StyleSheet.create({
     gap: 10,
     paddingHorizontal: 20,
     paddingTop: 12,
-    borderTopWidth: 1,
   },
   securityTipText: {
     flex: 1,

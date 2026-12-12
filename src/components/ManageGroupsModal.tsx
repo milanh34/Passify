@@ -14,6 +14,7 @@ import {
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useAppTheme } from "../themes/hooks/useAppTheme";
+import { inputStyle } from "../themes/layouts";
 import { useDb } from "../context/DbContext";
 import DeleteModal from "./DeleteModal";
 import { DEFAULT_GROUP_LABELS, getPlatformName } from "../utils/platformGroups";
@@ -273,13 +274,8 @@ export default function ManageGroupsModal({ visible, onClose }: ManageGroupsModa
                   placeholderTextColor={theme.colors.textMuted}
                   style={[
                     styles.input,
-                    {
-                      backgroundColor: theme.colors.background,
-                      borderColor: theme.colors.surfaceBorder,
-                      color: theme.colors.textPrimary,
-                      fontFamily: theme.typography.fontRegular,
-                      borderRadius: theme.components.input.radius,
-                    },
+                    inputStyle(theme),
+                    { color: theme.colors.textPrimary, fontFamily: theme.typography.fontRegular },
                   ]}
                   onSubmitEditing={handleAddGroup}
                 />
@@ -479,13 +475,11 @@ const styles = StyleSheet.create({
   },
   input: {
     flex: 1,
-    borderWidth: 1,
     paddingHorizontal: 16,
-    height: 48,
   },
   addButton: {
-    width: 48,
-    height: 48,
+    width: 52,
+    height: 52,
     alignItems: "center",
     justifyContent: "center",
   },

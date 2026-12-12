@@ -23,6 +23,7 @@ import {
 } from "@expo/vector-icons";
 import * as ImagePicker from "expo-image-picker";
 import { useAppTheme } from "../themes/hooks/useAppTheme";
+import { inputStyle } from "../themes/layouts";
 import { COMPACT_PLATFORM_ICONS } from "../constants/icons/platformIcons";
 import { useDb } from "../context/DbContext";
 import { DEFAULT_GROUP_LABELS } from "../utils/platformGroups";
@@ -266,14 +267,8 @@ export default function PlatformFormModal({
               placeholderTextColor={theme.colors.textMuted}
               style={[
                 styles.input,
-                {
-                  backgroundColor: theme.colors.background,
-                  borderColor: error ? theme.colors.error : theme.colors.surfaceBorder,
-                  color: theme.colors.textPrimary,
-                  fontFamily: theme.typography.fontRegular,
-                  borderRadius: theme.components.input.radius,
-                  height: theme.components.input.height,
-                },
+                inputStyle(theme, { error: !!error }),
+                { color: theme.colors.textPrimary, fontFamily: theme.typography.fontRegular },
               ]}
             />
             {error ? (
@@ -646,7 +641,7 @@ const styles = StyleSheet.create({
   closeButton: { padding: 4 },
   body: { marginBottom: 24 },
   label: { fontSize: 14, marginBottom: 8 },
-  input: { borderWidth: 1, paddingHorizontal: 16, fontSize: 16, marginBottom: 8 },
+  input: { paddingHorizontal: 16, fontSize: 16, marginBottom: 8 },
   errorText: { fontSize: 12, marginBottom: 10, marginTop: -4 },
   suggestionsContainer: { marginBottom: 20, marginTop: 8 },
   suggestionsLabel: { fontSize: 12, marginBottom: 10 },

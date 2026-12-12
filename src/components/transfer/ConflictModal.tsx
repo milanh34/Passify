@@ -100,7 +100,7 @@ export default function ConflictModal({ visible, conflict, onDecision }: Conflic
               <Text
                 style={[
                   styles.comparisonTitle,
-                  { color: theme.colors.accentSecondary, fontFamily: theme.typography.fontBold },
+                  { color: theme.colors.accent, fontFamily: theme.typography.fontBold },
                 ]}
               >
                 Existing Account:
@@ -127,7 +127,7 @@ export default function ConflictModal({ visible, conflict, onDecision }: Conflic
                 style={[
                   styles.comparisonTitle,
                   styles.comparisonSpacer,
-                  { color: theme.colors.accentSecondary, fontFamily: theme.typography.fontBold },
+                  { color: theme.colors.accent, fontFamily: theme.typography.fontBold },
                 ]}
               >
                 Incoming Account:

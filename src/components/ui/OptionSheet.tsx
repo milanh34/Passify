@@ -1,0 +1,178 @@
+// src/components/ui/OptionSheet.tsx
+//
+// Pick one of a list. Rises from the bottom edge in Midnight, Frost and Dusk; opens as a
+// dialog in the middle of the screen in Harbor, Ledger and Sharp.
+
+import React from "react";
+import { Modal, Pressable, ScrollView, StyleSheet, Text, View, type ViewStyle } from "react-native";
+import { Ionicons } from "@expo/vector-icons";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { useAppTheme } from "../../themes/hooks/useAppTheme";
+import { headingText } from "../../themes/layouts";
+
+type Option<T extends string> = { id: T; label: string; icon: string };
+
+type OptionSheetProps<T extends string> = {
+  visible: boolean;
+  title: string;
+  options: readonly Option<T>[];
+  selected: T;
+  onSelect: (id: T) => void;
+  onClose: () => void;
+};
+
+export default function OptionSheet<T extends string>({
+  visible,
+  title,
+  options,
+  selected,
+  onSelect,
+  onClose,
+}: OptionSheetProps<T>) {
+  const theme = useAppTheme();
+  const insets = useSafeAreaInsets();
+  const { colors, components, shapes, surfaces, typography } = theme;
+  const variant = theme.look.surface;
+  const fromBottom = variant === "flat" || variant === "glass" || variant === "solid";
+  const lined = variant === "ruled" || variant === "editorial";
+
+  const placement: ViewStyle = fromBottom
+    ? {
+        borderTopLeftRadius: components.modal.radius,
+        borderTopRightRadius: components.modal.radius,
+        paddingBottom: insets.bottom + 12,
+      }
+    : { borderRadius: components.modal.radius, margin: 24, paddingBottom: 12 };
+
+  return (
+    <Modal
+      visible={visible}
+      transparent
+      animationType={fromBottom ? "slide" : "fade"}
+      onRequestClose={onClose}
+    >
+      <Pressable
+        accessibilityLabel="Close"
+        onPress={onClose}
+        style={[
+          styles.overlay,
+          { backgroundColor: colors.overlay },
+          !fromBottom && styles.overlayCentered,
+        ]}
+      >
+        <View
+          onStartShouldSetResponder={() => true}
+          style={[styles.sheet, surfaces.sheet, { borderColor: colors.surfaceBorder }, placement]}
+        >
+          {fromBottom && <View style={[styles.grabber, { backgroundColor: colors.textMuted }]} />}
+          <Text
+            accessibilityRole="header"
+            style={[
+              styles.title,
+              {
+                color: colors.textPrimary,
+                fontFamily: typography.fontDisplay,
+                fontSize: typography.sizeXl,
+              },
+            ]}
+          >
+            {headingText(theme, title)}
+          </Text>
+          <ScrollView style={styles.list}>
+            {options.map((option, index) => {
+              const active = option.id === selected;
+              return (
+                <Pressable
+                  key={option.id}
+                  onPress={() => {
+                    onSelect(option.id);
+                    onClose();
+                  }}
+                  accessibilityRole="radio"
+                  accessibilityState={{ selected: active }}
+                  android_ripple={{ color: colors.accentMuted }}
+                  style={[
+                    styles.option,
+                    lined
+                      ? {
+                          borderTopWidth: index === 0 ? 0 : 1,
+                          borderTopColor: colors.surfaceBorder,
+                        }
+                      : {
+                          borderRadius: shapes.radiusMd,
+                          backgroundColor: active ? colors.accentMuted : "transparent",
+                        },
+                    active &&
+                      variant === "notched" && {
+                        borderLeftWidth: 3,
+                        borderLeftColor: colors.accent,
+                      },
+                  ]}
+                >
+                  <Ionicons
+                    name={option.icon as keyof typeof Ionicons.glyphMap}
+                    size={20}
+                    color={active ? colors.accent : colors.textSecondary}
+                  />
+                  <Text
+                    style={[
+                      styles.optionLabel,
+                      {
+                        color: active ? colors.accent : colors.textPrimary,
+                        fontFamily: active ? typography.fontBold : typography.fontRegular,
+                        fontSize: typography.sizeMd + 1,
+                      },
+                    ]}
+                  >
+                    {option.label}
+                  </Text>
+                  {active && <Ionicons name="checkmark" size={20} color={colors.accent} />}
+                </Pressable>
+              );
+            })}
+          </ScrollView>
+        </View>
+      </Pressable>
+    </Modal>
+  );
+}
+
+const styles = StyleSheet.create({
+  overlay: {
+    flex: 1,
+    justifyContent: "flex-end",
+  },
+  overlayCentered: {
+    justifyContent: "center",
+  },
+  sheet: {
+    maxHeight: "80%",
+    overflow: "hidden",
+  },
+  grabber: {
+    alignSelf: "center",
+    width: 38,
+    height: 5,
+    borderRadius: 3,
+    marginTop: 10,
+    opacity: 0.6,
+  },
+  title: {
+    paddingHorizontal: 20,
+    paddingTop: 18,
+    paddingBottom: 12,
+  },
+  list: {
+    paddingHorizontal: 12,
+  },
+  option: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 14,
+    minHeight: 52,
+    paddingHorizontal: 12,
+  },
+  optionLabel: {
+    flex: 1,
+  },
+});

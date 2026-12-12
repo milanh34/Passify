@@ -5,6 +5,7 @@ import { View, TextInput, Pressable, StyleSheet, Keyboard } from "react-native";
 import type { TextInputInstance } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useAppTheme } from "../themes/hooks/useAppTheme";
+import { inputStyle } from "../themes/layouts";
 import SearchSuggestionsDropdown from "./SearchSuggestionsDropdown";
 
 interface SearchBarProps {
@@ -74,18 +75,7 @@ export default function SearchBar({
 
   return (
     <View style={styles.container}>
-      <View
-        style={[
-          styles.searchBar,
-          {
-            ...theme.surfaces.control,
-            borderColor: isFocused ? theme.colors.accent : theme.colors.surfaceBorder,
-            borderWidth: isFocused ? theme.shapes.borderThick : theme.shapes.borderThin,
-            borderRadius: theme.components.input.radius,
-            height: theme.components.input.height,
-          },
-        ]}
-      >
+      <View style={[styles.searchBar, inputStyle(theme, { focused: isFocused })]}>
         <Pressable
           onPress={toggleSuggestions}
           style={styles.searchIconButton}

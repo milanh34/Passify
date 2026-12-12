@@ -1,10 +1,15 @@
 // src/components/settings/SettingsSection.tsx
+//
+// A settings group that opens in place. Harbor and Ledger rule the groups off like a table
+// of contents, Midnight lists them bare, and Frost, Dusk and Sharp give each its own card.
 
 import React, { useState } from "react";
-import { View, Text, StyleSheet, Pressable } from "react-native";
+import { View, Text, StyleSheet, Pressable, type ViewStyle } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { MotiView, AnimatePresence } from "../../lib/moti";
-import { useAppTheme } from "../../themes/hooks/useAppTheme";
+import { useAppTheme, type AppThemeValues } from "../../themes/hooks/useAppTheme";
+import { headingText } from "../../themes/layouts";
+import IconTile from "../ui/IconTile";
 
 interface SettingsSectionProps {
   title: string;
@@ -21,45 +26,53 @@ export default function SettingsSection({
 }: SettingsSectionProps) {
   const theme = useAppTheme();
   const [expanded, setExpanded] = useState(defaultExpanded);
+  const variant = theme.look.surface;
+  const chevron: keyof typeof Ionicons.glyphMap =
+    variant === "notched"
+      ? expanded
+        ? "remove"
+        : "add"
+      : expanded
+        ? "chevron-up"
+        : "chevron-down";
 
   return (
-    <View style={styles.container}>
+    <View style={{ marginBottom: sectionGap(theme) }}>
       <Pressable
         onPress={() => setExpanded(!expanded)}
-        style={[
-          styles.header,
-          {
-            ...theme.surfaces.card,
-            borderColor: theme.colors.surfaceBorder,
-            borderRadius: theme.shapes.cardRadius,
-          },
-        ]}
+        accessibilityRole="button"
+        accessibilityState={{ expanded }}
+        style={[styles.header, headerLook(theme)]}
         android_ripple={{ color: theme.colors.accentMuted }}
       >
-        <View style={styles.headerLeft}>
-          <Ionicons name={icon} size={22} color={theme.colors.accent} />
-          <Text
-            style={[
-              styles.title,
-              { color: theme.colors.textPrimary, fontFamily: theme.typography.fontDisplay },
-            ]}
-          >
-            {title}
-          </Text>
-        </View>
-        <Ionicons
-          name={expanded ? "chevron-up" : "chevron-down"}
-          size={24}
-          color={theme.colors.accent}
-        />
+        <IconTile icon={icon} />
+        <Text
+          style={[
+            styles.title,
+            {
+              color: theme.colors.textPrimary,
+              fontFamily: theme.typography.fontBold,
+              fontSize: theme.typography.sizeLg,
+            },
+            variant === "editorial" && {
+              fontFamily: theme.typography.fontDisplay,
+              fontSize: theme.typography.sizeXl,
+            },
+            variant === "flat" && { fontSize: theme.typography.sizeXl },
+            variant === "notched" && styles.tracked,
+          ]}
+        >
+          {headingText(theme, title)}
+        </Text>
+        <Ionicons name={chevron} size={22} color={theme.colors.textMuted} />
       </Pressable>
 
       <AnimatePresence>
         {expanded && (
           <MotiView
-            from={{ opacity: 0, translateY: -20, scale: 0.95 }}
-            animate={{ opacity: 1, translateY: 0, scale: 1 }}
-            exit={{ opacity: 0, translateY: -20, scale: 0.95 }}
+            from={{ opacity: 0, translateY: -12 }}
+            animate={{ opacity: 1, translateY: 0 }}
+            exit={{ opacity: 0, translateY: -12 }}
             transition={{ type: "timing", duration: theme.animations.durationNormal }}
             style={styles.content}
           >
@@ -71,27 +84,46 @@ export default function SettingsSection({
   );
 }
 
+function sectionGap(theme: AppThemeValues): number {
+  const gaps = { editorial: 4, ruled: 0, flat: 2, glass: 12, solid: 12, notched: 8 };
+  return gaps[theme.look.surface];
+}
+
+function headerLook(theme: AppThemeValues): ViewStyle {
+  const { colors, shapes, surfaces } = theme;
+  switch (theme.look.surface) {
+    case "editorial":
+      return { paddingVertical: 14, borderBottomWidth: 1, borderBottomColor: colors.surfaceBorder };
+    case "ruled":
+      return { paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: colors.textMuted };
+    case "flat":
+      return { paddingVertical: 10 };
+    default:
+      return {
+        ...surfaces.card,
+        borderColor: colors.surfaceBorder,
+        borderRadius: shapes.cardRadius,
+        paddingVertical: theme.look.surface === "notched" ? 12 : 14,
+        paddingHorizontal: 16,
+      };
+  }
+}
+
 const styles = StyleSheet.create({
-  container: {
-    marginBottom: 16,
-  },
   header: {
     flexDirection: "row",
-    justifyContent: "space-between",
     alignItems: "center",
-    paddingVertical: 18,
-    paddingHorizontal: 18,
-    borderWidth: 1,
-  },
-  headerLeft: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 12,
+    gap: 14,
+    minHeight: 56,
   },
   title: {
-    fontSize: 18,
+    flex: 1,
+  },
+  tracked: {
+    letterSpacing: 1,
   },
   content: {
     marginTop: 12,
+    marginBottom: 12,
   },
 });

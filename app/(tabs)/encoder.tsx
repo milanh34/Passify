@@ -19,6 +19,8 @@ import { useDb } from "../../src/context/DbContext";
 import { useAuth } from "../../src/context/AuthContext";
 import { useInactivityTracker, withSystemUI } from "../../src/utils/inactivityTracker";
 import { useAppTheme } from "../../src/themes/hooks/useAppTheme";
+import { inputStyle, choiceBox } from "../../src/themes/layouts";
+import PageTitle from "../../src/components/ui/PageTitle";
 import ProgressBar from "../../src/components/ProgressBar";
 import Toast from "../../src/components/Toast";
 import { useTabBarSpace } from "../../src/components/tabBarLayout";
@@ -582,32 +584,12 @@ export default function EncoderScreen() {
             />
           }
         >
-          <Text
-            style={[
-              styles.title,
-              {
-                color: theme.colors.textPrimary,
-                fontFamily: theme.typography.fontDisplay,
-                fontSize: theme.typography.sizeXxl,
-                marginBottom: theme.spacing.sm,
-              },
-            ]}
-          >
-            Encode to Image
-          </Text>
-          <Text
-            style={[
-              styles.subtitle,
-              {
-                color: theme.colors.textSecondary,
-                fontFamily: theme.typography.fontRegular,
-                fontSize: theme.typography.sizeMd,
-                marginBottom: theme.spacing.xl,
-              },
-            ]}
-          >
-            Create an encrypted backup image from your account data
-          </Text>
+          <View style={{ marginBottom: theme.spacing.xl }}>
+            <PageTitle
+              title="Encode to image"
+              subtitle="Create an encrypted backup image from your account data"
+            />
+          </View>
 
           <View style={[styles.section, { marginBottom: theme.spacing.lg }]}>
             <Text
@@ -624,18 +606,7 @@ export default function EncoderScreen() {
               Encryption Password
             </Text>
             <TourTarget id="encoder-password">
-              <View
-                style={[
-                  styles.inputContainer,
-                  {
-                    ...theme.surfaces.control,
-                    borderColor: theme.colors.surfaceBorder,
-                    borderWidth: theme.shapes.borderThin,
-                    borderRadius: theme.components.input.radius,
-                    height: theme.components.input.height,
-                  },
-                ]}
-              >
+              <View style={[styles.inputContainer, inputStyle(theme)]}>
                 <TextInput
                   style={[
                     styles.input,
@@ -1309,7 +1280,7 @@ function OptionButtons({
     <View accessibilityRole="radiogroup" style={styles.options}>
       {options.map((option) => {
         const active = option.key === value;
-        const color = active ? theme.colors.onAccent : theme.colors.textSecondary;
+        const color = active ? theme.colors.accent : theme.colors.textSecondary;
         return (
           <Pressable
             key={option.key}
@@ -1318,13 +1289,8 @@ function OptionButtons({
             accessibilityState={{ selected: active }}
             style={[
               styles.option,
-              theme.surfaces.control,
-              {
-                borderColor: active ? theme.colors.accent : theme.colors.surfaceBorder,
-                borderRadius: theme.shapes.radiusMd,
-                paddingVertical: option.icon ? 12 : 11,
-              },
-              active && { backgroundColor: theme.colors.accent },
+              choiceBox(theme, active),
+              { paddingVertical: option.icon ? 12 : 11 },
             ]}
           >
             {option.icon && <Ionicons name={option.icon} size={20} color={color} />}
@@ -1368,13 +1334,8 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     gap: 6,
     paddingHorizontal: 4,
-    borderWidth: 1,
   },
   content: {},
-  title: {
-    letterSpacing: -0.5,
-  },
-  subtitle: {},
   section: {},
   label: {},
   masterToggleHeader: {

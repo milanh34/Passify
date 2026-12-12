@@ -17,6 +17,8 @@ import { useDb } from "../../src/context/DbContext";
 import { useAuth } from "../../src/context/AuthContext";
 import { useInactivityTracker, withSystemUI } from "../../src/utils/inactivityTracker";
 import { useAppTheme } from "../../src/themes/hooks/useAppTheme";
+import { inputStyle } from "../../src/themes/layouts";
+import PageTitle from "../../src/components/ui/PageTitle";
 import { Ionicons } from "@expo/vector-icons";
 import { MotiView } from "../../src/lib/moti";
 import Toast from "../../src/components/Toast";
@@ -712,32 +714,10 @@ export default function DecoderScreen() {
             />
           }
         >
-          <View>
-            <Text
-              style={[
-                styles.title,
-                {
-                  color: theme.colors.textPrimary,
-                  fontFamily: theme.typography.fontDisplay,
-                  fontSize: theme.typography.sizeXxl,
-                  marginBottom: theme.spacing.sm,
-                },
-              ]}
-            >
-              Decode from Image
-            </Text>
-
-            <Text
-              style={{
-                color: theme.colors.textSecondary,
-                fontFamily: theme.typography.fontRegular,
-                fontSize: theme.typography.sizeMd,
-              }}
-            >
-              Recover your accounts from a backup image, a photo with a hidden backup, or a .passify
-              file.
-            </Text>
-          </View>
+          <PageTitle
+            title="Decode from image"
+            subtitle="Recover your accounts from a backup image, a photo with a hidden backup, or a .passify file."
+          />
 
           <TourTarget id="decoder-pick">
             <Pressable
@@ -819,18 +799,7 @@ export default function DecoderScreen() {
             >
               Password
             </Text>
-            <View
-              style={[
-                styles.inputContainer,
-                {
-                  ...theme.surfaces.control,
-                  borderColor: theme.colors.surfaceBorder,
-                  borderWidth: theme.shapes.borderThin,
-                  borderRadius: theme.components.input.radius,
-                  height: theme.components.input.height,
-                },
-              ]}
-            >
+            <View style={[styles.inputContainer, inputStyle(theme)]}>
               <TextInput
                 style={[
                   styles.input,
@@ -1209,9 +1178,6 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   content: {},
-  title: {
-    letterSpacing: -0.5,
-  },
   subtitle: {},
   section: {},
   label: {},

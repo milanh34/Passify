@@ -1,6 +1,7 @@
 // src/components/IconButton.tsx
 //
-// A square icon-only button for screen headers and toolbars.
+// An icon-only button for screen headers and toolbars: round in Frost and Dusk, square-cut
+// in Sharp, rounded square elsewhere.
 
 import React from "react";
 import { Pressable, StyleSheet } from "react-native";
@@ -17,6 +18,8 @@ type IconButtonProps = {
   active?: boolean;
   /** The screen's main action: filled with the accent colour. */
   filled?: boolean;
+  /** Just the icon, with no box around it. */
+  bare?: boolean;
 };
 
 export default function IconButton({
@@ -26,9 +29,17 @@ export default function IconButton({
   size = 44,
   active = false,
   filled = false,
+  bare = false,
 }: IconButtonProps) {
-  const { colors, surfaces, shapes } = useAppTheme();
-  const iconColor = filled ? colors.onAccent : active ? colors.accent : colors.textSecondary;
+  const { colors, look, surfaces, shapes } = useAppTheme();
+  const round = look.surface === "glass" || look.surface === "solid";
+  const iconColor = filled
+    ? colors.onAccent
+    : active
+      ? colors.accent
+      : bare
+        ? colors.textPrimary
+        : colors.textSecondary;
 
   return (
     <Pressable
@@ -39,18 +50,17 @@ export default function IconButton({
       android_ripple={{ color: colors.accentMuted }}
       style={[
         styles.button,
-        surfaces.control,
-        {
-          width: size,
-          height: size,
-          borderRadius: shapes.radiusMd,
-          borderColor: active || filled ? colors.accent : colors.surfaceBorder,
-        },
+        { width: size, height: size, borderRadius: round ? size / 2 : shapes.radiusMd },
+        !bare && [
+          styles.boxed,
+          surfaces.control,
+          { borderColor: active || filled ? colors.accent : colors.surfaceBorder },
+        ],
         active && { backgroundColor: colors.accentMuted },
         filled && { backgroundColor: colors.accent },
       ]}
     >
-      <Ionicons name={icon} size={filled ? 24 : 20} color={iconColor} />
+      <Ionicons name={icon} size={filled || bare ? 24 : 20} color={iconColor} />
     </Pressable>
   );
 }
@@ -59,6 +69,8 @@ const styles = StyleSheet.create({
   button: {
     alignItems: "center",
     justifyContent: "center",
+  },
+  boxed: {
     borderWidth: 1,
   },
 });

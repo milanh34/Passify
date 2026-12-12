@@ -374,7 +374,6 @@ const styles = StyleSheet.create({
     fontSize: 12,
     textAlign: "center",
     marginBottom: 8,
-    textTransform: "uppercase",
   },
   column: {
     flex: 1,

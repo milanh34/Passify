@@ -1,0 +1,69 @@
+// src/components/ui/SectionLabel.tsx
+//
+// The small heading above a group of settings or fields, in each theme's manner.
+
+import React from "react";
+import { StyleSheet, Text, View } from "react-native";
+import { useAppTheme } from "../../themes/hooks/useAppTheme";
+import { headingText } from "../../themes/layouts";
+
+type SectionLabelProps = { children: string; first?: boolean };
+
+export default function SectionLabel({ children, first = false }: SectionLabelProps) {
+  const theme = useAppTheme();
+  const { colors, typography } = theme;
+  const variant = theme.look.surface;
+
+  return (
+    <View
+      style={[
+        styles.row,
+        { marginTop: first ? 4 : 22 },
+        variant === "glass" && styles.inset,
+        variant === "ruled" && {
+          borderBottomWidth: 1,
+          borderBottomColor: colors.textMuted,
+          paddingBottom: 6,
+        },
+      ]}
+    >
+      {variant === "notched" && <View style={[styles.block, { backgroundColor: colors.accent }]} />}
+      <Text
+        accessibilityRole="header"
+        style={[
+          {
+            color: colors.textSecondary,
+            fontFamily: typography.fontBold,
+            fontSize: typography.sizeSm,
+          },
+          variant === "editorial" && {
+            color: colors.textPrimary,
+            fontFamily: typography.fontDisplay,
+            fontSize: typography.sizeLg,
+          },
+          variant === "flat" && { color: colors.textPrimary, fontSize: typography.sizeMd },
+          variant === "solid" && { color: colors.accent, fontSize: typography.sizeMd },
+          variant === "notched" && { letterSpacing: 1.4, color: colors.textPrimary },
+        ]}
+      >
+        {headingText(theme, children)}
+      </Text>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  row: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    marginBottom: 10,
+  },
+  inset: {
+    paddingHorizontal: 16,
+  },
+  block: {
+    width: 8,
+    height: 8,
+  },
+});

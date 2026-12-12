@@ -5,6 +5,8 @@ import { View, Text, StyleSheet, Pressable } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { MotiView, AnimatePresence } from "../../lib/moti";
 import { useAppTheme } from "../../themes/hooks/useAppTheme";
+import { groupBox, sitsOnPage, choiceBox } from "../../themes/layouts";
+import IconTile from "../ui/IconTile";
 import {
   getDateFormat,
   setDateFormat,
@@ -64,16 +66,13 @@ export default function DisplaySection({ showToast }: DisplaySectionProps) {
           onPress={() => setShowDateFormats(!showDateFormats)}
           style={[
             styles.collapsibleHeader,
-            {
-              ...theme.surfaces.card,
-              borderColor: showDateFormats ? theme.colors.accent : theme.colors.surfaceBorder,
-              borderRadius: theme.shapes.radiusMd,
-            },
+            groupBox(theme),
+            sitsOnPage(theme) && styles.headerOnPage,
           ]}
           android_ripple={{ color: theme.colors.accentMuted }}
         >
           <View style={styles.collapsibleLeft}>
-            <Ionicons name="calendar-outline" size={20} color={theme.colors.accent} />
+            <IconTile icon="calendar-outline" />
             <View style={styles.collapsibleTextContainer}>
               <Text
                 style={[
@@ -114,20 +113,7 @@ export default function DisplaySection({ showToast }: DisplaySectionProps) {
                   <Pressable
                     key={option.id}
                     onPress={() => handleDateFormatChange(option.id)}
-                    style={[
-                      styles.formatCard,
-                      {
-                        backgroundColor:
-                          dateFormat === option.id
-                            ? theme.colors.accentMuted
-                            : theme.colors.surface,
-                        borderColor:
-                          dateFormat === option.id
-                            ? theme.colors.accent
-                            : theme.colors.surfaceBorder,
-                        borderRadius: theme.shapes.radiusMd,
-                      },
-                    ]}
+                    style={[styles.formatCard, choiceBox(theme, dateFormat === option.id)]}
                   >
                     <Text
                       style={[
@@ -179,16 +165,13 @@ export default function DisplaySection({ showToast }: DisplaySectionProps) {
           onPress={() => setShowPhoneFormats(!showPhoneFormats)}
           style={[
             styles.collapsibleHeader,
-            {
-              ...theme.surfaces.card,
-              borderColor: showPhoneFormats ? theme.colors.accent : theme.colors.surfaceBorder,
-              borderRadius: theme.shapes.radiusMd,
-            },
+            groupBox(theme),
+            sitsOnPage(theme) && styles.headerOnPage,
           ]}
           android_ripple={{ color: theme.colors.accentMuted }}
         >
           <View style={styles.collapsibleLeft}>
-            <Ionicons name="call-outline" size={20} color={theme.colors.accent} />
+            <IconTile icon="call-outline" />
             <View style={styles.collapsibleTextContainer}>
               <Text
                 style={[
@@ -229,20 +212,7 @@ export default function DisplaySection({ showToast }: DisplaySectionProps) {
                   <Pressable
                     key={option.id}
                     onPress={() => handlePhoneFormatChange(option.id)}
-                    style={[
-                      styles.formatCard,
-                      {
-                        backgroundColor:
-                          phoneFormat === option.id
-                            ? theme.colors.accentMuted
-                            : theme.colors.surface,
-                        borderColor:
-                          phoneFormat === option.id
-                            ? theme.colors.accent
-                            : theme.colors.surfaceBorder,
-                        borderRadius: theme.shapes.radiusMd,
-                      },
-                    ]}
+                    style={[styles.formatCard, choiceBox(theme, phoneFormat === option.id)]}
                   >
                     <Text
                       style={[
@@ -304,8 +274,10 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
-    padding: 14,
-    borderWidth: 1,
+    padding: 12,
+  },
+  headerOnPage: {
+    paddingHorizontal: 4,
   },
   collapsibleLeft: {
     flexDirection: "row",
@@ -337,7 +309,6 @@ const styles = StyleSheet.create({
     minHeight: 72,
     paddingVertical: 14,
     paddingHorizontal: 14,
-    borderWidth: 1,
     justifyContent: "center",
     position: "relative",
   },

@@ -8,7 +8,6 @@ import {
   StyleSheet,
   Pressable,
   ScrollView,
-  Switch,
   ActivityIndicator,
   useWindowDimensions,
 } from "react-native";
@@ -16,6 +15,7 @@ import { Ionicons } from "@expo/vector-icons";
 import Slider from "@react-native-community/slider";
 import { copySensitive } from "../utils/secureClipboard";
 import { useAppTheme } from "../themes/hooks/useAppTheme";
+import Toggle from "./ui/Toggle";
 import {
   generatePassword,
   generatePassphrase,
@@ -658,16 +658,9 @@ export default function PasswordGeneratorModal({
                           >
                             {item.label}
                           </Text>
-                          <Switch
+                          <Toggle
                             value={options[item.key]}
                             onValueChange={(value) => updateOptionAndGenerate(item.key, value)}
-                            trackColor={{
-                              false: theme.colors.surfaceBorder,
-                              true: theme.colors.accent + "60",
-                            }}
-                            thumbColor={
-                              options[item.key] ? theme.colors.accent : theme.colors.surface
-                            }
                           />
                         </View>
                       ))}

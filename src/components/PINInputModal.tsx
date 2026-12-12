@@ -1,10 +1,20 @@
 // src/components/PINInputModal.tsx
 
 import React, { useState, useEffect, useRef, useCallback } from "react";
-import { View, Text, StyleSheet, Pressable, Modal, ActivityIndicator } from "react-native";
+import {
+  View,
+  Text,
+  StyleSheet,
+  Pressable,
+  Modal,
+  ActivityIndicator,
+  type ViewStyle,
+} from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { MotiView, AnimatePresence } from "../lib/moti";
-import { useAppTheme } from "../themes/hooks/useAppTheme";
+import { useAppTheme, type AppThemeValues } from "../themes/hooks/useAppTheme";
+import { headingText } from "../themes/layouts";
+import BrandMark from "./ui/BrandMark";
 import { getStoredPINLength, validatePINFormat, getPINLockoutStatus } from "../utils/pinCode";
 import {
   formatRemainingTime,
@@ -242,9 +252,9 @@ export default function PINInputModal({
     const isDisabled = isLockedOut || isLoading || isVerifying;
 
     return (
-      <View style={styles.keypad}>
+      <View style={{ gap: keyGap(theme) }}>
         {keys.map((row, rowIndex) => (
-          <View key={rowIndex} style={styles.keypadRow}>
+          <View key={rowIndex} style={[styles.keypadRow, { gap: keyGap(theme) }]}>
             {row.map((key, keyIndex) => {
               if (key === "") {
                 if (mode !== "unlock" || expectedLength !== null) {
@@ -260,12 +270,9 @@ export default function PINInputModal({
                     accessibilityLabel="Unlock"
                     style={[
                       styles.keyButton,
-                      {
-                        backgroundColor: canSubmit ? theme.colors.accent : "transparent",
-                        borderColor: theme.colors.surfaceBorder,
-                        borderRadius: theme.shapes.radiusLg,
-                        opacity: canSubmit ? 1 : 0.4,
-                      },
+                      keyLook(theme),
+                      canSubmit && { backgroundColor: theme.colors.accent },
+                      { opacity: canSubmit ? 1 : 0.4 },
                     ]}
                   >
                     <Ionicons
@@ -283,15 +290,7 @@ export default function PINInputModal({
                     key={keyIndex}
                     onPress={handleBackspace}
                     disabled={pin.length === 0 || isDisabled}
-                    style={[
-                      styles.keyButton,
-                      {
-                        ...theme.surfaces.control,
-                        borderColor: theme.colors.surfaceBorder,
-                        borderRadius: theme.shapes.radiusLg,
-                        opacity: isDisabled ? 0.5 : 1,
-                      },
-                    ]}
+                    style={[styles.keyButton, keyLook(theme), { opacity: isDisabled ? 0.5 : 1 }]}
                     android_ripple={{ color: theme.colors.accentMuted }}
                   >
                     <Ionicons
@@ -315,15 +314,7 @@ export default function PINInputModal({
                     pin.length >= (mode === "unlock" ? (expectedLength ?? maxLength) : maxLength) ||
                     isDisabled
                   }
-                  style={[
-                    styles.keyButton,
-                    {
-                      ...theme.surfaces.control,
-                      borderColor: theme.colors.surfaceBorder,
-                      borderRadius: theme.shapes.radiusLg,
-                      opacity: isDisabled ? 0.5 : 1,
-                    },
-                  ]}
+                  style={[styles.keyButton, keyLook(theme), { opacity: isDisabled ? 0.5 : 1 }]}
                   android_ripple={{ color: theme.colors.accentMuted }}
                 >
                   <Text
@@ -363,9 +354,8 @@ export default function PINInputModal({
             style={[
               styles.pinDot,
               {
-                backgroundColor:
-                  index < pin.length ? theme.colors.accent : theme.colors.surfaceBorder,
-                borderRadius: theme.shapes.radiusLg,
+                backgroundColor: index < pin.length ? theme.colors.accent : theme.colors.textMuted,
+                borderRadius: theme.look.surface === "notched" ? 0 : 8,
               },
             ]}
           />
@@ -497,23 +487,15 @@ export default function PINInputModal({
 
   return (
     <Modal visible={visible} animationType="fade" transparent onRequestClose={onCancel}>
-      <View style={[styles.modalOverlay, { backgroundColor: theme.colors.background + "F5" }]}>
+      <View style={[styles.modalOverlay, theme.surfaces.screen]}>
         <MotiView
           from={{ opacity: 0, translateY: 50 }}
           animate={{ opacity: 1, translateY: 0 }}
           transition={{ type: "timing", duration: theme.animations.durationNormal }}
-          style={[
-            styles.modalContent,
-            {
-              backgroundColor: theme.colors.background,
-              borderColor: theme.colors.surfaceBorder,
-              borderRadius: theme.components.modal.radius,
-              padding: theme.components.modal.padding,
-            },
-          ]}
+          style={styles.modalContent}
         >
           <View style={styles.header}>
-            <Ionicons name="lock-closed-outline" size={48} color={theme.colors.accent} />
+            <BrandMark icon="lock-closed" size={72} />
             <Text
               style={[
                 styles.title,
@@ -523,7 +505,7 @@ export default function PINInputModal({
                 },
               ]}
             >
-              {title}
+              {headingText(theme, title)}
             </Text>
             <Text
               style={[
@@ -651,6 +633,45 @@ export default function PINInputModal({
   );
 }
 
+/** The space between keys; Ledger's share their lines like cells in a table. */
+function keyGap(theme: AppThemeValues): number {
+  const gaps = { editorial: 14, ruled: 0, flat: 4, glass: 16, solid: 14, notched: 6 };
+  return gaps[theme.look.surface];
+}
+
+function keyLook(theme: AppThemeValues): ViewStyle {
+  const { colors, surfaces } = theme;
+  const round = 37;
+  switch (theme.look.surface) {
+    case "editorial":
+      return { borderRadius: round, borderWidth: 1, borderColor: colors.textMuted };
+    case "ruled":
+      return {
+        width: 88,
+        height: 68,
+        borderWidth: 1,
+        borderColor: colors.surfaceBorder,
+        marginLeft: -1,
+        marginTop: -1,
+      };
+    case "flat":
+      return { borderRadius: round };
+    case "glass":
+      return { ...surfaces.control, borderRadius: round, borderColor: colors.surfaceBorder };
+    case "solid":
+      return { borderRadius: round, backgroundColor: colors.surface };
+    case "notched":
+      return {
+        width: 88,
+        height: 64,
+        backgroundColor: colors.surface,
+        borderWidth: 1,
+        borderBottomWidth: 3,
+        borderColor: colors.surfaceBorder,
+      };
+  }
+}
+
 const styles = StyleSheet.create({
   modalOverlay: {
     flex: 1,
@@ -661,10 +682,8 @@ const styles = StyleSheet.create({
   modalContent: {
     width: "100%",
     maxWidth: 400,
-    borderWidth: 1,
     gap: 24,
     position: "relative",
-    overflow: "hidden",
   },
   header: {
     alignItems: "center",
@@ -707,18 +726,14 @@ const styles = StyleSheet.create({
   attemptsWarningText: {
     fontSize: 12,
   },
-  keypad: {
-    gap: 12,
-  },
   keypadRow: {
     flexDirection: "row",
-    gap: 12,
     justifyContent: "center",
   },
   keyButton: {
-    width: 72,
-    height: 72,
-    borderWidth: 1,
+    width: 74,
+    height: 74,
+    overflow: "hidden",
     justifyContent: "center",
     alignItems: "center",
   },

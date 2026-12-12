@@ -1,10 +1,13 @@
 // src/components/settings/SecuritySection.tsx
 
 import React, { useState, useEffect } from "react";
-import { View, Text, StyleSheet, Pressable, Switch } from "react-native";
-import { Ionicons } from "@expo/vector-icons";
+import { View, Text, StyleSheet, Pressable } from "react-native";
 import { useAuth } from "../../context/AuthContext";
 import { useAppTheme } from "../../themes/hooks/useAppTheme";
+import { choiceBox } from "../../themes/layouts";
+import ActionButton, { ActionRow } from "../ui/ActionButton";
+import SectionLabel from "../ui/SectionLabel";
+import Toggle from "../ui/Toggle";
 import { authenticateWithBiometric, getBiometricTypeName } from "../../utils/biometricAuth";
 import { storePIN, changePIN, removePIN, verifyPIN } from "../../utils/pinCode";
 import {
@@ -133,14 +136,7 @@ export default function SecuritySection({ showToast }: SecuritySectionProps) {
 
   return (
     <SettingsSection title="Security" icon="shield-checkmark">
-      <Text
-        style={[
-          styles.groupLabel,
-          { color: theme.colors.textSecondary, fontFamily: theme.typography.fontBold },
-        ]}
-      >
-        Authentication
-      </Text>
+      <SectionLabel first>Authentication</SectionLabel>
       <SectionCard>
         <SettingRow
           icon="finger-print"
@@ -151,12 +147,11 @@ export default function SecuritySection({ showToast }: SecuritySectionProps) {
               : "Not available"
           }
           rightElement={
-            <Switch
+            <Toggle
+              accessibilityLabel="Biometric"
               value={preferences.biometricEnabled}
               onValueChange={handleBiometricToggle}
               disabled={!biometricCapability?.isAvailable || !isPINConfigured}
-              trackColor={{ false: theme.colors.surfaceBorder, true: theme.colors.accent + "60" }}
-              thumbColor={preferences.biometricEnabled ? theme.colors.accent : theme.colors.surface}
             />
           }
         />
@@ -168,105 +163,38 @@ export default function SecuritySection({ showToast }: SecuritySectionProps) {
         />
       </SectionCard>
 
-      <View style={styles.actionRow}>
-        {!isPINConfigured ? (
-          <Pressable
-            onPress={handleSetupPIN}
-            style={[
-              styles.actionButton,
-              styles.actionButtonFull,
-              { backgroundColor: theme.colors.accent, borderRadius: theme.shapes.radiusMd },
-            ]}
-          >
-            <Ionicons name="add-circle-outline" size={18} color={theme.colors.textInverse} />
-            <Text
-              style={[
-                styles.actionButtonText,
-                { color: theme.colors.textInverse, fontFamily: theme.typography.fontBold },
-              ]}
-            >
-              Set Up PIN
-            </Text>
-          </Pressable>
-        ) : (
-          <>
-            <Pressable
-              onPress={handleChangePIN}
-              style={[
-                styles.actionButton,
-                {
-                  ...theme.surfaces.control,
-                  borderColor: theme.colors.surfaceBorder,
-                  borderRadius: theme.shapes.radiusMd,
-                },
-              ]}
-            >
-              <Ionicons name="create-outline" size={18} color={theme.colors.accent} />
-              <Text
-                style={[
-                  styles.actionButtonText,
-                  { color: theme.colors.accent, fontFamily: theme.typography.fontBold },
-                ]}
-              >
-                Change
-              </Text>
-            </Pressable>
-            <Pressable
-              onPress={() => setShowRemovePINModal(true)}
-              style={[
-                styles.actionButton,
-                {
-                  ...theme.surfaces.control,
-                  borderColor: theme.colors.surfaceBorder,
-                  borderRadius: theme.shapes.radiusMd,
-                },
-              ]}
-            >
-              <Ionicons name="trash-outline" size={18} color={theme.colors.error} />
-              <Text
-                style={[
-                  styles.actionButtonText,
-                  { color: theme.colors.error, fontFamily: theme.typography.fontBold },
-                ]}
-              >
-                Remove
-              </Text>
-            </Pressable>
-            {biometricCapability?.isAvailable && (
-              <Pressable
-                onPress={handleTestBiometric}
-                style={[
-                  styles.actionButton,
-                  {
-                    ...theme.surfaces.control,
-                    borderColor: theme.colors.surfaceBorder,
-                    borderRadius: theme.shapes.radiusMd,
-                  },
-                ]}
-              >
-                <Ionicons name="scan-outline" size={18} color={theme.colors.textPrimary} />
-                <Text
-                  style={[
-                    styles.actionButtonText,
-                    { color: theme.colors.textPrimary, fontFamily: theme.typography.fontBold },
-                  ]}
-                >
-                  Test
-                </Text>
-              </Pressable>
-            )}
-          </>
-        )}
+      <View style={styles.actions}>
+        <ActionRow>
+          {isPINConfigured ? (
+            <>
+              <ActionButton
+                icon="create-outline"
+                label="Change"
+                tone="accent"
+                onPress={handleChangePIN}
+              />
+              <ActionButton
+                icon="trash-outline"
+                label="Remove"
+                tone="danger"
+                onPress={() => setShowRemovePINModal(true)}
+              />
+              {biometricCapability?.isAvailable && (
+                <ActionButton icon="scan-outline" label="Test" onPress={handleTestBiometric} />
+              )}
+            </>
+          ) : (
+            <ActionButton
+              icon="add-circle-outline"
+              label="Set up PIN"
+              tone="accent"
+              onPress={handleSetupPIN}
+            />
+          )}
+        </ActionRow>
       </View>
 
-      <Text
-        style={[
-          styles.groupLabel,
-          { color: theme.colors.textSecondary, fontFamily: theme.typography.fontBold },
-        ]}
-      >
-        Auto-lock Timeout
-      </Text>
+      <SectionLabel>Auto-lock after</SectionLabel>
       <View style={styles.timeoutGrid}>
         {([LOCK_IMMEDIATELY, 1, 5, 10, 30, 0] as InactivityTimeout[]).map((minutes) => {
           const isActive = preferences.inactivityTimeout === minutes;
@@ -274,15 +202,7 @@ export default function SecuritySection({ showToast }: SecuritySectionProps) {
             <Pressable
               key={minutes}
               onPress={() => handleTimeoutChange(minutes)}
-              style={[
-                styles.timeoutButton,
-                {
-                  backgroundColor: isActive ? theme.colors.accentMuted : theme.colors.surface,
-                  borderWidth: isActive ? 2 : 1,
-                  borderColor: isActive ? theme.colors.accent : theme.colors.surfaceBorder,
-                  borderRadius: theme.shapes.radiusMd,
-                },
-              ]}
+              style={[styles.timeoutButton, choiceBox(theme, isActive)]}
             >
               <Text
                 style={{
@@ -332,33 +252,8 @@ export default function SecuritySection({ showToast }: SecuritySectionProps) {
 }
 
 const styles = StyleSheet.create({
-  groupLabel: {
-    fontSize: 11,
-    marginBottom: 8,
-    marginTop: 16,
-    textTransform: "uppercase",
-    letterSpacing: 1,
-    paddingHorizontal: 4,
-  },
-  actionRow: {
-    flexDirection: "row",
-    gap: 8,
+  actions: {
     marginTop: 12,
-  },
-  actionButton: {
-    flex: 1,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 6,
-    paddingVertical: 12,
-    borderWidth: 1,
-  },
-  actionButtonFull: {
-    borderWidth: 0,
-  },
-  actionButtonText: {
-    fontSize: 13,
   },
   timeoutGrid: {
     flexDirection: "row",

@@ -7,6 +7,8 @@ import React from "react";
 import { View, Text, StyleSheet, StyleProp, ViewStyle } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useAppTheme } from "../../themes/hooks/useAppTheme";
+import { groupBox, sitsOnPage } from "../../themes/layouts";
+import IconTile from "../ui/IconTile";
 
 export function SectionCard({
   children,
@@ -16,21 +18,7 @@ export function SectionCard({
   style?: StyleProp<ViewStyle>;
 }) {
   const theme = useAppTheme();
-  return (
-    <View
-      style={[
-        styles.sectionCard,
-        {
-          ...theme.surfaces.card,
-          borderColor: theme.colors.surfaceBorder,
-          borderRadius: theme.shapes.radiusMd,
-        },
-        style,
-      ]}
-    >
-      {children}
-    </View>
-  );
+  return <View style={[styles.sectionCard, groupBox(theme), style]}>{children}</View>;
 }
 
 export function SettingRow({
@@ -47,65 +35,79 @@ export function SettingRow({
   showBorder?: boolean;
 }) {
   const theme = useAppTheme();
+  const variant = theme.look.surface;
+  // Midnight draws no lines; Frost starts them under the text, past the icon.
+  const line = showBorder &&
+    variant !== "flat" && {
+      borderBottomWidth: 1,
+      borderBottomColor:
+        variant === "glass"
+          ? theme.isDark
+            ? "rgba(255, 255, 255, 0.14)"
+            : "rgba(15, 27, 45, 0.10)"
+          : theme.colors.surfaceBorder,
+    };
+
   return (
     <View
       style={[
         styles.settingRow,
-        showBorder && { borderBottomWidth: 1, borderBottomColor: theme.colors.surfaceBorder },
+        {
+          paddingLeft: sitsOnPage(theme) ? 4 : 14,
+          paddingRight: variant === "glass" ? 0 : sitsOnPage(theme) ? 4 : 14,
+        },
+        variant !== "glass" && line,
       ]}
     >
-      <View style={[styles.iconContainer, { backgroundColor: theme.colors.accentMuted }]}>
-        <Ionicons name={icon} size={20} color={theme.colors.accent} />
+      <IconTile icon={icon} />
+      <View style={[styles.settingBody, variant === "glass" && [styles.insetBody, line]]}>
+        <View style={styles.settingContent}>
+          <Text
+            style={{
+              color: theme.colors.textPrimary,
+              fontFamily: theme.typography.fontBold,
+              fontSize: theme.typography.sizeMd,
+            }}
+          >
+            {title}
+          </Text>
+          <Text
+            style={{
+              color: theme.colors.textSecondary,
+              fontFamily: theme.typography.fontRegular,
+              fontSize: theme.typography.sizeSm,
+            }}
+          >
+            {subtitle}
+          </Text>
+        </View>
+        {rightElement}
       </View>
-      <View style={styles.settingContent}>
-        <Text
-          style={[
-            styles.settingTitle,
-            { color: theme.colors.textPrimary, fontFamily: theme.typography.fontBold },
-          ]}
-        >
-          {title}
-        </Text>
-        <Text
-          style={[
-            styles.settingSubtitle,
-            { color: theme.colors.textSecondary, fontFamily: theme.typography.fontRegular },
-          ]}
-        >
-          {subtitle}
-        </Text>
-      </View>
-      {rightElement}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   sectionCard: {
-    borderWidth: 1,
     overflow: "hidden",
   },
   settingRow: {
     flexDirection: "row",
     alignItems: "center",
-    padding: 14,
-    gap: 12,
+    gap: 14,
   },
-  iconContainer: {
-    width: 36,
-    height: 36,
-    borderRadius: 10,
-    justifyContent: "center",
+  settingBody: {
+    flex: 1,
+    flexDirection: "row",
     alignItems: "center",
+    gap: 12,
+    paddingVertical: 12,
+  },
+  insetBody: {
+    paddingRight: 14,
   },
   settingContent: {
     flex: 1,
-  },
-  settingTitle: {
-    fontSize: 15,
-  },
-  settingSubtitle: {
-    fontSize: 12,
-    marginTop: 2,
+    gap: 2,
   },
 });

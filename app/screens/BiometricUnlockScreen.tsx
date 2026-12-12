@@ -8,6 +8,8 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useAuth } from "../../src/context/AuthContext";
 import { useDb } from "../../src/context/DbContext";
 import { useAppTheme } from "../../src/themes/hooks/useAppTheme";
+import { headingText } from "../../src/themes/layouts";
+import BrandMark from "../../src/components/ui/BrandMark";
 import { authenticateWithBiometric } from "../../src/utils/biometricAuth";
 import { verifyPINWithDetails, getPINLockoutStatus } from "../../src/utils/pinCode";
 import { formatRemainingTime, recordSuccessfulAttempt } from "../../src/utils/pinAttemptTracker";
@@ -191,15 +193,15 @@ export default function BiometricUnlockScreen() {
 
   const canUseBiometric = preferences.biometricEnabled && biometricCapability?.isAvailable;
 
+  const variant = theme.look.surface;
+  const centered = variant === "glass" || variant === "solid" || variant === "ruled";
+
   return (
     <View
       style={[
         styles.container,
-        {
-          backgroundColor: theme.colors.background,
-          paddingTop: insets.top,
-          paddingBottom: insets.bottom,
-        },
+        theme.surfaces.screen,
+        { paddingTop: insets.top, paddingBottom: insets.bottom },
       ]}
     >
       <StatusBar barStyle={theme.isDark ? "light-content" : "dark-content"} />
@@ -208,38 +210,25 @@ export default function BiometricUnlockScreen() {
         from={{ opacity: 0, translateY: -30 }}
         animate={{ opacity: 1, translateY: 0 }}
         transition={{ type: "timing", duration: theme.animations.durationNormal }}
-        style={styles.header}
+        style={[styles.header, !centered && styles.headerLeft]}
       >
-        <View
-          style={[
-            styles.logoContainer,
-            {
-              backgroundColor: theme.colors.accentMuted,
-              borderColor: theme.colors.accent,
-              borderWidth: theme.shapes.borderThick,
-              borderRadius: 48,
-            },
-          ]}
-        >
-          <Ionicons name="key" size={48} color={theme.colors.accent} />
-        </View>
+        <BrandMark icon="key" size={variant === "flat" ? 108 : 96} />
 
         <Text
           style={[
-            styles.title,
             {
               color: theme.colors.textPrimary,
-              fontFamily: theme.typography.fontBold,
-              fontSize: theme.typography.sizeHero,
+              fontFamily: theme.typography.fontDisplay,
+              fontSize: theme.typography.sizeHero + (variant === "flat" ? 14 : 4),
             },
           ]}
         >
-          Passify
+          {headingText(theme, "Passify")}
         </Text>
 
         <Text
           style={[
-            styles.subtitle,
+            centered && styles.subtitleCentered,
             {
               color: theme.colors.textSecondary,
               fontFamily: theme.typography.fontRegular,
@@ -280,7 +269,7 @@ export default function BiometricUnlockScreen() {
                 },
               ]}
             >
-              Too Many Failed Attempts
+              Too many failed attempts
             </Text>
             <Text
               style={[
@@ -338,7 +327,7 @@ export default function BiometricUnlockScreen() {
                 fontSize: theme.typography.sizeMd,
               }}
             >
-              {isLockedOut ? `Locked (${lockoutRemaining})` : "Use PIN Instead"}
+              {isLockedOut ? `Locked (${lockoutRemaining})` : "Use PIN instead"}
             </Text>
           </Pressable>
         )}
@@ -373,7 +362,7 @@ export default function BiometricUnlockScreen() {
                 color: theme.colors.textInverse,
               }}
             >
-              {isLockedOut ? `Locked (${lockoutRemaining})` : "Enter PIN to Unlock"}
+              {isLockedOut ? `Locked (${lockoutRemaining})` : "Enter PIN to unlock"}
             </Text>
           </Pressable>
         )}
@@ -441,14 +430,10 @@ const styles = StyleSheet.create({
     alignItems: "center",
     gap: 16,
   },
-  logoContainer: {
-    width: 96,
-    height: 96,
-    justifyContent: "center",
-    alignItems: "center",
+  headerLeft: {
+    alignItems: "flex-start",
   },
-  title: {},
-  subtitle: {
+  subtitleCentered: {
     textAlign: "center",
   },
   lockoutBanner: {

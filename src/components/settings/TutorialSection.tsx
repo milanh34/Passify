@@ -1,16 +1,15 @@
 // src/components/settings/TutorialSection.tsx
 
 import React, { useState } from "react";
-import { View, Text, StyleSheet, Pressable } from "react-native";
-import { Ionicons } from "@expo/vector-icons";
+import { View, StyleSheet } from "react-native";
 import { useRouter } from "expo-router";
-import { useAppTheme } from "../../themes/hooks/useAppTheme";
+import ActionButton, { ActionRow } from "../ui/ActionButton";
+import { SectionCard, SettingRow } from "./SettingRows";
 import { resetOnboarding } from "../../utils/onboardingState";
 import SettingsSection from "./SettingsSection";
 import ConfirmModal from "../ConfirmModal";
 
 export default function TutorialSection() {
-  const theme = useAppTheme();
   const router = useRouter();
   const [showModal, setShowModal] = useState(false);
 
@@ -22,48 +21,24 @@ export default function TutorialSection() {
 
   return (
     <SettingsSection title="Tutorial & Help" icon="school">
-      <View style={[styles.row, { borderBottomColor: theme.colors.surfaceBorder }]}>
-        <View style={styles.rowLeft}>
-          <Ionicons name="play-circle" size={24} color={theme.colors.accent} />
-          <View>
-            <Text
-              style={[
-                styles.title,
-                { color: theme.colors.textPrimary, fontFamily: theme.typography.fontDisplay },
-              ]}
-            >
-              Replay Tutorial
-            </Text>
-            <Text
-              style={[
-                styles.subtitle,
-                { color: theme.colors.textSecondary, fontFamily: theme.typography.fontRegular },
-              ]}
-            >
-              Go through the onboarding again
-            </Text>
-          </View>
-        </View>
+      <SectionCard>
+        <SettingRow
+          icon="play-circle"
+          title="Replay the tutorial"
+          subtitle="Go through the welcome tour again"
+          showBorder={false}
+        />
+      </SectionCard>
+      <View style={styles.actions}>
+        <ActionRow>
+          <ActionButton
+            icon="refresh"
+            label="Start tutorial"
+            tone="accent"
+            onPress={() => setShowModal(true)}
+          />
+        </ActionRow>
       </View>
-
-      <Pressable
-        onPress={() => setShowModal(true)}
-        style={[
-          styles.button,
-          { backgroundColor: theme.colors.accent, borderRadius: theme.shapes.buttonRadius },
-        ]}
-        android_ripple={{ color: theme.colors.background }}
-      >
-        <Ionicons name="refresh" size={20} color={theme.colors.textInverse} />
-        <Text
-          style={[
-            styles.buttonText,
-            { color: theme.colors.textInverse, fontFamily: theme.typography.fontBold },
-          ]}
-        >
-          Start Tutorial
-        </Text>
-      </Pressable>
 
       <ConfirmModal
         visible={showModal}
@@ -80,34 +55,7 @@ export default function TutorialSection() {
 }
 
 const styles = StyleSheet.create({
-  row: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    paddingVertical: 12,
-    borderBottomWidth: 1,
-  },
-  rowLeft: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 12,
-  },
-  title: {
-    fontSize: 16,
-  },
-  subtitle: {
-    fontSize: 13,
-    marginTop: 2,
-  },
-  button: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 8,
-    paddingVertical: 14,
+  actions: {
     marginTop: 12,
-  },
-  buttonText: {
-    fontSize: 16,
   },
 });

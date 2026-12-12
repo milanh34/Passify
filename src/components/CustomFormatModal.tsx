@@ -14,6 +14,7 @@ import {
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useAppTheme } from "../themes/hooks/useAppTheme";
+import { inputStyle } from "../themes/layouts";
 import { CustomFormat } from "../utils/formats/types";
 import { depsChanged } from "../utils/depsChanged";
 
@@ -156,12 +157,8 @@ export default function CustomFormatModal({
               placeholderTextColor={theme.colors.textMuted}
               style={[
                 styles.input,
-                {
-                  backgroundColor: theme.colors.background,
-                  borderColor: theme.colors.surfaceBorder,
-                  color: theme.colors.textPrimary,
-                  fontFamily: theme.typography.fontRegular,
-                },
+                inputStyle(theme),
+                { color: theme.colors.textPrimary, fontFamily: theme.typography.fontRegular },
               ]}
             />
 
@@ -181,13 +178,9 @@ export default function CustomFormatModal({
               multiline
               numberOfLines={4}
               style={[
+                inputStyle(theme, { multiline: true }),
                 styles.textArea,
-                {
-                  backgroundColor: theme.colors.background,
-                  borderColor: theme.colors.surfaceBorder,
-                  color: theme.colors.textPrimary,
-                  fontFamily: theme.typography.fontRegular,
-                },
+                { color: theme.colors.textPrimary, fontFamily: theme.typography.fontRegular },
               ]}
             />
 
@@ -206,12 +199,8 @@ export default function CustomFormatModal({
               placeholderTextColor={theme.colors.textMuted}
               style={[
                 styles.input,
-                {
-                  backgroundColor: theme.colors.background,
-                  borderColor: theme.colors.surfaceBorder,
-                  color: theme.colors.textPrimary,
-                  fontFamily: theme.typography.fontRegular,
-                },
+                inputStyle(theme),
+                { color: theme.colors.textPrimary, fontFamily: theme.typography.fontRegular },
               ]}
             />
 
@@ -230,12 +219,8 @@ export default function CustomFormatModal({
               placeholderTextColor={theme.colors.textMuted}
               style={[
                 styles.input,
-                {
-                  backgroundColor: theme.colors.background,
-                  borderColor: theme.colors.surfaceBorder,
-                  color: theme.colors.textPrimary,
-                  fontFamily: theme.typography.fontRegular,
-                },
+                inputStyle(theme),
+                { color: theme.colors.textPrimary, fontFamily: theme.typography.fontRegular },
               ]}
             />
 
@@ -382,14 +367,10 @@ const styles = StyleSheet.create({
     marginTop: 12,
   },
   input: {
-    borderWidth: 1,
-    borderRadius: 8,
     padding: 10,
     fontSize: 14,
   },
   textArea: {
-    borderWidth: 1,
-    borderRadius: 8,
     padding: 10,
     fontSize: 14,
     minHeight: 100,

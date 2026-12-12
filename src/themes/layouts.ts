@@ -1,0 +1,221 @@
+// src/themes/layouts.ts
+//
+// Layout choices that belong to a theme rather than to one screen: how list items are
+// drawn, how inputs look, how headings are cased.
+
+import type { ViewStyle } from "react-native";
+import type { AppThemeValues } from "./hooks/useAppTheme";
+
+export interface ListLayout {
+  item: ViewStyle;
+  selectedItem: ViewStyle;
+  /** An item opened in place to show its contents. */
+  expandedItem: ViewStyle;
+  iconSize: number;
+  nameSize: number;
+  /** Ledger only: counts sit in a column of their own, under headings. */
+  countColumn: boolean;
+}
+
+/** How each platform, account or connected platform is drawn (see ListVariant). */
+export function getListLayout(theme: AppThemeValues): ListLayout {
+  const { colors, shapes, spacing, surfaces, typography } = theme;
+
+  if (theme.look.list === "ledger") {
+    return {
+      item: {
+        paddingVertical: 10,
+        paddingHorizontal: 4,
+        borderBottomWidth: 1,
+        borderBottomColor: colors.surfaceBorder,
+      },
+      selectedItem: { backgroundColor: colors.accentMuted },
+      expandedItem: {
+        backgroundColor: colors.surface,
+        paddingHorizontal: 12,
+        borderBottomWidth: 2,
+        borderBottomColor: colors.textMuted,
+      },
+      iconSize: 38,
+      nameSize: typography.sizeLg,
+      countColumn: true,
+    };
+  }
+
+  if (theme.look.list === "plain") {
+    return {
+      item: { paddingVertical: 10, paddingHorizontal: 4, borderRadius: shapes.cardRadius },
+      selectedItem: { backgroundColor: colors.accentMuted },
+      expandedItem: {
+        backgroundColor: colors.surface,
+        paddingHorizontal: 16,
+        paddingVertical: 16,
+        marginVertical: 6,
+      },
+      iconSize: 38,
+      nameSize: typography.sizeLg,
+      countColumn: false,
+    };
+  }
+
+  const roomy = theme.look.list === "cards";
+  return {
+    item: {
+      ...surfaces.card,
+      borderColor: colors.surfaceBorder,
+      borderRadius: shapes.cardRadius,
+      paddingVertical: roomy ? 14 : 10,
+      paddingHorizontal: roomy ? 16 : 14,
+      marginBottom: roomy ? spacing.md : spacing.sm,
+    },
+    selectedItem: { borderColor: colors.accent, backgroundColor: colors.accentMuted },
+    expandedItem: { paddingVertical: 14 },
+    iconSize: roomy ? 46 : 40,
+    nameSize: roomy ? typography.sizeLg + 1 : typography.sizeLg,
+    countColumn: false,
+  };
+}
+
+/** A row or button inside a card: ruled off, tinted or boxed, as the theme has it. */
+export function nestedRow(theme: AppThemeValues): ViewStyle {
+  const { colors, shapes, surfaces } = theme;
+  switch (theme.look.surface) {
+    case "editorial":
+    case "ruled":
+      return { borderTopWidth: 1, borderTopColor: colors.surfaceBorder };
+    case "flat":
+      return { backgroundColor: colors.buttonSecondary, borderRadius: shapes.radiusMd };
+    case "glass":
+      return {
+        ...surfaces.control,
+        borderColor: colors.surfaceBorder,
+        borderRadius: shapes.radiusMd,
+      };
+    case "solid":
+      return { backgroundColor: colors.background, borderRadius: shapes.radiusMd };
+    case "notched":
+      return {
+        backgroundColor: colors.background,
+        borderLeftWidth: 2,
+        borderLeftColor: colors.surfaceBorder,
+      };
+  }
+}
+
+/** Themes that print their groups straight on the page, ruled off rather than boxed. */
+export function sitsOnPage(theme: AppThemeValues): boolean {
+  return theme.look.surface === "editorial" || theme.look.surface === "ruled";
+}
+
+/** The container around a group of settings or details. */
+export function groupBox(theme: AppThemeValues): ViewStyle {
+  const { colors, shapes, surfaces } = theme;
+  if (sitsOnPage(theme)) {
+    return { borderBottomWidth: 1, borderColor: colors.surfaceBorder };
+  }
+  return {
+    ...surfaces.card,
+    // The red edge marks the group's heading in Sharp, not everything inside it.
+    ...(theme.look.surface === "notched" && { borderLeftWidth: 1 }),
+    borderColor: colors.surfaceBorder,
+    borderLeftColor: colors.surfaceBorder,
+    borderRadius: theme.look.surface === "glass" ? shapes.radiusLg : shapes.radiusMd,
+  };
+}
+
+/** One of a set of boxes to choose from. */
+export function choiceBox(theme: AppThemeValues, active: boolean): ViewStyle {
+  const { colors, shapes, surfaces } = theme;
+  const borderColor = active ? colors.accent : colors.surfaceBorder;
+  switch (theme.look.surface) {
+    case "flat":
+      return {
+        borderRadius: shapes.radiusMd,
+        borderWidth: 2,
+        borderColor: active ? colors.accent : "transparent",
+        backgroundColor: colors.surface,
+      };
+    case "glass":
+      return {
+        ...surfaces.control,
+        borderRadius: shapes.radiusMd,
+        borderColor,
+        ...(active && { backgroundColor: colors.accentMuted }),
+      };
+    case "notched":
+      return {
+        borderWidth: 1,
+        borderBottomWidth: 3,
+        borderColor,
+        backgroundColor: active ? colors.accentMuted : colors.surface,
+      };
+    default:
+      return {
+        borderRadius: shapes.radiusMd,
+        borderWidth: active ? 2 : 1,
+        borderColor,
+        backgroundColor: active ? colors.accentMuted : colors.surface,
+      };
+  }
+}
+
+/** The box around a text field. */
+export function inputStyle(
+  theme: AppThemeValues,
+  state: { focused?: boolean; error?: boolean; multiline?: boolean } = {}
+): ViewStyle {
+  const { colors, components, shapes } = theme;
+  const line = state.error ? colors.error : state.focused ? colors.accent : undefined;
+  const boxed: ViewStyle = {
+    minHeight: components.input.height,
+    borderRadius: components.input.radius,
+    borderWidth: line ? shapes.borderThick : shapes.borderThin,
+    borderColor: line ?? colors.surfaceBorder,
+    backgroundColor: colors.surface,
+  };
+
+  switch (theme.look.surface) {
+    case "ruled":
+      if (state.multiline) return boxed;
+      // A line to write on.
+      return {
+        ...boxed,
+        backgroundColor: "transparent",
+        borderWidth: 0,
+        borderBottomWidth: line ? 2 : 1,
+        borderColor: line ?? colors.textMuted,
+        borderRadius: 0,
+      };
+    case "flat":
+      return { ...boxed, borderColor: line ?? "transparent" };
+    case "glass":
+      return {
+        ...boxed,
+        ...theme.surfaces.control,
+        borderWidth: 1,
+        borderColor: line ?? colors.surfaceBorder,
+      };
+    case "solid":
+      return {
+        ...boxed,
+        backgroundColor: colors.backgroundSecondary,
+        borderWidth: 2,
+        borderColor: line ?? colors.surfaceBorder,
+      };
+    case "notched":
+      return {
+        ...boxed,
+        borderWidth: 1,
+        borderBottomWidth: 3,
+        borderColor: line ?? colors.surfaceBorder,
+      };
+    case "editorial":
+    default:
+      return boxed;
+  }
+}
+
+/** Sharp sets its headings in capitals; every other theme leaves them as written. */
+export function headingText(theme: AppThemeValues, text: string): string {
+  return theme.look.surface === "notched" ? text.toUpperCase() : text;
+}

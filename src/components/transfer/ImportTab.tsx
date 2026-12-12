@@ -15,6 +15,10 @@ import {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useDb } from "../../context/DbContext";
 import { useAppTheme } from "../../themes/hooks/useAppTheme";
+import { groupBox, sitsOnPage, inputStyle } from "../../themes/layouts";
+import PageTitle from "../ui/PageTitle";
+import ScreenHeader from "../ui/ScreenHeader";
+import IconButton from "../IconButton";
 import { Ionicons } from "@expo/vector-icons";
 import { MotiView, AnimatePresence } from "../../lib/moti";
 import Toast from "../Toast";
@@ -405,36 +409,13 @@ export default function ImportTab() {
         contentContainerStyle={{ paddingBottom: tabBarSpace + 30 }}
         showsVerticalScrollIndicator={false}
       >
-        <View style={styles.header}>
-          <Ionicons name="cloud-upload" size={36} color={theme.colors.accent} />
-          <Text
-            style={[
-              styles.title,
-              { color: theme.colors.textPrimary, fontFamily: theme.typography.fontDisplay },
-            ]}
-          >
-            Import Data
-          </Text>
-          <Text
-            style={[
-              styles.subtitle,
-              { color: theme.colors.textSecondary, fontFamily: theme.typography.fontRegular },
-            ]}
-          >
-            Paste your formatted text below
-          </Text>
+        <View style={{ marginBottom: theme.spacing.lg }}>
+          <PageTitle title="Import Data" subtitle="Paste your formatted text below" />
         </View>
 
         <Pressable
           onPress={() => setShowFormatPicker(true)}
-          style={[
-            styles.formatSelector,
-            {
-              ...theme.surfaces.control,
-              borderColor: theme.colors.surfaceBorder,
-              borderRadius: theme.shapes.radiusMd,
-            },
-          ]}
+          style={[styles.formatSelector, inputStyle(theme)]}
         >
           <Text
             style={{
@@ -561,22 +542,18 @@ export default function ImportTab() {
           onPress={() => setIsGuideExpanded(!isGuideExpanded)}
           style={[
             styles.guideCard,
-            {
-              ...theme.surfaces.card,
-              borderColor: isGuideExpanded ? theme.colors.accent : theme.colors.surfaceBorder,
-              borderRadius: theme.components.card.radius,
-              padding: theme.components.card.padding,
-            },
+            groupBox(theme),
+            { paddingVertical: 14, paddingHorizontal: sitsOnPage(theme) ? 4 : 14 },
           ]}
         >
           <View style={styles.guideHeader}>
             <Text
               style={[
                 styles.guideTitle,
-                { color: theme.colors.accentSecondary, fontFamily: theme.typography.fontBold },
+                { color: theme.colors.textPrimary, fontFamily: theme.typography.fontBold },
               ]}
             >
-              Format Guide
+              Format guide
             </Text>
             <Ionicons
               name={isGuideExpanded ? "chevron-up" : "chevron-down"}
@@ -644,24 +621,16 @@ export default function ImportTab() {
           </AnimatePresence>
         </Pressable>
 
-        <View
-          style={[
-            styles.inputCard,
-            {
-              ...theme.surfaces.card,
-              borderColor: theme.colors.surfaceBorder,
-              borderRadius: theme.components.card.radius,
-            },
-          ]}
-        >
+        <View style={styles.inputCard}>
           <View style={styles.inputHeader}>
             <Text
-              style={[
-                styles.inputLabel,
-                { color: theme.colors.textSecondary, fontFamily: theme.typography.fontBold },
-              ]}
+              style={{
+                color: theme.colors.textPrimary,
+                fontFamily: theme.typography.fontBold,
+                fontSize: theme.typography.sizeMd,
+              }}
             >
-              Paste Data
+              Paste your data
             </Text>
             <Pressable
               onPress={handleOpenExpandModal}
@@ -693,13 +662,11 @@ export default function ImportTab() {
             multiline
             numberOfLines={8}
             style={[
+              inputStyle(theme, { multiline: true }),
               styles.textInput,
               {
                 color: theme.colors.textPrimary,
                 fontFamily: theme.typography.fontRegular,
-                backgroundColor: theme.colors.background,
-                borderColor: theme.colors.surfaceBorder,
-                borderRadius: theme.shapes.radiusMd,
               },
             ]}
             textAlignVertical="top"
@@ -766,54 +733,15 @@ export default function ImportTab() {
         animationType="slide"
         onRequestClose={handleCloseExpandModal}
       >
-        <View style={[styles.expandModalContainer, { backgroundColor: theme.colors.background }]}>
-          <View
-            style={[
-              styles.expandModalHeader,
-              {
-                paddingTop: insets.top + 12,
-                borderBottomColor: theme.colors.surfaceBorder,
-                backgroundColor: theme.colors.background,
-              },
-            ]}
-          >
-            <Pressable
-              onPress={handleCloseExpandModal}
-              style={[
-                styles.expandModalHeaderButton,
-                {
-                  ...theme.surfaces.control,
-                  borderColor: theme.colors.surfaceBorder,
-                  borderRadius: theme.shapes.radiusMd,
-                },
-              ]}
-            >
-              <Ionicons name="close" size={22} color={theme.colors.textPrimary} />
-            </Pressable>
-
-            <Text
-              style={[
-                styles.expandModalTitle,
-                { color: theme.colors.textPrimary, fontFamily: theme.typography.fontBold },
-              ]}
-            >
-              Edit Import Data
-            </Text>
-
-            <Pressable
-              onPress={handleSaveExpandedText}
-              style={[
-                styles.expandModalHeaderButton,
-                {
-                  backgroundColor: theme.colors.accent,
-                  ...theme.surfaces.primary,
-                  borderRadius: theme.shapes.radiusMd,
-                },
-              ]}
-            >
-              <Ionicons name="checkmark" size={22} color={theme.colors.textInverse} />
-            </Pressable>
-          </View>
+        <View style={[styles.expandModalContainer, theme.surfaces.screen]}>
+          <ScreenHeader
+            title="Edit import data"
+            onBack={handleCloseExpandModal}
+            backIcon="close"
+            actions={
+              <IconButton icon="checkmark" label="Save" filled onPress={handleSaveExpandedText} />
+            }
+          />
 
           <KeyboardAvoidingView
             behavior={Platform.OS === "ios" ? "padding" : "height"}
@@ -940,15 +868,11 @@ export default function ImportTab() {
 }
 
 const styles = StyleSheet.create({
-  header: { alignItems: "center", marginVertical: 12, gap: 6 },
-  title: { fontSize: 24, marginTop: 6 },
-  subtitle: { fontSize: 13, textAlign: "center", paddingHorizontal: 20 },
   formatSelector: {
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
     padding: 12,
-    borderWidth: 1,
     marginBottom: 12,
   },
   modalOverlay: {
@@ -970,8 +894,7 @@ const styles = StyleSheet.create({
     padding: 12,
   },
   guideCard: {
-    marginBottom: 12,
-    borderWidth: 1,
+    marginBottom: 14,
   },
   guideHeader: {
     flexDirection: "row",
@@ -989,19 +912,12 @@ const styles = StyleSheet.create({
   exampleText: { fontSize: 11, lineHeight: 16, fontFamily: "monospace" },
   inputCard: {
     marginBottom: 14,
-    borderWidth: 1,
-    padding: 12,
   },
   inputHeader: {
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
     marginBottom: 10,
-  },
-  inputLabel: {
-    fontSize: 13,
-    textTransform: "uppercase",
-    letterSpacing: 0.5,
   },
   expandButton: {
     flexDirection: "row",
@@ -1019,7 +935,6 @@ const styles = StyleSheet.create({
     height: 180,
     textAlignVertical: "top",
     padding: 12,
-    borderWidth: 1,
   },
   buttonRow: { flexDirection: "row", gap: 10 },
   button: {
@@ -1042,27 +957,6 @@ const styles = StyleSheet.create({
 
   expandModalContainer: {
     flex: 1,
-  },
-  expandModalHeader: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    paddingHorizontal: 16,
-    paddingBottom: 12,
-    borderBottomWidth: 1,
-  },
-  expandModalHeaderButton: {
-    padding: 10,
-    minWidth: 44,
-    minHeight: 44,
-    justifyContent: "center",
-    alignItems: "center",
-    borderWidth: 1,
-  },
-  expandModalTitle: {
-    fontSize: 18,
-    flex: 1,
-    textAlign: "center",
   },
   expandModalContent: {
     flex: 1,

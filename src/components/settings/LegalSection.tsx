@@ -6,6 +6,8 @@ import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import Constants from "expo-constants";
 import { useAppTheme } from "../../themes/hooks/useAppTheme";
+import { groupBox, sitsOnPage } from "../../themes/layouts";
+import IconTile from "../ui/IconTile";
 import SettingsSection from "./SettingsSection";
 
 const LEGAL_ITEMS = [
@@ -41,21 +43,21 @@ export default function LegalSection() {
           onPress={() => router.push(`/legal?type=${item.type}`)}
           style={[
             styles.item,
+            groupBox(theme),
             {
-              ...theme.surfaces.card,
-              borderColor: theme.colors.surfaceBorder,
-              borderRadius: theme.shapes.radiusMd,
+              marginBottom: sitsOnPage(theme) ? 0 : 8,
+              paddingHorizontal: sitsOnPage(theme) ? 4 : 14,
             },
           ]}
           android_ripple={{ color: theme.colors.accentMuted }}
         >
           <View style={styles.itemLeft}>
-            <Ionicons name={item.icon as any} size={24} color={theme.colors.accent} />
+            <IconTile icon={item.icon} />
             <View>
               <Text
                 style={[
                   styles.title,
-                  { color: theme.colors.textPrimary, fontFamily: theme.typography.fontDisplay },
+                  { color: theme.colors.textPrimary, fontFamily: theme.typography.fontBold },
                 ]}
               >
                 {item.title}
@@ -74,16 +76,7 @@ export default function LegalSection() {
         </Pressable>
       ))}
 
-      <View
-        style={[
-          styles.versionBox,
-          {
-            backgroundColor: theme.colors.background,
-            borderColor: theme.colors.surfaceBorder,
-            borderRadius: theme.shapes.radiusMd,
-          },
-        ]}
-      >
+      <View style={styles.versionBox}>
         <Text
           style={[
             styles.versionLabel,
@@ -120,9 +113,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    padding: 16,
-    borderWidth: 1,
-    marginBottom: 8,
+    paddingVertical: 12,
   },
   itemLeft: {
     flexDirection: "row",
@@ -138,7 +129,6 @@ const styles = StyleSheet.create({
   },
   versionBox: {
     padding: 16,
-    borderWidth: 1,
     alignItems: "center",
     marginTop: 8,
   },

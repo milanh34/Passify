@@ -19,6 +19,10 @@ import { Ionicons } from "@expo/vector-icons";
 import { BlurView } from "expo-blur";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useAppTheme } from "../themes/hooks/useAppTheme";
+import { inputStyle, headingText, groupBox, sitsOnPage } from "../themes/layouts";
+import SectionLabel from "./ui/SectionLabel";
+import ScreenHeader from "./ui/ScreenHeader";
+import IconButton from "./IconButton";
 import PasswordGeneratorModal from "./PasswordGeneratorModal";
 import PasswordStrengthIndicator from "./PasswordStrengthIndicator";
 import DatePickerModal from "./DatePickerModal";
@@ -271,24 +275,6 @@ export default function FormModal({
     }
   };
 
-  const getFieldIcon = (fieldName: string): string => {
-    const fieldType = getFieldType(fieldName);
-    switch (fieldType) {
-      case "email":
-        return "mail-outline";
-      case "phone":
-        return "call-outline";
-      case "date":
-        return "calendar-outline";
-      case "password":
-        return "lock-closed-outline";
-      default:
-        if (fieldName.toLowerCase() === "name") return "person-outline";
-        if (fieldName.toLowerCase().includes("user")) return "at-outline";
-        return "text-outline";
-    }
-  };
-
   const renderField = (field: Field, index: number) => {
     const fieldType = getFieldType(field.name);
     const imageField = isImageField(field.name);
@@ -315,11 +301,6 @@ export default function FormModal({
       >
         <View style={styles.labelRow}>
           <View style={styles.labelLeft}>
-            <Ionicons
-              name={getFieldIcon(field.name) as any}
-              size={16}
-              color={error ? theme.colors.error : theme.colors.accent}
-            />
             <Text
               style={[
                 styles.label,
@@ -329,7 +310,7 @@ export default function FormModal({
                 },
               ]}
             >
-              {field.label}
+              {headingText(theme, field.label)}
               {isRequired && <Text style={{ color: theme.colors.error }}> *</Text>}
             </Text>
           </View>
@@ -427,20 +408,7 @@ export default function FormModal({
             style={[
               styles.inputContainer,
               styles.dateInputContainer,
-              {
-                backgroundColor: theme.colors.background,
-                borderColor: error
-                  ? theme.colors.error
-                  : wasRecentlyGenerated
-                    ? theme.colors.accent
-                    : theme.colors.surfaceBorder,
-                borderWidth:
-                  error || wasRecentlyGenerated
-                    ? theme.shapes.borderThick
-                    : theme.shapes.borderThin,
-                borderRadius: theme.shapes.radiusMd,
-                minHeight: theme.components.input.height,
-              },
+              inputStyle(theme, { error: !!error, focused: wasRecentlyGenerated }),
             ]}
           >
             <Ionicons name="calendar-outline" size={20} color={theme.colors.textMuted} />
@@ -461,20 +429,7 @@ export default function FormModal({
           <View
             style={[
               styles.inputContainer,
-              {
-                backgroundColor: theme.colors.background,
-                borderColor: error
-                  ? theme.colors.error
-                  : wasRecentlyGenerated
-                    ? theme.colors.accent
-                    : theme.colors.surfaceBorder,
-                borderWidth:
-                  error || wasRecentlyGenerated
-                    ? theme.shapes.borderThick
-                    : theme.shapes.borderThin,
-                borderRadius: theme.shapes.radiusMd,
-                minHeight: theme.components.input.height,
-              },
+              inputStyle(theme, { error: !!error, focused: wasRecentlyGenerated }),
             ]}
           >
             <TextInput
@@ -581,77 +536,24 @@ export default function FormModal({
     );
   };
 
+  // Harbor, Ledger and Midnight lay the form straight on the page.
+  const boxed = !sitsOnPage(theme) && theme.look.surface !== "flat";
+
   return (
     <>
       <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
-        <View style={[styles.modalContainer, { backgroundColor: theme.colors.background }]}>
+        <View style={[styles.modalContainer, theme.surfaces.screen]}>
           <KeyboardAvoidingView
             behavior={Platform.OS === "ios" ? "padding" : "height"}
             style={styles.keyboardView}
           >
-            <View
-              style={[
-                styles.header,
-                {
-                  paddingTop: insets.top + 12,
-                  borderBottomColor: theme.colors.surfaceBorder,
-                  backgroundColor: theme.colors.background,
-                  height: insets.top + theme.components.header.height,
-                },
-              ]}
-            >
-              <Pressable
-                onPress={onClose}
-                style={[
-                  styles.headerButton,
-                  {
-                    ...theme.surfaces.control,
-                    borderColor: theme.colors.surfaceBorder,
-                    borderRadius: theme.components.header.backButtonRadius,
-                    width: theme.components.header.backButtonSize,
-                    height: theme.components.header.backButtonSize,
-                  },
-                ]}
-              >
-                <Ionicons name="close" size={22} color={theme.colors.textPrimary} />
-              </Pressable>
-
-              <View style={styles.headerCenter}>
-                <Text
-                  style={[
-                    styles.headerTitle,
-                    { color: theme.colors.textPrimary, fontFamily: theme.typography.fontDisplay },
-                  ]}
-                >
-                  {title}
-                </Text>
-                <Text
-                  style={[
-                    styles.headerSubtitle,
-                    { color: theme.colors.textMuted, fontFamily: theme.typography.fontRegular },
-                  ]}
-                >
-                  {organizedFields.length} field{organizedFields.length !== 1 ? "s" : ""}
-                </Text>
-              </View>
-
-              <Pressable
-                onPress={handleSave}
-                style={[
-                  styles.headerButton,
-                  styles.saveButton,
-                  {
-                    backgroundColor: theme.colors.accent,
-                    ...theme.surfaces.primary,
-                    borderRadius: theme.components.header.backButtonRadius,
-                    width: theme.components.header.backButtonSize,
-                    height: theme.components.header.backButtonSize,
-                  },
-                ]}
-              >
-                <Ionicons name="checkmark" size={22} color={theme.colors.textInverse} />
-              </Pressable>
-            </View>
+            <ScreenHeader
+              title={title}
+              subtitle={`${organizedFields.length} field${organizedFields.length !== 1 ? "s" : ""}`}
+              onBack={onClose}
+              backIcon="close"
+              actions={<IconButton icon="checkmark" label="Save" filled onPress={handleSave} />}
+            />
 
             <ScrollView
               style={styles.scrollView}
@@ -660,31 +562,12 @@ export default function FormModal({
               keyboardShouldPersistTaps="handled"
             >
               <View style={styles.section}>
-                <View style={styles.sectionHeader}>
-                  <Ionicons
-                    name="information-circle-outline"
-                    size={18}
-                    color={theme.colors.accent}
-                  />
-                  <Text
-                    style={[
-                      styles.sectionTitle,
-                      { color: theme.colors.textPrimary, fontFamily: theme.typography.fontBold },
-                    ]}
-                  >
-                    Account Details
-                  </Text>
-                </View>
+                <SectionLabel first>Account Details</SectionLabel>
 
                 <View
                   style={[
                     styles.fieldsCard,
-                    {
-                      ...theme.surfaces.card,
-                      borderColor: theme.colors.surfaceBorder,
-                      borderRadius: theme.shapes.cardRadius,
-                      padding: theme.spacing.cardPadding,
-                    },
+                    boxed && [groupBox(theme), { padding: theme.spacing.cardPadding }],
                   ]}
                 >
                   {organizedFields.map((field, index) => renderField(field, index))}
@@ -731,7 +614,10 @@ export default function FormModal({
                   styles.bottomButton,
                   styles.cancelButton,
                   {
-                    backgroundColor: theme.colors.background,
+                    ...theme.surfaces.control,
+                    ...(theme.look.surface === "flat" && {
+                      backgroundColor: theme.colors.buttonSecondary,
+                    }),
                     borderColor: theme.colors.surfaceBorder,
                     borderRadius: theme.shapes.buttonRadius,
                     height: theme.components.button.height,
@@ -1011,34 +897,6 @@ const styles = StyleSheet.create({
   keyboardView: {
     flex: 1,
   },
-  header: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    paddingHorizontal: 16,
-    paddingBottom: 12,
-    borderBottomWidth: 1,
-  },
-  headerButton: {
-    alignItems: "center",
-    justifyContent: "center",
-    borderWidth: 1,
-  },
-  saveButton: {
-    borderWidth: 0,
-  },
-  headerCenter: {
-    flex: 1,
-    alignItems: "center",
-    paddingHorizontal: 12,
-  },
-  headerTitle: {
-    fontSize: 18,
-  },
-  headerSubtitle: {
-    fontSize: 12,
-    marginTop: 2,
-  },
   scrollView: {
     flex: 1,
   },
@@ -1049,17 +907,7 @@ const styles = StyleSheet.create({
   section: {
     gap: 12,
   },
-  sectionHeader: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 8,
-    paddingHorizontal: 4,
-  },
-  sectionTitle: {
-    fontSize: 16,
-  },
   fieldsCard: {
-    borderWidth: 1,
     gap: 20,
   },
   fieldContainer: {

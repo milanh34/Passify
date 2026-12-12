@@ -1,11 +1,12 @@
 // app/legal.tsx
 
 import React, { useMemo } from "react";
-import { View, Text, StyleSheet, ScrollView, Pressable } from "react-native";
+import { View, Text, StyleSheet, ScrollView, type TextStyle } from "react-native";
 import { useLocalSearchParams, useRouter, Stack } from "expo-router";
-import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { useAppTheme } from "../src/themes/hooks/useAppTheme";
+import { useAppTheme, type AppThemeValues } from "../src/themes/hooks/useAppTheme";
+import { headingText } from "../src/themes/layouts";
+import ScreenHeader from "../src/components/ui/ScreenHeader";
 import {
   PRIVACY_POLICY,
   TERMS_OF_SERVICE,
@@ -55,32 +56,28 @@ export default function LegalScreen() {
   const insets = useSafeAreaInsets();
   const theme = useAppTheme();
 
-  const { content, title, lastUpdated } = useMemo((): {
+  const { content, title } = useMemo((): {
     content: Section[];
     title: string;
-    lastUpdated: string;
   } => {
     switch (type) {
       case "privacy":
         return {
           content: parseMarkdown(PRIVACY_POLICY.content),
           title: "Privacy Policy",
-          lastUpdated: PRIVACY_POLICY.lastUpdated,
         };
       case "terms":
         return {
           content: parseMarkdown(TERMS_OF_SERVICE.content),
           title: "Terms of Service",
-          lastUpdated: TERMS_OF_SERVICE.lastUpdated,
         };
       case "licenses":
         return {
           content: parseMarkdown(OPEN_SOURCE_LICENSES.content),
           title: "Open Source Licenses",
-          lastUpdated: OPEN_SOURCE_LICENSES.lastUpdated,
         };
       default:
-        return { content: [], title: "Legal", lastUpdated: "" };
+        return { content: [], title: "Legal" };
     }
   }, [type]);
 
@@ -94,11 +91,11 @@ export default function LegalScreen() {
               styles.heading,
               {
                 color: theme.colors.textPrimary,
-                fontFamily: theme.typography.fontBold,
+                fontFamily: theme.typography.fontDisplay,
               },
             ]}
           >
-            {section.content}
+            {headingText(theme, section.content)}
           </Text>
         );
 
@@ -110,12 +107,13 @@ export default function LegalScreen() {
               styles.subheading,
               {
                 color: theme.colors.textPrimary,
-                fontFamily: theme.typography.fontBold,
+                fontFamily: theme.typography.fontDisplay,
                 fontSize: section.level === 3 ? theme.typography.sizeLg : theme.typography.sizeXl,
               },
+              section.level !== 3 && subheadingLook(theme),
             ]}
           >
-            {section.content}
+            {headingText(theme, section.content)}
           </Text>
         );
 
@@ -180,76 +178,17 @@ export default function LegalScreen() {
     <View style={[styles.container, theme.surfaces.screen]}>
       <Stack.Screen options={{ headerShown: false }} />
 
-      <View
-        style={[
-          styles.header,
-          {
-            paddingTop: insets.top + 12,
-            borderBottomColor: theme.colors.surfaceBorder,
-            minHeight: insets.top + theme.components.header.height,
-          },
-        ]}
-      >
-        <Pressable
-          onPress={() => router.back()}
-          style={[
-            styles.backButton,
-            {
-              ...theme.surfaces.control,
-              borderColor: theme.colors.surfaceBorder,
-              borderRadius: theme.components.header.backButtonRadius,
-            },
-          ]}
-          android_ripple={{ color: theme.colors.accentMuted }}
-        >
-          <Ionicons name="arrow-back" size={22} color={theme.colors.textPrimary} />
-        </Pressable>
-
-        <Text
-          style={[
-            styles.headerTitle,
-            {
-              color: theme.colors.textPrimary,
-              fontFamily: theme.typography.fontDisplay,
-            },
-          ]}
-        >
-          {title}
-        </Text>
-
-        <View style={{ width: 42 }} />
-      </View>
+      <ScreenHeader title={title} onBack={() => router.back()} />
 
       <ScrollView
         style={styles.scrollView}
         contentContainerStyle={[styles.contentContainer, { paddingBottom: insets.bottom + 40 }]}
         showsVerticalScrollIndicator={false}
       >
-        <View
-          style={[
-            styles.updatedBadge,
-            {
-              backgroundColor: theme.colors.accentMuted,
-              borderColor: theme.colors.accent + "30",
-              borderRadius: theme.shapes.radiusXl,
-            },
-          ]}
-        >
-          <Ionicons name="time-outline" size={14} color={theme.colors.accent} />
-          <Text
-            style={[
-              styles.updatedText,
-              {
-                color: theme.colors.accent,
-                fontFamily: theme.typography.fontRegular,
-              },
-            ]}
-          >
-            Last updated: {lastUpdated}
-          </Text>
-        </View>
-
-        {content.map((section, index) => renderSection(section, index))}
+        {content
+          // The header above already shows the document's title.
+          .filter((section) => section.content !== title)
+          .map((section, index) => renderSection(section, index))}
 
         <View style={[styles.footer, { borderTopColor: theme.colors.surfaceBorder }]}>
           <Text
@@ -269,48 +208,30 @@ export default function LegalScreen() {
   );
 }
 
+/** How a document's section headings are set apart in each theme. */
+function subheadingLook(theme: AppThemeValues): TextStyle {
+  switch (theme.look.surface) {
+    case "ruled":
+      return { borderBottomWidth: 1, borderBottomColor: theme.colors.textMuted, paddingBottom: 6 };
+    case "notched":
+      return { borderLeftWidth: 4, borderLeftColor: theme.colors.accent, paddingLeft: 12 };
+    case "solid":
+      return { color: theme.colors.accent };
+    default:
+      return {};
+  }
+}
+
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-  },
-  header: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    paddingHorizontal: 16,
-    paddingBottom: 12,
-    borderBottomWidth: 1,
-  },
-  backButton: {
-    width: 42,
-    height: 42,
-    alignItems: "center",
-    justifyContent: "center",
-    borderWidth: 1,
-  },
-  headerTitle: {
-    fontSize: 18,
-    flex: 1,
-    textAlign: "center",
   },
   scrollView: {
     flex: 1,
   },
   contentContainer: {
-    padding: 20,
-  },
-  updatedBadge: {
-    flexDirection: "row",
-    alignItems: "center",
-    alignSelf: "flex-start",
-    gap: 6,
-    paddingVertical: 6,
-    paddingHorizontal: 12,
-    borderWidth: 1,
-    marginBottom: 24,
-  },
-  updatedText: {
-    fontSize: 12,
+    paddingHorizontal: 20,
+    paddingTop: 12,
   },
   heading: {
     fontSize: 24,

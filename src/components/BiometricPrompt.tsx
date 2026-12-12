@@ -1,10 +1,10 @@
 // src/components/BiometricPrompt.tsx
 
 import React from "react";
-import { Text, StyleSheet, Pressable } from "react-native";
+import { Text, StyleSheet, Pressable, type ViewStyle } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { MotiView } from "../lib/moti";
-import { useAppTheme } from "../themes/hooks/useAppTheme";
+import { useAppTheme, type AppThemeValues } from "../themes/hooks/useAppTheme";
 import { getBiometricIcon, getBiometricTypeName, BiometricType } from "../utils/biometricAuth";
 
 interface BiometricPromptProps {
@@ -19,6 +19,8 @@ export default function BiometricPrompt({
   isLoading = false,
 }: BiometricPromptProps) {
   const theme = useAppTheme();
+  // Dusk fills the whole button with its accent.
+  const filled = theme.look.surface === "solid";
   const iconName = getBiometricIcon(biometricType);
   const typeName = getBiometricTypeName(biometricType);
 
@@ -34,12 +36,8 @@ export default function BiometricPrompt({
         disabled={isLoading}
         style={({ pressed }) => [
           styles.promptButton,
+          promptLook(theme),
           {
-            backgroundColor: theme.colors.accentMuted,
-            borderColor: theme.colors.accent,
-            borderWidth: theme.shapes.borderThick,
-            borderRadius: theme.components.modal.radius,
-            paddingVertical: theme.spacing.xxl + 16,
             paddingHorizontal: theme.spacing.xxl,
             gap: theme.spacing.lg,
             opacity: pressed ? 0.8 : 1,
@@ -56,14 +54,18 @@ export default function BiometricPrompt({
             loop: isLoading,
           }}
         >
-          <Ionicons name={iconName as any} size={64} color={theme.colors.accent} />
+          <Ionicons
+            name={iconName as any}
+            size={64}
+            color={filled ? theme.colors.onAccent : theme.colors.accent}
+          />
         </MotiView>
 
         <Text
           style={[
             styles.promptTitle,
             {
-              color: theme.colors.textPrimary,
+              color: filled ? theme.colors.onAccent : theme.colors.textPrimary,
               fontFamily: theme.typography.fontBold,
               fontSize: theme.typography.sizeXl,
             },
@@ -76,7 +78,7 @@ export default function BiometricPrompt({
           style={[
             styles.promptSubtitle,
             {
-              color: theme.colors.textSecondary,
+              color: filled ? theme.colors.onAccent : theme.colors.textSecondary,
               fontFamily: theme.typography.fontRegular,
               fontSize: theme.typography.sizeMd,
             },
@@ -87,6 +89,35 @@ export default function BiometricPrompt({
       </Pressable>
     </MotiView>
   );
+}
+
+function promptLook(theme: AppThemeValues): ViewStyle {
+  const { colors, components, surfaces } = theme;
+  const paddingVertical = theme.spacing.xxl;
+  switch (theme.look.surface) {
+    case "flat":
+      return { paddingVertical };
+    case "ruled":
+      return {
+        paddingVertical,
+        borderTopWidth: 1,
+        borderBottomWidth: 1,
+        borderColor: colors.textMuted,
+      };
+    case "solid":
+      return {
+        paddingVertical,
+        backgroundColor: colors.accent,
+        borderRadius: components.modal.radius,
+      };
+    default:
+      return {
+        paddingVertical,
+        ...surfaces.card,
+        borderColor: colors.surfaceBorder,
+        borderRadius: components.modal.radius,
+      };
+  }
 }
 
 const styles = StyleSheet.create({

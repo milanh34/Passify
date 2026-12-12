@@ -22,6 +22,10 @@ import { useTheme } from "../../context/ThemeContext";
 import { useAnimation } from "../../context/AnimationContext";
 import { THEME_LIST, type AppearancePreference, type ThemeDefinition } from "../../themes";
 import { useAppTheme } from "../../themes/hooks/useAppTheme";
+import { groupBox, sitsOnPage } from "../../themes/layouts";
+import SectionLabel from "../ui/SectionLabel";
+import SegmentedSwitch from "../ui/SegmentedSwitch";
+import IconTile from "../ui/IconTile";
 import SettingsSection from "./SettingsSection";
 
 const APPEARANCE_OPTIONS: {
@@ -42,54 +46,10 @@ export default function AppearanceSection() {
 
   return (
     <SettingsSection title="Appearance" icon="color-palette">
-      <SubsectionLabel text="Light or dark" theme={theme} />
-      <View
-        accessibilityRole="radiogroup"
-        style={[
-          styles.appearanceRow,
-          {
-            ...theme.surfaces.control,
-            borderColor: theme.colors.surfaceBorder,
-            borderRadius: theme.shapes.radiusMd,
-          },
-        ]}
-      >
-        {APPEARANCE_OPTIONS.map((option) => {
-          const active = appearance === option.value;
-          return (
-            <Pressable
-              key={option.value}
-              onPress={() => setAppearance(option.value)}
-              accessibilityRole="radio"
-              accessibilityState={{ selected: active }}
-              style={[
-                styles.appearanceOption,
-                {
-                  backgroundColor: active ? theme.colors.accent : "transparent",
-                  borderRadius: Math.max(theme.shapes.radiusMd - 3, 0),
-                },
-              ]}
-            >
-              <Ionicons
-                name={option.icon}
-                size={16}
-                color={active ? theme.colors.onAccent : theme.colors.textSecondary}
-              />
-              <Text
-                style={{
-                  color: active ? theme.colors.onAccent : theme.colors.textSecondary,
-                  fontFamily: active ? theme.typography.fontBold : theme.typography.fontRegular,
-                  fontSize: theme.typography.sizeSm,
-                }}
-              >
-                {option.label}
-              </Text>
-            </Pressable>
-          );
-        })}
-      </View>
+      <SectionLabel first>Light or dark</SectionLabel>
+      <SegmentedSwitch segments={APPEARANCE_OPTIONS} value={appearance} onChange={setAppearance} />
 
-      <SubsectionLabel text="Theme" theme={theme} />
+      <SectionLabel>Theme</SectionLabel>
       <View style={styles.themeList} accessibilityRole="radiogroup">
         {THEME_LIST.map((def) => (
           <ThemeCard
@@ -228,19 +188,6 @@ function PreviewHalf({ def, mode }: { def: ThemeDefinition; mode: "light" | "dar
   );
 }
 
-function SubsectionLabel({ text, theme }: { text: string; theme: ReturnType<typeof useAppTheme> }) {
-  return (
-    <Text
-      style={[
-        styles.subsectionLabel,
-        { color: theme.colors.textSecondary, fontFamily: theme.typography.fontBold },
-      ]}
-    >
-      {text}
-    </Text>
-  );
-}
-
 function CollapsibleSection({
   title,
   icon,
@@ -250,7 +197,7 @@ function CollapsibleSection({
   children,
 }: {
   title: string;
-  icon: string;
+  icon: keyof typeof Ionicons.glyphMap;
   expanded: boolean;
   onToggle: () => void;
   theme: ReturnType<typeof useAppTheme>;
@@ -262,16 +209,13 @@ function CollapsibleSection({
         onPress={onToggle}
         style={[
           styles.collapsibleHeader,
-          {
-            ...theme.surfaces.card,
-            borderColor: expanded ? theme.colors.accent : theme.colors.surfaceBorder,
-            borderRadius: theme.shapes.radiusMd,
-          },
+          groupBox(theme),
+          sitsOnPage(theme) && styles.headerOnPage,
         ]}
         android_ripple={{ color: theme.colors.accentMuted }}
       >
         <View style={styles.collapsibleLeft}>
-          <Ionicons name={icon as any} size={18} color={theme.colors.accent} />
+          <IconTile icon={icon} />
           <Text
             style={[
               styles.collapsibleTitle,
@@ -591,21 +535,6 @@ function AnimationPreviewCard({
 }
 
 const styles = StyleSheet.create({
-  appearanceRow: {
-    flexDirection: "row",
-    borderWidth: 1,
-    padding: 3,
-    gap: 3,
-    marginBottom: 18,
-  },
-  appearanceOption: {
-    flex: 1,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 6,
-    paddingVertical: 10,
-  },
   themeList: {
     gap: 12,
     marginBottom: 18,
@@ -647,13 +576,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     paddingVertical: 12,
   },
-  subsectionLabel: {
-    fontSize: 12,
-    marginBottom: 12,
-    marginTop: 8,
-    textTransform: "uppercase",
-    letterSpacing: 1,
-  },
   collapsibleContainer: {
     marginTop: 16,
   },
@@ -661,8 +583,10 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
-    padding: 14,
-    borderWidth: 1,
+    padding: 12,
+  },
+  headerOnPage: {
+    paddingHorizontal: 4,
   },
   collapsibleLeft: {
     flexDirection: "row",

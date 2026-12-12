@@ -6,6 +6,7 @@ import { BlurView } from "expo-blur";
 import { Ionicons } from "@expo/vector-icons";
 import { MotiView } from "../lib/moti";
 import { useAppTheme } from "../themes/hooks/useAppTheme";
+import { headingText } from "../themes/layouts";
 import { textColorOn } from "../themes/contrast";
 
 interface ConfirmModalProps {
@@ -41,6 +42,10 @@ export default function ConfirmModal({
         ? theme.colors.warning
         : theme.colors.accent;
 
+  // Harbor, Midnight and Sharp set their dialogs like text, from the left edge.
+  const variant = theme.look.surface;
+  const centered = variant === "glass" || variant === "solid" || variant === "ruled";
+
   return (
     <Modal
       visible={visible}
@@ -63,6 +68,7 @@ export default function ConfirmModal({
             transition={{ type: "timing", duration: theme.animations.durationNormal }}
             style={[
               styles.modalContainer,
+              centered && styles.centered,
               {
                 ...theme.surfaces.sheet,
                 borderColor: theme.colors.surfaceBorder,
@@ -72,22 +78,26 @@ export default function ConfirmModal({
               },
             ]}
           >
-            <View style={[styles.iconContainer, { backgroundColor: `${iconColor}15` }]}>
-              <Ionicons name={iconName} size={48} color={iconColor} />
-            </View>
+            {centered && (
+              <View style={[styles.iconContainer, { backgroundColor: `${iconColor}22` }]}>
+                <Ionicons name={iconName} size={32} color={iconColor} />
+              </View>
+            )}
 
             <Text
               style={[
                 styles.title,
+                centered && styles.textCentered,
                 { color: theme.colors.textPrimary, fontFamily: theme.typography.fontDisplay },
               ]}
             >
-              {title}
+              {headingText(theme, title)}
             </Text>
 
             <Text
               style={[
                 styles.message,
+                centered && styles.textCentered,
                 { color: theme.colors.textSecondary, fontFamily: theme.typography.fontRegular },
               ]}
             >
@@ -101,7 +111,9 @@ export default function ConfirmModal({
                   styles.button,
                   styles.cancelButton,
                   {
-                    backgroundColor: pressed ? theme.colors.accentMuted : theme.colors.background,
+                    backgroundColor: pressed
+                      ? theme.colors.accentMuted
+                      : theme.colors.buttonSecondary,
                     borderColor: theme.colors.surfaceBorder,
                     borderRadius: theme.components.button.radius,
                     height: theme.components.button.height,
@@ -167,26 +179,29 @@ const styles = StyleSheet.create({
   modalContainer: {
     width: "100%",
     maxWidth: 400,
-    alignItems: "center",
     borderWidth: 1,
   },
+  centered: {
+    alignItems: "center",
+  },
+  textCentered: {
+    textAlign: "center",
+  },
   iconContainer: {
-    width: 80,
-    height: 80,
-    borderRadius: 40,
+    width: 60,
+    height: 60,
+    borderRadius: 30,
     justifyContent: "center",
     alignItems: "center",
     marginBottom: 16,
   },
   title: {
     fontSize: 20,
-    textAlign: "center",
     marginBottom: 12,
   },
   message: {
-    fontSize: 14,
-    textAlign: "center",
-    lineHeight: 20,
+    fontSize: 15,
+    lineHeight: 22,
     marginBottom: 24,
   },
   buttonContainer: {
