@@ -1,4 +1,7 @@
 // src/components/settings/AppearanceSection.tsx
+//
+// Choose a theme and whether it follows the phone's light/dark setting. Each theme card
+// shows that theme's light and dark palettes side by side, in its own fonts and shapes.
 
 import React, { useEffect, useState } from "react";
 import { View, Text, StyleSheet, Pressable } from "react-native";
@@ -16,141 +19,88 @@ import Animated, {
   Easing,
 } from "react-native-reanimated";
 import { useTheme } from "../../context/ThemeContext";
-import { useGlobalTheme } from "../../context/GlobalThemeContext";
 import { useAnimation } from "../../context/AnimationContext";
-import { themeList } from "../../themes";
+import { THEME_LIST, type AppearancePreference, type ThemeDefinition } from "../../themes";
 import { useAppTheme } from "../../themes/hooks/useAppTheme";
 import SettingsSection from "./SettingsSection";
 
-const LIGHT_THEMES = ["light", "pastel", "mint", "lavender", "peach", "sky"];
-const DARK_THEMES = [
-  "dark",
-  "nord",
-  "dracula",
-  "gruvbox",
-  "cyberpunk",
-  "monokai",
-  "tokyo-night",
-  "night-owl",
-  "vaporwave",
-  "solarized",
+const APPEARANCE_OPTIONS: {
+  value: AppearancePreference;
+  label: string;
+  icon: keyof typeof Ionicons.glyphMap;
+}[] = [
+  { value: "system", label: "System", icon: "phone-portrait-outline" },
+  { value: "light", label: "Light", icon: "sunny-outline" },
+  { value: "dark", label: "Dark", icon: "moon-outline" },
 ];
 
 export default function AppearanceSection() {
   const theme = useAppTheme();
-  const { mode, font, changeTheme, changeFont, THEMES, FONTS } = useTheme();
-  const { currentTheme, setTheme: setGlobalTheme } = useGlobalTheme();
+  const { themeId, appearance, setThemeId, setAppearance } = useTheme();
   const { currentAnimation, changeAnimation, ANIMATION_PRESETS } = useAnimation();
-
-  const isOriginalTheme = currentTheme === "original";
-
-  const [showColorThemes, setShowColorThemes] = useState(false);
-  const [showFonts, setShowFonts] = useState(false);
   const [showAnimations, setShowAnimations] = useState(false);
 
   return (
     <SettingsSection title="Appearance" icon="color-palette">
-      <SubsectionLabel text="App Theme Style" theme={theme} />
-      <View style={styles.themeGrid}>
-        {themeList.map((item) => (
-          <ThemePreviewCard
-            key={item.id}
-            themeData={item.theme}
-            active={currentTheme === item.id}
-            onPress={() => setGlobalTheme(item.id)}
+      <SubsectionLabel text="Light or dark" theme={theme} />
+      <View
+        accessibilityRole="radiogroup"
+        style={[
+          styles.appearanceRow,
+          {
+            ...theme.surfaces.control,
+            borderColor: theme.colors.surfaceBorder,
+            borderRadius: theme.shapes.radiusMd,
+          },
+        ]}
+      >
+        {APPEARANCE_OPTIONS.map((option) => {
+          const active = appearance === option.value;
+          return (
+            <Pressable
+              key={option.value}
+              onPress={() => setAppearance(option.value)}
+              accessibilityRole="radio"
+              accessibilityState={{ selected: active }}
+              style={[
+                styles.appearanceOption,
+                {
+                  backgroundColor: active ? theme.colors.accent : "transparent",
+                  borderRadius: Math.max(theme.shapes.radiusMd - 3, 0),
+                },
+              ]}
+            >
+              <Ionicons
+                name={option.icon}
+                size={16}
+                color={active ? theme.colors.onAccent : theme.colors.textSecondary}
+              />
+              <Text
+                style={{
+                  color: active ? theme.colors.onAccent : theme.colors.textSecondary,
+                  fontFamily: active ? theme.typography.fontBold : theme.typography.fontRegular,
+                  fontSize: theme.typography.sizeSm,
+                }}
+              >
+                {option.label}
+              </Text>
+            </Pressable>
+          );
+        })}
+      </View>
+
+      <SubsectionLabel text="Theme" theme={theme} />
+      <View style={styles.themeList} accessibilityRole="radiogroup">
+        {THEME_LIST.map((def) => (
+          <ThemeCard
+            key={def.id}
+            def={def}
+            active={themeId === def.id}
+            onPress={() => setThemeId(def.id)}
+            theme={theme}
           />
         ))}
       </View>
-
-      {isOriginalTheme && (
-        <CollapsibleSection
-          title="Color Theme"
-          icon="color-fill"
-          expanded={showColorThemes}
-          onToggle={() => setShowColorThemes(!showColorThemes)}
-          theme={theme}
-        >
-          <Text
-            style={[
-              styles.themeGroupLabel,
-              { color: theme.colors.textMuted, fontFamily: theme.typography.fontRegular },
-            ]}
-          >
-            Light Themes
-          </Text>
-          <View style={styles.colorGrid}>
-            <ColorThemeCard
-              label="System"
-              active={mode === "system"}
-              onPress={() => changeTheme("system")}
-              colors={["#4d7cff", "#4ade80", "#f8f9fa", "#212529"]}
-              theme={theme}
-            />
-            {Object.entries(THEMES)
-              .filter(([key]) => LIGHT_THEMES.includes(key))
-              .map(([key, themeItem]) => (
-                <ColorThemeCard
-                  key={key}
-                  label={themeItem.name}
-                  active={mode === key}
-                  onPress={() => changeTheme(key as any)}
-                  colors={[themeItem.accent, themeItem.accent2, themeItem.bg[0], themeItem.text]}
-                  theme={theme}
-                />
-              ))}
-          </View>
-
-          <Text
-            style={[
-              styles.themeGroupLabel,
-              {
-                color: theme.colors.textMuted,
-                fontFamily: theme.typography.fontRegular,
-                marginTop: 16,
-              },
-            ]}
-          >
-            Dark Themes
-          </Text>
-          <View style={styles.colorGrid}>
-            {Object.entries(THEMES)
-              .filter(([key]) => DARK_THEMES.includes(key))
-              .map(([key, themeItem]) => (
-                <ColorThemeCard
-                  key={key}
-                  label={themeItem.name}
-                  active={mode === key}
-                  onPress={() => changeTheme(key as any)}
-                  colors={[themeItem.accent, themeItem.accent2, themeItem.bg[0], themeItem.text]}
-                  theme={theme}
-                />
-              ))}
-          </View>
-        </CollapsibleSection>
-      )}
-
-      {isOriginalTheme && (
-        <CollapsibleSection
-          title="Font Family"
-          icon="text"
-          expanded={showFonts}
-          onToggle={() => setShowFonts(!showFonts)}
-          theme={theme}
-        >
-          <View style={styles.fontGrid}>
-            {Object.entries(FONTS).map(([key, f]) => (
-              <FontCard
-                key={key}
-                label={f.label}
-                fontFamily={f.bold}
-                active={font === key}
-                onPress={() => changeFont(key as any)}
-                theme={theme}
-              />
-            ))}
-          </View>
-        </CollapsibleSection>
-      )}
 
       <CollapsibleSection
         title="Animation Style"
@@ -172,6 +122,109 @@ export default function AppearanceSection() {
         </View>
       </CollapsibleSection>
     </SettingsSection>
+  );
+}
+
+/** A theme drawn in miniature: its light palette on the left, dark on the right. */
+function ThemeCard({
+  def,
+  active,
+  onPress,
+  theme,
+}: {
+  def: ThemeDefinition;
+  active: boolean;
+  onPress: () => void;
+  theme: ReturnType<typeof useAppTheme>;
+}) {
+  return (
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="radio"
+      accessibilityState={{ selected: active }}
+      accessibilityLabel={`${def.name}: ${def.tagline}`}
+      style={({ pressed }) => [
+        styles.themeCard,
+        {
+          borderRadius: theme.shapes.cardRadius,
+          borderColor: active ? theme.colors.accent : theme.colors.surfaceBorder,
+          borderWidth: active ? 2 : 1,
+          backgroundColor: theme.colors.surface,
+          transform: [{ scale: pressed ? 0.98 : 1 }],
+        },
+      ]}
+    >
+      <View style={styles.themePreview}>
+        <PreviewHalf def={def} mode="light" />
+        <PreviewHalf def={def} mode="dark" />
+      </View>
+      <View style={styles.themeInfo}>
+        <View style={{ flex: 1 }}>
+          <Text
+            style={{
+              color: theme.colors.textPrimary,
+              fontFamily: def.fonts.display,
+              fontSize: theme.typography.sizeLg,
+            }}
+          >
+            {def.name}
+          </Text>
+          <Text
+            style={{
+              color: theme.colors.textMuted,
+              fontFamily: theme.typography.fontRegular,
+              fontSize: theme.typography.sizeSm,
+            }}
+          >
+            {def.tagline}
+          </Text>
+        </View>
+        <Ionicons
+          name={active ? "checkmark-circle" : "ellipse-outline"}
+          size={24}
+          color={active ? theme.colors.accent : theme.colors.textMuted}
+        />
+      </View>
+    </Pressable>
+  );
+}
+
+function PreviewHalf({ def, mode }: { def: ThemeDefinition; mode: "light" | "dark" }) {
+  const p = def[mode];
+  const radius = Math.min(def.shape.card, 8);
+  return (
+    <View
+      style={[styles.previewHalf, { backgroundColor: p.background, backgroundImage: p.backdrop }]}
+    >
+      <Text style={{ color: p.textPrimary, fontFamily: def.fonts.display, fontSize: 13 }}>Aa</Text>
+      <View
+        style={[
+          styles.previewCard,
+          {
+            backgroundColor: p.sheet ?? p.surface,
+            borderColor: p.surfaceBorder,
+            borderRadius: radius,
+            borderLeftWidth: def.look.surface === "notched" ? 3 : 1,
+            borderLeftColor: def.look.surface === "notched" ? p.accent : p.surfaceBorder,
+          },
+        ]}
+      >
+        <View style={[styles.previewBar, { width: "60%", backgroundColor: p.textMuted }]} />
+      </View>
+      <View style={styles.previewTabs}>
+        {[0, 1, 2, 3].map((i) => (
+          <View
+            key={i}
+            style={{
+              width: i === 0 ? 14 : 6,
+              height: 6,
+              borderRadius: def.shape.button === 0 ? 0 : 3,
+              backgroundColor: i === 0 ? p.accent : p.textMuted,
+            }}
+          />
+        ))}
+      </View>
+    </View>
   );
 }
 
@@ -249,208 +302,6 @@ function CollapsibleSection({
         )}
       </AnimatePresence>
     </View>
-  );
-}
-
-function ThemePreviewCard({
-  themeData,
-  active,
-  onPress,
-}: {
-  themeData: any;
-  active: boolean;
-  onPress: () => void;
-}) {
-  const theme = useAppTheme();
-
-  return (
-    <Pressable
-      onPress={onPress}
-      style={[
-        styles.themeCard,
-        {
-          backgroundColor: active ? theme.colors.accentMuted : theme.colors.surface,
-          borderWidth: active ? 2 : 1,
-          borderColor: active ? theme.colors.accent : theme.colors.surfaceBorder,
-          borderRadius: theme.shapes.radiusMd,
-        },
-      ]}
-    >
-      <View
-        style={[
-          styles.phoneFrame,
-          {
-            backgroundColor: themeData.colors.background,
-            borderColor: themeData.colors.surfaceBorder,
-            borderRadius: Math.max(themeData.shapes.cardRadius / 2, 4),
-          },
-        ]}
-      >
-        <View style={[styles.phoneStatusBar, { backgroundColor: themeData.colors.surface }]} />
-        <View style={styles.phoneContent}>
-          <View
-            style={[
-              styles.phoneCard,
-              {
-                backgroundColor: themeData.colors.surface,
-                borderRadius: Math.max(themeData.shapes.cardRadius / 3, 2),
-              },
-            ]}
-          />
-          <View
-            style={[
-              styles.phoneCard,
-              styles.phoneCardSmall,
-              {
-                backgroundColor: themeData.colors.surface,
-                borderRadius: Math.max(themeData.shapes.cardRadius / 3, 2),
-              },
-            ]}
-          />
-        </View>
-        <View
-          style={[
-            styles.phoneFab,
-            {
-              backgroundColor: themeData.colors.accent,
-              borderRadius: Math.max(themeData.shapes.fabRadius / 2, 2),
-            },
-          ]}
-        />
-        <View style={[styles.phoneTabBar, { backgroundColor: themeData.colors.surface }]}>
-          {[0, 1, 2].map((i) => (
-            <View
-              key={i}
-              style={[
-                styles.phoneTabDot,
-                { backgroundColor: i === 0 ? themeData.colors.accent : themeData.colors.textMuted },
-              ]}
-            />
-          ))}
-        </View>
-      </View>
-
-      <Text
-        style={[
-          styles.themeName,
-          {
-            color: active ? theme.colors.accent : theme.colors.textPrimary,
-            fontFamily: theme.typography.fontBold,
-          },
-        ]}
-        numberOfLines={1}
-      >
-        {themeData.displayName}
-      </Text>
-      <Text
-        style={[
-          styles.themeDesc,
-          { color: theme.colors.textMuted, fontFamily: theme.typography.fontRegular },
-        ]}
-        numberOfLines={1}
-      >
-        {themeData.description}
-      </Text>
-    </Pressable>
-  );
-}
-
-function ColorThemeCard({
-  label,
-  active,
-  onPress,
-  colors,
-  theme,
-}: {
-  label: string;
-  active: boolean;
-  onPress: () => void;
-  colors: string[];
-  theme: ReturnType<typeof useAppTheme>;
-}) {
-  return (
-    <Pressable
-      onPress={onPress}
-      style={[
-        styles.colorCard,
-        {
-          backgroundColor: active ? theme.colors.accentMuted : theme.colors.surface,
-          borderWidth: active ? 2 : 1,
-          borderColor: active ? theme.colors.accent : theme.colors.surfaceBorder,
-          borderRadius: theme.shapes.radiusMd,
-        },
-      ]}
-    >
-      <View style={styles.colorDots}>
-        {colors.slice(0, 4).map((c, i) => (
-          <View key={i} style={[styles.colorDot, { backgroundColor: c }]} />
-        ))}
-      </View>
-      <Text
-        style={[
-          styles.colorLabel,
-          {
-            color: active ? theme.colors.accent : theme.colors.textPrimary,
-            fontFamily: active ? theme.typography.fontBold : theme.typography.fontRegular,
-          },
-        ]}
-        numberOfLines={1}
-      >
-        {label}
-      </Text>
-    </Pressable>
-  );
-}
-
-function FontCard({
-  label,
-  fontFamily,
-  active,
-  onPress,
-  theme,
-}: {
-  label: string;
-  fontFamily: string;
-  active: boolean;
-  onPress: () => void;
-  theme: ReturnType<typeof useAppTheme>;
-}) {
-  return (
-    <Pressable
-      onPress={onPress}
-      style={[
-        styles.fontCard,
-        {
-          backgroundColor: active ? theme.colors.accentMuted : theme.colors.surface,
-          borderWidth: active ? 2 : 1,
-          borderColor: active ? theme.colors.accent : theme.colors.surfaceBorder,
-          borderRadius: theme.shapes.radiusMd,
-        },
-      ]}
-    >
-      <Text
-        style={{
-          fontFamily,
-          fontSize: 28,
-          color: active ? theme.colors.accent : theme.colors.textPrimary,
-          marginBottom: 6,
-        }}
-      >
-        Aa
-      </Text>
-      <Text
-        style={[
-          styles.fontLabel,
-          {
-            color: active ? theme.colors.accent : theme.colors.textPrimary,
-            fontFamily: theme.typography.fontRegular,
-          },
-        ]}
-        numberOfLines={2}
-      >
-        {label}
-      </Text>
-    </Pressable>
   );
 }
 
@@ -740,6 +591,62 @@ function AnimationPreviewCard({
 }
 
 const styles = StyleSheet.create({
+  appearanceRow: {
+    flexDirection: "row",
+    borderWidth: 1,
+    padding: 3,
+    gap: 3,
+    marginBottom: 18,
+  },
+  appearanceOption: {
+    flex: 1,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 6,
+    paddingVertical: 10,
+  },
+  themeList: {
+    gap: 12,
+    marginBottom: 18,
+  },
+  themeCard: {
+    borderWidth: 1,
+    overflow: "hidden",
+  },
+  themePreview: {
+    flexDirection: "row",
+    height: 92,
+  },
+  previewHalf: {
+    flex: 1,
+    padding: 10,
+    gap: 6,
+    justifyContent: "space-between",
+  },
+  previewCard: {
+    height: 26,
+    borderWidth: 1,
+    paddingHorizontal: 8,
+    justifyContent: "center",
+  },
+  previewBar: {
+    height: 4,
+    borderRadius: 2,
+  },
+  previewTabs: {
+    flexDirection: "row",
+    justifyContent: "space-around",
+    alignItems: "center",
+    height: 14,
+  },
+  themeInfo: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
+    paddingHorizontal: 14,
+    paddingVertical: 12,
+  },
   subsectionLabel: {
     fontSize: 12,
     marginBottom: 12,
@@ -768,119 +675,6 @@ const styles = StyleSheet.create({
   collapsibleContent: {
     marginTop: 12,
     overflow: "hidden",
-  },
-  themeGroupLabel: {
-    fontSize: 11,
-    marginBottom: 10,
-    textTransform: "uppercase",
-    letterSpacing: 0.5,
-  },
-  themeGrid: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    justifyContent: "space-between",
-    gap: 10,
-  },
-  themeCard: {
-    width: "48%",
-    padding: 12,
-    alignItems: "center",
-    marginBottom: 4,
-  },
-  phoneFrame: {
-    width: 56,
-    height: 90,
-    borderWidth: 1,
-    overflow: "hidden",
-    marginBottom: 8,
-  },
-  phoneStatusBar: {
-    height: 7,
-    width: "100%",
-  },
-  phoneContent: {
-    flex: 1,
-    padding: 4,
-    gap: 3,
-  },
-  phoneCard: {
-    height: 20,
-    width: "100%",
-  },
-  phoneCardSmall: {
-    height: 14,
-    width: "65%",
-  },
-  phoneFab: {
-    position: "absolute",
-    bottom: 18,
-    right: 4,
-    width: 12,
-    height: 12,
-  },
-  phoneTabBar: {
-    height: 12,
-    flexDirection: "row",
-    justifyContent: "center",
-    alignItems: "center",
-    gap: 6,
-  },
-  phoneTabDot: {
-    width: 5,
-    height: 5,
-    borderRadius: 2.5,
-  },
-  themeName: {
-    fontSize: 12,
-    textAlign: "center",
-  },
-  themeDesc: {
-    fontSize: 9,
-    textAlign: "center",
-    marginTop: 2,
-  },
-  colorGrid: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    justifyContent: "space-between",
-    gap: 8,
-  },
-  colorCard: {
-    width: "48%",
-    padding: 12,
-    alignItems: "center",
-    marginBottom: 4,
-  },
-  colorDots: {
-    flexDirection: "row",
-    gap: 4,
-    marginBottom: 8,
-  },
-  colorDot: {
-    width: 16,
-    height: 16,
-    borderRadius: 8,
-  },
-  colorLabel: {
-    fontSize: 12,
-    textAlign: "center",
-  },
-  fontGrid: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    justifyContent: "space-between",
-    gap: 10,
-  },
-  fontCard: {
-    width: "48%",
-    padding: 14,
-    alignItems: "center",
-    marginBottom: 4,
-    minHeight: 90,
-  },
-  fontLabel: {
-    fontSize: 11,
-    textAlign: "center",
   },
   animationGrid: {
     flexDirection: "row",

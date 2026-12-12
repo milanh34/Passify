@@ -1,11 +1,11 @@
 // app/_layout.tsx
 
 import { ThemeProvider } from "../src/context/ThemeContext";
-import { GlobalThemeProvider } from "../src/context/GlobalThemeContext";
 import { AnimationProvider } from "../src/context/AnimationContext";
 import { DbProvider, useDb } from "../src/context/DbContext";
 import { AuthProvider, useAuth } from "../src/context/AuthContext";
 import { StatusBar } from "expo-status-bar";
+import { NavigationBar } from "expo-navigation-bar";
 import { View, LogBox, ActivityIndicator, Text, Platform } from "react-native";
 import { useReducedMotion } from "react-native-reanimated";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
@@ -188,27 +188,37 @@ function RootStack() {
   );
 }
 
+/** Status and navigation bar icons that stay readable on the current theme. */
+function SystemBars() {
+  const theme = useAppTheme();
+  const style = theme.isDark ? "light" : "dark";
+  return (
+    <>
+      <StatusBar style={style} />
+      <NavigationBar style={style} />
+    </>
+  );
+}
+
 export default function RootLayout() {
   return (
     <ErrorBoundary>
       <GestureHandlerRootView style={{ flex: 1 }}>
         <DemoModeProvider>
-          <GlobalThemeProvider>
-            <ThemeProvider>
-              <AnimationProvider>
-                <AuthProvider>
-                  <DbProvider>
-                    <TourProvider>
-                      <StatusBar style="auto" />
-                      <RootStack />
-                      <DemoModeBanner />
-                      <TourOverlay />
-                    </TourProvider>
-                  </DbProvider>
-                </AuthProvider>
-              </AnimationProvider>
-            </ThemeProvider>
-          </GlobalThemeProvider>
+          <ThemeProvider>
+            <AnimationProvider>
+              <AuthProvider>
+                <DbProvider>
+                  <TourProvider>
+                    <SystemBars />
+                    <RootStack />
+                    <DemoModeBanner />
+                    <TourOverlay />
+                  </TourProvider>
+                </DbProvider>
+              </AuthProvider>
+            </AnimationProvider>
+          </ThemeProvider>
         </DemoModeProvider>
       </GestureHandlerRootView>
     </ErrorBoundary>

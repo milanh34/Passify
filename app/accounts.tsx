@@ -57,7 +57,6 @@ import {
   normalizeImageArray,
 } from "../src/utils/imageFields";
 import { getHiddenAccounts, HiddenAccountsMap } from "../src/utils/hiddenAccounts";
-import { recordAccountUse } from "../src/utils/recentAccounts";
 
 const ACCOUNT_SORT_PREFERENCE_KEY = "@PM:account_sort_preference";
 
@@ -463,7 +462,6 @@ export default function AccountsScreen() {
 
   const copyToClipboard = async (text: string, key: string, accountId?: string) => {
     await copySensitive(text || "");
-    if (accountId && platformKey) recordAccountUse(String(platformKey), accountId);
     setCopiedField(key);
     setTimeout(() => setCopiedField((k) => (k === key ? null : k)), 1000);
     if (isAuthEnabled) {
@@ -478,8 +476,6 @@ export default function AccountsScreen() {
         newSet.delete(id);
       } else {
         newSet.add(id);
-        // Opening a card counts as using the account (for Spotlight).
-        if (platformKey) recordAccountUse(String(platformKey), id);
       }
       return newSet;
     });

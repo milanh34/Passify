@@ -1,70 +1,33 @@
 // src/themes/index.ts
 
-import { CompleteTheme, GlobalThemeName } from "./types";
-import { originalTheme } from "./original";
-import { materialTheme } from "./material";
-import { sharpTheme } from "./sharp";
-import { minimalTheme } from "./minimal";
-import { minimalDarkTheme } from "./minimalDark";
-import { retroTheme } from "./retro";
-import { duskTheme } from "./dusk";
-import { oceanTheme } from "./ocean";
-import { harborTheme } from "./harbor";
-import { signalTheme } from "./signal";
-import { frostTheme } from "./frost";
+import type { ThemeDefinition, ThemeId } from "./types";
+import { harbor } from "./harbor";
+import { ledger } from "./ledger";
+import { midnight } from "./midnight";
+import { frost } from "./frost";
+import { dusk } from "./dusk";
+import { sharp } from "./sharp";
 
 export * from "./types";
-export { originalTheme } from "./original";
-export { materialTheme } from "./material";
-export { sharpTheme } from "./sharp";
-export { minimalTheme } from "./minimal";
-export { minimalDarkTheme } from "./minimalDark";
-export { retroTheme } from "./retro";
-export { duskTheme } from "./dusk";
-export { oceanTheme } from "./ocean";
-export { harborTheme } from "./harbor";
-export { signalTheme } from "./signal";
-export { frostTheme } from "./frost";
-
 export { useAppTheme } from "./hooks/useAppTheme";
 export type { AppThemeValues } from "./hooks/useAppTheme";
 
-export const themes: Record<GlobalThemeName, CompleteTheme> = {
-  original: originalTheme,
-  material: materialTheme,
-  sharp: sharpTheme,
-  minimal: minimalTheme,
-  minimalDark: minimalDarkTheme,
-  retro: retroTheme,
-  dusk: duskTheme,
-  ocean: oceanTheme,
-  harbor: harborTheme,
-  signal: signalTheme,
-  frost: frostTheme,
-};
+export const DEFAULT_THEME_ID: ThemeId = "harbor";
 
-export const themeList: { id: GlobalThemeName; theme: CompleteTheme }[] = [
-  { id: "original", theme: originalTheme },
-  { id: "material", theme: materialTheme },
-  { id: "sharp", theme: sharpTheme },
-  { id: "minimal", theme: minimalTheme },
-  { id: "minimalDark", theme: minimalDarkTheme },
-  { id: "retro", theme: retroTheme },
-  { id: "dusk", theme: duskTheme },
-  { id: "ocean", theme: oceanTheme },
-  { id: "harbor", theme: harborTheme },
-  { id: "signal", theme: signalTheme },
-  { id: "frost", theme: frostTheme },
-];
+/** In the order Settings lists them. */
+export const THEME_LIST: ThemeDefinition[] = [harbor, ledger, midnight, frost, dusk, sharp];
 
-export function getTheme(name: GlobalThemeName): CompleteTheme {
-  return themes[name] || originalTheme;
+export const THEMES = Object.fromEntries(THEME_LIST.map((t) => [t.id, t])) as Record<
+  ThemeId,
+  ThemeDefinition
+>;
+
+export function isThemeId(value: unknown): value is ThemeId {
+  return typeof value === "string" && value in THEMES;
 }
 
-export function getThemeNames(): GlobalThemeName[] {
-  return Object.keys(themes) as GlobalThemeName[];
-}
-
-export function isValidTheme(name: string): name is GlobalThemeName {
-  return name in themes;
-}
+/** Every font file any theme uses, loaded together at startup. */
+export const ALL_THEME_FONTS: Record<string, number> = Object.assign(
+  {},
+  ...THEME_LIST.map((t) => t.fontFiles)
+);

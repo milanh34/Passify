@@ -1,7 +1,7 @@
 // src/themes/surfaces.ts
 //
-// Turns a theme's look into ready-to-spread view styles, so a card in Retro gets a thick
-// rule and a hard offset shadow while the same card in Frost is a pane of glass.
+// Turns a theme's surface style into ready-to-spread view styles, so a card in Sharp is a
+// square tag with a red edge while the same card in Frost is a pane of glass.
 //
 // Spread a surface FIRST in an inline style object, in place of
 // `backgroundColor: theme.colors.surface`; anything written after it (a selected
@@ -26,6 +26,7 @@ export interface ThemeSurfaces {
 interface SurfaceColors {
   background: string;
   surface: string;
+  sheet: string;
   surfaceBorder: string;
   accent: string;
   isDark: boolean;
@@ -34,7 +35,7 @@ interface SurfaceColors {
 // Drop the old iOS shadow / Android elevation so they don't double up with boxShadow.
 const NO_LEGACY_SHADOW: ViewStyle = { shadowOpacity: 0, elevation: 0 };
 
-/** Appends an alpha channel to a #RRGGBB colour; other formats are returned unchanged. */
+/** Applies an alpha to a #RRGGBB colour; other formats are returned unchanged. */
 export function withAlpha(color: string, alpha: number): string {
   if (!/^#[0-9a-f]{6}$/i.test(color)) return color;
   const a = Math.round(Math.max(0, Math.min(1, alpha)) * 255)
@@ -44,149 +45,95 @@ export function withAlpha(color: string, alpha: number): string {
 }
 
 function surfacesFor(variant: SurfaceVariant, c: SurfaceColors) {
-  const base = { backgroundColor: c.surface };
-  const sheetBase = { backgroundColor: c.surface };
-  const dropShadow = c.isDark ? "rgba(0, 0, 0, 0.55)" : "rgba(15, 23, 42, 0.16)";
+  const card = { backgroundColor: c.surface, ...NO_LEGACY_SHADOW };
+  const control = { backgroundColor: c.surface };
+  const sheet = { backgroundColor: c.sheet };
+  const drop = c.isDark ? "rgba(0, 0, 0, 0.55)" : "rgba(20, 28, 45, 0.14)";
 
   switch (variant) {
-    case "elevated":
+    case "editorial":
+      // Harbor: a printed card with a coral rule across the top.
       return {
         card: {
-          ...base,
-          ...NO_LEGACY_SHADOW,
+          ...card,
           borderWidth: 1,
-          boxShadow: `0 1px 2px ${dropShadow}, 0 10px 24px -12px ${dropShadow}`,
+          borderTopWidth: 2,
+          borderTopColor: withAlpha(c.accent, 0.75),
+          boxShadow: `0 18px 30px -22px ${drop}`,
         },
-        control: { ...base, borderWidth: 1 },
-        sheet: { ...sheetBase, boxShadow: `0 24px 60px -20px ${dropShadow}` },
-        primary: { boxShadow: `0 8px 20px -8px ${withAlpha(c.accent, 0.6)}` },
+        control: { ...control, borderWidth: 1 },
+        sheet: { ...sheet, borderWidth: 1, borderTopWidth: 2, borderTopColor: c.accent },
+        primary: { boxShadow: `0 10px 22px -12px ${withAlpha(c.accent, 0.7)}` },
       };
 
-    case "tonal":
+    case "ruled":
+      // Ledger: flat paper with a heavier rule underneath, like a ledger line.
       return {
-        card: { ...base, ...NO_LEGACY_SHADOW, borderWidth: 0 },
-        control: { ...base, borderWidth: 0 },
-        sheet: { ...sheetBase, borderWidth: 0 },
+        card: { ...card, borderWidth: 1, borderBottomWidth: 2 },
+        control: { ...control, borderWidth: 1 },
+        sheet: { ...sheet, borderWidth: 1, borderTopWidth: 3, borderTopColor: c.accent },
+        primary: { boxShadow: "inset 0 -2px 0 rgba(0, 0, 0, 0.22)" },
+      };
+
+    case "flat":
+      // Midnight: no lines, no shadows; the fill alone sets content apart.
+      return {
+        card: { ...card, borderWidth: 0 },
+        control: { ...control, borderWidth: 0 },
+        sheet: { ...sheet, borderWidth: 0 },
         primary: {},
       };
 
-    case "notched":
+    case "glass": {
+      // Frost: translucent panes with a light-catching top edge.
+      const edge = c.isDark ? "rgba(255, 255, 255, 0.28)" : "rgba(255, 255, 255, 0.95)";
+      const sheen = c.isDark
+        ? "linear-gradient(135deg, rgba(255, 255, 255, 0.10) 0%, rgba(255, 255, 255, 0.02) 100%)"
+        : "linear-gradient(135deg, rgba(255, 255, 255, 0.70) 0%, rgba(255, 255, 255, 0.25) 100%)";
+      const lift = c.isDark ? "rgba(0, 0, 0, 0.6)" : "rgba(40, 70, 110, 0.18)";
       return {
         card: {
-          ...base,
-          ...NO_LEGACY_SHADOW,
+          ...card,
           borderWidth: 1,
-          borderLeftWidth: 3,
-          borderLeftColor: c.accent,
+          backgroundImage: sheen,
+          boxShadow: `inset 0 1px 0 ${edge}, 0 18px 40px -22px ${lift}`,
         },
-        control: { ...base, borderWidth: 1 },
-        sheet: { ...sheetBase, borderWidth: 1, borderTopWidth: 3, borderTopColor: c.accent },
-        primary: { boxShadow: "inset 0 -3px 0 rgba(0, 0, 0, 0.35)" },
+        control: { ...control, borderWidth: 1, boxShadow: `inset 0 1px 0 ${edge}` },
+        sheet: {
+          ...sheet,
+          borderWidth: 1,
+          backgroundImage: sheen,
+          boxShadow: `inset 0 1px 0 ${edge}, 0 30px 60px -20px ${lift}`,
+        },
+        primary: {
+          boxShadow: `inset 0 1px 0 rgba(255, 255, 255, 0.55), 0 10px 24px -10px ${withAlpha(c.accent, 0.7)}`,
+        },
       };
-
-    case "outlined":
-      return {
-        card: { ...base, ...NO_LEGACY_SHADOW, borderWidth: 1 },
-        control: { ...base, borderWidth: 1 },
-        sheet: { ...sheetBase, borderWidth: 1 },
-        primary: {},
-      };
-
-    case "brutal":
-      return {
-        card: { ...base, ...NO_LEGACY_SHADOW, borderWidth: 2, boxShadow: "4px 4px 0 0 #000000" },
-        control: { ...base, borderWidth: 2, boxShadow: "2px 2px 0 0 #000000" },
-        sheet: { ...sheetBase, borderWidth: 2, boxShadow: "6px 6px 0 0 #000000" },
-        primary: { borderWidth: 2, borderColor: "#000000", boxShadow: "3px 3px 0 0 #000000" },
-      };
+    }
 
     case "glow":
+      // Dusk: a soft sheen and a warm glow underneath.
       return {
         card: {
-          ...base,
-          ...NO_LEGACY_SHADOW,
+          ...card,
           borderWidth: 1,
-          backgroundImage:
-            "linear-gradient(160deg, rgba(255, 255, 255, 0.07) 0%, rgba(255, 255, 255, 0) 60%)",
-          boxShadow: `0 14px 32px -16px ${withAlpha(c.accent, 0.45)}`,
+          backgroundImage: c.isDark
+            ? "linear-gradient(160deg, rgba(255, 255, 255, 0.07) 0%, rgba(255, 255, 255, 0) 60%)"
+            : "linear-gradient(160deg, rgba(240, 195, 142, 0.12) 0%, rgba(240, 195, 142, 0) 60%)",
+          boxShadow: `0 16px 34px -18px ${withAlpha(c.accent, c.isDark ? 0.45 : 0.55)}`,
         },
-        control: { ...base, borderWidth: 1 },
-        sheet: { ...sheetBase, boxShadow: `0 0 60px -10px ${withAlpha(c.accent, 0.35)}` },
+        control: { ...control, borderWidth: 1 },
+        sheet: { ...sheet, boxShadow: `0 0 60px -10px ${withAlpha(c.accent, 0.35)}` },
         primary: { boxShadow: `0 0 22px -4px ${withAlpha(c.accent, 0.7)}` },
       };
 
-    case "deep":
+    case "notched":
+      // Sharp: square tags with a red edge and a hard inner ledge on buttons.
       return {
-        card: {
-          ...base,
-          ...NO_LEGACY_SHADOW,
-          borderWidth: 0,
-          boxShadow: `inset 0 1px 0 rgba(255, 255, 255, 0.10), 0 16px 30px -18px ${dropShadow}`,
-        },
-        control: { ...base, borderWidth: 0, boxShadow: "inset 0 1px 0 rgba(255, 255, 255, 0.10)" },
-        sheet: { ...sheetBase, boxShadow: "inset 0 1px 0 rgba(255, 255, 255, 0.12)" },
-        primary: { boxShadow: "inset 0 1px 0 rgba(255, 255, 255, 0.35)" },
-      };
-
-    case "editorial":
-      return {
-        card: {
-          ...base,
-          ...NO_LEGACY_SHADOW,
-          borderWidth: 1,
-          borderTopWidth: 2,
-          borderTopColor: withAlpha(c.accent, 0.7),
-          boxShadow: `0 18px 30px -22px ${dropShadow}`,
-        },
-        control: { ...base, borderWidth: 1 },
-        sheet: { ...sheetBase, borderWidth: 1, borderTopWidth: 2, borderTopColor: c.accent },
-        primary: { boxShadow: "inset 0 0 0 1px rgba(255, 255, 255, 0.2)" },
-      };
-
-    case "industrial":
-      return {
-        card: {
-          ...base,
-          ...NO_LEGACY_SHADOW,
-          borderWidth: 1,
-          boxShadow: `0 3px 0 0 ${c.surfaceBorder}`,
-        },
-        control: { ...base, borderWidth: 1, boxShadow: `0 2px 0 0 ${c.surfaceBorder}` },
-        sheet: { ...sheetBase, borderWidth: 1, boxShadow: `0 4px 0 0 ${c.surfaceBorder}` },
-        primary: { boxShadow: "0 3px 0 0 rgba(0, 0, 0, 0.28)" },
-      };
-
-    case "glass":
-      return {
-        card: {
-          ...base,
-          ...NO_LEGACY_SHADOW,
-          borderWidth: 1,
-          borderColor: c.surfaceBorder,
-          backgroundImage:
-            "linear-gradient(135deg, rgba(255, 255, 255, 0.10) 0%, rgba(255, 255, 255, 0.02) 100%)",
-          boxShadow:
-            "inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 18px 40px -22px rgba(0, 0, 0, 0.6)",
-        },
-        control: {
-          ...base,
-          borderWidth: 1,
-          borderColor: c.surfaceBorder,
-          boxShadow: "inset 0 1px 0 rgba(255, 255, 255, 0.22)",
-        },
-        // Sheets float over other content, so they are a frosted, nearly opaque pane.
-        sheet: {
-          backgroundColor: "rgba(22, 28, 52, 0.94)",
-          borderWidth: 1,
-          borderColor: c.surfaceBorder,
-          backgroundImage:
-            "linear-gradient(160deg, rgba(255, 255, 255, 0.10) 0%, rgba(255, 255, 255, 0) 55%)",
-          boxShadow:
-            "inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 30px 60px -20px rgba(0, 0, 0, 0.7)",
-        },
-        primary: {
-          boxShadow: `inset 0 1px 0 rgba(255, 255, 255, 0.6), 0 10px 24px -10px ${withAlpha(c.accent, 0.7)}`,
-        },
+        card: { ...card, borderWidth: 1, borderLeftWidth: 3, borderLeftColor: c.accent },
+        control: { ...control, borderWidth: 1 },
+        sheet: { ...sheet, borderWidth: 1, borderTopWidth: 3, borderTopColor: c.accent },
+        primary: { boxShadow: "inset 0 -3px 0 rgba(0, 0, 0, 0.35)" },
       };
   }
 }
