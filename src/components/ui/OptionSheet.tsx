@@ -41,6 +41,13 @@ export default function OptionSheet<T extends string>({
         borderTopLeftRadius: components.modal.radius,
         borderTopRightRadius: components.modal.radius,
         paddingBottom: insets.bottom + 12,
+        // iOS floats its sheets clear of the screen's edges.
+        ...(variant === "glass" && {
+          borderRadius: components.modal.radius,
+          margin: 8,
+          marginBottom: insets.bottom + 8,
+          paddingBottom: 14,
+        }),
       }
     : { borderRadius: components.modal.radius, margin: 24, paddingBottom: 12 };
 

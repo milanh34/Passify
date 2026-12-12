@@ -29,6 +29,7 @@ import { GlassView, isLiquidGlassAvailable } from "expo-glass-effect";
 import { useAppTheme, AppThemeValues } from "../themes/hooks/useAppTheme";
 import type { TabBarVariant } from "../themes/types";
 import { TourTarget } from "../tour/TourContext";
+import { useTabBlurTarget, type BlurTargetRef } from "./tabBlur";
 import { FLOATING_BAR_HEIGHT, floatingBarBottom, isFloatingBar } from "./tabBarLayout";
 
 /** Space between a floating bar's edge and its active-tab highlight, on every side. */
@@ -45,6 +46,7 @@ export default function AppTabBar({
   const theme = useAppTheme();
   const variant = theme.look.tabBar;
   const reduceMotion = useReducedMotion();
+  const blurTarget = useTabBlurTarget(state.routes[state.index].key);
   const [rowWidth, setRowWidth] = useState(0);
   const tabCount = state.routes.length;
   const tabWidth = rowWidth / Math.max(tabCount, 1);
@@ -148,7 +150,7 @@ export default function AppTabBar({
         pointerEvents="box-none"
         style={[styles.floatingOuter, { paddingBottom: floatingBarBottom(insets.bottom) }]}
       >
-        <Capsule variant={variant} theme={theme}>
+        <Capsule variant={variant} theme={theme} blurTarget={blurTarget}>
           {row}
         </Capsule>
       </View>
@@ -202,25 +204,49 @@ function barStyle(variant: TabBarVariant, theme: AppThemeValues): ViewStyle {
   }
 }
 
+/** The glass itself: a tint, a sheen, and light caught along the rim. */
+function glassFill(isDark: boolean, blurred: boolean): ViewStyle {
+  if (isDark) {
+    return {
+      backgroundColor: blurred ? "rgba(24, 28, 62, 0.38)" : "rgba(38, 44, 84, 0.96)",
+      backgroundImage:
+        "linear-gradient(180deg, rgba(255, 255, 255, 0.20) 0%, rgba(255, 255, 255, 0.04) 45%, rgba(255, 255, 255, 0.10) 100%)",
+      borderWidth: 1,
+      borderColor: "rgba(255, 255, 255, 0.16)",
+      boxShadow:
+        "inset 1px 1px 0 rgba(255, 255, 255, 0.45), inset -1px -1px 0 rgba(255, 255, 255, 0.20)",
+    };
+  }
+  return {
+    backgroundColor: blurred ? "rgba(255, 255, 255, 0.34)" : "rgba(240, 246, 255, 0.96)",
+    backgroundImage:
+      "linear-gradient(180deg, rgba(255, 255, 255, 0.75) 0%, rgba(255, 255, 255, 0.15) 50%, rgba(255, 255, 255, 0.45) 100%)",
+    borderWidth: 1,
+    borderColor: "rgba(255, 255, 255, 0.8)",
+    boxShadow: "inset 1px 1px 0 #FFFFFF, inset -1px -1px 0 rgba(255, 255, 255, 0.9)",
+  };
+}
+
 /** The floating capsule: real glass for Frost where the platform has it, solid for Dusk. */
 function Capsule({
   variant,
   theme,
+  blurTarget,
   children,
 }: {
   variant: TabBarVariant;
   theme: AppThemeValues;
+  /** What Frost blurs on Android; without one it falls back to a nearly opaque tint. */
+  blurTarget?: BlurTargetRef;
   children: React.ReactNode;
 }) {
   if (variant === "glass") {
     const edge: ViewStyle = {
       borderRadius: CAPSULE_RADIUS,
-      borderWidth: 1,
-      borderColor: theme.isDark ? "rgba(255, 255, 255, 0.22)" : "rgba(255, 255, 255, 0.95)",
       overflow: "hidden",
       boxShadow: theme.isDark
-        ? "0 20px 40px -18px rgba(0, 0, 0, 0.7)"
-        : "0 18px 36px -18px rgba(40, 70, 110, 0.35)",
+        ? "0 20px 40px -16px rgba(0, 0, 0, 0.8)"
+        : "0 18px 36px -16px rgba(40, 70, 130, 0.45), 0 0 0 1px rgba(50, 80, 130, 0.10)",
     };
     if (Platform.OS === "ios" && isLiquidGlassAvailable()) {
       return (
@@ -240,20 +266,26 @@ function Capsule({
         </BlurView>
       );
     }
-    // Android cannot blur the list passing beneath, so use a nearly opaque tint (text
-    // would show through otherwise) with a light-catching sheen.
     return (
-      <View
-        style={[
-          edge,
-          {
-            backgroundColor: theme.isDark ? "rgba(38, 44, 78, 0.95)" : "rgba(246, 250, 255, 0.94)",
-            backgroundImage: theme.isDark
-              ? "linear-gradient(180deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.03) 100%)"
-              : "linear-gradient(180deg, rgba(255, 255, 255, 0.9) 0%, rgba(255, 255, 255, 0.55) 100%)",
-          },
-        ]}
-      >
+      <View style={edge}>
+        {blurTarget && (
+          <BlurView
+            blurTarget={blurTarget}
+            blurMethod="dimezisBlurViewSdk31Plus"
+            intensity={40}
+            blurReductionFactor={2}
+            tint={theme.isDark ? "dark" : "light"}
+            style={[styles.fill, { borderRadius: CAPSULE_RADIUS }]}
+          />
+        )}
+        <View
+          pointerEvents="none"
+          style={[
+            styles.fill,
+            { borderRadius: CAPSULE_RADIUS },
+            glassFill(theme.isDark, blurTarget !== undefined),
+          ]}
+        />
         {children}
       </View>
     );
@@ -335,11 +367,11 @@ function Indicator({
               margin: HIGHLIGHT_INSET,
               borderRadius: CAPSULE_RADIUS - HIGHLIGHT_INSET,
               backgroundColor: theme.isDark
-                ? "rgba(255, 255, 255, 0.14)"
-                : "rgba(255, 255, 255, 0.85)",
+                ? "rgba(255, 255, 255, 0.18)"
+                : "rgba(70, 110, 180, 0.14)",
               boxShadow: theme.isDark
-                ? "inset 0 1px 0 rgba(255, 255, 255, 0.35)"
-                : "0 4px 12px -4px rgba(40, 70, 110, 0.25)",
+                ? "inset 1px 1px 0 rgba(255, 255, 255, 0.40), inset -1px -1px 0 rgba(255, 255, 255, 0.16)"
+                : "inset 1px 1px 0 rgba(255, 255, 255, 0.9), inset -1px -1px 0 rgba(255, 255, 255, 0.6)",
             },
           ]}
         />

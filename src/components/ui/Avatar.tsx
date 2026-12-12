@@ -17,7 +17,7 @@ type AvatarProps = {
 
 export default function Avatar({ name, index, size = 38 }: AvatarProps) {
   const theme = useAppTheme();
-  const { colors, surfaces, typography } = theme;
+  const { colors, typography } = theme;
   const variant = theme.look.surface;
   if (variant === "flat") return null;
 
@@ -41,8 +41,14 @@ export default function Avatar({ name, index, size = 38 }: AvatarProps) {
   let letterColor = colors.accent;
   let box: ViewStyle = { borderRadius: size / 2, backgroundColor: colors.accentMuted };
   if (variant === "glass") {
-    box = { ...surfaces.control, borderRadius: size / 2, borderColor: colors.surfaceBorder };
-    letterColor = colors.textPrimary;
+    // The grey contact photo iOS gives people without one.
+    box = {
+      borderRadius: size / 2,
+      backgroundColor: "#6B7489",
+      backgroundImage: "linear-gradient(180deg, #8A93A8 0%, #5D667B 100%)",
+      boxShadow: "inset 1px 1px 0 rgba(255, 255, 255, 0.45)",
+    };
+    letterColor = "#FFFFFF";
   } else if (variant === "solid") {
     box = { borderRadius: size / 2, backgroundColor: colors.accent };
     letterColor = colors.onAccent;

@@ -82,28 +82,45 @@ function surfacesFor(variant: SurfaceVariant, c: SurfaceColors) {
       };
 
     case "glass": {
-      // Frost: translucent panes with a light-catching top edge.
-      const edge = c.isDark ? "rgba(255, 255, 255, 0.28)" : "rgba(255, 255, 255, 0.95)";
+      // Frost: clear panes that let the backdrop through. Light catches the rim at the top
+      // left and leaves at the bottom right, as it does on a real piece of glass.
+      const rim = c.isDark
+        ? "inset 1px 1px 0 rgba(255, 255, 255, 0.38), inset -1px -1px 0 rgba(255, 255, 255, 0.16)"
+        : "inset 1px 1px 0 #FFFFFF, inset -1px -1px 0 rgba(255, 255, 255, 0.8)";
+      // White glass on a pale page needs a faint line around it to show where it ends.
+      const outline = c.isDark ? "" : ", 0 0 0 1px rgba(50, 80, 130, 0.10)";
       const sheen = c.isDark
-        ? "linear-gradient(135deg, rgba(255, 255, 255, 0.10) 0%, rgba(255, 255, 255, 0.02) 100%)"
-        : "linear-gradient(135deg, rgba(255, 255, 255, 0.70) 0%, rgba(255, 255, 255, 0.25) 100%)";
-      const lift = c.isDark ? "rgba(0, 0, 0, 0.6)" : "rgba(40, 70, 110, 0.18)";
+        ? "linear-gradient(150deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.03) 42%, rgba(255, 255, 255, 0.09) 100%)"
+        : "linear-gradient(150deg, rgba(255, 255, 255, 0.75) 0%, rgba(255, 255, 255, 0.12) 48%, rgba(255, 255, 255, 0.42) 100%)";
+      // Sheets open over a dimmed screen and can't show it through, so they carry the
+      // backdrop's colours themselves.
+      const sheetTint = c.isDark
+        ? "linear-gradient(150deg, rgba(124, 92, 255, 0.26) 0%, rgba(56, 160, 255, 0.08) 50%, rgba(255, 90, 170, 0.14) 100%)"
+        : "linear-gradient(150deg, rgba(150, 120, 255, 0.16) 0%, rgba(255, 255, 255, 0.4) 45%, rgba(80, 200, 255, 0.16) 100%)";
+      const lift = c.isDark ? "rgba(0, 0, 0, 0.6)" : "rgba(40, 70, 130, 0.28)";
       return {
         card: {
           ...card,
           borderWidth: 1,
           backgroundImage: sheen,
-          boxShadow: `inset 0 1px 0 ${edge}, 0 18px 40px -22px ${lift}`,
+          boxShadow: `${rim}, 0 16px 32px -18px ${lift}${outline}`,
         },
-        control: { ...control, borderWidth: 1, boxShadow: `inset 0 1px 0 ${edge}` },
+        control: {
+          ...control,
+          borderWidth: 1,
+          backgroundImage: sheen,
+          boxShadow: `${rim}${outline}`,
+        },
         sheet: {
           ...sheet,
           borderWidth: 1,
-          backgroundImage: sheen,
-          boxShadow: `inset 0 1px 0 ${edge}, 0 30px 60px -20px ${lift}`,
+          backgroundImage: sheetTint,
+          boxShadow: `${rim}, 0 30px 60px -20px ${lift}`,
         },
         primary: {
-          boxShadow: `inset 0 1px 0 rgba(255, 255, 255, 0.55), 0 10px 24px -10px ${withAlpha(c.accent, 0.7)}`,
+          backgroundImage:
+            "linear-gradient(180deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0) 55%)",
+          boxShadow: `inset 1px 1px 0 rgba(255, 255, 255, 0.55), inset -1px -1px 0 rgba(255, 255, 255, 0.25), 0 10px 24px -10px ${withAlpha(c.accent, 0.7)}`,
         },
       };
     }
@@ -134,6 +151,10 @@ export function buildSurfaces(look: ThemeLook, colors: SurfaceColors): ThemeSurf
     ? { backgroundColor: colors.background, backgroundImage: look.backdrop }
     : { backgroundColor: colors.background };
   // No glow or ledge: a button that does nothing shouldn't look lit.
-  const disabled: ViewStyle = { backgroundColor: colors.buttonSecondary, boxShadow: "none" };
+  const disabled: ViewStyle = {
+    backgroundColor: colors.buttonSecondary,
+    backgroundImage: "none",
+    boxShadow: "none",
+  };
   return { card, control, sheet, primary, disabled, screen };
 }

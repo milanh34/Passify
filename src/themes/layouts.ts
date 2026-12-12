@@ -192,6 +192,8 @@ export function inputStyle(
       return {
         ...boxed,
         ...theme.surfaces.control,
+        // A pill, unless it's tall enough for the rounding to cut into the text.
+        ...(state.multiline && { borderRadius: shapes.radiusLg }),
         borderWidth: 1,
         borderColor: line ?? colors.surfaceBorder,
       };

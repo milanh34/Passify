@@ -1,8 +1,8 @@
 // src/themes/frost.ts
 //
 // Frost: panes of glass over light. Dark is a night sky with violet, cyan and pink aurora
-// behind frosted panels; light is a pale icy morning with white glass. Large rounded
-// corners and a floating glass capsule for the tab bar.
+// behind clear panels; light is a bright morning of the same colours under white glass.
+// Modelled on iOS: bright rims, deep corners, and a tab bar that blurs what passes under it.
 
 import { PlusJakartaSans_400Regular } from "@expo-google-fonts/plus-jakarta-sans/400Regular";
 import { PlusJakartaSans_700Bold } from "@expo-google-fonts/plus-jakarta-sans/700Bold";
@@ -30,7 +30,7 @@ export const frost: ThemeDefinition = {
 
   type: { xs: 11, sm: 13, md: 15, lg: 17, xl: 21, xxl: 28, hero: 36 },
   spacing: { screen: 18, card: 18 },
-  shape: { sm: 12, md: 16, lg: 22, xl: 28, card: 24, button: 999, input: 16, modal: 28 },
+  shape: { sm: 12, md: 16, lg: 22, xl: 28, card: 28, button: 999, input: 26, modal: 34 },
   motion: {
     fast: 180,
     normal: 280,
@@ -46,12 +46,12 @@ export const frost: ThemeDefinition = {
   dark: {
     background: "#0A0F1E",
     backgroundSecondary: "#10172B",
-    surface: "rgba(255, 255, 255, 0.07)",
-    sheet: "rgba(22, 28, 52, 0.96)",
+    surface: "rgba(255, 255, 255, 0.08)",
+    sheet: "rgba(24, 28, 56, 0.97)",
     surfaceBorder: "rgba(255, 255, 255, 0.16)",
     textPrimary: "#F2F6FF",
     textSecondary: "#DCE3F2",
-    textMuted: "#C0CAE0",
+    textMuted: "#CCD5EA",
     accent: "#9ADFFF",
     accentSecondary: "#C4B5FD",
     accentMuted: "rgba(154, 223, 255, 0.16)",
@@ -62,32 +62,32 @@ export const frost: ThemeDefinition = {
     buttonSecondary: "rgba(255, 255, 255, 0.10)",
     overlay: "rgba(4, 7, 16, 0.6)",
     backdrop:
-      "radial-gradient(circle at 12% 8%, rgba(124, 92, 255, 0.42) 0%, rgba(124, 92, 255, 0) 55%), " +
-      "radial-gradient(circle at 90% 30%, rgba(56, 210, 255, 0.28) 0%, rgba(56, 210, 255, 0) 50%), " +
-      "radial-gradient(circle at 40% 100%, rgba(255, 90, 170, 0.30) 0%, rgba(255, 90, 170, 0) 55%)",
+      "radial-gradient(circle at 12% 8%, rgba(124, 92, 255, 0.58) 0%, rgba(124, 92, 255, 0) 55%), " +
+      "radial-gradient(circle at 90% 30%, rgba(40, 170, 255, 0.40) 0%, rgba(40, 170, 255, 0) 50%), " +
+      "radial-gradient(circle at 40% 100%, rgba(255, 80, 165, 0.42) 0%, rgba(255, 80, 165, 0) 55%)",
   },
 
   light: {
-    background: "#EEF4FA",
-    backgroundSecondary: "#E4EDF6",
-    surface: "rgba(255, 255, 255, 0.62)",
-    sheet: "rgba(250, 252, 255, 0.97)",
-    surfaceBorder: "rgba(255, 255, 255, 0.95)",
+    background: "#E6EEF9",
+    backgroundSecondary: "#DCE7F5",
+    surface: "rgba(255, 255, 255, 0.46)",
+    sheet: "rgba(246, 249, 255, 0.98)",
+    surfaceBorder: "rgba(255, 255, 255, 0.85)",
     textPrimary: "#0F1B2D",
-    textSecondary: "#3B4A60",
-    textMuted: "#4D5C72",
-    accent: "#06638A",
+    textSecondary: "#334157",
+    textMuted: "#3F4D63",
+    accent: "#04557A",
     accentSecondary: "#6D4DF2",
-    accentMuted: "rgba(6, 99, 138, 0.12)",
+    accentMuted: "rgba(4, 85, 122, 0.14)",
     success: "#0F8A5F",
     warning: "#A85A06",
     error: "#D0304F",
-    info: "#06638A",
-    buttonSecondary: "rgba(255, 255, 255, 0.7)",
+    info: "#04557A",
+    buttonSecondary: "rgba(90, 120, 180, 0.16)",
     overlay: "rgba(15, 27, 45, 0.35)",
     backdrop:
-      "radial-gradient(circle at 10% 5%, rgba(150, 120, 255, 0.20) 0%, rgba(150, 120, 255, 0) 55%), " +
-      "radial-gradient(circle at 92% 28%, rgba(80, 210, 255, 0.30) 0%, rgba(80, 210, 255, 0) 50%), " +
-      "radial-gradient(circle at 40% 100%, rgba(255, 140, 190, 0.22) 0%, rgba(255, 140, 190, 0) 55%)",
+      "radial-gradient(circle at 10% 5%, rgba(150, 120, 255, 0.38) 0%, rgba(150, 120, 255, 0) 55%), " +
+      "radial-gradient(circle at 92% 28%, rgba(70, 195, 255, 0.50) 0%, rgba(70, 195, 255, 0) 50%), " +
+      "radial-gradient(circle at 40% 100%, rgba(255, 130, 190, 0.42) 0%, rgba(255, 130, 190, 0) 55%)",
   },
 };
