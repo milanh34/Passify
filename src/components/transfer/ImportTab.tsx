@@ -18,6 +18,7 @@ import { useAppTheme } from "../../themes/hooks/useAppTheme";
 import { Ionicons } from "@expo/vector-icons";
 import { MotiView, AnimatePresence } from "../../lib/moti";
 import Toast from "../Toast";
+import { useTabBarSpace } from "../tabBarLayout";
 import ConflictModal, { ConflictResolution } from "./ConflictModal";
 import CustomFormatModal from "../CustomFormatModal";
 import { BUILTIN_FORMATS } from "../../utils/formats/builtin";
@@ -45,6 +46,7 @@ interface ConflictDecision {
 
 export default function ImportTab() {
   const theme = useAppTheme();
+  const tabBarSpace = useTabBarSpace();
   const insets = useSafeAreaInsets();
   const { database, schemas, addPlatform, addAccount, updateAccount, updatePlatformSchema } =
     useDb();
@@ -400,7 +402,7 @@ export default function ImportTab() {
     <>
       <ScrollView
         keyboardShouldPersistTaps="handled"
-        contentContainerStyle={styles.scrollContent}
+        contentContainerStyle={{ paddingBottom: tabBarSpace + 30 }}
         showsVerticalScrollIndicator={false}
       >
         <View style={styles.header}>
@@ -938,7 +940,6 @@ export default function ImportTab() {
 }
 
 const styles = StyleSheet.create({
-  scrollContent: { paddingBottom: 30 },
   header: { alignItems: "center", marginVertical: 12, gap: 6 },
   title: { fontSize: 24, marginTop: 6 },
   subtitle: { fontSize: 13, textAlign: "center", paddingHorizontal: 20 },

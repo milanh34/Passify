@@ -2,7 +2,8 @@
 //
 // Sharp: angular and bold. Slate, red and bone in dark; bone with slate ink and red in
 // light. An angular technical typeface, no rounded corners anywhere, red-edged tags for
-// cards, and a segmented tab bar with a slanted indicator.
+// cards, and a tab bar of square segments. Errors are orange, so they differ from the red
+// accent.
 
 import { ChakraPetch_400Regular } from "@expo-google-fonts/chakra-petch/400Regular";
 import { ChakraPetch_600SemiBold } from "@expo-google-fonts/chakra-petch/600SemiBold";
@@ -41,7 +42,7 @@ export const sharp: ThemeDefinition = {
     pressScale: 0.97,
   },
 
-  look: { tabBar: "angular", surface: "notched" },
+  look: { tabBar: "angular", surface: "notched", list: "compact" },
 
   dark: {
     background: "#0F1923",
@@ -56,7 +57,7 @@ export const sharp: ThemeDefinition = {
     accentMuted: "rgba(255, 70, 85, 0.18)",
     success: "#3DDC97",
     warning: "#FFC857",
-    error: "#FF4655",
+    error: "#FF9E5E",
     info: "#7CC4FF",
     buttonSecondary: "#232E38",
     overlay: "rgba(5, 10, 15, 0.75)",
@@ -75,7 +76,7 @@ export const sharp: ThemeDefinition = {
     accentMuted: "rgba(192, 30, 50, 0.12)",
     success: "#12805C",
     warning: "#9A6200",
-    error: "#C01E32",
+    error: "#A34700",
     info: "#1F5FAD",
     buttonSecondary: "#E3DED5",
     overlay: "rgba(15, 25, 35, 0.55)",

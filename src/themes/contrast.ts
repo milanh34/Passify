@@ -52,3 +52,20 @@ export function readableOn(background: string, candidates: string[]): string {
     contrastRatio(candidate, background) > contrastRatio(best, background) ? candidate : best
   );
 }
+
+/**
+ * `color`, moved towards white (or black on a light background) just far enough to be seen
+ * on `background`. Keeps a dark blue logo blue, but visible on navy.
+ */
+export function ensureVisibleOn(color: string, background: string, minRatio = 3): string {
+  const rgb = parseColor(color);
+  if (!rgb || contrastRatio(color, background) >= minRatio) return color;
+  const target =
+    contrastRatio("#FFFFFF", background) > contrastRatio("#000000", background) ? 255 : 0;
+  for (let step = 1; step <= 10; step++) {
+    const mixed = rgb.map((v) => Math.round(v + (target - v) * (step / 10)));
+    const hex = `#${mixed.map((v) => v.toString(16).padStart(2, "0")).join("")}`;
+    if (contrastRatio(hex, background) >= minRatio) return hex;
+  }
+  return color;
+}

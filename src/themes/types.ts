@@ -14,24 +14,33 @@ export type AppearancePreference = "system" | ColorMode;
 /**
  * How the bottom tab bar is drawn.
  * - dock: a sheet with rounded top corners rising from the bottom edge, sliding underline
- * - ledger: a flat bar under a double rule, labelled tabs with an underline
+ * - ledger: a flat bar under a single rule, labelled tabs with an underline
  * - minimal: no chrome, icons only, a dot under the active one
  * - glass: a translucent floating capsule
- * - glow: a floating pill whose active tab glows
- * - angular: square segments with a slanted indicator
+ * - pill: a solid floating pill whose active tab is filled with the accent
+ * - angular: square segments, the active one filled and underlined
  */
-export type TabBarVariant = "dock" | "ledger" | "minimal" | "glass" | "glow" | "angular";
+export type TabBarVariant = "dock" | "ledger" | "minimal" | "glass" | "pill" | "angular";
 
 /**
  * How cards, controls and sheets are drawn.
- * - editorial: thin border with an accent rule across the top
+ * - editorial: a plain printed card, thin border and a soft shadow
  * - ruled: flat paper, hairline border, a heavier rule along the bottom
  * - flat: no border or shadow, set apart by a tonal fill
  * - glass: translucent fill, bright edge highlight, soft drop shadow
- * - glow: soft warm glow and a light sheen
+ * - solid: flat, opaque colour blocks with a crisp border
  * - notched: square corners, accent rule down the left edge
  */
-export type SurfaceVariant = "editorial" | "ruled" | "flat" | "glass" | "glow" | "notched";
+export type SurfaceVariant = "editorial" | "ruled" | "flat" | "glass" | "solid" | "notched";
+
+/**
+ * How the platform list on Manage is laid out.
+ * - cards: roomy separate cards
+ * - compact: smaller cards, closer together
+ * - plain: rows straight on the background, no lines
+ * - ledger: ruled rows with the account counts in a column of their own
+ */
+export type ListVariant = "cards" | "compact" | "plain" | "ledger";
 
 export interface ThemePalette {
   background: string;
@@ -103,7 +112,7 @@ export interface ThemeDefinition {
     pressScale: number;
   };
 
-  look: { tabBar: TabBarVariant; surface: SurfaceVariant };
+  look: { tabBar: TabBarVariant; surface: SurfaceVariant; list: ListVariant };
 
   light: ThemePalette;
   dark: ThemePalette;
@@ -112,5 +121,6 @@ export interface ThemeDefinition {
 export interface ThemeLook {
   tabBar: TabBarVariant;
   surface: SurfaceVariant;
+  list: ListVariant;
   backdrop?: string;
 }

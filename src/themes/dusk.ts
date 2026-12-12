@@ -1,8 +1,8 @@
 // src/themes/dusk.ts
 //
-// Dusk: soft evening glow. Deep violet with peach-gold and rose in dark; pale lavender
-// with violet ink and peach in light. A soft serif for headings, very round corners,
-// cards that glow faintly, and a floating pill tab bar whose active tab lights up.
+// Dusk: evening colours in solid, crisp blocks. Deep violet with peach in dark; pale
+// lavender with violet ink and burnt peach in light. Peach appears only on what can be
+// pressed. A soft serif for headings, round corners, and a solid floating pill tab bar.
 
 import { Fraunces_700Bold } from "@expo-google-fonts/fraunces/700Bold";
 import { DMSans_400Regular } from "@expo-google-fonts/dm-sans/400Regular";
@@ -17,7 +17,7 @@ const ROSE = "#F1AA9B";
 export const dusk: ThemeDefinition = {
   id: "dusk",
   name: "Dusk",
-  tagline: "Violet, peach and rose in a soft glow",
+  tagline: "Violet and peach in solid, crisp blocks",
 
   fonts: {
     display: "Fraunces_700Bold",
@@ -40,28 +40,25 @@ export const dusk: ThemeDefinition = {
     pressScale: 0.96,
   },
 
-  look: { tabBar: "glow", surface: "glow" },
+  look: { tabBar: "pill", surface: "solid", list: "cards" },
 
   dark: {
     background: VIOLET,
     backgroundSecondary: "#3A3560",
-    surface: "#423C67",
-    surfaceBorder: "#5A5384",
-    textPrimary: "#F8E6CF",
-    textSecondary: "#E8C49A",
-    textMuted: "#B4A8CC",
+    surface: "#48426D",
+    surfaceBorder: "#625B8C",
+    textPrimary: "#FBF5EE",
+    textSecondary: "#D5CDE8",
+    textMuted: "#BDB3D6",
     accent: PEACH,
     accentSecondary: ROSE,
     accentMuted: "rgba(240, 195, 142, 0.18)",
     success: "#7ED7A0",
     warning: "#F5D08A",
-    error: "#F4978A",
+    error: "#FFA99D",
     info: "#B9C4FF",
-    buttonSecondary: "#4E4778",
+    buttonSecondary: "#564F80",
     overlay: "rgba(20, 17, 38, 0.72)",
-    backdrop:
-      "radial-gradient(circle at 50% 110%, rgba(241, 170, 155, 0.28) 0%, rgba(241, 170, 155, 0) 60%), " +
-      "linear-gradient(180deg, #2B2748 0%, #312C51 45%, #3A3159 100%)",
   },
 
   light: {
@@ -82,7 +79,5 @@ export const dusk: ThemeDefinition = {
     info: "#5B5BD6",
     buttonSecondary: "#EFE8F7",
     overlay: "rgba(49, 44, 81, 0.4)",
-    backdrop:
-      "radial-gradient(circle at 50% 110%, rgba(240, 195, 142, 0.35) 0%, rgba(240, 195, 142, 0) 60%)",
   },
 };

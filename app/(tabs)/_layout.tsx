@@ -4,12 +4,9 @@ import { Tabs } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { useReducedMotion } from "react-native-reanimated";
 import AppTabBar from "../../src/components/AppTabBar";
-import { useAppTheme } from "../../src/themes/hooks/useAppTheme";
 
 export default function TabsLayout() {
-  const theme = useAppTheme();
   const reduceMotion = useReducedMotion();
-  const iconSize = theme.components.tabBar.iconSize;
 
   return (
     <Tabs
@@ -24,12 +21,8 @@ export default function TabsLayout() {
         name="index"
         options={{
           title: "Manage",
-          tabBarIcon: ({ color, focused }) => (
-            <Ionicons
-              name={focused ? "grid" : "grid-outline"}
-              size={iconSize}
-              color={String(color)}
-            />
+          tabBarIcon: ({ color, focused, size }) => (
+            <Ionicons name={focused ? "grid" : "grid-outline"} size={size} color={String(color)} />
           ),
         }}
       />
@@ -37,10 +30,10 @@ export default function TabsLayout() {
         name="transfer"
         options={{
           title: "Transfer",
-          tabBarIcon: ({ color, focused }) => (
+          tabBarIcon: ({ color, focused, size }) => (
             <Ionicons
               name={focused ? "swap-horizontal" : "swap-horizontal-outline"}
-              size={iconSize}
+              size={size}
               color={String(color)}
             />
           ),
@@ -50,10 +43,10 @@ export default function TabsLayout() {
         name="encoder"
         options={{
           title: "Encoder",
-          tabBarIcon: ({ color, focused }) => (
+          tabBarIcon: ({ color, focused, size }) => (
             <Ionicons
               name={focused ? "lock-closed" : "lock-closed-outline"}
-              size={iconSize}
+              size={size}
               color={String(color)}
             />
           ),
@@ -63,12 +56,8 @@ export default function TabsLayout() {
         name="decoder"
         options={{
           title: "Decoder",
-          tabBarIcon: ({ color, focused }) => (
-            <Ionicons
-              name={focused ? "key" : "key-outline"}
-              size={iconSize}
-              color={String(color)}
-            />
+          tabBarIcon: ({ color, focused, size }) => (
+            <Ionicons name={focused ? "key" : "key-outline"} size={size} color={String(color)} />
           ),
         }}
       />

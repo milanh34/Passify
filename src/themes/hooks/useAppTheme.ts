@@ -211,7 +211,7 @@ export function buildAppTheme(def: ThemeDefinition, mode: ColorMode): AppThemeVa
         backButtonRadius: pill(shape.button, 42),
       },
       tabBar: { height: 76, iconSize: 23, labelSize: 11 },
-      fab: { size: 58, radius: pill(shape.button === 0 ? 0 : 999, 58), iconSize: 26 },
+      fab: { size: 58, radius: pill(shape.button * 1.5, 58), iconSize: 26 },
       toast: { radius: shape.lg, padding: 16, position: "bottom", offset: 32 },
     },
     animations: {
@@ -235,6 +235,7 @@ export function buildAppTheme(def: ThemeDefinition, mode: ColorMode): AppThemeVa
       surface: p.surface,
       sheet: p.sheet ?? p.surface,
       surfaceBorder: p.surfaceBorder,
+      buttonSecondary: p.buttonSecondary,
       accent: p.accent,
       isDark,
     }),

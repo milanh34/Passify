@@ -1,7 +1,7 @@
 // src/themes/harbor.ts
 //
 // Harbor: navy, cream and coral, set like a magazine. Serif headlines over a humanist
-// sans, printed cards with a coral rule, and a dock rising from the bottom edge.
+// sans, plain printed cards, coral kept for actions, and a dock rising from the bottom edge.
 // Dark is navy with cream type; light is the same paper turned over: cream with navy ink.
 
 import { SourceSerif4_700Bold } from "@expo-google-fonts/source-serif-4/700Bold";
@@ -45,7 +45,7 @@ export const harbor: ThemeDefinition = {
     pressScale: 0.97,
   },
 
-  look: { tabBar: "dock", surface: "editorial" },
+  look: { tabBar: "dock", surface: "editorial", list: "compact" },
 
   dark: {
     background: NAVY,
@@ -75,11 +75,11 @@ export const harbor: ThemeDefinition = {
     surfaceBorder: "#DCCFB8",
     textPrimary: NAVY,
     textSecondary: "#3A4A63",
-    textMuted: "#5D6775",
+    textMuted: "#586270",
     // Coral itself is too pale to read on cream; this deeper coral keeps its warmth.
-    accent: "#B53B27",
+    accent: "#AF3724",
     accentSecondary: "#1D3050",
-    accentMuted: "rgba(181, 59, 39, 0.12)",
+    accentMuted: "rgba(175, 55, 36, 0.12)",
     success: "#2B7F64",
     warning: "#A86A12",
     error: "#BE1E55",
@@ -87,6 +87,6 @@ export const harbor: ThemeDefinition = {
     buttonSecondary: "#EDE3D0",
     overlay: "rgba(14, 26, 46, 0.45)",
     backdrop:
-      "radial-gradient(circle at 100% 0%, rgba(255, 122, 102, 0.16) 0%, rgba(255, 122, 102, 0) 55%)",
+      "radial-gradient(circle at 100% 0%, rgba(255, 122, 102, 0.08) 0%, rgba(255, 122, 102, 0) 55%)",
   },
 };

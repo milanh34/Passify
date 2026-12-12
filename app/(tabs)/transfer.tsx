@@ -37,7 +37,7 @@ export default function TransferScreen() {
           styles.container,
           {
             paddingTop: insets.top + theme.spacing.xl,
-            paddingHorizontal: theme.spacing.xl,
+            paddingHorizontal: theme.spacing.screenPadding,
           },
         ]}
       >
@@ -60,7 +60,7 @@ export default function TransferScreen() {
               style={[
                 styles.tab,
                 {
-                  borderRadius: theme.shapes.radiusSm,
+                  borderRadius: Math.max(theme.shapes.radiusMd - 3, 0),
                   backgroundColor: activeTab === "import" ? theme.colors.accent : "transparent",
                 },
               ]}
@@ -90,7 +90,7 @@ export default function TransferScreen() {
               style={[
                 styles.tab,
                 {
-                  borderRadius: theme.shapes.radiusSm,
+                  borderRadius: Math.max(theme.shapes.radiusMd - 3, 0),
                   backgroundColor: activeTab === "export" ? theme.colors.accent : "transparent",
                 },
               ]}

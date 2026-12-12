@@ -1,8 +1,8 @@
 // src/themes/ledger.ts
 //
 // Ledger: a bank passbook. Ink green on cool paper with a brass accent, a serif for
-// headings and a plain sans for the entries, small corners, and ruled cards that read
-// like ledger lines. Dark is the same book under a reading lamp: green-black paper.
+// headings and a plain sans for the entries, small corners, and platforms listed as
+// ruled rows with the counts in their own column. Dark is the same book under a reading lamp: green-black paper.
 
 import { IBMPlexSerif_700Bold } from "@expo-google-fonts/ibm-plex-serif/700Bold";
 import { IBMPlexSans_400Regular } from "@expo-google-fonts/ibm-plex-sans/400Regular";
@@ -41,7 +41,7 @@ export const ledger: ThemeDefinition = {
     pressScale: 0.98,
   },
 
-  look: { tabBar: "ledger", surface: "ruled" },
+  look: { tabBar: "ledger", surface: "ruled", list: "ledger" },
 
   light: {
     background: "#F6F7F3",

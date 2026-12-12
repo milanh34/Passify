@@ -19,6 +19,8 @@ export interface ThemeSurfaces {
   sheet: ViewStyle;
   /** Extra treatment for filled primary buttons (spread after the fill colour). */
   primary: ViewStyle;
+  /** A primary button that can't be pressed yet (spread after `primary`). */
+  disabled: ViewStyle;
   /** Full-screen roots: the background colour plus the theme's backdrop, if any. */
   screen: ViewStyle;
 }
@@ -28,6 +30,7 @@ interface SurfaceColors {
   surface: string;
   sheet: string;
   surfaceBorder: string;
+  buttonSecondary: string;
   accent: string;
   isDark: boolean;
 }
@@ -52,17 +55,11 @@ function surfacesFor(variant: SurfaceVariant, c: SurfaceColors) {
 
   switch (variant) {
     case "editorial":
-      // Harbor: a printed card with a coral rule across the top.
+      // Harbor: a plain printed card, lifted slightly off the page.
       return {
-        card: {
-          ...card,
-          borderWidth: 1,
-          borderTopWidth: 2,
-          borderTopColor: withAlpha(c.accent, 0.75),
-          boxShadow: `0 18px 30px -22px ${drop}`,
-        },
+        card: { ...card, borderWidth: 1, boxShadow: `0 14px 24px -20px ${drop}` },
         control: { ...control, borderWidth: 1 },
-        sheet: { ...sheet, borderWidth: 1, borderTopWidth: 2, borderTopColor: c.accent },
+        sheet: { ...sheet, borderWidth: 1 },
         primary: { boxShadow: `0 10px 22px -12px ${withAlpha(c.accent, 0.7)}` },
       };
 
@@ -111,20 +108,13 @@ function surfacesFor(variant: SurfaceVariant, c: SurfaceColors) {
       };
     }
 
-    case "glow":
-      // Dusk: a soft sheen and a warm glow underneath.
+    case "solid":
+      // Dusk: opaque blocks of colour with a crisp edge; no gradients or glow.
       return {
-        card: {
-          ...card,
-          borderWidth: 1,
-          backgroundImage: c.isDark
-            ? "linear-gradient(160deg, rgba(255, 255, 255, 0.07) 0%, rgba(255, 255, 255, 0) 60%)"
-            : "linear-gradient(160deg, rgba(240, 195, 142, 0.12) 0%, rgba(240, 195, 142, 0) 60%)",
-          boxShadow: `0 16px 34px -18px ${withAlpha(c.accent, c.isDark ? 0.45 : 0.55)}`,
-        },
+        card: { ...card, borderWidth: 1 },
         control: { ...control, borderWidth: 1 },
-        sheet: { ...sheet, boxShadow: `0 0 60px -10px ${withAlpha(c.accent, 0.35)}` },
-        primary: { boxShadow: `0 0 22px -4px ${withAlpha(c.accent, 0.7)}` },
+        sheet: { ...sheet, borderWidth: 1 },
+        primary: {},
       };
 
     case "notched":
@@ -143,5 +133,7 @@ export function buildSurfaces(look: ThemeLook, colors: SurfaceColors): ThemeSurf
   const screen: ViewStyle = look.backdrop
     ? { backgroundColor: colors.background, backgroundImage: look.backdrop }
     : { backgroundColor: colors.background };
-  return { card, control, sheet, primary, screen };
+  // No glow or ledge: a button that does nothing shouldn't look lit.
+  const disabled: ViewStyle = { backgroundColor: colors.buttonSecondary, boxShadow: "none" };
+  return { card, control, sheet, primary, disabled, screen };
 }

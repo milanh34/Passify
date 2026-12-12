@@ -1,8 +1,11 @@
 // src/components/AppTabBar.tsx
 //
 // Bottom tab bar drawn in the theme's own style (see TabBarVariant): Harbor's dock,
-// Ledger's ruled bar, Midnight's bare icons, Frost's glass capsule, Dusk's glowing pill
-// and Sharp's slanted segments. The indicator slides to the active tab with a spring.
+// Ledger's ruled bar, Midnight's bare icons, Frost's glass capsule, Dusk's solid pill and
+// Sharp's square segments. The indicator slides to the active tab with a spring.
+//
+// The floating bars lie over the screen so content scrolls beneath them; screens keep
+// clear of them with useTabBarSpace().
 
 import React, { useEffect, useState } from "react";
 import {
@@ -24,11 +27,13 @@ import Animated, {
 import { BlurView } from "expo-blur";
 import { GlassView, isLiquidGlassAvailable } from "expo-glass-effect";
 import { useAppTheme, AppThemeValues } from "../themes/hooks/useAppTheme";
-import { withAlpha } from "../themes/surfaces";
 import type { TabBarVariant } from "../themes/types";
 import { TourTarget } from "../tour/TourContext";
+import { FLOATING_BAR_HEIGHT, floatingBarBottom, isFloatingBar } from "./tabBarLayout";
 
-const FLOATING: TabBarVariant[] = ["glass", "glow"];
+/** Space between a floating bar's edge and its active-tab highlight, on every side. */
+const HIGHLIGHT_INSET = 5;
+const CAPSULE_RADIUS = FLOATING_BAR_HEIGHT / 2;
 
 export default function AppTabBar({
   state,
@@ -64,9 +69,8 @@ export default function AppTabBar({
 
   const onLayout = (event: LayoutChangeEvent) => setRowWidth(event.nativeEvent.layout.width);
 
-  const isFloating = FLOATING.includes(variant);
-  const bottomInset = Math.max(insets.bottom, isFloating ? 12 : 8);
-  const rowHeight = isFloating ? 62 : variant === "minimal" ? 52 : 58;
+  const isFloating = isFloatingBar(variant);
+  const rowHeight = isFloating ? FLOATING_BAR_HEIGHT - 2 : variant === "minimal" ? 52 : 58;
   const showLabels = variant !== "minimal";
 
   const row = (
@@ -114,12 +118,7 @@ export default function AppTabBar({
               {options.tabBarIcon?.({
                 focused,
                 color,
-                size:
-                  variant === "minimal"
-                    ? 26
-                    : variant === "ledger"
-                      ? 19
-                      : theme.components.tabBar.iconSize,
+                size: variant === "minimal" ? 26 : variant === "ledger" ? 20 : 22,
               })}
               {showLabels && (
                 <Text
@@ -128,6 +127,8 @@ export default function AppTabBar({
                     color,
                     fontFamily: focused ? theme.typography.fontBold : theme.typography.fontRegular,
                     fontSize: variant === "ledger" ? 12 : theme.components.tabBar.labelSize,
+                    lineHeight: 15,
+                    includeFontPadding: false,
                     letterSpacing: variant === "angular" ? 0.8 : 0.2,
                   }}
                 >
@@ -143,7 +144,10 @@ export default function AppTabBar({
 
   if (isFloating) {
     return (
-      <View style={[styles.floatingOuter, { paddingBottom: bottomInset }]}>
+      <View
+        pointerEvents="box-none"
+        style={[styles.floatingOuter, { paddingBottom: floatingBarBottom(insets.bottom) }]}
+      >
         <Capsule variant={variant} theme={theme}>
           {row}
         </Capsule>
@@ -152,8 +156,7 @@ export default function AppTabBar({
   }
 
   return (
-    <View style={[barStyle(variant, theme), { paddingBottom: bottomInset }]}>
-      {variant === "ledger" && <LedgerRule theme={theme} />}
+    <View style={[barStyle(variant, theme), { paddingBottom: Math.max(insets.bottom, 8) + 2 }]}>
       {row}
     </View>
   );
@@ -161,6 +164,7 @@ export default function AppTabBar({
 
 function activeColor(variant: TabBarVariant, theme: AppThemeValues): string {
   if (variant === "minimal") return theme.colors.textPrimary;
+  if (variant === "pill") return theme.colors.onAccent;
   return theme.colors.accent;
 }
 
@@ -169,7 +173,12 @@ function barStyle(variant: TabBarVariant, theme: AppThemeValues): ViewStyle {
   const { colors } = theme;
   switch (variant) {
     case "ledger":
-      return { backgroundColor: colors.background, paddingHorizontal: 4 };
+      return {
+        backgroundColor: colors.background,
+        borderTopWidth: 1,
+        borderTopColor: colors.surfaceBorder,
+        paddingHorizontal: 4,
+      };
     case "minimal":
       return { backgroundColor: colors.background, paddingTop: 2 };
     case "angular":
@@ -193,24 +202,7 @@ function barStyle(variant: TabBarVariant, theme: AppThemeValues): ViewStyle {
   }
 }
 
-/** Ledger's double rule across the top of the bar, like the foot of a ledger page. */
-function LedgerRule({ theme }: { theme: AppThemeValues }) {
-  return (
-    <View style={styles.ledgerRule}>
-      <View style={{ height: 1, backgroundColor: theme.colors.textPrimary, opacity: 0.55 }} />
-      <View
-        style={{
-          height: 1,
-          marginTop: 2,
-          backgroundColor: theme.colors.textPrimary,
-          opacity: 0.55,
-        }}
-      />
-    </View>
-  );
-}
-
-/** The floating capsule: real glass for Frost where the platform has it, a pill for Dusk. */
+/** The floating capsule: real glass for Frost where the platform has it, solid for Dusk. */
 function Capsule({
   variant,
   theme,
@@ -220,15 +212,12 @@ function Capsule({
   theme: AppThemeValues;
   children: React.ReactNode;
 }) {
-  const radius = 32;
-
   if (variant === "glass") {
     const edge: ViewStyle = {
-      borderRadius: radius,
+      borderRadius: CAPSULE_RADIUS,
       borderWidth: 1,
       borderColor: theme.isDark ? "rgba(255, 255, 255, 0.22)" : "rgba(255, 255, 255, 0.95)",
       overflow: "hidden",
-      paddingHorizontal: 6,
       boxShadow: theme.isDark
         ? "0 20px 40px -18px rgba(0, 0, 0, 0.7)"
         : "0 18px 36px -18px rgba(40, 70, 110, 0.35)",
@@ -251,14 +240,14 @@ function Capsule({
         </BlurView>
       );
     }
-    // Android cannot blur what lies behind this view, so frost it with a tint and a
-    // light-catching top edge instead.
+    // Android cannot blur the list passing beneath, so use a nearly opaque tint (text
+    // would show through otherwise) with a light-catching sheen.
     return (
       <View
         style={[
           edge,
           {
-            backgroundColor: theme.isDark ? "rgba(28, 34, 64, 0.82)" : "rgba(255, 255, 255, 0.78)",
+            backgroundColor: theme.isDark ? "rgba(38, 44, 78, 0.95)" : "rgba(246, 250, 255, 0.94)",
             backgroundImage: theme.isDark
               ? "linear-gradient(180deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.03) 100%)"
               : "linear-gradient(180deg, rgba(255, 255, 255, 0.9) 0%, rgba(255, 255, 255, 0.55) 100%)",
@@ -270,16 +259,15 @@ function Capsule({
     );
   }
 
-  // Dusk: a soft pill with a warm glow underneath.
+  // Dusk: a solid pill.
   return (
     <View
       style={{
-        borderRadius: radius,
+        borderRadius: CAPSULE_RADIUS,
         backgroundColor: theme.colors.surface,
         borderWidth: 1,
         borderColor: theme.colors.surfaceBorder,
-        paddingHorizontal: 6,
-        boxShadow: `0 16px 34px -14px ${withAlpha(theme.colors.accent, theme.isDark ? 0.35 : 0.45)}`,
+        boxShadow: `0 10px 22px -12px ${theme.isDark ? "rgba(0, 0, 0, 0.6)" : "rgba(49, 44, 81, 0.3)"}`,
       }}
     >
       {children}
@@ -344,8 +332,8 @@ function Indicator({
           style={[
             styles.fill,
             {
-              margin: 6,
-              borderRadius: 24,
+              margin: HIGHLIGHT_INSET,
+              borderRadius: CAPSULE_RADIUS - HIGHLIGHT_INSET,
               backgroundColor: theme.isDark
                 ? "rgba(255, 255, 255, 0.14)"
                 : "rgba(255, 255, 255, 0.85)",
@@ -357,16 +345,15 @@ function Indicator({
         />
       );
       break;
-    case "glow":
+    case "pill":
       mark = (
         <View
           style={[
             styles.fill,
             {
-              margin: 7,
-              borderRadius: 24,
-              backgroundColor: colors.accentMuted,
-              boxShadow: `0 0 18px -2px ${withAlpha(colors.accent, 0.55)}`,
+              margin: HIGHLIGHT_INSET,
+              borderRadius: CAPSULE_RADIUS - HIGHLIGHT_INSET,
+              backgroundColor: colors.accent,
             },
           ]}
         />
@@ -374,29 +361,16 @@ function Indicator({
       break;
     case "angular":
       mark = (
-        <>
-          <View
-            style={[
-              styles.fill,
-              {
-                marginHorizontal: 8,
-                backgroundColor: colors.accentMuted,
-                transform: [{ skewX: "-14deg" }],
-              },
-            ]}
-          />
-          <View
-            style={{
-              position: "absolute",
-              bottom: 0,
-              left: 8,
-              right: 8,
-              height: 3,
-              backgroundColor: colors.accent,
-              transform: [{ skewX: "-14deg" }],
-            }}
-          />
-        </>
+        <View
+          style={[
+            styles.fill,
+            {
+              backgroundColor: colors.accentMuted,
+              borderBottomWidth: 3,
+              borderBottomColor: colors.accent,
+            },
+          ]}
+        />
       );
       break;
   }
@@ -413,9 +387,11 @@ function Indicator({
 
 const styles = StyleSheet.create({
   floatingOuter: {
+    position: "absolute",
+    left: 0,
+    right: 0,
+    bottom: 0,
     paddingHorizontal: 16,
-    paddingTop: 8,
-    backgroundColor: "transparent",
   },
   row: {
     flexDirection: "row",
@@ -432,10 +408,6 @@ const styles = StyleSheet.create({
   ledgerTab: {
     gap: 2,
     paddingBottom: 6,
-  },
-  ledgerRule: {
-    marginHorizontal: 12,
-    marginBottom: 2,
   },
   underline: {
     position: "absolute",

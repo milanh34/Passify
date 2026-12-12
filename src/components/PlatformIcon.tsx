@@ -14,6 +14,7 @@ import {
 } from "@expo/vector-icons";
 import { getPlatformIcon, getPlatformInitials, getContrastColor } from "../utils/iconLibrary";
 import { useAppTheme } from "../themes/hooks/useAppTheme";
+import { ensureVisibleOn } from "../themes/contrast";
 
 interface PlatformIconProps {
   platformName: string;
@@ -39,7 +40,11 @@ export default function PlatformIcon({
   const isInitialsIcon = iconKey?.startsWith("initials:");
   const iconMapping =
     iconKey && !isImageIcon && !isEmojiIcon && !isInitialsIcon ? getPlatformIcon(iconKey) : null;
-  const displayColor = iconColor || iconMapping?.defaultColor || theme.colors.accent;
+  // Brand colours stay as they are unless they would disappear into the background.
+  const displayColor = ensureVisibleOn(
+    iconColor || iconMapping?.defaultColor || theme.colors.accent,
+    theme.colors.backgroundSecondary
+  );
   const iconSize = Math.floor(size * 0.6);
 
   const renderLibraryIcon = () => {

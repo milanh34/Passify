@@ -36,7 +36,7 @@ export const midnight: ThemeDefinition = {
     pressScale: 0.97,
   },
 
-  look: { tabBar: "minimal", surface: "flat" },
+  look: { tabBar: "minimal", surface: "flat", list: "plain" },
 
   dark: {
     background: "#000000",

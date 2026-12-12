@@ -16,6 +16,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { MotiView, AnimatePresence } from "../../lib/moti";
 import { toTitleCase } from "../../utils/transferParser";
 import Toast from "../Toast";
+import { useTabBarSpace } from "../tabBarLayout";
 import { copySensitive, CLIPBOARD_CLEAR_BULK_MS } from "../../utils/secureClipboard";
 import CustomFormatModal from "../CustomFormatModal";
 import { BUILTIN_FORMATS } from "../../utils/formats/builtin";
@@ -39,6 +40,7 @@ type Selection = {
 
 export default function ExportTab() {
   const theme = useAppTheme();
+  const tabBarSpace = useTabBarSpace();
   const { database, schemas, platformsMetadata, customGroups } = useDb();
   const [activeGroupId, setActiveGroupId] = useState<string | null>(null);
 
@@ -305,7 +307,10 @@ export default function ExportTab() {
 
   return (
     <View style={{ flex: 1 }}>
-      <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
+      <ScrollView
+        contentContainerStyle={{ paddingBottom: tabBarSpace + (selectedCount > 0 ? 100 : 24) }}
+        showsVerticalScrollIndicator={false}
+      >
         <View style={styles.header}>
           <Ionicons name="cloud-upload" size={36} color={theme.colors.accent} />
           <Text
@@ -808,7 +813,7 @@ export default function ExportTab() {
           from={{ opacity: 0, translateY: 50 }}
           animate={{ opacity: 1, translateY: 0 }}
           transition={{ type: "timing", duration: theme.animations.durationNormal }}
-          style={[styles.exportButtonContainer, { backgroundColor: theme.colors.background }]}
+          style={[styles.exportButtonContainer, { bottom: tabBarSpace }]}
         >
           <Pressable
             onPress={handleExport}
@@ -851,7 +856,6 @@ export default function ExportTab() {
 }
 
 const styles = StyleSheet.create({
-  scrollContent: { paddingBottom: 100 },
   header: { alignItems: "center", marginVertical: 12, gap: 6 },
   title: { fontSize: 24, marginTop: 6 },
   subtitle: { fontSize: 13, textAlign: "center", paddingHorizontal: 20 },
@@ -965,12 +969,9 @@ const styles = StyleSheet.create({
   },
   exportButtonContainer: {
     position: "absolute",
-    bottom: 0,
     left: 0,
     right: 0,
-    padding: 16,
-    borderTopWidth: 1,
-    borderTopColor: "rgba(0,0,0,0.05)",
+    paddingVertical: 12,
   },
   exportButton: {
     flexDirection: "row",

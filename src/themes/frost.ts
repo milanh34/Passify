@@ -41,7 +41,7 @@ export const frost: ThemeDefinition = {
     pressScale: 0.96,
   },
 
-  look: { tabBar: "glass", surface: "glass" },
+  look: { tabBar: "glass", surface: "glass", list: "cards" },
 
   dark: {
     background: "#0A0F1E",
@@ -50,8 +50,8 @@ export const frost: ThemeDefinition = {
     sheet: "rgba(22, 28, 52, 0.96)",
     surfaceBorder: "rgba(255, 255, 255, 0.16)",
     textPrimary: "#F2F6FF",
-    textSecondary: "#C3CCE0",
-    textMuted: "#8F9AB4",
+    textSecondary: "#DCE3F2",
+    textMuted: "#C0CAE0",
     accent: "#9ADFFF",
     accentSecondary: "#C4B5FD",
     accentMuted: "rgba(154, 223, 255, 0.16)",
@@ -62,8 +62,8 @@ export const frost: ThemeDefinition = {
     buttonSecondary: "rgba(255, 255, 255, 0.10)",
     overlay: "rgba(4, 7, 16, 0.6)",
     backdrop:
-      "radial-gradient(circle at 12% 8%, rgba(124, 92, 255, 0.55) 0%, rgba(124, 92, 255, 0) 55%), " +
-      "radial-gradient(circle at 90% 30%, rgba(56, 210, 255, 0.40) 0%, rgba(56, 210, 255, 0) 50%), " +
+      "radial-gradient(circle at 12% 8%, rgba(124, 92, 255, 0.42) 0%, rgba(124, 92, 255, 0) 55%), " +
+      "radial-gradient(circle at 90% 30%, rgba(56, 210, 255, 0.28) 0%, rgba(56, 210, 255, 0) 50%), " +
       "radial-gradient(circle at 40% 100%, rgba(255, 90, 170, 0.30) 0%, rgba(255, 90, 170, 0) 55%)",
   },
 
@@ -75,18 +75,18 @@ export const frost: ThemeDefinition = {
     surfaceBorder: "rgba(255, 255, 255, 0.95)",
     textPrimary: "#0F1B2D",
     textSecondary: "#3B4A60",
-    textMuted: "#5A6A80",
-    accent: "#07709A",
+    textMuted: "#4D5C72",
+    accent: "#06638A",
     accentSecondary: "#6D4DF2",
-    accentMuted: "rgba(7, 112, 154, 0.12)",
+    accentMuted: "rgba(6, 99, 138, 0.12)",
     success: "#0F8A5F",
     warning: "#A85A06",
     error: "#D0304F",
-    info: "#07709A",
+    info: "#06638A",
     buttonSecondary: "rgba(255, 255, 255, 0.7)",
     overlay: "rgba(15, 27, 45, 0.35)",
     backdrop:
-      "radial-gradient(circle at 10% 5%, rgba(150, 120, 255, 0.28) 0%, rgba(150, 120, 255, 0) 55%), " +
+      "radial-gradient(circle at 10% 5%, rgba(150, 120, 255, 0.20) 0%, rgba(150, 120, 255, 0) 55%), " +
       "radial-gradient(circle at 92% 28%, rgba(80, 210, 255, 0.30) 0%, rgba(80, 210, 255, 0) 50%), " +
       "radial-gradient(circle at 40% 100%, rgba(255, 140, 190, 0.22) 0%, rgba(255, 140, 190, 0) 55%)",
   },
