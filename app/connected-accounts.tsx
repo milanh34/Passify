@@ -333,7 +333,7 @@ export default function ConnectedAccountsScreen() {
           {
             paddingTop: insets.top + 12,
             borderBottomColor: theme.colors.surfaceBorder,
-            height: insets.top + theme.components.header.height,
+            minHeight: insets.top + theme.components.header.height,
           },
         ]}
       >
@@ -354,7 +354,7 @@ export default function ConnectedAccountsScreen() {
           ]}
           android_ripple={{ color: theme.colors.accentMuted }}
         >
-          <Ionicons name="arrow-back" size={24} color={theme.colors.textPrimary} />
+          <Ionicons name="arrow-back" size={22} color={theme.colors.textPrimary} />
         </Pressable>
 
         <View style={styles.headerCenter}>
@@ -377,7 +377,7 @@ export default function ConnectedAccountsScreen() {
           </Text>
         </View>
 
-        <View style={{ width: 40 }} />
+        <View style={{ width: 42 }} />
       </View>
 
       <View style={styles.emailBadgeContainer}>
@@ -525,7 +525,10 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
   },
   backButton: {
-    padding: 8,
+    width: 42,
+    height: 42,
+    alignItems: "center",
+    justifyContent: "center",
     borderWidth: 1,
   },
   headerCenter: {

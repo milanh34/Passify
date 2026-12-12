@@ -52,7 +52,7 @@ export default function Settings() {
           {
             paddingTop: insets.top + 12,
             borderBottomColor: theme.colors.surfaceBorder,
-            height: insets.top + theme.components.header.height,
+            minHeight: insets.top + theme.components.header.height,
           },
         ]}
       >
@@ -68,7 +68,7 @@ export default function Settings() {
           ]}
           android_ripple={{ color: theme.colors.accentMuted }}
         >
-          <Ionicons name="arrow-back" size={24} color={theme.colors.textPrimary} />
+          <Ionicons name="arrow-back" size={22} color={theme.colors.textPrimary} />
         </Pressable>
         <Text
           style={[
@@ -82,7 +82,7 @@ export default function Settings() {
         >
           Settings
         </Text>
-        <View style={{ width: 40 }} />
+        <View style={{ width: 42 }} />
       </View>
 
       <ScrollView
@@ -116,7 +116,10 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
   },
   backButton: {
-    padding: 8,
+    width: 42,
+    height: 42,
+    alignItems: "center",
+    justifyContent: "center",
     borderWidth: 1,
   },
   headerTitle: {

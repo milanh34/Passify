@@ -93,6 +93,5 @@ const styles = StyleSheet.create({
   },
   content: {
     marginTop: 12,
-    paddingHorizontal: 4,
   },
 });
