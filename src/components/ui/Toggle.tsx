@@ -12,6 +12,8 @@ import Animated, {
   withTiming,
 } from "react-native-reanimated";
 import { useAppTheme } from "../../themes/hooks/useAppTheme";
+import { FRAME, pixelFrame } from "../../themes/arcade";
+import { foilButton } from "../../themes/holo";
 
 type ToggleProps = {
   value: boolean;
@@ -29,11 +31,12 @@ export default function Toggle({
   disabled = false,
   accessibilityLabel,
 }: ToggleProps) {
-  const { colors, look } = useAppTheme();
+  const { colors, look, isDark } = useAppTheme();
   const reduceMotion = useReducedMotion();
   const variant = look.surface;
   const outlined = variant === "editorial" || variant === "ruled";
-  const square = variant === "notched";
+  const pixel = variant === "pixel";
+  const square = variant === "notched" || pixel;
   const sticker = variant === "sticker";
   const border = outlined || sticker ? 2 : 0;
   const thumb = outlined ? 16 : sticker ? 20 : square ? 22 : 24;
@@ -59,6 +62,8 @@ export default function Toggle({
     : {
         backgroundColor: value ? on : colors.buttonSecondary,
         ...(sticker && { borderWidth: border, borderColor: colors.surfaceBorder }),
+        ...(pixel && { margin: FRAME, boxShadow: pixelFrame(colors.surfaceBorder) }),
+        ...(variant === "foil" && value && { backgroundImage: foilButton(isDark) }),
       };
   const thumbColor = value ? colors.onAccent : colors.textMuted;
 

@@ -355,7 +355,8 @@ export default function PINInputModal({
               styles.pinDot,
               {
                 backgroundColor: index < pin.length ? theme.colors.accent : theme.colors.textMuted,
-                borderRadius: theme.look.surface === "notched" ? 0 : 8,
+                borderRadius:
+                  theme.look.surface === "notched" || theme.look.surface === "pixel" ? 0 : 8,
               },
             ]}
           />
@@ -635,7 +636,16 @@ export default function PINInputModal({
 
 /** The space between keys; Ledger's share their lines like cells in a table. */
 function keyGap(theme: AppThemeValues): number {
-  const gaps = { editorial: 14, ruled: 0, flat: 4, sticker: 12, solid: 14, notched: 6 };
+  const gaps = {
+    editorial: 14,
+    ruled: 0,
+    flat: 4,
+    sticker: 12,
+    solid: 14,
+    notched: 6,
+    pixel: 8,
+    foil: 12,
+  };
   return gaps[theme.look.surface];
 }
 
@@ -658,6 +668,15 @@ function keyLook(theme: AppThemeValues): ViewStyle {
       return { borderRadius: round };
     case "sticker":
       return { ...surfaces.control, borderRadius: 20, borderColor: colors.surfaceBorder };
+    case "pixel":
+      return { width: 80, height: 60, ...surfaces.control };
+    case "foil":
+      return {
+        borderRadius: round,
+        backgroundColor: colors.surface,
+        borderWidth: 1,
+        borderColor: colors.surfaceBorder,
+      };
     case "solid":
       return { borderRadius: round, backgroundColor: colors.surface };
     case "notched":

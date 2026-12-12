@@ -8,14 +8,16 @@ import { StyleSheet, View, type ViewStyle } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useAppTheme } from "../../themes/hooks/useAppTheme";
 import { POP_INK, popColor } from "../../themes/pop";
+import { ARCADE_INK, FRAME, blockColor, pixelFrame } from "../../themes/arcade";
+import { FOIL, HOLO_INK } from "../../themes/holo";
 
 type IconTileProps = { icon: keyof typeof Ionicons.glyphMap; size?: number };
 
 /** The same icon always gets the same colour. */
-function tileColor(icon: string): string {
+function tileNumber(icon: string): number {
   let sum = 0;
   for (const char of icon) sum += char.charCodeAt(0);
-  return popColor(sum);
+  return sum;
 }
 
 export default function IconTile({ icon, size = 34 }: IconTileProps) {
@@ -34,13 +36,27 @@ export default function IconTile({ icon, size = 34 }: IconTileProps) {
         borderRadius: size * 0.3,
         borderWidth: 2,
         borderColor: colors.surfaceBorder,
-        backgroundColor: tileColor(icon),
+        backgroundColor: popColor(tileNumber(icon)),
       };
       color = POP_INK;
       break;
     case "solid":
       box = { width: size, borderRadius: size / 2, backgroundColor: colors.accent };
       color = colors.onAccent;
+      break;
+    case "pixel":
+      box = {
+        width: size - FRAME,
+        height: size - FRAME,
+        margin: FRAME,
+        backgroundColor: blockColor(tileNumber(icon)),
+        boxShadow: pixelFrame(ARCADE_INK),
+      };
+      color = ARCADE_INK;
+      break;
+    case "foil":
+      box = { width: size, borderRadius: size / 2, backgroundImage: FOIL };
+      color = HOLO_INK;
       break;
     case "notched":
       box = { width: size, borderWidth: 1, borderColor: colors.accent };

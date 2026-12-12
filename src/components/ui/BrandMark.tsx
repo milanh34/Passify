@@ -8,6 +8,9 @@ import { Ionicons } from "@expo/vector-icons";
 import { useAppTheme } from "../../themes/hooks/useAppTheme";
 import { popColor } from "../../themes/pop";
 import Starburst from "./Starburst";
+import Bob from "../arcade/Bob";
+import PixelSprite from "../arcade/PixelSprite";
+import FoilDisc from "../holo/FoilDisc";
 
 type BrandMarkProps = { icon: keyof typeof Ionicons.glyphMap; size?: number };
 
@@ -43,6 +46,15 @@ export default function BrandMark({ icon, size = 88 }: BrandMarkProps) {
       break;
     case "sticker":
       return <Starburst icon={icon} size={size * 1.3} color={popColor(0)} />;
+    case "pixel":
+      // A treasure chest, whatever the icon: this is where the passwords are kept.
+      return (
+        <Bob by={6}>
+          <PixelSprite name="chest" pixel={Math.round(size / 13)} />
+        </Bob>
+      );
+    case "foil":
+      return <FoilDisc icon={icon} size={size * 1.2} />;
     case "solid":
       box = { backgroundColor: colors.surface, borderRadius: size / 2 };
       break;

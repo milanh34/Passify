@@ -33,7 +33,12 @@ export default function OptionSheet<T extends string>({
   const insets = useSafeAreaInsets();
   const { colors, components, shapes, surfaces, typography } = theme;
   const variant = theme.look.surface;
-  const fromBottom = variant === "flat" || variant === "sticker" || variant === "solid";
+  const fromBottom =
+    variant === "flat" ||
+    variant === "sticker" ||
+    variant === "solid" ||
+    variant === "pixel" ||
+    variant === "foil";
   const lined = variant === "ruled" || variant === "editorial";
 
   const placement: ViewStyle = fromBottom
@@ -41,8 +46,8 @@ export default function OptionSheet<T extends string>({
         borderTopLeftRadius: components.modal.radius,
         borderTopRightRadius: components.modal.radius,
         paddingBottom: insets.bottom + 12,
-        // Clear of the screen's edges, so the hard shadow shows.
-        ...(variant === "sticker" && {
+        // Clear of the screen's edges, so the hard shadow or outline shows.
+        ...((variant === "sticker" || variant === "pixel") && {
           borderRadius: components.modal.radius,
           margin: 14,
           marginBottom: insets.bottom + 14,

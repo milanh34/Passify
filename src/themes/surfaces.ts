@@ -9,6 +9,8 @@
 
 import type { ViewStyle } from "react-native";
 import type { SurfaceVariant, ThemeLook } from "./types";
+import { BLOCK_BEVEL, FRAME, pixelFrame } from "./arcade";
+import { foilButton } from "./holo";
 
 export interface ThemeSurfaces {
   /** Containers of content: platform and account cards, setting groups, results. */
@@ -111,6 +113,26 @@ function surfacesFor(variant: SurfaceVariant, c: SurfaceColors) {
         sheet: { ...sheet, borderWidth: 1, borderTopWidth: 3, borderTopColor: c.accent },
         primary: { boxShadow: "inset 0 -3px 0 rgba(0, 0, 0, 0.35)" },
       };
+
+    case "pixel": {
+      // Arcade: the outline is a shadow outside the box, so every box keeps room for it.
+      const outline = { borderWidth: 0, margin: FRAME, boxShadow: pixelFrame(c.surfaceBorder) };
+      return {
+        card: { ...card, ...outline },
+        control: { ...control, ...outline },
+        sheet: { ...sheet, ...outline },
+        primary: { ...outline, boxShadow: `${outline.boxShadow}, ${BLOCK_BEVEL}` },
+      };
+    }
+
+    case "foil":
+      // Holo: plain plates, so that only the foil shines.
+      return {
+        card: { ...card, borderWidth: 1 },
+        control: { ...control, borderWidth: 1 },
+        sheet: { ...sheet, borderWidth: 1 },
+        primary: { backgroundImage: foilButton(c.isDark) },
+      };
   }
 }
 
@@ -122,7 +144,8 @@ export function buildSurfaces(look: ThemeLook, colors: SurfaceColors): ThemeSurf
   // No glow or ledge: a button that does nothing shouldn't look lit.
   const disabled: ViewStyle = {
     backgroundColor: colors.buttonSecondary,
-    boxShadow: "none",
+    backgroundImage: undefined,
+    boxShadow: look.surface === "pixel" ? pixelFrame(colors.surfaceBorder) : "none",
   };
   return { card, control, sheet, primary, disabled, screen };
 }

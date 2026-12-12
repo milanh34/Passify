@@ -2,7 +2,8 @@
 //
 // Pick one of a few. Options with a hint are drawn large, each theme in its own way: lines
 // to tick in Harbor and Ledger, big words in Midnight, tiles in Dusk, a joined bar in
-// Sharp, stacked stickers in Pop. Options without one are short, and sit in a row.
+// Sharp, stacked stickers in Pop, a game menu with a pointer in Arcade, overlapping passes
+// in Holo. Options without one are short, and sit in a row.
 
 import React from "react";
 import { Pressable, StyleSheet, Text, View, type TextStyle, type ViewStyle } from "react-native";
@@ -10,6 +11,10 @@ import { Ionicons } from "@expo/vector-icons";
 import { useAppTheme, type AppThemeValues } from "../../themes/hooks/useAppTheme";
 import { headingText } from "../../themes/layouts";
 import { POP_INK, popColor } from "../../themes/pop";
+import { ARCADE_COIN, ARCADE_INK, BLOCK_BEVEL, FRAME, pixelFrame } from "../../themes/arcade";
+import { FOIL, HOLO_INK } from "../../themes/holo";
+import PixelSprite from "../arcade/PixelSprite";
+import Bob from "../arcade/Bob";
 import PressSlab from "../ui/PressSlab";
 import CheckMark from "./CheckMark";
 
@@ -37,6 +42,10 @@ export default function ChoiceList<T extends string>(props: ChoiceListProps<T>) 
         <ShortRow {...props} theme={theme} />
       ) : variant === "solid" || variant === "notched" ? (
         <Columns {...props} theme={theme} />
+      ) : variant === "pixel" ? (
+        <GameMenu {...props} theme={theme} />
+      ) : variant === "foil" ? (
+        <Passes {...props} theme={theme} />
       ) : (
         <Rows {...props} theme={theme} />
       )}
@@ -161,6 +170,103 @@ function Rows<T extends string>({ options, value, onChange, theme }: PartProps<T
   );
 }
 
+/** Arcade's menu: one window, with a pointer at the chosen line. */
+function GameMenu<T extends string>({ options, value, onChange, theme }: PartProps<T>) {
+  const { colors, typography } = theme;
+  return (
+    <View
+      style={[
+        styles.menu,
+        { backgroundColor: colors.surface, boxShadow: pixelFrame(colors.surfaceBorder) },
+      ]}
+    >
+      {options.map((option) => {
+        const active = option.key === value;
+        return (
+          <Pressable
+            key={option.key}
+            onPress={() => onChange(option.key)}
+            accessibilityRole="radio"
+            accessibilityState={{ selected: active }}
+            style={styles.menuRow}
+          >
+            <View style={styles.menuPointer}>
+              {active && (
+                <Bob by={2}>
+                  <PixelSprite name="pointer" pixel={3} color={colors.accent} />
+                </Bob>
+              )}
+            </View>
+            <View style={styles.grow}>
+              <Text
+                style={{
+                  color: active ? colors.textPrimary : colors.textSecondary,
+                  fontFamily: active ? typography.fontDisplay : typography.fontRegular,
+                  fontSize: typography.sizeLg,
+                }}
+              >
+                {option.label}
+              </Text>
+              {active && option.hint && <Text style={hintStyle(theme)}>{option.hint}</Text>}
+            </View>
+          </Pressable>
+        );
+      })}
+    </View>
+  );
+}
+
+/** Holo's passes: each tucked under the next, the chosen one turned to foil. */
+function Passes<T extends string>({ options, value, onChange, theme }: PartProps<T>) {
+  const { colors, typography } = theme;
+  return (
+    <View>
+      {options.map((option, index) => {
+        const active = option.key === value;
+        const last = index === options.length - 1;
+        const color = active ? HOLO_INK : colors.textPrimary;
+        return (
+          <Pressable
+            key={option.key}
+            onPress={() => onChange(option.key)}
+            accessibilityRole="radio"
+            accessibilityState={{ selected: active }}
+            style={[
+              styles.choicePass,
+              {
+                marginTop: index === 0 ? 0 : -PASS_OVERLAP,
+                paddingBottom: last ? 14 : 14 + PASS_OVERLAP,
+                borderColor: colors.surfaceBorder,
+                backgroundColor: colors.backgroundSecondary,
+              },
+              active && { backgroundImage: FOIL },
+            ]}
+          >
+            {option.icon && <Ionicons name={option.icon} size={22} color={color} />}
+            <View style={styles.grow}>
+              <Text
+                style={{
+                  color,
+                  fontFamily: active ? typography.fontDisplay : typography.fontBold,
+                  fontSize: typography.sizeMd,
+                }}
+              >
+                {option.label}
+              </Text>
+              {active && option.hint && (
+                <Text style={[hintStyle(theme), styles.foilHint]}>{option.hint}</Text>
+              )}
+            </View>
+          </Pressable>
+        );
+      })}
+    </View>
+  );
+}
+
+/** How much of a pass lies under the next one. */
+const PASS_OVERLAP = 18;
+
 /** Side by side with an icon on top: Dusk's tiles and Sharp's joined bar. */
 function Columns<T extends string>({ options, value, onChange, theme }: PartProps<T>) {
   const { colors, typography } = theme;
@@ -217,7 +323,16 @@ function Columns<T extends string>({ options, value, onChange, theme }: PartProp
 
 function ShortRow<T extends string>({ options, value, onChange, theme }: PartProps<T>) {
   const { typography } = theme;
-  const gaps = { editorial: 18, ruled: 0, flat: 22, sticker: 8, solid: 8, notched: 0 };
+  const gaps = {
+    editorial: 18,
+    ruled: 0,
+    flat: 22,
+    sticker: 8,
+    solid: 8,
+    notched: 0,
+    pixel: 6,
+    foil: 6,
+  };
   const variant = theme.look.surface;
 
   return (
@@ -305,6 +420,29 @@ function shortLook(
         },
         color: active ? colors.onAccent : colors.textSecondary,
       };
+    case "pixel":
+      return {
+        box: {
+          flexGrow: 1,
+          margin: FRAME,
+          backgroundColor: active ? ARCADE_COIN : colors.surface,
+          boxShadow: active
+            ? `${pixelFrame(ARCADE_INK)}, ${BLOCK_BEVEL}`
+            : pixelFrame(colors.surfaceBorder),
+        },
+        color: active ? ARCADE_INK : colors.textSecondary,
+      };
+    case "foil":
+      return {
+        box: {
+          flexGrow: 1,
+          paddingHorizontal: 4,
+          borderRadius: 21,
+          backgroundColor: colors.backgroundSecondary,
+          ...(active && { backgroundImage: FOIL }),
+        },
+        color: active ? HOLO_INK : colors.textSecondary,
+      };
     case "sticker":
       return {
         box: {
@@ -326,6 +464,28 @@ const styles = StyleSheet.create({
   row: { flexDirection: "row" },
   wrap: { flexWrap: "wrap" },
   inkText: { color: POP_INK },
+  foilHint: { color: HOLO_INK },
+  menu: {
+    paddingVertical: 6,
+    paddingRight: 12,
+  },
+  menuRow: {
+    flexDirection: "row",
+    paddingVertical: 10,
+  },
+  menuPointer: {
+    width: 34,
+    alignItems: "center",
+    paddingTop: 4,
+  },
+  choicePass: {
+    flexDirection: "row",
+    gap: 12,
+    paddingTop: 14,
+    paddingHorizontal: 14,
+    borderWidth: 1,
+    borderRadius: 20,
+  },
   stickerRow: {
     flexDirection: "row",
     alignItems: "center",

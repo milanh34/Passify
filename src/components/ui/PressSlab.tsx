@@ -1,7 +1,8 @@
 // src/components/ui/PressSlab.tsx
 //
 // A pressable block. In Pop it stands on a hard shadow and slams down onto it when
-// pressed; in the other themes it shrinks slightly, by the theme's own amount.
+// pressed; in Arcade it drops a few pixels at once, like a game button; in the other
+// themes it shrinks slightly, by the theme's own amount.
 
 import React from "react";
 import { Pressable, StyleSheet, View, type PressableProps, type ViewStyle } from "react-native";
@@ -36,11 +37,13 @@ export default function PressSlab({
 }: PressSlabProps) {
   const { animations, colors, look } = useAppTheme();
   const isSticker = look.surface === "sticker";
+  const isPixel = look.surface === "pixel";
   const pressed = useSharedValue(0);
   const flat = down || Boolean(disabled);
 
   const motion = useAnimatedStyle(() => {
     const p = pressed.get();
+    if (isPixel) return { transform: [{ translateY: p > 0.3 ? 4 : 0 }] };
     if (!isSticker) return { transform: [{ scale: 1 - p * (1 - animations.buttonPressScale) }] };
     const offset = flat ? depth : p * depth;
     return { transform: [{ translateX: offset }, { translateY: offset }] };

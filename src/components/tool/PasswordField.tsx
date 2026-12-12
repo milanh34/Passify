@@ -54,7 +54,12 @@ export default function PasswordField({
           {
             color: theme.colors.textPrimary,
             fontFamily: theme.typography.fontRegular,
-            fontSize: large ? theme.typography.sizeXl : theme.components.input.fontSize,
+            fontSize: large
+              ? theme.typography.sizeXl
+              : // Holo's wide letters share the line with a ticket stub.
+                theme.look.surface === "foil"
+                ? theme.typography.sizeMd - 1
+                : theme.components.input.fontSize,
           },
         ]}
       />

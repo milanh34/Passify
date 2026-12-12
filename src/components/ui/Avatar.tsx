@@ -7,6 +7,8 @@ import React from "react";
 import { StyleSheet, Text, View, type ViewStyle } from "react-native";
 import { useAppTheme } from "../../themes/hooks/useAppTheme";
 import { POP_INK, popColor } from "../../themes/pop";
+import { ARCADE_INK, BLOCK_BEVEL, FRAME, blockColor, pixelFrame } from "../../themes/arcade";
+import { FOIL, HOLO_INK } from "../../themes/holo";
 
 type AvatarProps = {
   /** The account's title; its first letter is shown. */
@@ -53,6 +55,16 @@ export default function Avatar({ name, index, size = 38 }: AvatarProps) {
   } else if (variant === "solid") {
     box = { borderRadius: size / 2, backgroundColor: colors.accent };
     letterColor = colors.onAccent;
+  } else if (variant === "pixel") {
+    box = {
+      margin: FRAME,
+      backgroundColor: blockColor(index),
+      boxShadow: `${pixelFrame(ARCADE_INK)}, ${BLOCK_BEVEL}`,
+    };
+    letterColor = ARCADE_INK;
+  } else if (variant === "foil") {
+    box = { borderRadius: size / 2, backgroundImage: FOIL };
+    letterColor = HOLO_INK;
   } else if (variant === "notched") {
     box = { borderWidth: 1, borderColor: colors.accent };
   }

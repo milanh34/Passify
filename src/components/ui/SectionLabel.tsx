@@ -6,6 +6,7 @@ import React from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { useAppTheme } from "../../themes/hooks/useAppTheme";
 import { headingText } from "../../themes/layouts";
+import PixelSprite from "../arcade/PixelSprite";
 
 type SectionLabelProps = { children: string; first?: boolean };
 
@@ -27,6 +28,7 @@ export default function SectionLabel({ children, first = false }: SectionLabelPr
         },
       ]}
     >
+      {variant === "pixel" && <PixelSprite name="pointer" pixel={2.5} color={colors.accent} />}
       {variant === "notched" && <View style={[styles.block, { backgroundColor: colors.accent }]} />}
       <Text
         accessibilityRole="header"
@@ -44,6 +46,11 @@ export default function SectionLabel({ children, first = false }: SectionLabelPr
           variant === "flat" && { color: colors.textPrimary, fontSize: typography.sizeMd },
           variant === "sticker" && { color: colors.background, fontSize: typography.sizeMd },
           variant === "solid" && { color: colors.accent, fontSize: typography.sizeMd },
+          (variant === "pixel" || variant === "foil") && {
+            color: colors.textPrimary,
+            fontFamily: typography.fontDisplay,
+            fontSize: typography.sizeLg,
+          },
           variant === "notched" && { letterSpacing: 1.4, color: colors.textPrimary },
         ]}
       >

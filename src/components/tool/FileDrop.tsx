@@ -8,6 +8,9 @@ import { Ionicons } from "@expo/vector-icons";
 import { useAppTheme, type AppThemeValues } from "../../themes/hooks/useAppTheme";
 import { headingText } from "../../themes/layouts";
 import { POP_INK, popColor } from "../../themes/pop";
+import { FRAME, pixelFrame } from "../../themes/arcade";
+import PixelSprite from "../arcade/PixelSprite";
+import FoilDisc from "../holo/FoilDisc";
 
 type FileDropProps = {
   title: string;
@@ -39,13 +42,21 @@ export default function FileDrop({ title, note, files, disabled, onPress }: File
         (pressed || disabled) && styles.dimmed,
       ]}
     >
-      <View style={variant === "solid" && [styles.circle, { backgroundColor: colors.accentMuted }]}>
-        <Ionicons
-          name={picked ? "document-attach-outline" : "add"}
-          size={inline ? 26 : 34}
-          color={ink ? POP_INK : variant === "flat" ? colors.textPrimary : colors.accent}
-        />
-      </View>
+      {variant === "pixel" ? (
+        <PixelSprite name="chest" pixel={5} />
+      ) : variant === "foil" ? (
+        <FoilDisc icon={picked ? "document-attach" : "add"} size={72} />
+      ) : (
+        <View
+          style={variant === "solid" && [styles.circle, { backgroundColor: colors.accentMuted }]}
+        >
+          <Ionicons
+            name={picked ? "document-attach-outline" : "add"}
+            size={inline ? 26 : 34}
+            color={ink ? POP_INK : variant === "flat" ? colors.textPrimary : colors.accent}
+          />
+        </View>
+      )}
       <View style={[styles.text, inline && styles.grow]}>
         <Text
           style={[
@@ -94,6 +105,20 @@ function boxLook(theme: AppThemeValues, picked: boolean): ViewStyle {
       return { paddingHorizontal: 0, paddingVertical: 4 };
     case "solid":
       return { borderRadius: 20, backgroundColor: colors.background };
+    case "pixel":
+      return {
+        margin: FRAME,
+        backgroundColor: picked ? colors.accentMuted : colors.background,
+        boxShadow: pixelFrame(line),
+      };
+    case "foil":
+      return {
+        borderRadius: 22,
+        borderWidth: 1.5,
+        borderStyle: picked ? "solid" : "dashed",
+        borderColor: line,
+        backgroundColor: colors.backgroundSecondary,
+      };
     case "notched":
       return {
         borderWidth: 2,

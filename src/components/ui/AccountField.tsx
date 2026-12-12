@@ -117,7 +117,9 @@ function getRowLook(theme: AppThemeValues, last: boolean): ViewStyle {
         borderBottomWidth: last ? 0 : 2,
         borderBottomColor: colors.surfaceBorder,
       };
+    case "pixel":
     case "solid":
+    case "foil":
       return {
         backgroundColor: colors.background,
         borderRadius: shapes.radiusSm + 2,

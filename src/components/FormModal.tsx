@@ -659,8 +659,11 @@ export default function FormModal({
                   color={theme.colors.textInverse}
                 />
                 <Text
+                  numberOfLines={1}
+                  adjustsFontSizeToFit
                   style={[
                     styles.bottomButtonText,
+                    styles.shrink,
                     { color: theme.colors.textInverse, fontFamily: theme.typography.fontBold },
                   ]}
                 >
@@ -1057,6 +1060,9 @@ const styles = StyleSheet.create({
     borderWidth: 1,
   },
   submitButton: {},
+  shrink: {
+    flexShrink: 1,
+  },
   bottomButtonText: {
     fontSize: 15,
   },

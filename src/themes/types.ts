@@ -4,7 +4,8 @@
 // palettes, light and dark. The person picks the theme and, separately, whether it follows
 // the system or stays light or dark.
 
-export type ThemeId = "harbor" | "ledger" | "midnight" | "dusk" | "sharp" | "pop";
+export type ThemeId =
+  "harbor" | "ledger" | "midnight" | "dusk" | "sharp" | "pop" | "arcade" | "holo";
 
 export type ColorMode = "light" | "dark";
 
@@ -19,8 +20,11 @@ export type AppearancePreference = "system" | ColorMode;
  * - blocks: a floating outlined bar whose active tab is a colour block that hops up
  * - pill: a solid floating pill whose active tab is filled with the accent
  * - angular: square segments, the active one filled and underlined
+ * - ground: a strip of grass along the bottom edge, a coin block stepping between tabs
+ * - orbs: four separate round buttons, the active one stretched into a foil capsule
  */
-export type TabBarVariant = "dock" | "ledger" | "minimal" | "blocks" | "pill" | "angular";
+export type TabBarVariant =
+  "dock" | "ledger" | "minimal" | "blocks" | "pill" | "angular" | "ground" | "orbs";
 
 /**
  * How cards, controls and sheets are drawn.
@@ -30,8 +34,11 @@ export type TabBarVariant = "dock" | "ledger" | "minimal" | "blocks" | "pill" | 
  * - sticker: thick outline and a hard shadow with no blur
  * - solid: flat, opaque colour blocks with a crisp border
  * - notched: square corners, accent rule down the left edge
+ * - pixel: a thick outline with corners stepped like a sprite's
+ * - foil: plain rounded plates, with holographic foil on whatever is chosen
  */
-export type SurfaceVariant = "editorial" | "ruled" | "flat" | "sticker" | "solid" | "notched";
+export type SurfaceVariant =
+  "editorial" | "ruled" | "flat" | "sticker" | "solid" | "notched" | "pixel" | "foil";
 
 /**
  * How the platform list on Manage is laid out.
@@ -40,8 +47,10 @@ export type SurfaceVariant = "editorial" | "ruled" | "flat" | "sticker" | "solid
  * - plain: rows straight on the background, no lines
  * - tiles: big blocks of colour, two to a row
  * - ledger: ruled rows with the account counts in a column of their own
+ * - map: levels along a winding dotted path
+ * - wallet: foil passes tucked one behind the next
  */
-export type ListVariant = "cards" | "compact" | "plain" | "tiles" | "ledger";
+export type ListVariant = "cards" | "compact" | "plain" | "tiles" | "ledger" | "map" | "wallet";
 
 export interface ThemePalette {
   background: string;
