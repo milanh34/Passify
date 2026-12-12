@@ -20,6 +20,7 @@ import { useAppTheme } from "../../src/themes/hooks/useAppTheme";
 import { Ionicons } from "@expo/vector-icons";
 import { MotiView } from "../../src/lib/moti";
 import Toast from "../../src/components/Toast";
+import { useTabBarSpace } from "../../src/components/tabBarLayout";
 import ProgressBar from "../../src/components/ProgressBar";
 import DecodedDataDisplay, { DecodeSelection } from "../../src/components/DecodedDataDisplay";
 import * as DocumentPicker from "expo-document-picker";
@@ -146,6 +147,7 @@ export default function DecoderScreen() {
   } = useDb();
   const router = useRouter();
   const insets = useSafeAreaInsets();
+  const tabBarSpace = useTabBarSpace();
 
   const [animationKey, setAnimationKey] = useState(0);
 
@@ -675,6 +677,9 @@ export default function DecoderScreen() {
     }
   };
 
+  const decodeDisabled = loading || !imageUri;
+  const decodeLabelColor = decodeDisabled ? theme.colors.textMuted : theme.colors.onAccent;
+
   return (
     <View style={styles.container}>
       <MotiView
@@ -693,9 +698,9 @@ export default function DecoderScreen() {
             styles.content,
             {
               paddingTop: insets.top + theme.spacing.xl,
-              paddingBottom: insets.bottom + theme.spacing.xxl,
-              paddingHorizontal: theme.spacing.xl,
-              gap: theme.spacing.xxl,
+              paddingBottom: tabBarSpace + theme.spacing.xxl,
+              paddingHorizontal: theme.spacing.screenPadding,
+              gap: theme.spacing.xl,
             },
           ]}
           refreshControl={
@@ -724,9 +729,9 @@ export default function DecoderScreen() {
 
             <Text
               style={{
-                color: theme.colors.textMuted,
+                color: theme.colors.textSecondary,
                 fontFamily: theme.typography.fontRegular,
-                fontSize: theme.typography.sizeLg,
+                fontSize: theme.typography.sizeMd,
               }}
             >
               Recover your accounts from a backup image, a photo with a hidden backup, or a .passify
@@ -808,8 +813,8 @@ export default function DecoderScreen() {
             <Text
               style={{
                 color: theme.colors.textPrimary,
-                fontFamily: theme.typography.fontRegular,
-                fontSize: theme.typography.sizeLg,
+                fontFamily: theme.typography.fontBold,
+                fontSize: theme.typography.sizeMd,
               }}
             >
               Password
@@ -891,28 +896,29 @@ export default function DecoderScreen() {
 
           <Pressable
             onPress={handleDecode}
-            disabled={loading || !imageUri}
+            disabled={decodeDisabled}
             style={({ pressed }) => [
               styles.button,
               {
                 backgroundColor: theme.colors.buttonPrimary,
                 ...theme.surfaces.primary,
-                opacity: !imageUri || loading ? 0.5 : pressed ? 0.8 : 1,
+                ...(decodeDisabled && theme.surfaces.disabled),
+                opacity: pressed ? 0.8 : 1,
                 borderRadius: theme.components.button.radius,
                 height: theme.components.button.height,
               },
             ]}
           >
             {loading && !decodedData ? (
-              <ActivityIndicator color={theme.colors.textInverse} />
+              <ActivityIndicator color={decodeLabelColor} />
             ) : (
               <>
-                <Ionicons name="lock-open" size={20} color={theme.colors.textInverse} />
+                <Ionicons name="lock-open" size={20} color={decodeLabelColor} />
                 <Text
                   style={{
                     fontFamily: theme.typography.fontBold,
                     fontSize: theme.components.button.fontSize,
-                    color: theme.colors.textInverse,
+                    color: decodeLabelColor,
                   }}
                 >
                   Decode Image
@@ -1219,7 +1225,7 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
   },
   eyeIcon: {
-    padding: 8,
+    paddingLeft: 12,
   },
   button: {
     flexDirection: "row",

@@ -21,6 +21,7 @@ import { useInactivityTracker, withSystemUI } from "../../src/utils/inactivityTr
 import { useAppTheme } from "../../src/themes/hooks/useAppTheme";
 import ProgressBar from "../../src/components/ProgressBar";
 import Toast from "../../src/components/Toast";
+import { useTabBarSpace } from "../../src/components/tabBarLayout";
 import { Ionicons } from "@expo/vector-icons";
 import { MotiView, AnimatePresence } from "../../src/lib/moti";
 import { encryptData } from "../../src/utils/crypto";
@@ -57,6 +58,7 @@ export default function EncoderScreen() {
   // The group picked in the group row; the backup then carries just that group.
   const [activeGroupId, setActiveGroupId] = useState<string | null>(null);
   const insets = useSafeAreaInsets();
+  const tabBarSpace = useTabBarSpace();
   const { isAuthEnabled } = useAuth();
   const { updateActivity } = useInactivityTracker(isAuthEnabled);
 
@@ -306,6 +308,8 @@ export default function EncoderScreen() {
   };
 
   const selectedCount = countSelected();
+  const encodeDisabled = loading || !password.trim() || selectedCount === 0;
+  const encodeLabelColor = encodeDisabled ? theme.colors.textMuted : theme.colors.onAccent;
 
   const handleEncode = async () => {
     if (selectedCount === 0) {
@@ -565,8 +569,8 @@ export default function EncoderScreen() {
             styles.content,
             {
               paddingTop: insets.top + theme.spacing.xl,
-              paddingHorizontal: theme.spacing.xl,
-              paddingBottom: insets.bottom + theme.spacing.xxl,
+              paddingHorizontal: theme.spacing.screenPadding,
+              paddingBottom: tabBarSpace + theme.spacing.xxl,
             },
           ]}
           refreshControl={
@@ -595,9 +599,9 @@ export default function EncoderScreen() {
             style={[
               styles.subtitle,
               {
-                color: theme.colors.textMuted,
+                color: theme.colors.textSecondary,
                 fontFamily: theme.typography.fontRegular,
-                fontSize: theme.typography.sizeLg,
+                fontSize: theme.typography.sizeMd,
                 marginBottom: theme.spacing.xl,
               },
             ]}
@@ -672,7 +676,7 @@ export default function EncoderScreen() {
             </TourTarget>
           </View>
 
-          <View style={styles.section}>
+          <View style={[styles.section, { marginBottom: theme.spacing.xl }]}>
             <Text
               style={[
                 styles.label,
@@ -687,8 +691,8 @@ export default function EncoderScreen() {
               Save backup as
             </Text>
             <TourTarget id="encoder-output">
-              <Segmented
-                options={FORMAT_OPTIONS.map((o) => ({ key: o.key, label: o.label }))}
+              <OptionButtons
+                options={FORMAT_OPTIONS}
                 value={format}
                 onChange={(key) => chooseFormat(key as BackupFormat)}
                 theme={theme}
@@ -706,8 +710,18 @@ export default function EncoderScreen() {
             </Text>
 
             {format === "image" && (
-              <View style={{ marginTop: theme.spacing.md }}>
-                <Segmented
+              <View style={{ marginTop: theme.spacing.lg }}>
+                <Text
+                  style={{
+                    color: theme.colors.textPrimary,
+                    fontFamily: theme.typography.fontBold,
+                    fontSize: theme.typography.sizeMd,
+                    marginBottom: theme.spacing.sm,
+                  }}
+                >
+                  Largest image size
+                </Text>
+                <OptionButtons
                   options={PART_SIZE_OPTIONS.map((o) => ({ key: String(o.mb), label: o.label }))}
                   value={String(partSizeMb)}
                   onChange={(key) => setPartSizeMb(key === "null" ? null : Number(key))}
@@ -790,14 +804,14 @@ export default function EncoderScreen() {
 
           <Pressable
             onPress={handleEncode}
-            disabled={loading || !password.trim() || selectedCount === 0}
+            disabled={encodeDisabled}
             style={({ pressed }) => [
               styles.button,
               {
                 backgroundColor: theme.colors.buttonPrimary,
                 ...theme.surfaces.primary,
-                opacity:
-                  loading || !password.trim() || selectedCount === 0 ? 0.5 : pressed ? 0.8 : 1,
+                ...(encodeDisabled && theme.surfaces.disabled),
+                opacity: pressed ? 0.8 : 1,
                 borderRadius: theme.components.button.radius,
                 height: theme.components.button.height,
                 marginBottom: theme.spacing.xl,
@@ -805,9 +819,9 @@ export default function EncoderScreen() {
             ]}
           >
             {loading && !imageUri ? (
-              <ActivityIndicator color={theme.colors.textInverse} />
+              <ActivityIndicator color={encodeLabelColor} />
             ) : (
-              <Ionicons name="lock-closed" size={20} color={theme.colors.textInverse} />
+              <Ionicons name="lock-closed" size={20} color={encodeLabelColor} />
             )}
             <Text
               style={[
@@ -815,7 +829,7 @@ export default function EncoderScreen() {
                 {
                   fontFamily: theme.typography.fontBold,
                   fontSize: theme.components.button.fontSize,
-                  color: theme.colors.textInverse,
+                  color: encodeLabelColor,
                 },
               ]}
             >
@@ -1249,20 +1263,28 @@ export default function EncoderScreen() {
 
 type BackupFormat = "image" | "photo" | "file";
 
-const FORMAT_OPTIONS: { key: BackupFormat; label: string; hint: string }[] = [
+const FORMAT_OPTIONS: {
+  key: BackupFormat;
+  label: string;
+  icon: keyof typeof Ionicons.glyphMap;
+  hint: string;
+}[] = [
   {
     key: "image",
     label: "Colour image",
+    icon: "color-palette-outline",
     hint: "A block of coloured pixels. Big backups can be split into several images; you need every part to decode.",
   },
   {
     key: "photo",
-    label: "Hidden in photo",
+    label: "Hidden photo",
+    icon: "image-outline",
     hint: "Looks like an ordinary photo in your gallery. Keep it as the saved PNG: chat apps and photo editors that recompress it destroy the backup.",
   },
   {
     key: "file",
     label: ".passify file",
+    icon: "document-lock-outline",
     hint: "One encrypted file for any cloud drive or email.",
   },
 ];
@@ -1271,31 +1293,23 @@ function mimeTypeOf(file: BackupImageFile): string {
   return file.filename.endsWith(".passify") ? "application/octet-stream" : "image/png";
 }
 
-function Segmented({
+/** A row of separate buttons, one of which is chosen. */
+function OptionButtons({
   options,
   value,
   onChange,
   theme,
 }: {
-  options: { key: string; label: string }[];
+  options: { key: string; label: string; icon?: keyof typeof Ionicons.glyphMap }[];
   value: string;
   onChange: (key: string) => void;
   theme: ReturnType<typeof useAppTheme>;
 }) {
   return (
-    <View
-      accessibilityRole="radiogroup"
-      style={[
-        styles.segmented,
-        {
-          ...theme.surfaces.control,
-          borderColor: theme.colors.surfaceBorder,
-          borderRadius: theme.shapes.radiusMd,
-        },
-      ]}
-    >
+    <View accessibilityRole="radiogroup" style={styles.options}>
       {options.map((option) => {
         const active = option.key === value;
+        const color = active ? theme.colors.onAccent : theme.colors.textSecondary;
         return (
           <Pressable
             key={option.key}
@@ -1303,20 +1317,23 @@ function Segmented({
             accessibilityRole="radio"
             accessibilityState={{ selected: active }}
             style={[
-              styles.segment,
+              styles.option,
+              theme.surfaces.control,
               {
-                backgroundColor: active ? theme.colors.accent : "transparent",
-                borderRadius: Math.max(theme.shapes.radiusMd - 3, 4),
+                borderColor: active ? theme.colors.accent : theme.colors.surfaceBorder,
+                borderRadius: theme.shapes.radiusMd,
+                paddingVertical: option.icon ? 12 : 11,
               },
+              active && { backgroundColor: theme.colors.accent },
             ]}
           >
+            {option.icon && <Ionicons name={option.icon} size={20} color={color} />}
             <Text
               numberOfLines={1}
-              adjustsFontSizeToFit
               style={{
-                color: active ? theme.colors.onAccent : theme.colors.textSecondary,
+                color,
                 fontFamily: active ? theme.typography.fontBold : theme.typography.fontRegular,
-                fontSize: 13,
+                fontSize: theme.typography.sizeSm,
               }}
             >
               {option.label}
@@ -1329,10 +1346,10 @@ function Segmented({
 }
 
 const PART_SIZE_OPTIONS: { label: string; mb: number | null }[] = [
-  { label: "One image", mb: null },
-  { label: "5 MB parts", mb: 5 },
-  { label: "10 MB parts", mb: 10 },
-  { label: "25 MB parts", mb: 25 },
+  { label: "No limit", mb: null },
+  { label: "5 MB", mb: 5 },
+  { label: "10 MB", mb: 10 },
+  { label: "25 MB", mb: 25 },
 ];
 
 function formatMb(bytes: number): string {
@@ -1341,18 +1358,17 @@ function formatMb(bytes: number): string {
 
 const styles = StyleSheet.create({
   container: { flex: 1 },
-  segmented: {
+  options: {
     flexDirection: "row",
-    borderWidth: 1,
-    padding: 3,
-    gap: 3,
+    gap: 10,
   },
-  segment: {
+  option: {
     flex: 1,
     alignItems: "center",
     justifyContent: "center",
-    paddingVertical: 9,
-    paddingHorizontal: 2,
+    gap: 6,
+    paddingHorizontal: 4,
+    borderWidth: 1,
   },
   content: {},
   title: {
