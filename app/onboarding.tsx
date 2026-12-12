@@ -36,7 +36,7 @@ export default function OnboardingScreen() {
   // A tour that was cut short (app closed mid-way) leaves demo mode on; undo that.
   useEffect(() => {
     endTourDemoMode(setDemoModeEnabled)
-      .then(refreshDatabase)
+      .then((changed) => (changed ? refreshDatabase() : undefined))
       .catch((error) => log.error("Failed to reset demo mode:", error));
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 

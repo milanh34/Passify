@@ -12,7 +12,7 @@ import { GestureHandlerRootView } from "react-native-gesture-handler";
 import ErrorBoundary from "../src/components/ErrorBoundary";
 import DatabaseErrorScreen from "../src/components/DatabaseErrorScreen";
 import BiometricUnlockScreen from "./screens/BiometricUnlockScreen";
-import { useState, useEffect, useEffectEvent } from "react";
+import { useState, useEffect, useEffectEvent, useRef } from "react";
 import { Stack, useRouter, useSegments, useRootNavigationState } from "expo-router";
 import { isOnboardingComplete } from "../src/utils/onboardingState";
 import { initializeScreenSecurity } from "../src/utils/screenSecurity";
@@ -32,6 +32,9 @@ function OnboardingGate({ children }: { children: React.ReactNode }) {
   const segments = useSegments();
   const navigationState = useRootNavigationState();
   const [isChecking, setIsChecking] = useState(true);
+  // Checked once per app start. Re-checking later would bounce a running tour (which
+  // completes onboarding only at its end) back to the welcome screen.
+  const checkedRef = useRef(false);
 
   // Runs once the navigator is ready rather than on every navigation; as an effect
   // event it still sees the current route and router.
@@ -46,7 +49,8 @@ function OnboardingGate({ children }: { children: React.ReactNode }) {
   });
 
   useEffect(() => {
-    if (!navigationState?.key) return;
+    if (!navigationState?.key || checkedRef.current) return;
+    checkedRef.current = true;
     safeAsync(() => isOnboardingComplete(), {
       context: "checkOnboarding",
       fallback: false,
@@ -95,8 +99,12 @@ function AuthGate({ children }: { children: React.ReactNode }) {
 function DatabaseGate({ children }: { children: React.ReactNode }) {
   const { isDbLoading, dbError, refreshDatabase, resetDatabase } = useDb();
   const theme = useAppTheme();
+  // The loading screen is for the first load only. Swapping the screens out for it on a
+  // reload (turning demo mode on or off) would throw away where the person is.
+  const [hasLoaded, setHasLoaded] = useState(false);
+  if (!isDbLoading && !hasLoaded) setHasLoaded(true);
 
-  if (isDbLoading) {
+  if (isDbLoading && !hasLoaded) {
     return (
       <View
         style={{

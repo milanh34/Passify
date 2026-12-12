@@ -51,12 +51,17 @@ const TourContext = createContext<TourContextValue>({
 
 export const useTour = () => useContext(TourContext);
 
-/** Turns demo mode back off if an earlier tour switched it on and never finished. */
-export async function endTourDemoMode(setDemoModeEnabled: (on: boolean) => Promise<void>) {
-  if ((await AsyncStorage.getItem(TOUR_DEMO_KEY)) === "true") {
-    await setDemoModeEnabled(false);
-    await AsyncStorage.removeItem(TOUR_DEMO_KEY);
-  }
+/**
+ * Turns demo mode back off if an earlier tour switched it on and never finished.
+ * Returns true when it did, so the caller knows to reload the database.
+ */
+export async function endTourDemoMode(
+  setDemoModeEnabled: (on: boolean) => Promise<void>
+): Promise<boolean> {
+  if ((await AsyncStorage.getItem(TOUR_DEMO_KEY)) !== "true") return false;
+  await setDemoModeEnabled(false);
+  await AsyncStorage.removeItem(TOUR_DEMO_KEY);
+  return true;
 }
 
 export function TourProvider({ children }: { children: React.ReactNode }) {
