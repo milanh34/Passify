@@ -1,8 +1,8 @@
 // src/themes/ledger.ts
 //
-// Ledger: a bank passbook. Ink green on cool paper with a brass accent, a serif for
-// headings and a plain sans for the entries, small corners, and platforms listed as
-// ruled rows with the counts in their own column. Dark is the same book under a reading lamp: green-black paper.
+// Ledger: an account book. Blue fountain-pen ink on white paper, red ink as the second
+// colour, one plain sans, small corners, and platforms listed as ruled rows with the
+// counts in their own column. Dark is graphite paper with pale blue ink.
 
 import { IBMPlexSans_400Regular } from "@expo-google-fonts/ibm-plex-sans/400Regular";
 import { IBMPlexSans_600SemiBold } from "@expo-google-fonts/ibm-plex-sans/600SemiBold";
@@ -12,7 +12,7 @@ import type { ThemeDefinition } from "./types";
 export const ledger: ThemeDefinition = {
   id: "ledger",
   name: "Ledger",
-  tagline: "Ink green and brass on ruled paper",
+  tagline: "Blue ink on ruled paper",
 
   fonts: {
     display: "IBMPlexSans_700Bold",
@@ -37,40 +37,40 @@ export const ledger: ThemeDefinition = {
   look: { tabBar: "ledger", surface: "ruled", list: "ledger" },
 
   light: {
-    background: "#F6F7F3",
-    backgroundSecondary: "#EEF0E9",
+    background: "#F6F7F9",
+    backgroundSecondary: "#ECEEF3",
     surface: "#FFFFFF",
-    surfaceBorder: "#D5DBCD",
-    textPrimary: "#15241B",
-    textSecondary: "#3E5045",
-    textMuted: "#64736A",
-    accent: "#14532D",
-    accentSecondary: "#9A7A2E",
-    accentMuted: "rgba(20, 83, 45, 0.09)",
+    surfaceBorder: "#D3D8E2",
+    textPrimary: "#161B26",
+    textSecondary: "#3F4757",
+    textMuted: "#5F6879",
+    accent: "#1E40A8",
+    accentSecondary: "#B3282D",
+    accentMuted: "rgba(30, 64, 168, 0.09)",
     success: "#1F7A47",
-    warning: "#946512",
-    error: "#B42318",
-    info: "#2B5C8A",
-    buttonSecondary: "#EEF0E9",
-    overlay: "rgba(12, 20, 16, 0.5)",
+    warning: "#8F5F0C",
+    error: "#B3282D",
+    info: "#1E40A8",
+    buttonSecondary: "#E6E9F0",
+    overlay: "rgba(14, 18, 28, 0.5)",
   },
 
   dark: {
-    background: "#0C1410",
-    backgroundSecondary: "#111C16",
-    surface: "#142019",
-    surfaceBorder: "#26382D",
-    textPrimary: "#E6EEE7",
-    textSecondary: "#B4C4B8",
-    textMuted: "#83978A",
-    accent: "#7BD3A0",
-    accentSecondary: "#D4B26A",
-    accentMuted: "rgba(123, 211, 160, 0.13)",
+    background: "#121316",
+    backgroundSecondary: "#191B1F",
+    surface: "#1D1F24",
+    surfaceBorder: "#33363E",
+    textPrimary: "#ECEDF1",
+    textSecondary: "#B9BDC8",
+    textMuted: "#9196A3",
+    accent: "#9DB7FF",
+    accentSecondary: "#FF9C94",
+    accentMuted: "rgba(157, 183, 255, 0.14)",
     success: "#6FD39A",
     warning: "#E3B85C",
-    error: "#F28B82",
-    info: "#8AB4F8",
-    buttonSecondary: "#1A281F",
+    error: "#FF9C94",
+    info: "#9DB7FF",
+    buttonSecondary: "#272A31",
     overlay: "rgba(0, 0, 0, 0.7)",
   },
 };
