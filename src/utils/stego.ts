@@ -21,7 +21,8 @@ const MASK = (1 << BITS_PER_CHANNEL) - 1;
 
 /** Ordinary photo size used when the backup fits; larger only when it must be. */
 export const DEFAULT_COVER_LONG_SIDE = 2048;
-export const MAX_COVER_LONG_SIDE = 3072;
+// 4096 px (a 12 MP photo at 4:3) holds about 9 MB, and still fits comfortably in memory.
+export const MAX_COVER_LONG_SIDE = 4096;
 
 /** How many payload bytes a width x height image can hide. */
 export function hiddenCapacity(width: number, height: number): number {

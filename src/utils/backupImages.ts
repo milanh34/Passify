@@ -203,7 +203,7 @@ export async function writeHiddenPhoto(
       Math.round(cover.height * scale)
     );
     throw new Error(
-      `This backup (${toMb(encrypted.length)} MB) is too big to hide in a photo; one photo holds about ${toMb(maxBytes)} MB. Use a colour image or an encrypted file instead.`
+      `This backup (${toMb(encrypted.length)} MB) is too big to hide in this photo, which can hold about ${toMb(maxBytes)} MB. How much a photo holds depends on its shape, not its file size: a wider 4:3 photo holds more than a tall or panoramic one. Try another photo, or save as a colour image or .passify file.`
     );
   }
 
