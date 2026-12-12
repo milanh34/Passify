@@ -35,8 +35,6 @@ export default function FAB({
           transform: [{ scale: pressed ? theme.animations.fabPressScale : 1 }],
           ...theme.shadows.lg,
           ...theme.surfaces.primary,
-          // A button in a colour of its own keeps it, rather than taking the theme's foil.
-          ...(color && { backgroundImage: undefined }),
         },
         style,
       ]}

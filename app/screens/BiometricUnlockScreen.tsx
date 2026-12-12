@@ -194,7 +194,7 @@ export default function BiometricUnlockScreen() {
   const canUseBiometric = preferences.biometricEnabled && biometricCapability?.isAvailable;
 
   const variant = theme.look.surface;
-  const centered = variant !== "editorial" && variant !== "flat" && variant !== "notched";
+  const centered = variant === "sticker" || variant === "solid" || variant === "ruled";
 
   return (
     <View

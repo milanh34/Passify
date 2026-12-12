@@ -9,8 +9,6 @@ import { useAppTheme, type AppThemeValues } from "../../themes/hooks/useAppTheme
 import { textColorOn } from "../../themes/contrast";
 import { headingText } from "../../themes/layouts";
 import { POP_INK } from "../../themes/pop";
-import { BLOCK_BEVEL, FRAME, pixelFrame } from "../../themes/arcade";
-import { foilButton } from "../../themes/holo";
 import PressSlab from "./PressSlab";
 import { withAlpha } from "../../themes/surfaces";
 
@@ -93,22 +91,6 @@ function getActionLook(theme: AppThemeValues, tone: Tone): { box: ViewStyle; col
         color: tone === "neutral" ? colors.textPrimary : textColorOn(fill, ["#FFFFFF", POP_INK]),
       };
     }
-    case "pixel":
-      return {
-        box: {
-          margin: FRAME,
-          backgroundColor: tone === "accent" ? colors.accent : colors.surface,
-          boxShadow: `${pixelFrame(colors.surfaceBorder)}, ${BLOCK_BEVEL}`,
-        },
-        color: tone === "accent" ? colors.onAccent : toned,
-      };
-    case "foil":
-      return tone === "accent"
-        ? {
-            box: { backgroundImage: foilButton(theme.isDark), borderRadius: 999 },
-            color: colors.onAccent,
-          }
-        : { box: { backgroundColor: withAlpha(toned, 0.1), borderRadius: 999 }, color: toned };
     case "solid":
       return tone === "accent"
         ? { box: { backgroundColor: colors.accent, borderRadius: 999 }, color: colors.onAccent }

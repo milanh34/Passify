@@ -2,15 +2,12 @@
 //
 // One thing to fill in on a tool screen. Ledger puts the name in a column beside it, like
 // a paper form; Dusk numbers the steps on cards; Sharp heads a panel; Pop pins a label to
-// the corner of a sticker; Arcade counts them on coin blocks; Holo prints tickets with a
-// foil stub; Harbor and Midnight let the type do the work.
+// the corner of a sticker; Harbor and Midnight let the type do the work.
 
 import React from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { useAppTheme } from "../../themes/hooks/useAppTheme";
 import { POP_INK, popColor } from "../../themes/pop";
-import { ARCADE_INK, BLOCK_BEVEL, blockColor, pixelFrame } from "../../themes/arcade";
-import { FOIL, HOLO_INK } from "../../themes/holo";
 
 type ToolStepProps = {
   step: number;
@@ -165,72 +162,6 @@ export default function ToolStep({ step, title, aside, wide = false, children }:
         </View>
       );
 
-    case "pixel":
-      return (
-        <View style={styles.level}>
-          <View style={styles.head}>
-            <View
-              style={[
-                styles.levelBlock,
-                {
-                  backgroundColor: blockColor(step - 1),
-                  boxShadow: `${pixelFrame(ARCADE_INK)}, ${BLOCK_BEVEL}`,
-                },
-              ]}
-            >
-              <Text style={[styles.levelNumber, { fontFamily: typography.fontDisplay }]}>
-                {step}
-              </Text>
-            </View>
-            <Text
-              style={[
-                styles.grow,
-                {
-                  color: colors.textPrimary,
-                  fontFamily: typography.fontDisplay,
-                  fontSize: typography.sizeXl,
-                },
-              ]}
-            >
-              {title}
-            </Text>
-            {aside}
-          </View>
-          {children}
-        </View>
-      );
-
-    case "foil": {
-      const label = (
-        <Text
-          style={[
-            styles.stubText,
-            { fontFamily: typography.fontDisplay, fontSize: typography.sizeMd - 1 },
-            !wide && styles.stubTextTurned,
-          ]}
-        >
-          {title}
-        </Text>
-      );
-      return (
-        <View
-          style={[
-            styles.ticket,
-            { backgroundColor: colors.surface, borderColor: colors.surfaceBorder },
-            !wide && styles.ticketRow,
-          ]}
-        >
-          <View style={[wide ? styles.stubTop : styles.stubSide, { backgroundImage: FOIL }]}>
-            {label}
-          </View>
-          <View style={[styles.ticketBody, !wide && styles.grow]}>
-            {aside && <View style={styles.ticketAside}>{aside}</View>}
-            {children}
-          </View>
-        </View>
-      );
-    }
-
     case "sticker":
       return (
         <View
@@ -319,58 +250,6 @@ const styles = StyleSheet.create({
   panelBody: {
     padding: 12,
     gap: 12,
-  },
-  level: {
-    gap: 14,
-    marginTop: 30,
-    paddingHorizontal: 3,
-  },
-  levelBlock: {
-    width: 30,
-    height: 30,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  levelNumber: {
-    color: ARCADE_INK,
-    fontSize: 20,
-    lineHeight: 26,
-  },
-  ticket: {
-    marginTop: 14,
-    borderWidth: 1,
-    borderRadius: 26,
-    overflow: "hidden",
-  },
-  ticketRow: {
-    flexDirection: "row",
-    minHeight: 116,
-  },
-  stubSide: {
-    width: 46,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  stubTop: {
-    paddingHorizontal: 18,
-    paddingVertical: 11,
-  },
-  stubText: {
-    color: HOLO_INK,
-  },
-  // Reads upwards along the stub, so its width runs along the stub's height.
-  stubTextTurned: {
-    width: 110,
-    textAlign: "center",
-    transform: [{ rotate: "-90deg" }],
-  },
-  ticketBody: {
-    padding: 14,
-    gap: 10,
-    justifyContent: "center",
-  },
-  ticketAside: {
-    alignSelf: "flex-end",
   },
   sticker: {
     marginTop: 34,

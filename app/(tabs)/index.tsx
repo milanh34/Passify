@@ -6,6 +6,7 @@ import {
   Text,
   StyleSheet,
   Pressable,
+  FlatList,
   ActivityIndicator,
   RefreshControl,
   Platform,
@@ -28,10 +29,7 @@ import Toast from "../../src/components/Toast";
 import SearchBar from "../../src/components/SearchBar";
 import SortModal from "../../src/components/SortModal";
 import PlatformIcon from "../../src/components/PlatformIcon";
-import Animated, { useAnimatedScrollHandler, useSharedValue } from "react-native-reanimated";
 import PlatformTile from "../../src/components/PlatformTile";
-import PlatformLevel from "../../src/components/arcade/PlatformLevel";
-import PlatformPass from "../../src/components/holo/PlatformPass";
 import { popColor } from "../../src/themes/pop";
 import PlatformFormModal, { PlatformFormResult } from "../../src/components/PlatformFormModal";
 import ManageGroupsModal from "../../src/components/ManageGroupsModal";
@@ -147,12 +145,6 @@ export default function ManageScreen() {
   const [privacySettings, setPrivacySettings] = useState<PrivacyModeSettings | null>(null);
   const [viewMode, setViewMode] = useState<PlatformViewMode>("ungrouped");
   const [refreshing, setRefreshing] = useState(false);
-
-  // Holo's foil changes colour as the list moves.
-  const scrollY = useSharedValue(0);
-  const onScroll = useAnimatedScrollHandler((event) => {
-    scrollY.set(event.contentOffset.y);
-  });
 
   const [collapsedGroups, setCollapsedGroups] = useState<Set<string>>(new Set());
 
@@ -542,11 +534,6 @@ export default function ManageScreen() {
   }
 
   const listRows = theme.look.list === "tiles" ? toTileRows(platformRows) : platformRows;
-  const platformOrder = new Map(
-    platformRows
-      .filter((row) => row.type === "platform")
-      .map((row, position) => [row.platform.key, position])
-  );
   const firstPlatformKey = platformRows.find((row) => row.type === "platform")?.platform.key;
   const editingPlatformKey = platformModal.editing?.key;
   const initialGroupIds = editingPlatformKey
@@ -737,10 +724,8 @@ export default function ManageScreen() {
           </Text>
         )}
 
-        <Animated.FlatList
+        <FlatList
           data={listRows}
-          onScroll={onScroll}
-          scrollEventThrottle={16}
           keyExtractor={(i) =>
             i.type === "group"
               ? `group-${i.group}`
@@ -751,8 +736,6 @@ export default function ManageScreen() {
                   : i.platform.key
           }
           contentContainerStyle={{
-            // Room for the shadow over Holo's first pass.
-            paddingTop: theme.look.list === "wallet" ? 12 : 0,
             // Room for the stacked buttons shown while selecting.
             paddingBottom: tabBarSpace + (isSelectionMode ? 160 : theme.spacing.xl),
           }}
@@ -897,59 +880,6 @@ export default function ManageScreen() {
               matchInfo?.matchType === "account" &&
               matchInfo.matchedAccounts &&
               matchInfo.matchedAccounts.length > 0;
-
-            if (theme.look.list === "map" || theme.look.list === "wallet") {
-              const matches = showAccountMatchIndicator ? matchInfo.matchedAccounts!.length : 0;
-              const entry = {
-                index: platformOrder.get(platformItem.key) ?? 0,
-                last: listRows[index + 1]?.type !== "platform",
-                name:
-                  privacyOn && privacySettings?.hidePlatformNames
-                    ? "Hidden Platform"
-                    : platformItem.name,
-                platformName: platformItem.name,
-                iconKey: platformItem.icon,
-                iconColor: platformItem.iconColor,
-                count: showCount ? platformItem.count : undefined,
-                note: matches
-                  ? `${matches} matching account${matches !== 1 ? "s" : ""}`
-                  : undefined,
-                selecting: isSelectionMode,
-                selected: selectedPlatforms.has(platformItem.key),
-                onPress: () => handlePlatformPress(platformItem.key, platformItem.name),
-                onLongPress: () => handleLongPress(platformItem.key),
-                onEdit: () => openPlatformEditor(platformItem),
-                onDelete: () => confirmPlatformDelete(platformItem),
-              };
-              const isMap = theme.look.list === "map";
-              return (
-                <MotiView
-                  from={isMap ? { opacity: 0, scale: 0.5 } : { opacity: 0, translateY: 160 }}
-                  animate={isMap ? { opacity: 1, scale: 1 } : { opacity: 1, translateY: 0 }}
-                  transition={{
-                    type: "spring",
-                    damping: theme.animations.springDamping,
-                    stiffness: theme.animations.springStiffness,
-                    delay: Math.min(index, 8) * theme.animations.listItemStagger,
-                  }}
-                >
-                  <TourTarget
-                    id={
-                      platformItem.key === firstPlatformKey
-                        ? "manage-platform"
-                        : `platform-${platformItem.key}`
-                    }
-                    onActivate={entry.onPress}
-                  >
-                    {isMap ? (
-                      <PlatformLevel {...entry} />
-                    ) : (
-                      <PlatformPass {...entry} scrollY={scrollY} />
-                    )}
-                  </TourTarget>
-                </MotiView>
-              );
-            }
 
             return (
               <MotiView

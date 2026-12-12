@@ -1,8 +1,8 @@
 // src/components/AppTabBar.tsx
 //
 // Bottom tab bar drawn in the theme's own style (see TabBarVariant): Harbor's dock,
-// Ledger's ruled bar, Midnight's bare icons, Pop's hopping blocks, Dusk's solid pill,
-// Sharp's square segments, Arcade's strip of grass and Holo's separate orbs. The indicator slides to the active tab with a spring.
+// Ledger's ruled bar, Midnight's bare icons, Pop's hopping blocks, Dusk's solid pill and
+// Sharp's square segments. The indicator slides to the active tab with a spring.
 //
 // The floating bars lie over the screen so content scrolls beneath them; screens keep
 // clear of them with useTabBarSpace().
@@ -11,30 +11,20 @@ import React, { useEffect, useState } from "react";
 import { View, Text, Pressable, StyleSheet, LayoutChangeEvent, ViewStyle } from "react-native";
 import type { BottomTabBarProps } from "expo-router/tabs";
 import Animated, {
-  Easing,
   useAnimatedStyle,
   useReducedMotion,
   useSharedValue,
   withSpring,
-  withTiming,
 } from "react-native-reanimated";
 import { useAppTheme, AppThemeValues } from "../themes/hooks/useAppTheme";
 import type { TabBarVariant } from "../themes/types";
 import { TourTarget } from "../tour/TourContext";
 import { POP_INK, popColor } from "../themes/pop";
-import { ARCADE_COIN, ARCADE_INK, BLOCK_BEVEL, pixelFrame } from "../themes/arcade";
-import { HOLO_INK } from "../themes/holo";
-import OrbTab from "./holo/OrbTab";
-import { withAlpha } from "../themes/surfaces";
 import { FLOATING_BAR_HEIGHT, TAB_HOP, floatingBarBottom, isFloatingBar } from "./tabBarLayout";
 
 /** Space between a floating bar's edge and its active-tab highlight, on every side. */
 const HIGHLIGHT_INSET = 5;
 const CAPSULE_RADIUS = FLOATING_BAR_HEIGHT / 2;
-
-/** Holo's round tabs. */
-const ORB = 60;
-const ORB_GAP = 8;
 
 export default function AppTabBar({
   state,
@@ -57,15 +47,12 @@ export default function AppTabBar({
     position.set(
       reduceMotion
         ? target
-        : variant === "ground"
-          ? // Arcade moves a few pixels at a time.
-            withTiming(target, { duration: 240, easing: Easing.steps(6) })
-          : withSpring(target, {
-              damping: theme.animations.springDamping + 6,
-              stiffness: theme.animations.springStiffness + 60,
-            })
+        : withSpring(target, {
+            damping: theme.animations.springDamping + 6,
+            stiffness: theme.animations.springStiffness + 60,
+          })
     );
-  }, [state.index, tabWidth, reduceMotion, position, theme.animations, variant]);
+  }, [state.index, tabWidth, reduceMotion, position, theme.animations]);
 
   const slideStyle = useAnimatedStyle(() => ({
     transform: [{ translateX: position.get() }],
@@ -76,61 +63,6 @@ export default function AppTabBar({
   const isFloating = isFloatingBar(variant);
   const rowHeight = isFloating ? FLOATING_BAR_HEIGHT - 2 : variant === "minimal" ? 52 : 58;
   const showLabels = variant !== "minimal";
-
-  const pressTab = (route: BottomTabBarProps["state"]["routes"][number], focused: boolean) => {
-    const event = emitter.emit({
-      type: "tabPress",
-      target: route.key,
-      canPreventDefault: true,
-    });
-    if (!focused && !event.defaultPrevented) navigateToTab(route.key);
-  };
-
-  if (variant === "orbs") {
-    return (
-      <View
-        pointerEvents="box-none"
-        style={[styles.floatingOuter, { paddingBottom: floatingBarBottom(insets.bottom) }]}
-      >
-        <View
-          pointerEvents="none"
-          style={[
-            styles.fade,
-            {
-              backgroundImage: `linear-gradient(180deg, ${withAlpha(theme.colors.background, 0)}, ${withAlpha(theme.colors.background, 0.92)} 55%)`,
-            },
-          ]}
-        />
-        <View pointerEvents="box-none" style={styles.orbs} onLayout={onLayout}>
-          {state.routes.map((route, index) => {
-            const { options } = descriptors[route.key];
-            const focused = state.index === index;
-            const label = typeof options.title === "string" ? options.title : route.name;
-            const onPress = () => pressTab(route, focused);
-            return (
-              <TourTarget key={route.key} id={`tab-${route.name}`} onActivate={onPress}>
-                <OrbTab
-                  label={label}
-                  accessibilityLabel={options.tabBarAccessibilityLabel ?? label}
-                  focused={focused}
-                  size={ORB}
-                  // Whatever the closed ones leave over.
-                  openWidth={Math.max(ORB, rowWidth - (tabCount - 1) * (ORB + ORB_GAP))}
-                  icon={options.tabBarIcon?.({
-                    focused,
-                    color: focused ? HOLO_INK : theme.colors.textSecondary,
-                    size: 22,
-                  })}
-                  onPress={onPress}
-                  onLongPress={() => emitter.emit({ type: "tabLongPress", target: route.key })}
-                />
-              </TourTarget>
-            );
-          })}
-        </View>
-      </View>
-    );
-  }
 
   const row = (
     <View style={[styles.row, { height: rowHeight }]} onLayout={onLayout}>
@@ -152,17 +84,18 @@ export default function AppTabBar({
 
         const icon = options.tabBarIcon?.({
           focused,
-          color: !focused
-            ? color
-            : variant === "blocks"
-              ? POP_INK
-              : variant === "ground"
-                ? ARCADE_INK
-                : color,
+          color: variant === "blocks" && focused ? POP_INK : color,
           size: variant === "minimal" ? 26 : variant === "ledger" ? 20 : 22,
         });
 
-        const onPress = () => pressTab(route, focused);
+        const onPress = () => {
+          const event = emitter.emit({
+            type: "tabPress",
+            target: route.key,
+            canPreventDefault: true,
+          });
+          if (!focused && !event.defaultPrevented) navigateToTab(route.key);
+        };
 
         return (
           <TourTarget
@@ -183,8 +116,6 @@ export default function AppTabBar({
                 <HopBlock active={focused} color={popColor(index)}>
                   {icon}
                 </HopBlock>
-              ) : variant === "ground" ? (
-                <View style={styles.groundIcon}>{icon}</View>
               ) : (
                 icon
               )}
@@ -194,13 +125,8 @@ export default function AppTabBar({
                   style={{
                     color,
                     fontFamily: focused ? theme.typography.fontBold : theme.typography.fontRegular,
-                    fontSize:
-                      variant === "ledger"
-                        ? 12
-                        : variant === "ground"
-                          ? theme.typography.sizeXs
-                          : theme.components.tabBar.labelSize,
-                    lineHeight: variant === "ground" ? 17 : 15,
+                    fontSize: variant === "ledger" ? 12 : theme.components.tabBar.labelSize,
+                    lineHeight: 15,
                     includeFontPadding: false,
                     letterSpacing: variant === "angular" ? 0.8 : 0.2,
                   }}
@@ -230,7 +156,6 @@ export default function AppTabBar({
 
   return (
     <View style={[barStyle(variant, theme), { paddingBottom: Math.max(insets.bottom, 8) + 2 }]}>
-      {variant === "ground" && <View style={styles.grass} />}
       {row}
     </View>
   );
@@ -238,12 +163,12 @@ export default function AppTabBar({
 
 function activeColor(variant: TabBarVariant, theme: AppThemeValues): string {
   if (variant === "minimal") return theme.colors.textPrimary;
-  if (variant === "blocks" || variant === "ground") return theme.colors.textPrimary;
+  if (variant === "blocks") return theme.colors.textPrimary;
   if (variant === "pill") return theme.colors.onAccent;
   return theme.colors.accent;
 }
 
-/** The full-width bars: dock, ledger, minimal, angular and ground. */
+/** The full-width bars: dock, ledger, minimal and angular. */
 function barStyle(variant: TabBarVariant, theme: AppThemeValues): ViewStyle {
   const { colors } = theme;
   switch (variant) {
@@ -261,12 +186,6 @@ function barStyle(variant: TabBarVariant, theme: AppThemeValues): ViewStyle {
         backgroundColor: colors.surface,
         borderTopWidth: 2,
         borderTopColor: colors.accent,
-      };
-    case "ground":
-      return {
-        backgroundColor: colors.surface,
-        borderTopWidth: 3,
-        borderTopColor: ARCADE_INK,
       };
     case "dock":
     default:
@@ -426,19 +345,6 @@ function Indicator({
         />
       );
       break;
-    case "ground":
-      mark = (
-        <View
-          style={[
-            styles.coinBlock,
-            {
-              backgroundColor: ARCADE_COIN,
-              boxShadow: `${pixelFrame(ARCADE_INK)}, ${BLOCK_BEVEL}`,
-            },
-          ]}
-        />
-      );
-      break;
     case "angular":
       mark = (
         <View
@@ -484,35 +390,6 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     gap: 3,
-  },
-  fade: {
-    position: "absolute",
-    top: -24,
-    left: 0,
-    right: 0,
-    bottom: 0,
-  },
-  orbs: {
-    flexDirection: "row",
-    gap: ORB_GAP,
-    height: FLOATING_BAR_HEIGHT,
-    alignItems: "flex-end",
-  },
-  grass: {
-    height: 8,
-    backgroundColor: "#4FBF5B",
-    borderBottomWidth: 3,
-    borderBottomColor: "#2E7D3A",
-  },
-  groundIcon: {
-    height: 30,
-    justifyContent: "center",
-  },
-  coinBlock: {
-    position: "absolute",
-    top: 5,
-    width: 42,
-    height: 32,
   },
   ledgerTab: {
     gap: 2,

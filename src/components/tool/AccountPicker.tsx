@@ -9,7 +9,6 @@ import { Ionicons } from "@expo/vector-icons";
 import { AnimatePresence, MotiView } from "../../lib/moti";
 import { useDb } from "../../context/DbContext";
 import { useAppTheme, type AppThemeValues } from "../../themes/hooks/useAppTheme";
-import { FRAME, pixelFrame } from "../../themes/arcade";
 import type { CustomGroup } from "../../utils/platformGroups";
 import { toTitleCase } from "../../utils/transferParser";
 import GroupPicker from "../GroupPicker";
@@ -205,16 +204,7 @@ function rowLook(theme: AppThemeValues, first: boolean): ViewStyle {
       };
     case "flat":
       return { paddingVertical: 9 };
-    case "pixel":
-      return {
-        padding: 10,
-        margin: FRAME,
-        marginBottom: 10,
-        backgroundColor: colors.background,
-        boxShadow: pixelFrame(colors.surfaceBorder),
-      };
     case "solid":
-    case "foil":
       return {
         padding: 12,
         marginBottom: 8,

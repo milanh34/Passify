@@ -7,8 +7,6 @@ import React from "react";
 import { Pressable, StyleSheet, Text, View, type ViewStyle } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useAppTheme, type AppThemeValues } from "../../themes/hooks/useAppTheme";
-import { ARCADE_COIN, ARCADE_INK, BLOCK_BEVEL, FRAME, pixelFrame } from "../../themes/arcade";
-import { FOIL, HOLO_INK } from "../../themes/holo";
 import { headingText } from "../../themes/layouts";
 
 type Segment<T extends string> = {
@@ -109,32 +107,6 @@ function getSwitchLook(theme: AppThemeValues): SwitchLook {
         segment: { borderRadius: 999 },
         active: { backgroundColor: colors.accent },
         activeColor: colors.onAccent,
-      };
-    case "pixel":
-      return {
-        track: { gap: FRAME * 2, padding: FRAME },
-        segment: {
-          backgroundColor: colors.surface,
-          boxShadow: pixelFrame(colors.surfaceBorder),
-        },
-        active: {
-          backgroundColor: ARCADE_COIN,
-          boxShadow: `${pixelFrame(ARCADE_INK)}, ${BLOCK_BEVEL}`,
-        },
-        activeColor: ARCADE_INK,
-      };
-    case "foil":
-      return {
-        track: {
-          backgroundColor: colors.surface,
-          borderWidth: 1,
-          borderColor: colors.surfaceBorder,
-          borderRadius: 28,
-          padding: 4,
-        },
-        segment: { borderRadius: 24 },
-        active: { backgroundImage: FOIL },
-        activeColor: HOLO_INK,
       };
     case "notched":
       return {

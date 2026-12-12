@@ -100,22 +100,6 @@ function buttonLook(theme: AppThemeValues, primary: boolean): ViewStyle {
       return primary
         ? { ...fill, height: 68, borderRadius: 20 }
         : { backgroundColor: colors.buttonSecondary, height: 52, borderRadius: 16 };
-    case "pixel":
-      return {
-        ...surfaces.primary,
-        height: 54,
-        backgroundColor: primary ? colors.accent : colors.surface,
-      };
-    case "foil":
-      return primary
-        ? { ...fill, height: 60, borderRadius: 30 }
-        : {
-            height: 54,
-            borderRadius: 27,
-            borderWidth: 1,
-            borderColor: colors.surfaceBorder,
-            backgroundColor: colors.surface,
-          };
     case "notched":
       return { ...fill, height: 56 };
     case "sticker":

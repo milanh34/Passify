@@ -5,7 +5,6 @@
 
 import type { ViewStyle } from "react-native";
 import type { AppThemeValues } from "./hooks/useAppTheme";
-import { FRAME, pixelFrame } from "./arcade";
 
 export interface ListLayout {
   item: ViewStyle;
@@ -59,7 +58,7 @@ export function getListLayout(theme: AppThemeValues): ListLayout {
     };
   }
 
-  const roomy = theme.look.list !== "compact";
+  const roomy = theme.look.list === "cards" || theme.look.list === "tiles";
   return {
     item: {
       ...surfaces.card,
@@ -94,8 +93,6 @@ export function nestedRow(theme: AppThemeValues): ViewStyle {
         borderRadius: shapes.radiusMd,
       };
     case "solid":
-    case "pixel":
-    case "foil":
       return { backgroundColor: colors.background, borderRadius: shapes.radiusMd };
     case "notched":
       return {
@@ -146,12 +143,6 @@ export function choiceBox(theme: AppThemeValues, active: boolean): ViewStyle {
         borderColor: colors.surfaceBorder,
         ...(active && { backgroundColor: colors.accentMuted, boxShadow: "none" }),
       };
-    case "pixel":
-      return {
-        margin: FRAME,
-        backgroundColor: active ? colors.accentMuted : colors.surface,
-        boxShadow: pixelFrame(borderColor),
-      };
     case "notched":
       return {
         borderWidth: 1,
@@ -200,13 +191,6 @@ export function inputStyle(
       return { ...boxed, borderColor: line ?? "transparent" };
     case "sticker":
       return { ...boxed, borderWidth: 2 };
-    case "pixel":
-      return {
-        ...boxed,
-        borderWidth: 0,
-        margin: FRAME,
-        boxShadow: pixelFrame(line ?? colors.surfaceBorder),
-      };
     case "solid":
       return {
         ...boxed,
