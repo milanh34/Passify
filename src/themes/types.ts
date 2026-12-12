@@ -71,13 +71,12 @@ export interface ThemePalette {
   backdrop?: string;
 }
 
+/** Three weights of one family: a theme never mixes typefaces. */
 export interface ThemeFonts {
   /** Headings and screen titles. */
   display: string;
   regular: string;
   bold: string;
-  /** Passwords, keys and other values read character by character. */
-  mono: string;
 }
 
 export interface ThemeDefinition {

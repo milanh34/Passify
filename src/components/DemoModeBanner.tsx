@@ -48,7 +48,6 @@ const styles = StyleSheet.create({
   },
   text: {
     fontSize: 10,
-    fontWeight: "bold",
     letterSpacing: 1,
   },
 });

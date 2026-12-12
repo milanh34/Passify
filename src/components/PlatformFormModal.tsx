@@ -272,7 +272,14 @@ export default function PlatformFormModal({
               ]}
             />
             {error ? (
-              <Text style={[styles.errorText, { color: theme.colors.error }]}>{error}</Text>
+              <Text
+                style={[
+                  styles.errorText,
+                  { color: theme.colors.error, fontFamily: theme.typography.fontRegular },
+                ]}
+              >
+                {error}
+              </Text>
             ) : null}
 
             {suggestedPlatforms.length > 0 && !initialName && (

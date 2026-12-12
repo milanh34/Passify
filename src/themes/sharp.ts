@@ -8,7 +8,6 @@
 import { ChakraPetch_400Regular } from "@expo-google-fonts/chakra-petch/400Regular";
 import { ChakraPetch_600SemiBold } from "@expo-google-fonts/chakra-petch/600SemiBold";
 import { ChakraPetch_700Bold } from "@expo-google-fonts/chakra-petch/700Bold";
-import { JetBrainsMono_400Regular } from "@expo-google-fonts/jetbrains-mono/400Regular";
 import type { ThemeDefinition } from "./types";
 
 export const sharp: ThemeDefinition = {
@@ -20,14 +19,8 @@ export const sharp: ThemeDefinition = {
     display: "ChakraPetch_700Bold",
     regular: "ChakraPetch_400Regular",
     bold: "ChakraPetch_600SemiBold",
-    mono: "JetBrainsMono_400Regular",
   },
-  fontFiles: {
-    ChakraPetch_400Regular,
-    ChakraPetch_600SemiBold,
-    ChakraPetch_700Bold,
-    JetBrainsMono_400Regular,
-  },
+  fontFiles: { ChakraPetch_400Regular, ChakraPetch_600SemiBold, ChakraPetch_700Bold },
 
   type: { xs: 11, sm: 13, md: 15, lg: 17, xl: 21, xxl: 28, hero: 36 },
   spacing: { screen: 16, card: 16 },

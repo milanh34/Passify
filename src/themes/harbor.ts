@@ -1,13 +1,12 @@
 // src/themes/harbor.ts
 //
-// Harbor: navy, cream and coral, set like a magazine. Serif headlines over a humanist
-// sans, plain printed cards, coral kept for actions, and a dock rising from the bottom edge.
+// Harbor: navy, cream and coral, set like a magazine. One serif for
+// everything, plain printed cards, coral kept for actions, and a dock rising from the bottom edge.
 // Dark is navy with cream type; light is the same paper turned over: cream with navy ink.
 
+import { SourceSerif4_400Regular } from "@expo-google-fonts/source-serif-4/400Regular";
+import { SourceSerif4_600SemiBold } from "@expo-google-fonts/source-serif-4/600SemiBold";
 import { SourceSerif4_700Bold } from "@expo-google-fonts/source-serif-4/700Bold";
-import { SourceSans3_400Regular } from "@expo-google-fonts/source-sans-3/400Regular";
-import { SourceSans3_700Bold } from "@expo-google-fonts/source-sans-3/700Bold";
-import { JetBrainsMono_400Regular } from "@expo-google-fonts/jetbrains-mono/400Regular";
 import type { ThemeDefinition } from "./types";
 
 const NAVY = "#0E1A2E";
@@ -21,16 +20,10 @@ export const harbor: ThemeDefinition = {
 
   fonts: {
     display: "SourceSerif4_700Bold",
-    regular: "SourceSans3_400Regular",
-    bold: "SourceSans3_700Bold",
-    mono: "JetBrainsMono_400Regular",
+    regular: "SourceSerif4_400Regular",
+    bold: "SourceSerif4_600SemiBold",
   },
-  fontFiles: {
-    SourceSerif4_700Bold,
-    SourceSans3_400Regular,
-    SourceSans3_700Bold,
-    JetBrainsMono_400Regular,
-  },
+  fontFiles: { SourceSerif4_400Regular, SourceSerif4_600SemiBold, SourceSerif4_700Bold },
 
   type: { xs: 11, sm: 13, md: 15, lg: 17, xl: 21, xxl: 28, hero: 36 },
   spacing: { screen: 20, card: 18 },

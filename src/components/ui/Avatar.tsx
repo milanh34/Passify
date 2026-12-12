@@ -28,7 +28,7 @@ export default function Avatar({ name, index, size = 38 }: AvatarProps) {
           styles.number,
           {
             color: colors.textMuted,
-            fontFamily: typography.fontMono,
+            fontFamily: typography.fontRegular,
             fontSize: typography.sizeSm,
           },
         ]}

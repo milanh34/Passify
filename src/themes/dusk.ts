@@ -2,12 +2,11 @@
 //
 // Dusk: evening colours in solid, crisp blocks. Deep violet with peach in dark; pale
 // lavender with violet ink and burnt peach in light. Peach appears only on what can be
-// pressed. A soft serif for headings, round corners, and a solid floating pill tab bar.
+// pressed. Rounded letters, round corners, and a solid floating pill tab bar.
 
-import { Fraunces_700Bold } from "@expo-google-fonts/fraunces/700Bold";
-import { DMSans_400Regular } from "@expo-google-fonts/dm-sans/400Regular";
-import { DMSans_700Bold } from "@expo-google-fonts/dm-sans/700Bold";
-import { JetBrainsMono_400Regular } from "@expo-google-fonts/jetbrains-mono/400Regular";
+import { Nunito_400Regular } from "@expo-google-fonts/nunito/400Regular";
+import { Nunito_700Bold } from "@expo-google-fonts/nunito/700Bold";
+import { Nunito_900Black } from "@expo-google-fonts/nunito/900Black";
 import type { ThemeDefinition } from "./types";
 
 const VIOLET = "#312C51";
@@ -20,12 +19,11 @@ export const dusk: ThemeDefinition = {
   tagline: "Violet and peach in solid, crisp blocks",
 
   fonts: {
-    display: "Fraunces_700Bold",
-    regular: "DMSans_400Regular",
-    bold: "DMSans_700Bold",
-    mono: "JetBrainsMono_400Regular",
+    display: "Nunito_900Black",
+    regular: "Nunito_400Regular",
+    bold: "Nunito_700Bold",
   },
-  fontFiles: { Fraunces_700Bold, DMSans_400Regular, DMSans_700Bold, JetBrainsMono_400Regular },
+  fontFiles: { Nunito_400Regular, Nunito_700Bold, Nunito_900Black },
 
   type: { xs: 11, sm: 13, md: 15, lg: 17, xl: 21, xxl: 29, hero: 37 },
   spacing: { screen: 20, card: 20 },

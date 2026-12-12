@@ -471,7 +471,9 @@ export default function DecodedDataDisplay({
                   source={{ uri: getImageDataUri(img) }}
                   style={{ width: "95%", height: "80%", resizeMode: "contain" }}
                 />
-                <Text style={{ color: "#FFF", marginTop: 10 }}>
+                <Text
+                  style={{ color: "#FFF", marginTop: 10, fontFamily: theme.typography.fontRegular }}
+                >
                   {idx + 1} of {viewingImages.length}
                 </Text>
               </View>

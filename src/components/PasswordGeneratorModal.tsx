@@ -352,7 +352,10 @@ export default function PasswordGeneratorModal({
                     <Text
                       style={[
                         styles.passwordText,
-                        { color: theme.colors.textPrimary, fontFamily: theme.typography.fontMono },
+                        {
+                          color: theme.colors.textPrimary,
+                          fontFamily: theme.typography.fontRegular,
+                        },
                       ]}
                       selectable={passwordVisible}
                     >

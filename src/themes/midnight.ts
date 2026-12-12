@@ -7,7 +7,6 @@
 import { Geist_400Regular } from "@expo-google-fonts/geist/400Regular";
 import { Geist_600SemiBold } from "@expo-google-fonts/geist/600SemiBold";
 import { Geist_800ExtraBold } from "@expo-google-fonts/geist/800ExtraBold";
-import { GeistMono_400Regular } from "@expo-google-fonts/geist-mono/400Regular";
 import type { ThemeDefinition } from "./types";
 
 export const midnight: ThemeDefinition = {
@@ -19,9 +18,8 @@ export const midnight: ThemeDefinition = {
     display: "Geist_800ExtraBold",
     regular: "Geist_400Regular",
     bold: "Geist_600SemiBold",
-    mono: "GeistMono_400Regular",
   },
-  fontFiles: { Geist_400Regular, Geist_600SemiBold, Geist_800ExtraBold, GeistMono_400Regular },
+  fontFiles: { Geist_400Regular, Geist_600SemiBold, Geist_800ExtraBold },
 
   type: { xs: 11, sm: 13, md: 15, lg: 17, xl: 21, xxl: 30, hero: 38 },
   spacing: { screen: 20, card: 18 },

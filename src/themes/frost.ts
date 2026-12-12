@@ -7,7 +7,6 @@
 import { PlusJakartaSans_400Regular } from "@expo-google-fonts/plus-jakarta-sans/400Regular";
 import { PlusJakartaSans_700Bold } from "@expo-google-fonts/plus-jakarta-sans/700Bold";
 import { PlusJakartaSans_800ExtraBold } from "@expo-google-fonts/plus-jakarta-sans/800ExtraBold";
-import { JetBrainsMono_400Regular } from "@expo-google-fonts/jetbrains-mono/400Regular";
 import type { ThemeDefinition } from "./types";
 
 export const frost: ThemeDefinition = {
@@ -19,14 +18,8 @@ export const frost: ThemeDefinition = {
     display: "PlusJakartaSans_800ExtraBold",
     regular: "PlusJakartaSans_400Regular",
     bold: "PlusJakartaSans_700Bold",
-    mono: "JetBrainsMono_400Regular",
   },
-  fontFiles: {
-    PlusJakartaSans_400Regular,
-    PlusJakartaSans_700Bold,
-    PlusJakartaSans_800ExtraBold,
-    JetBrainsMono_400Regular,
-  },
+  fontFiles: { PlusJakartaSans_400Regular, PlusJakartaSans_700Bold, PlusJakartaSans_800ExtraBold },
 
   type: { xs: 11, sm: 13, md: 15, lg: 17, xl: 21, xxl: 28, hero: 36 },
   spacing: { screen: 18, card: 18 },

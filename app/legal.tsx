@@ -120,7 +120,14 @@ export default function LegalScreen() {
       case "bullet":
         return (
           <View key={index} style={styles.bulletContainer}>
-            <Text style={[styles.bulletPoint, { color: theme.colors.accent }]}>•</Text>
+            <Text
+              style={[
+                styles.bulletPoint,
+                { color: theme.colors.accent, fontFamily: theme.typography.fontBold },
+              ]}
+            >
+              •
+            </Text>
             <Text
               style={[
                 styles.bulletText,

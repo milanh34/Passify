@@ -315,6 +315,7 @@ export default function ManageGroupsModal({ visible, onClose }: ManageGroupsModa
                             {
                               backgroundColor: theme.colors.background,
                               color: theme.colors.textPrimary,
+                              fontFamily: theme.typography.fontRegular,
                               borderColor: theme.colors.accent,
                               borderRadius: theme.shapes.radiusSm,
                             },

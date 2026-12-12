@@ -960,7 +960,6 @@ export default function AccountsScreen() {
                                           ? "No images added"
                                           : displayValue
                                     }
-                                    mono={isPassword && isPwVisible}
                                     selectable={!isMasked}
                                     actions={actions}
                                     last={fieldIndex === sortedFields.length - 1}

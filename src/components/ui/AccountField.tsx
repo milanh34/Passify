@@ -20,8 +20,6 @@ type AccountFieldProps = {
   icon: keyof typeof Ionicons.glyphMap;
   label: string;
   text?: string;
-  /** Monospace, for values read character by character. */
-  mono?: boolean;
   selectable?: boolean;
   actions?: FieldAction[];
   last?: boolean;
@@ -33,7 +31,6 @@ export default function AccountField({
   icon,
   label,
   text,
-  mono = false,
   selectable = false,
   actions = [],
   last = false,
@@ -52,7 +49,7 @@ export default function AccountField({
   };
   const valueStyle: TextStyle = {
     color: colors.textPrimary,
-    fontFamily: mono || variant === "ruled" ? typography.fontMono : typography.fontRegular,
+    fontFamily: typography.fontRegular,
     fontSize: variant === "ruled" ? typography.sizeSm + 1 : typography.sizeMd + 1,
   };
 

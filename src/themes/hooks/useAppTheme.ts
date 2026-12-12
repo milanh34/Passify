@@ -48,7 +48,6 @@ export interface AppThemeValues {
     /** Headings and screen titles. */
     fontDisplay: string;
     /** Passwords, keys and other values read character by character. */
-    fontMono: string;
     sizeXs: number;
     sizeSm: number;
     sizeMd: number;
@@ -168,7 +167,6 @@ export function buildAppTheme(def: ThemeDefinition, mode: ColorMode): AppThemeVa
       fontRegular: def.fonts.regular,
       fontBold: def.fonts.bold,
       fontDisplay: def.fonts.display,
-      fontMono: def.fonts.mono,
       sizeXs: type.xs,
       sizeSm: type.sm,
       sizeMd: type.md,

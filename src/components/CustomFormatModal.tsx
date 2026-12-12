@@ -102,12 +102,6 @@ export default function CustomFormatModal({
     onClose();
   };
 
-  const monospaceFont = Platform.select({
-    ios: "Menlo",
-    android: "monospace",
-    default: "monospace",
-  });
-
   return (
     <Modal visible={visible} animationType="slide" transparent>
       <KeyboardAvoidingView
@@ -283,7 +277,7 @@ export default function CustomFormatModal({
                     styles.previewText,
                     {
                       color: theme.colors.textPrimary,
-                      fontFamily: monospaceFont,
+                      fontFamily: theme.typography.fontRegular,
                       fontSize: theme.typography.sizeSm,
                     },
                   ]}

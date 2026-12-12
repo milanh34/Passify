@@ -883,7 +883,7 @@ export default function ManageScreen() {
                           accessibilityLabel={`${platformItem.count} accounts`}
                           style={{
                             color: theme.colors.textSecondary,
-                            fontFamily: theme.typography.fontMono,
+                            fontFamily: theme.typography.fontRegular,
                             fontSize: theme.typography.sizeMd,
                             marginRight: isSelectionMode ? 40 : theme.spacing.sm,
                           }}

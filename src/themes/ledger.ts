@@ -4,10 +4,9 @@
 // headings and a plain sans for the entries, small corners, and platforms listed as
 // ruled rows with the counts in their own column. Dark is the same book under a reading lamp: green-black paper.
 
-import { IBMPlexSerif_700Bold } from "@expo-google-fonts/ibm-plex-serif/700Bold";
 import { IBMPlexSans_400Regular } from "@expo-google-fonts/ibm-plex-sans/400Regular";
 import { IBMPlexSans_600SemiBold } from "@expo-google-fonts/ibm-plex-sans/600SemiBold";
-import { IBMPlexMono_400Regular } from "@expo-google-fonts/ibm-plex-mono/400Regular";
+import { IBMPlexSans_700Bold } from "@expo-google-fonts/ibm-plex-sans/700Bold";
 import type { ThemeDefinition } from "./types";
 
 export const ledger: ThemeDefinition = {
@@ -16,17 +15,11 @@ export const ledger: ThemeDefinition = {
   tagline: "Ink green and brass on ruled paper",
 
   fonts: {
-    display: "IBMPlexSerif_700Bold",
+    display: "IBMPlexSans_700Bold",
     regular: "IBMPlexSans_400Regular",
     bold: "IBMPlexSans_600SemiBold",
-    mono: "IBMPlexMono_400Regular",
   },
-  fontFiles: {
-    IBMPlexSerif_700Bold,
-    IBMPlexSans_400Regular,
-    IBMPlexSans_600SemiBold,
-    IBMPlexMono_400Regular,
-  },
+  fontFiles: { IBMPlexSans_400Regular, IBMPlexSans_600SemiBold, IBMPlexSans_700Bold },
 
   type: { xs: 11, sm: 13, md: 15, lg: 16, xl: 20, xxl: 26, hero: 34 },
   spacing: { screen: 16, card: 14 },

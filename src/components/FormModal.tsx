@@ -311,7 +311,12 @@ export default function FormModal({
               ]}
             >
               {headingText(theme, field.label)}
-              {isRequired && <Text style={{ color: theme.colors.error }}> *</Text>}
+              {isRequired && (
+                <Text style={{ color: theme.colors.error, fontFamily: theme.typography.fontBold }}>
+                  {" "}
+                  *
+                </Text>
+              )}
             </Text>
           </View>
 

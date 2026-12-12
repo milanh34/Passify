@@ -909,7 +909,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
   },
   exampleTitle: { fontSize: 13, marginBottom: 6 },
-  exampleText: { fontSize: 11, lineHeight: 16, fontFamily: "monospace" },
+  exampleText: { fontSize: 11, lineHeight: 16 },
   inputCard: {
     marginBottom: 14,
   },
