@@ -35,7 +35,7 @@ const OLD_KEYS = [
 ];
 const OLD_THEME_MAP: Record<string, { theme: ThemeId; appearance?: ColorMode }> = {
   harbor: { theme: "harbor" },
-  frost: { theme: "frost" },
+  frost: { theme: "pop" },
   dusk: { theme: "dusk" },
   sharp: { theme: "sharp" },
   minimal: { theme: "midnight", appearance: "light" },
@@ -64,10 +64,12 @@ async function loadSavedChoice(): Promise<{
     AsyncStorage.getItem(OLD_THEME_KEY),
   ]);
 
-  if (isThemeId(savedTheme)) {
+  // Frost was replaced by Pop.
+  const current = savedTheme === "frost" ? "pop" : savedTheme;
+  if (isThemeId(current)) {
     const appearance =
       savedAppearance === "light" || savedAppearance === "dark" ? savedAppearance : "system";
-    return { themeId: savedTheme, appearance };
+    return { themeId: current, appearance };
   }
 
   // First start after the redesign: carry over a matching old theme, else the default.

@@ -64,7 +64,7 @@ export default function OnboardingScreen() {
   };
 
   const variant = theme.look.surface;
-  const centered = variant === "glass" || variant === "solid" || variant === "ruled";
+  const centered = variant === "sticker" || variant === "solid" || variant === "ruled";
 
   const enter = (delay: number) => ({
     from: { opacity: 0, translateY: reduceMotion ? 0 : 16 },

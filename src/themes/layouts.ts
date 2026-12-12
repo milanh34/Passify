@@ -58,7 +58,7 @@ export function getListLayout(theme: AppThemeValues): ListLayout {
     };
   }
 
-  const roomy = theme.look.list === "cards";
+  const roomy = theme.look.list === "cards" || theme.look.list === "tiles";
   return {
     item: {
       ...surfaces.card,
@@ -78,16 +78,17 @@ export function getListLayout(theme: AppThemeValues): ListLayout {
 
 /** A row or button inside a card: ruled off, tinted or boxed, as the theme has it. */
 export function nestedRow(theme: AppThemeValues): ViewStyle {
-  const { colors, shapes, surfaces } = theme;
+  const { colors, shapes } = theme;
   switch (theme.look.surface) {
     case "editorial":
     case "ruled":
       return { borderTopWidth: 1, borderTopColor: colors.surfaceBorder };
     case "flat":
       return { backgroundColor: colors.buttonSecondary, borderRadius: shapes.radiusMd };
-    case "glass":
+    case "sticker":
       return {
-        ...surfaces.control,
+        backgroundColor: colors.background,
+        borderWidth: 2,
         borderColor: colors.surfaceBorder,
         borderRadius: shapes.radiusMd,
       };
@@ -119,7 +120,7 @@ export function groupBox(theme: AppThemeValues): ViewStyle {
     ...(theme.look.surface === "notched" && { borderLeftWidth: 1 }),
     borderColor: colors.surfaceBorder,
     borderLeftColor: colors.surfaceBorder,
-    borderRadius: theme.look.surface === "glass" ? shapes.radiusLg : shapes.radiusMd,
+    borderRadius: shapes.radiusMd,
   };
 }
 
@@ -135,12 +136,12 @@ export function choiceBox(theme: AppThemeValues, active: boolean): ViewStyle {
         borderColor: active ? colors.accent : "transparent",
         backgroundColor: colors.surface,
       };
-    case "glass":
+    case "sticker":
       return {
         ...surfaces.control,
         borderRadius: shapes.radiusMd,
-        borderColor,
-        ...(active && { backgroundColor: colors.accentMuted }),
+        borderColor: colors.surfaceBorder,
+        ...(active && { backgroundColor: colors.accentMuted, boxShadow: "none" }),
       };
     case "notched":
       return {
@@ -188,15 +189,8 @@ export function inputStyle(
       };
     case "flat":
       return { ...boxed, borderColor: line ?? "transparent" };
-    case "glass":
-      return {
-        ...boxed,
-        ...theme.surfaces.control,
-        // A pill, unless it's tall enough for the rounding to cut into the text.
-        ...(state.multiline && { borderRadius: shapes.radiusLg }),
-        borderWidth: 1,
-        borderColor: line ?? colors.surfaceBorder,
-      };
+    case "sticker":
+      return { ...boxed, borderWidth: 2 };
     case "solid":
       return {
         ...boxed,

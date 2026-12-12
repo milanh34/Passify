@@ -2,7 +2,7 @@
 //
 // Header of the screens opened on top of the tabs: back button, title and actions.
 // Harbor sets a headline under the buttons, Ledger rules a line across, Midnight and Sharp
-// start the title beside the arrow, and Frost and Dusk centre it.
+// start the title beside the arrow, and Dusk centres it.
 
 import React from "react";
 import { StyleSheet, Text, View } from "react-native";
@@ -37,7 +37,7 @@ export default function ScreenHeader({
   const insets = useSafeAreaInsets();
   const { colors, spacing, typography } = theme;
   const variant = theme.look.surface;
-  const centered = variant === "ruled" || variant === "glass" || variant === "solid";
+  const centered = variant === "ruled" || variant === "solid";
   const headline = variant === "editorial";
 
   const backButton = (
@@ -70,7 +70,6 @@ export default function ScreenHeader({
               fontSize: headline ? typography.sizeXxl : typography.sizeXl,
             },
             centered && styles.textCentered,
-            variant === "glass" && { fontSize: typography.sizeLg + 1 },
             variant === "notched" && { fontSize: typography.sizeLg + 1, letterSpacing: 1.2 },
           ]}
         >

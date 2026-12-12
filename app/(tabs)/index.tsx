@@ -29,6 +29,8 @@ import Toast from "../../src/components/Toast";
 import SearchBar from "../../src/components/SearchBar";
 import SortModal from "../../src/components/SortModal";
 import PlatformIcon from "../../src/components/PlatformIcon";
+import PlatformTile from "../../src/components/PlatformTile";
+import { popColor } from "../../src/themes/pop";
 import PlatformFormModal, { PlatformFormResult } from "../../src/components/PlatformFormModal";
 import ManageGroupsModal from "../../src/components/ManageGroupsModal";
 import { TourTarget } from "../../src/tour/TourContext";
@@ -57,7 +59,40 @@ const SORT_PREFERENCE_KEY = "@PM:sort_preference";
 
 type PlatformRow =
   | { type: "group"; group: string; count: number }
-  | { type: "platform"; platform: SortablePlatform; group?: string };
+  | { type: "platform"; platform: SortablePlatform; group?: string }
+  // Pop only: one or two platforms side by side, and how many came before them.
+  | { type: "tiles"; platforms: SortablePlatform[]; group?: string; start: number };
+
+/** Lays platforms out as tiles: one across the full width, then two rows of two, and so on. */
+function toTileRows(rows: PlatformRow[]): PlatformRow[] {
+  const result: PlatformRow[] = [];
+  let run: SortablePlatform[] = [];
+  let group: string | undefined;
+  let start = 0;
+
+  const flush = () => {
+    let taken = 0;
+    for (let row = 0; taken < run.length; row++) {
+      const platforms = run.slice(taken, taken + (row % 3 === 0 ? 1 : 2));
+      result.push({ type: "tiles", platforms, group, start: start + taken });
+      taken += platforms.length;
+    }
+    start += run.length;
+    run = [];
+  };
+
+  for (const row of rows) {
+    if (row.type === "platform") {
+      group = row.group;
+      run.push(row.platform);
+    } else {
+      flush();
+      result.push(row);
+    }
+  }
+  flush();
+  return result;
+}
 
 export default function ManageScreen() {
   const { fontsLoaded } = useTheme();
@@ -453,6 +488,16 @@ export default function ManageScreen() {
     }
   };
 
+  const openPlatformEditor = (platform: SortablePlatform) => {
+    setPlatformModal({ visible: true, editing: platform });
+    if (isAuthEnabled) updateActivity();
+  };
+
+  const confirmPlatformDelete = (platform: SortablePlatform) => {
+    setDeleteModal({ visible: true, item: platform });
+    if (isAuthEnabled) updateActivity();
+  };
+
   const executeDelete = () => {
     if (deleteModal.item?.type === "multiple") {
       const count = deleteModal.item.count;
@@ -488,6 +533,7 @@ export default function ManageScreen() {
     );
   }
 
+  const listRows = theme.look.list === "tiles" ? toTileRows(platformRows) : platformRows;
   const firstPlatformKey = platformRows.find((row) => row.type === "platform")?.platform.key;
   const editingPlatformKey = platformModal.editing?.key;
   const initialGroupIds = editingPlatformKey
@@ -679,13 +725,15 @@ export default function ManageScreen() {
         )}
 
         <FlatList
-          data={platformRows}
+          data={listRows}
           keyExtractor={(i) =>
             i.type === "group"
               ? `group-${i.group}`
-              : i.group
-                ? `${i.group}-${i.platform.key}`
-                : i.platform.key
+              : i.type === "tiles"
+                ? `tiles-${i.group ?? ""}-${i.platforms[0].key}`
+                : i.group
+                  ? `${i.group}-${i.platform.key}`
+                  : i.platform.key
           }
           contentContainerStyle={{
             // Room for the stacked buttons shown while selecting.
@@ -769,9 +817,63 @@ export default function ManageScreen() {
               );
             }
 
-            const platformItem = item.platform;
             const privacyOn = privacySettings?.publicModeEnabled ?? false;
             const showCount = !(privacyOn && privacySettings?.hidePlatformAccountCounts);
+
+            if (item.type === "tiles") {
+              return (
+                <MotiView
+                  from={{ opacity: 0, scale: 0.7, rotate: item.start % 2 === 0 ? "-5deg" : "5deg" }}
+                  animate={{ opacity: 1, scale: 1, rotate: "0deg" }}
+                  transition={{
+                    type: "spring",
+                    damping: 11,
+                    stiffness: 190,
+                    delay: Math.min(index, 8) * theme.animations.listItemStagger,
+                  }}
+                  style={styles.tileRow}
+                >
+                  {item.platforms.map((platform, i) => (
+                    <TourTarget
+                      key={platform.key}
+                      id={
+                        platform.key === firstPlatformKey
+                          ? "manage-platform"
+                          : `platform-${platform.key}`
+                      }
+                      style={styles.tileSlot}
+                      onActivate={() => handlePlatformPress(platform.key, platform.name)}
+                    >
+                      <PlatformTile
+                        name={
+                          privacyOn && privacySettings?.hidePlatformNames
+                            ? "Hidden Platform"
+                            : platform.name
+                        }
+                        platformName={platform.name}
+                        iconKey={platform.icon}
+                        iconColor={platform.iconColor}
+                        color={popColor(item.start + i)}
+                        detail={
+                          showCount
+                            ? `${platform.count} account${platform.count !== 1 ? "s" : ""}`
+                            : undefined
+                        }
+                        wide={item.platforms.length === 1}
+                        selecting={isSelectionMode}
+                        selected={selectedPlatforms.has(platform.key)}
+                        onPress={() => handlePlatformPress(platform.key, platform.name)}
+                        onLongPress={() => handleLongPress(platform.key)}
+                        onEdit={() => openPlatformEditor(platform)}
+                        onDelete={() => confirmPlatformDelete(platform)}
+                      />
+                    </TourTarget>
+                  ))}
+                </MotiView>
+              );
+            }
+
+            const platformItem = item.platform;
             const matchInfo = searchMatchMap.get(platformItem.key);
             const showAccountMatchIndicator =
               debouncedQuery.trim() &&
@@ -897,13 +999,7 @@ export default function ManageScreen() {
                           <Pressable
                             onPress={(e) => {
                               e.stopPropagation();
-                              setPlatformModal({
-                                visible: true,
-                                editing: platformItem,
-                              });
-                              if (isAuthEnabled) {
-                                updateActivity();
-                              }
+                              openPlatformEditor(platformItem);
                             }}
                             style={[styles.iconBtn, { borderRadius: theme.shapes.radiusMd }]}
                             android_ripple={{ color: theme.colors.accentMuted }}
@@ -917,13 +1013,7 @@ export default function ManageScreen() {
                           <Pressable
                             onPress={(e) => {
                               e.stopPropagation();
-                              setDeleteModal({
-                                visible: true,
-                                item: platformItem,
-                              });
-                              if (isAuthEnabled) {
-                                updateActivity();
-                              }
+                              confirmPlatformDelete(platformItem);
                             }}
                             style={[styles.iconBtn, { borderRadius: theme.shapes.radiusMd }]}
                             android_ripple={{ color: theme.colors.error + "33" }}
@@ -1097,6 +1187,14 @@ const styles = StyleSheet.create({
   },
   groupCount: {
     fontSize: 12,
+  },
+  tileRow: {
+    flexDirection: "row",
+    gap: 12,
+    marginBottom: 12,
+  },
+  tileSlot: {
+    flex: 1,
   },
   card: {
     overflow: "hidden",

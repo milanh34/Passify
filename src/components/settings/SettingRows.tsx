@@ -36,16 +36,11 @@ export function SettingRow({
 }) {
   const theme = useAppTheme();
   const variant = theme.look.surface;
-  // Midnight draws no lines; Frost starts them under the text, past the icon.
+  // Midnight draws no lines.
   const line = showBorder &&
     variant !== "flat" && {
       borderBottomWidth: 1,
-      borderBottomColor:
-        variant === "glass"
-          ? theme.isDark
-            ? "rgba(255, 255, 255, 0.14)"
-            : "rgba(15, 27, 45, 0.10)"
-          : theme.colors.surfaceBorder,
+      borderBottomColor: theme.colors.surfaceBorder,
     };
 
   return (
@@ -54,13 +49,13 @@ export function SettingRow({
         styles.settingRow,
         {
           paddingLeft: sitsOnPage(theme) ? 4 : 14,
-          paddingRight: variant === "glass" ? 0 : sitsOnPage(theme) ? 4 : 14,
+          paddingRight: sitsOnPage(theme) ? 4 : 14,
         },
-        variant !== "glass" && line,
+        line,
       ]}
     >
       <IconTile icon={icon} />
-      <View style={[styles.settingBody, variant === "glass" && [styles.insetBody, line]]}>
+      <View style={styles.settingBody}>
         <View style={styles.settingContent}>
           <Text
             style={{
@@ -102,9 +97,6 @@ const styles = StyleSheet.create({
     alignItems: "center",
     gap: 12,
     paddingVertical: 12,
-  },
-  insetBody: {
-    paddingRight: 14,
   },
   settingContent: {
     flex: 1,

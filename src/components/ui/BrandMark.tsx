@@ -6,12 +6,14 @@ import React from "react";
 import { StyleSheet, View, type ViewStyle } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useAppTheme } from "../../themes/hooks/useAppTheme";
+import { popColor } from "../../themes/pop";
+import Starburst from "./Starburst";
 
 type BrandMarkProps = { icon: keyof typeof Ionicons.glyphMap; size?: number };
 
 export default function BrandMark({ icon, size = 88 }: BrandMarkProps) {
   const theme = useAppTheme();
-  const { colors, surfaces } = theme;
+  const { colors } = theme;
 
   let box: ViewStyle = {};
   let iconColor = colors.accent;
@@ -39,10 +41,8 @@ export default function BrandMark({ icon, size = 88 }: BrandMarkProps) {
       iconColor = colors.textPrimary;
       iconSize = size * 0.85;
       break;
-    case "glass":
-      box = { ...surfaces.card, borderColor: colors.surfaceBorder, borderRadius: size * 0.3 };
-      iconColor = colors.textPrimary;
-      break;
+    case "sticker":
+      return <Starburst icon={icon} size={size * 1.3} color={popColor(0)} />;
     case "solid":
       box = { backgroundColor: colors.surface, borderRadius: size / 2 };
       break;

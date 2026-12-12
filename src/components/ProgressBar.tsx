@@ -80,7 +80,7 @@ export default function ProgressBar({
         style={[
           styles.progressTrack,
           {
-            backgroundColor: theme.colors.surfaceBorder,
+            backgroundColor: theme.colors.buttonSecondary,
             borderRadius: theme.shapes.radiusMd,
             height: 38,
             overflow: "hidden",

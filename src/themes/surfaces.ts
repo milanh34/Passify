@@ -1,7 +1,7 @@
 // src/themes/surfaces.ts
 //
 // Turns a theme's surface style into ready-to-spread view styles, so a card in Sharp is a
-// square tag with a red edge while the same card in Frost is a pane of glass.
+// square tag with a red edge while the same card in Pop is an outlined sticker.
 //
 // Spread a surface FIRST in an inline style object, in place of
 // `backgroundColor: theme.colors.surface`; anything written after it (a selected
@@ -81,49 +81,18 @@ function surfacesFor(variant: SurfaceVariant, c: SurfaceColors) {
         primary: {},
       };
 
-    case "glass": {
-      // Frost: clear panes that let the backdrop through. Light catches the rim at the top
-      // left and leaves at the bottom right, as it does on a real piece of glass.
-      const rim = c.isDark
-        ? "inset 1px 1px 0 rgba(255, 255, 255, 0.38), inset -1px -1px 0 rgba(255, 255, 255, 0.16)"
-        : "inset 1px 1px 0 #FFFFFF, inset -1px -1px 0 rgba(255, 255, 255, 0.8)";
-      // White glass on a pale page needs a faint line around it to show where it ends.
-      const outline = c.isDark ? "" : ", 0 0 0 1px rgba(50, 80, 130, 0.10)";
-      const sheen = c.isDark
-        ? "linear-gradient(150deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.03) 42%, rgba(255, 255, 255, 0.09) 100%)"
-        : "linear-gradient(150deg, rgba(255, 255, 255, 0.75) 0%, rgba(255, 255, 255, 0.12) 48%, rgba(255, 255, 255, 0.42) 100%)";
-      // Sheets open over a dimmed screen and can't show it through, so they carry the
-      // backdrop's colours themselves.
-      const sheetTint = c.isDark
-        ? "linear-gradient(150deg, rgba(124, 92, 255, 0.26) 0%, rgba(56, 160, 255, 0.08) 50%, rgba(255, 90, 170, 0.14) 100%)"
-        : "linear-gradient(150deg, rgba(150, 120, 255, 0.16) 0%, rgba(255, 255, 255, 0.4) 45%, rgba(80, 200, 255, 0.16) 100%)";
-      const lift = c.isDark ? "rgba(0, 0, 0, 0.6)" : "rgba(40, 70, 130, 0.28)";
+    case "sticker":
+      // Pop: outlined, with a hard shadow of the same ink.
       return {
-        card: {
-          ...card,
-          borderWidth: 1,
-          backgroundImage: sheen,
-          boxShadow: `${rim}, 0 16px 32px -18px ${lift}${outline}`,
-        },
-        control: {
-          ...control,
-          borderWidth: 1,
-          backgroundImage: sheen,
-          boxShadow: `${rim}${outline}`,
-        },
-        sheet: {
-          ...sheet,
-          borderWidth: 1,
-          backgroundImage: sheetTint,
-          boxShadow: `${rim}, 0 30px 60px -20px ${lift}`,
-        },
+        card: { ...card, borderWidth: 2, boxShadow: `4px 4px 0 ${c.surfaceBorder}` },
+        control: { ...control, borderWidth: 2, boxShadow: `2px 2px 0 ${c.surfaceBorder}` },
+        sheet: { ...sheet, borderWidth: 3, boxShadow: `6px 6px 0 ${c.accent}` },
         primary: {
-          backgroundImage:
-            "linear-gradient(180deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0) 55%)",
-          boxShadow: `inset 1px 1px 0 rgba(255, 255, 255, 0.55), inset -1px -1px 0 rgba(255, 255, 255, 0.25), 0 10px 24px -10px ${withAlpha(c.accent, 0.7)}`,
+          borderWidth: 2,
+          borderColor: c.surfaceBorder,
+          boxShadow: `3px 3px 0 ${c.surfaceBorder}`,
         },
       };
-    }
 
     case "solid":
       // Dusk: opaque blocks of colour with a crisp edge; no gradients or glow.
@@ -153,7 +122,6 @@ export function buildSurfaces(look: ThemeLook, colors: SurfaceColors): ThemeSurf
   // No glow or ledge: a button that does nothing shouldn't look lit.
   const disabled: ViewStyle = {
     backgroundColor: colors.buttonSecondary,
-    backgroundImage: "none",
     boxShadow: "none",
   };
   return { card, control, sheet, primary, disabled, screen };

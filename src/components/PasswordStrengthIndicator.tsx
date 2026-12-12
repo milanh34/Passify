@@ -36,7 +36,7 @@ export default function PasswordStrengthIndicator({
             style={[
               styles.barBackground,
               {
-                backgroundColor: theme.colors.surfaceBorder,
+                backgroundColor: theme.colors.buttonSecondary,
                 borderRadius: theme.shapes.radiusSm,
               },
             ]}

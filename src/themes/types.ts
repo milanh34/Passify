@@ -4,7 +4,7 @@
 // palettes, light and dark. The person picks the theme and, separately, whether it follows
 // the system or stays light or dark.
 
-export type ThemeId = "harbor" | "ledger" | "midnight" | "frost" | "dusk" | "sharp";
+export type ThemeId = "harbor" | "ledger" | "midnight" | "dusk" | "sharp" | "pop";
 
 export type ColorMode = "light" | "dark";
 
@@ -16,36 +16,37 @@ export type AppearancePreference = "system" | ColorMode;
  * - dock: a sheet with rounded top corners rising from the bottom edge, sliding underline
  * - ledger: a flat bar under a single rule, labelled tabs with an underline
  * - minimal: no chrome, icons only, a dot under the active one
- * - glass: a translucent floating capsule
+ * - blocks: a floating outlined bar whose active tab is a colour block that hops up
  * - pill: a solid floating pill whose active tab is filled with the accent
  * - angular: square segments, the active one filled and underlined
  */
-export type TabBarVariant = "dock" | "ledger" | "minimal" | "glass" | "pill" | "angular";
+export type TabBarVariant = "dock" | "ledger" | "minimal" | "blocks" | "pill" | "angular";
 
 /**
  * How cards, controls and sheets are drawn.
  * - editorial: a plain printed card, thin border and a soft shadow
  * - ruled: flat paper, hairline border, a heavier rule along the bottom
  * - flat: no border or shadow, set apart by a tonal fill
- * - glass: translucent fill, bright edge highlight, soft drop shadow
+ * - sticker: thick outline and a hard shadow with no blur
  * - solid: flat, opaque colour blocks with a crisp border
  * - notched: square corners, accent rule down the left edge
  */
-export type SurfaceVariant = "editorial" | "ruled" | "flat" | "glass" | "solid" | "notched";
+export type SurfaceVariant = "editorial" | "ruled" | "flat" | "sticker" | "solid" | "notched";
 
 /**
  * How the platform list on Manage is laid out.
  * - cards: roomy separate cards
  * - compact: smaller cards, closer together
  * - plain: rows straight on the background, no lines
+ * - tiles: big blocks of colour, two to a row
  * - ledger: ruled rows with the account counts in a column of their own
  */
-export type ListVariant = "cards" | "compact" | "plain" | "ledger";
+export type ListVariant = "cards" | "compact" | "plain" | "tiles" | "ledger";
 
 export interface ThemePalette {
   background: string;
   backgroundSecondary: string;
-  /** Cards and controls. May be translucent (glass). */
+  /** Cards and controls.  */
   surface: string;
   /** Opaque fill for sheets and dialogs; defaults to surface. */
   sheet?: string;

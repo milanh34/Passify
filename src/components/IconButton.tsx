@@ -1,12 +1,13 @@
 // src/components/IconButton.tsx
 //
-// An icon-only button for screen headers and toolbars: round in Frost and Dusk, square-cut
-// in Sharp, rounded square elsewhere.
+// An icon-only button for screen headers and toolbars: round in Dusk, square-cut in
+// Sharp, rounded square elsewhere.
 
 import React from "react";
-import { Pressable, StyleSheet } from "react-native";
+import { Pressable, StyleSheet, type ViewStyle } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useAppTheme } from "../themes/hooks/useAppTheme";
+import PressSlab from "./ui/PressSlab";
 
 type IconButtonProps = {
   icon: keyof typeof Ionicons.glyphMap;
@@ -32,7 +33,7 @@ export default function IconButton({
   bare = false,
 }: IconButtonProps) {
   const { colors, look, surfaces, shapes } = useAppTheme();
-  const round = look.surface === "glass" || look.surface === "solid";
+  const round = look.surface === "solid";
   const iconColor = filled
     ? colors.onAccent
     : active
@@ -41,27 +42,50 @@ export default function IconButton({
         ? colors.textPrimary
         : colors.textSecondary;
 
+  // Pop's shadow has to fit inside the button's own size.
+  const depth = 3;
+  const boxSize = look.surface === "sticker" && !bare ? size - depth : size;
+  const box: ViewStyle = {
+    ...styles.button,
+    width: boxSize,
+    height: boxSize,
+    borderRadius: round ? size / 2 : shapes.radiusMd,
+    ...(!bare && {
+      borderWidth: 1,
+      ...surfaces.control,
+      borderColor: active || filled ? colors.accent : colors.surfaceBorder,
+    }),
+    ...(active && { backgroundColor: colors.accentMuted }),
+    ...(filled && { backgroundColor: colors.accent }),
+  };
+  const content = <Ionicons name={icon} size={filled || bare ? 24 : 20} color={iconColor} />;
+
+  if (bare) {
+    return (
+      <Pressable
+        onPress={onPress}
+        accessibilityRole="button"
+        accessibilityLabel={label}
+        android_ripple={{ color: colors.accentMuted, borderless: true }}
+        style={box}
+      >
+        {content}
+      </Pressable>
+    );
+  }
+
   return (
-    <Pressable
+    <PressSlab
       onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel={label}
       accessibilityState={{ selected: active }}
-      android_ripple={{ color: colors.accentMuted }}
-      style={[
-        styles.button,
-        { width: size, height: size, borderRadius: round ? size / 2 : shapes.radiusMd },
-        !bare && [
-          styles.boxed,
-          surfaces.control,
-          { borderColor: active || filled ? colors.accent : colors.surfaceBorder },
-        ],
-        active && { backgroundColor: colors.accentMuted },
-        filled && { backgroundColor: colors.accent },
-      ]}
+      depth={depth}
+      down={active}
+      style={box}
     >
-      <Ionicons name={icon} size={filled || bare ? 24 : 20} color={iconColor} />
-    </Pressable>
+      {content}
+    </PressSlab>
   );
 }
 
@@ -69,8 +93,5 @@ const styles = StyleSheet.create({
   button: {
     alignItems: "center",
     justifyContent: "center",
-  },
-  boxed: {
-    borderWidth: 1,
   },
 });

@@ -1,7 +1,7 @@
 // src/components/settings/SettingsSection.tsx
 //
 // A settings group that opens in place. Harbor and Ledger rule the groups off like a table
-// of contents, Midnight lists them bare, and Frost, Dusk and Sharp give each its own card.
+// of contents, Midnight lists them bare, and Pop, Dusk and Sharp give each its own card.
 
 import React, { useState } from "react";
 import { View, Text, StyleSheet, Pressable, type ViewStyle } from "react-native";
@@ -85,7 +85,7 @@ export default function SettingsSection({
 }
 
 function sectionGap(theme: AppThemeValues): number {
-  const gaps = { editorial: 4, ruled: 0, flat: 2, glass: 12, solid: 12, notched: 8 };
+  const gaps = { editorial: 4, ruled: 0, flat: 2, sticker: 14, solid: 12, notched: 8 };
   return gaps[theme.look.surface];
 }
 

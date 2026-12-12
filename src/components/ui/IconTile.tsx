@@ -1,23 +1,21 @@
 // src/components/ui/IconTile.tsx
 //
-// The icon at the start of a settings row. Frost gives each its own colour, as iOS does;
-// Dusk fills a circle, Sharp outlines a square, and the rest show the icon by itself.
+// The icon at the start of a settings row. Pop gives each its own colour; Dusk
+// fills a circle, Sharp outlines a square, and the rest show the icon by itself.
 
 import React from "react";
 import { StyleSheet, View, type ViewStyle } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useAppTheme } from "../../themes/hooks/useAppTheme";
+import { POP_INK, popColor } from "../../themes/pop";
 
 type IconTileProps = { icon: keyof typeof Ionicons.glyphMap; size?: number };
-
-// Each dark enough for a white icon.
-const TILE_COLORS = ["#0A74E8", "#188A9C", "#23883B", "#C2570C", "#D8264F", "#9A3FC8", "#5E5CE6"];
 
 /** The same icon always gets the same colour. */
 function tileColor(icon: string): string {
   let sum = 0;
   for (const char of icon) sum += char.charCodeAt(0);
-  return TILE_COLORS[sum % TILE_COLORS.length];
+  return popColor(sum);
 }
 
 export default function IconTile({ icon, size = 34 }: IconTileProps) {
@@ -30,14 +28,15 @@ export default function IconTile({ icon, size = 34 }: IconTileProps) {
     case "flat":
       color = colors.textSecondary;
       break;
-    case "glass":
+    case "sticker":
       box = {
         width: size,
         borderRadius: size * 0.3,
+        borderWidth: 2,
+        borderColor: colors.surfaceBorder,
         backgroundColor: tileColor(icon),
-        boxShadow: "inset 0 1px 0 rgba(255, 255, 255, 0.45)",
       };
-      color = "#FFFFFF";
+      color = POP_INK;
       break;
     case "solid":
       box = { width: size, borderRadius: size / 2, backgroundColor: colors.accent };

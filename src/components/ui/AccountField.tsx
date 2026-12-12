@@ -1,7 +1,7 @@
 // src/components/ui/AccountField.tsx
 //
 // One saved detail of an account (email, password, …) with its buttons. Every theme lays
-// these out its own way: columns in Ledger, an inset group in Frost, tiles in Dusk.
+// these out its own way: columns in Ledger, an outlined box in Pop, tiles in Dusk.
 
 import React from "react";
 import { Pressable, StyleSheet, Text, View, type TextStyle, type ViewStyle } from "react-native";
@@ -43,7 +43,7 @@ export default function AccountField({
   const inColumns = variant === "ruled" && !children;
 
   const labelStyle: TextStyle = {
-    color: variant === "glass" ? colors.accent : colors.textMuted,
+    color: colors.textMuted,
     fontFamily: typography.fontRegular,
     fontSize: typography.sizeSm,
   };
@@ -109,13 +109,13 @@ function getRowLook(theme: AppThemeValues, last: boolean): ViewStyle {
         borderBottomColor: colors.surfaceBorder,
         paddingVertical: theme.look.surface === "ruled" ? 4 : 8,
       };
-    case "glass":
+    case "sticker":
       return {
-        marginLeft: 14,
+        paddingLeft: 12,
         paddingRight: 6,
         paddingVertical: 8,
-        borderBottomWidth: last ? 0 : 1,
-        borderBottomColor: theme.isDark ? "rgba(255, 255, 255, 0.14)" : "rgba(15, 27, 45, 0.10)",
+        borderBottomWidth: last ? 0 : 2,
+        borderBottomColor: colors.surfaceBorder,
       };
     case "solid":
       return {
@@ -140,19 +140,19 @@ function getRowLook(theme: AppThemeValues, last: boolean): ViewStyle {
   }
 }
 
-/** Wraps an account's fields; Frost sets them in a pane of their own. */
+/** Wraps an account's fields; Pop boxes them in. */
 export function AccountFieldGroup({ children }: { children: React.ReactNode }) {
   const theme = useAppTheme();
   return (
     <View
       style={
-        theme.look.surface === "glass" && [
-          styles.glassGroup,
-          {
-            backgroundColor: theme.isDark ? "rgba(6, 10, 34, 0.30)" : "rgba(255, 255, 255, 0.55)",
-            borderRadius: theme.shapes.radiusMd + 2,
-          },
-        ]
+        theme.look.surface === "sticker" && {
+          backgroundColor: theme.colors.background,
+          borderWidth: 2,
+          borderColor: theme.colors.surfaceBorder,
+          borderRadius: theme.shapes.radiusMd,
+          overflow: "hidden",
+        }
       }
     >
       {children}
@@ -194,8 +194,5 @@ const styles = StyleSheet.create({
     height: 38,
     alignItems: "center",
     justifyContent: "center",
-  },
-  glassGroup: {
-    overflow: "hidden",
   },
 });

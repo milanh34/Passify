@@ -1,22 +1,14 @@
 // src/components/AppTabBar.tsx
 //
 // Bottom tab bar drawn in the theme's own style (see TabBarVariant): Harbor's dock,
-// Ledger's ruled bar, Midnight's bare icons, Frost's glass capsule, Dusk's solid pill and
+// Ledger's ruled bar, Midnight's bare icons, Pop's hopping blocks, Dusk's solid pill and
 // Sharp's square segments. The indicator slides to the active tab with a spring.
 //
 // The floating bars lie over the screen so content scrolls beneath them; screens keep
 // clear of them with useTabBarSpace().
 
 import React, { useEffect, useState } from "react";
-import {
-  View,
-  Text,
-  Pressable,
-  StyleSheet,
-  LayoutChangeEvent,
-  Platform,
-  ViewStyle,
-} from "react-native";
+import { View, Text, Pressable, StyleSheet, LayoutChangeEvent, ViewStyle } from "react-native";
 import type { BottomTabBarProps } from "expo-router/tabs";
 import Animated, {
   useAnimatedStyle,
@@ -24,12 +16,10 @@ import Animated, {
   useSharedValue,
   withSpring,
 } from "react-native-reanimated";
-import { BlurView } from "expo-blur";
-import { GlassView, isLiquidGlassAvailable } from "expo-glass-effect";
 import { useAppTheme, AppThemeValues } from "../themes/hooks/useAppTheme";
 import type { TabBarVariant } from "../themes/types";
 import { TourTarget } from "../tour/TourContext";
-import { useTabBlurTarget, type BlurTargetRef } from "./tabBlur";
+import { POP_INK, popColor } from "../themes/pop";
 import { FLOATING_BAR_HEIGHT, floatingBarBottom, isFloatingBar } from "./tabBarLayout";
 
 /** Space between a floating bar's edge and its active-tab highlight, on every side. */
@@ -46,7 +36,6 @@ export default function AppTabBar({
   const theme = useAppTheme();
   const variant = theme.look.tabBar;
   const reduceMotion = useReducedMotion();
-  const blurTarget = useTabBlurTarget(state.routes[state.index].key);
   const [rowWidth, setRowWidth] = useState(0);
   const tabCount = state.routes.length;
   const tabWidth = rowWidth / Math.max(tabCount, 1);
@@ -93,6 +82,12 @@ export default function AppTabBar({
         const label = typeof options.title === "string" ? options.title : route.name;
         const color = focused ? activeColor(variant, theme) : theme.colors.textMuted;
 
+        const icon = options.tabBarIcon?.({
+          focused,
+          color: variant === "blocks" && focused ? POP_INK : color,
+          size: variant === "minimal" ? 26 : variant === "ledger" ? 20 : 22,
+        });
+
         const onPress = () => {
           const event = emitter.emit({
             type: "tabPress",
@@ -117,11 +112,13 @@ export default function AppTabBar({
               accessibilityLabel={options.tabBarAccessibilityLabel ?? label}
               style={[styles.tab, variant === "ledger" && styles.ledgerTab]}
             >
-              {options.tabBarIcon?.({
-                focused,
-                color,
-                size: variant === "minimal" ? 26 : variant === "ledger" ? 20 : 22,
-              })}
+              {variant === "blocks" ? (
+                <HopBlock active={focused} color={popColor(index)}>
+                  {icon}
+                </HopBlock>
+              ) : (
+                icon
+              )}
               {showLabels && (
                 <Text
                   numberOfLines={1}
@@ -150,7 +147,7 @@ export default function AppTabBar({
         pointerEvents="box-none"
         style={[styles.floatingOuter, { paddingBottom: floatingBarBottom(insets.bottom) }]}
       >
-        <Capsule variant={variant} theme={theme} blurTarget={blurTarget}>
+        <Capsule variant={variant} theme={theme}>
           {row}
         </Capsule>
       </View>
@@ -166,6 +163,7 @@ export default function AppTabBar({
 
 function activeColor(variant: TabBarVariant, theme: AppThemeValues): string {
   if (variant === "minimal") return theme.colors.textPrimary;
+  if (variant === "blocks") return theme.colors.textPrimary;
   if (variant === "pill") return theme.colors.onAccent;
   return theme.colors.accent;
 }
@@ -204,106 +202,81 @@ function barStyle(variant: TabBarVariant, theme: AppThemeValues): ViewStyle {
   }
 }
 
-/** The glass itself: a tint, a sheen, and light caught along the rim. */
-function glassFill(isDark: boolean, blurred: boolean): ViewStyle {
-  if (isDark) {
-    return {
-      backgroundColor: blurred ? "rgba(24, 28, 62, 0.38)" : "rgba(38, 44, 84, 0.96)",
-      backgroundImage:
-        "linear-gradient(180deg, rgba(255, 255, 255, 0.20) 0%, rgba(255, 255, 255, 0.04) 45%, rgba(255, 255, 255, 0.10) 100%)",
-      borderWidth: 1,
-      borderColor: "rgba(255, 255, 255, 0.16)",
-      boxShadow:
-        "inset 1px 1px 0 rgba(255, 255, 255, 0.45), inset -1px -1px 0 rgba(255, 255, 255, 0.20)",
-    };
-  }
-  return {
-    backgroundColor: blurred ? "rgba(255, 255, 255, 0.34)" : "rgba(240, 246, 255, 0.96)",
-    backgroundImage:
-      "linear-gradient(180deg, rgba(255, 255, 255, 0.75) 0%, rgba(255, 255, 255, 0.15) 50%, rgba(255, 255, 255, 0.45) 100%)",
-    borderWidth: 1,
-    borderColor: "rgba(255, 255, 255, 0.8)",
-    boxShadow: "inset 1px 1px 0 #FFFFFF, inset -1px -1px 0 rgba(255, 255, 255, 0.9)",
-  };
-}
-
-/** The floating capsule: real glass for Frost where the platform has it, solid for Dusk. */
+/** The floating capsule of Dusk and Pop. */
 function Capsule({
   variant,
   theme,
-  blurTarget,
   children,
 }: {
   variant: TabBarVariant;
   theme: AppThemeValues;
-  /** What Frost blurs on Android; without one it falls back to a nearly opaque tint. */
-  blurTarget?: BlurTargetRef;
   children: React.ReactNode;
 }) {
-  if (variant === "glass") {
-    const edge: ViewStyle = {
-      borderRadius: CAPSULE_RADIUS,
-      overflow: "hidden",
-      boxShadow: theme.isDark
-        ? "0 20px 40px -16px rgba(0, 0, 0, 0.8)"
-        : "0 18px 36px -16px rgba(40, 70, 130, 0.45), 0 0 0 1px rgba(50, 80, 130, 0.10)",
-    };
-    if (Platform.OS === "ios" && isLiquidGlassAvailable()) {
-      return (
-        <GlassView glassEffectStyle="regular" isInteractive style={edge}>
-          {children}
-        </GlassView>
-      );
-    }
-    if (Platform.OS === "ios") {
-      return (
-        <BlurView
-          intensity={60}
-          tint={theme.isDark ? "systemChromeMaterialDark" : "systemChromeMaterialLight"}
-          style={edge}
-        >
-          {children}
-        </BlurView>
-      );
-    }
-    return (
-      <View style={edge}>
-        {blurTarget && (
-          <BlurView
-            blurTarget={blurTarget}
-            blurMethod="dimezisBlurViewSdk31Plus"
-            intensity={40}
-            blurReductionFactor={2}
-            tint={theme.isDark ? "dark" : "light"}
-            style={[styles.fill, { borderRadius: CAPSULE_RADIUS }]}
-          />
-        )}
-        <View
-          pointerEvents="none"
-          style={[
-            styles.fill,
-            { borderRadius: CAPSULE_RADIUS },
-            glassFill(theme.isDark, blurTarget !== undefined),
-          ]}
-        />
-        {children}
-      </View>
-    );
-  }
-
-  // Dusk: a solid pill.
+  const { colors, isDark } = theme;
   return (
     <View
-      style={{
-        borderRadius: CAPSULE_RADIUS,
-        backgroundColor: theme.colors.surface,
-        borderWidth: 1,
-        borderColor: theme.colors.surfaceBorder,
-        boxShadow: `0 10px 22px -12px ${theme.isDark ? "rgba(0, 0, 0, 0.6)" : "rgba(49, 44, 81, 0.3)"}`,
-      }}
+      style={[
+        { backgroundColor: colors.surface, borderColor: colors.surfaceBorder },
+        variant === "blocks"
+          ? {
+              borderRadius: 22,
+              borderWidth: 2,
+              boxShadow: `4px 4px 0 ${colors.surfaceBorder}`,
+            }
+          : {
+              borderRadius: CAPSULE_RADIUS,
+              borderWidth: 1,
+              boxShadow: `0 10px 22px -12px ${isDark ? "rgba(0, 0, 0, 0.6)" : "rgba(49, 44, 81, 0.3)"}`,
+            },
+      ]}
     >
       {children}
     </View>
+  );
+}
+
+/** Pop's tab icon: the chosen one hops out of the bar on a tilted block of colour. */
+function HopBlock({
+  active,
+  color,
+  children,
+}: {
+  active: boolean;
+  color: string;
+  children: React.ReactNode;
+}) {
+  const { colors } = useAppTheme();
+  const up = useSharedValue(active ? 1 : 0);
+  useEffect(() => {
+    up.set(withSpring(active ? 1 : 0, { damping: 8, stiffness: 240, mass: 0.7 }));
+  }, [active, up]);
+
+  const hop = useAnimatedStyle(() => ({
+    transform: [
+      { translateY: -14 * up.get() },
+      { rotate: `${-7 * up.get()}deg` },
+      { scale: 1 + 0.06 * up.get() },
+    ],
+  }));
+  const block = useAnimatedStyle(() => ({
+    opacity: Math.min(1, Math.max(0, up.get() * 2)),
+  }));
+
+  return (
+    <Animated.View style={[styles.hop, hop]}>
+      <Animated.View
+        style={[
+          styles.hopBlock,
+          {
+            backgroundColor: color,
+            borderColor: colors.surfaceBorder,
+            boxShadow: `3px 3px 0 ${colors.surfaceBorder}`,
+          },
+          block,
+        ]}
+      />
+      {children}
+    </Animated.View>
   );
 }
 
@@ -355,25 +328,6 @@ function Indicator({
             borderRadius: 2.5,
             backgroundColor: colors.textPrimary,
           }}
-        />
-      );
-      break;
-    case "glass":
-      mark = (
-        <View
-          style={[
-            styles.fill,
-            {
-              margin: HIGHLIGHT_INSET,
-              borderRadius: CAPSULE_RADIUS - HIGHLIGHT_INSET,
-              backgroundColor: theme.isDark
-                ? "rgba(255, 255, 255, 0.18)"
-                : "rgba(70, 110, 180, 0.14)",
-              boxShadow: theme.isDark
-                ? "inset 1px 1px 0 rgba(255, 255, 255, 0.40), inset -1px -1px 0 rgba(255, 255, 255, 0.16)"
-                : "inset 1px 1px 0 rgba(255, 255, 255, 0.9), inset -1px -1px 0 rgba(255, 255, 255, 0.6)",
-            },
-          ]}
         />
       );
       break;
@@ -440,6 +394,19 @@ const styles = StyleSheet.create({
   ledgerTab: {
     gap: 2,
     paddingBottom: 6,
+  },
+  hop: {
+    width: 44,
+    height: 28,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  hopBlock: {
+    position: "absolute",
+    width: 44,
+    height: 44,
+    borderRadius: 13,
+    borderWidth: 2,
   },
   underline: {
     position: "absolute",

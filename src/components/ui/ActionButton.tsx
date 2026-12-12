@@ -3,10 +3,13 @@
 // Secondary buttons that sit side by side, such as Edit and Delete.
 
 import React from "react";
-import { Pressable, StyleSheet, Text, View, type ViewStyle } from "react-native";
+import { StyleSheet, Text, View, type ViewStyle } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useAppTheme, type AppThemeValues } from "../../themes/hooks/useAppTheme";
+import { textColorOn } from "../../themes/contrast";
 import { headingText } from "../../themes/layouts";
+import { POP_INK } from "../../themes/pop";
+import PressSlab from "./PressSlab";
 import { withAlpha } from "../../themes/surfaces";
 
 type Tone = "accent" | "neutral" | "danger";
@@ -28,11 +31,12 @@ export default function ActionButton({
   const { box, color } = getActionLook(theme, tone);
 
   return (
-    <Pressable
+    <PressSlab
       onPress={onPress}
       accessibilityRole="button"
-      android_ripple={{ color: theme.colors.accentMuted }}
-      style={({ pressed }) => [styles.button, box, pressed && styles.pressed]}
+      depth={3}
+      containerStyle={styles.slot}
+      style={{ ...styles.button, ...box }}
     >
       <Ionicons name={icon} size={18} color={color} />
       <Text
@@ -41,7 +45,7 @@ export default function ActionButton({
       >
         {headingText(theme, label)}
       </Text>
-    </Pressable>
+    </PressSlab>
   );
 }
 
@@ -54,7 +58,7 @@ export function ActionRow({ children }: { children: React.ReactNode }) {
 }
 
 function getActionLook(theme: AppThemeValues, tone: Tone): { box: ViewStyle; color: string } {
-  const { colors, components, shapes, surfaces } = theme;
+  const { colors, components, shapes } = theme;
   const toned =
     tone === "danger" ? colors.error : tone === "accent" ? colors.accent : colors.textPrimary;
 
@@ -74,11 +78,19 @@ function getActionLook(theme: AppThemeValues, tone: Tone): { box: ViewStyle; col
         box: { backgroundColor: colors.buttonSecondary, borderRadius: components.button.radius },
         color: tone === "danger" ? colors.error : colors.textPrimary,
       };
-    case "glass":
+    case "sticker": {
+      const fill =
+        tone === "danger" ? colors.error : tone === "accent" ? colors.accent : colors.surface;
       return {
-        box: { ...surfaces.control, borderColor: colors.surfaceBorder, borderRadius: 999 },
-        color: toned,
+        box: {
+          backgroundColor: fill,
+          borderWidth: 2,
+          borderColor: colors.surfaceBorder,
+          borderRadius: shapes.radiusMd,
+        },
+        color: tone === "neutral" ? colors.textPrimary : textColorOn(fill, ["#FFFFFF", POP_INK]),
       };
+    }
     case "solid":
       return tone === "accent"
         ? { box: { backgroundColor: colors.accent, borderRadius: 999 }, color: colors.onAccent }
@@ -94,8 +106,10 @@ const styles = StyleSheet.create({
   row: {
     flexDirection: "row",
   },
-  button: {
+  slot: {
     flex: 1,
+  },
+  button: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
@@ -103,8 +117,5 @@ const styles = StyleSheet.create({
     minHeight: 44,
     paddingHorizontal: 10,
     overflow: "hidden",
-  },
-  pressed: {
-    opacity: 0.75,
   },
 });

@@ -19,7 +19,7 @@ export default function SectionLabel({ children, first = false }: SectionLabelPr
       style={[
         styles.row,
         { marginTop: first ? 4 : 22 },
-        variant === "glass" && styles.inset,
+        variant === "sticker" && [styles.chip, { backgroundColor: colors.textPrimary }],
         variant === "ruled" && {
           borderBottomWidth: 1,
           borderBottomColor: colors.textMuted,
@@ -42,6 +42,7 @@ export default function SectionLabel({ children, first = false }: SectionLabelPr
             fontSize: typography.sizeLg,
           },
           variant === "flat" && { color: colors.textPrimary, fontSize: typography.sizeMd },
+          variant === "sticker" && { color: colors.background, fontSize: typography.sizeMd },
           variant === "solid" && { color: colors.accent, fontSize: typography.sizeMd },
           variant === "notched" && { letterSpacing: 1.4, color: colors.textPrimary },
         ]}
@@ -59,8 +60,12 @@ const styles = StyleSheet.create({
     gap: 8,
     marginBottom: 10,
   },
-  inset: {
-    paddingHorizontal: 16,
+  chip: {
+    alignSelf: "flex-start",
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 8,
+    transform: [{ rotate: "-1.5deg" }],
   },
   block: {
     width: 8,

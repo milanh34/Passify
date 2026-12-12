@@ -1,7 +1,7 @@
 // src/components/ui/SegmentedSwitch.tsx
 //
 // Switches between a few views or values: underlined tabs in Harbor and Ledger, plain words
-// in Midnight, a glass thumb in Frost, a solid pill in Dusk, joined blocks in Sharp.
+// in Midnight, an outlined block in Pop, a solid pill in Dusk, joined blocks in Sharp.
 
 import React from "react";
 import { Pressable, StyleSheet, Text, View, type ViewStyle } from "react-native";
@@ -85,22 +85,21 @@ function getSwitchLook(theme: AppThemeValues): SwitchLook {
         active: { backgroundColor: colors.buttonSecondary },
         activeColor: colors.textPrimary,
       };
-    case "glass":
+    case "sticker":
       return {
         track: {
-          ...surfaces.control,
+          ...surfaces.card,
           borderColor: colors.surfaceBorder,
-          borderRadius: 999,
-          padding: 4,
+          borderRadius: theme.shapes.radiusLg,
+          padding: 5,
         },
-        segment: { borderRadius: 999 },
-        active: {
-          backgroundColor: theme.isDark ? "rgba(255, 255, 255, 0.22)" : "rgba(255, 255, 255, 0.9)",
-          boxShadow: theme.isDark
-            ? "inset 0 1px 1px rgba(255, 255, 255, 0.6), 0 4px 12px -4px rgba(0, 0, 0, 0.5)"
-            : "0 4px 12px -4px rgba(40, 70, 110, 0.35)",
+        segment: {
+          borderRadius: theme.shapes.radiusMd,
+          borderWidth: 2,
+          borderColor: "transparent",
         },
-        activeColor: colors.textPrimary,
+        active: { backgroundColor: colors.accent, borderColor: colors.surfaceBorder },
+        activeColor: colors.onAccent,
       };
     case "solid":
       return {

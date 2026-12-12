@@ -11,7 +11,7 @@ export const FLOATING_BAR_HEIGHT = 68;
 const FLOATING_BAR_GAP = 10;
 
 export function isFloatingBar(variant: TabBarVariant): boolean {
-  return variant === "glass" || variant === "pill";
+  return variant === "blocks" || variant === "pill";
 }
 
 /** Distance from the bottom of the screen to a floating bar. */

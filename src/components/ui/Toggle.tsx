@@ -1,6 +1,6 @@
 // src/components/ui/Toggle.tsx
 //
-// An on/off switch in the theme's own shape: iOS-style in Frost, square in Sharp, a thin
+// An on/off switch in the theme's own shape: chunky in Pop, square in Sharp, a thin
 // outline in Ledger and Harbor.
 
 import React, { useEffect } from "react";
@@ -29,13 +29,14 @@ export default function Toggle({
   disabled = false,
   accessibilityLabel,
 }: ToggleProps) {
-  const { colors, isDark, look } = useAppTheme();
+  const { colors, look } = useAppTheme();
   const reduceMotion = useReducedMotion();
   const variant = look.surface;
   const outlined = variant === "editorial" || variant === "ruled";
   const square = variant === "notched";
-  const border = outlined ? 2 : 0;
-  const thumb = outlined ? 16 : square ? 22 : 24;
+  const sticker = variant === "sticker";
+  const border = outlined || sticker ? 2 : 0;
+  const thumb = outlined ? 16 : sticker ? 20 : square ? 22 : 24;
   const gap = (HEIGHT - thumb) / 2 - border;
   const travel = WIDTH - border * 2 - gap * 2 - thumb;
 
@@ -47,13 +48,7 @@ export default function Toggle({
     transform: [{ translateX: progress.get() * travel }],
   }));
 
-  const on = variant === "glass" ? (isDark ? "#30D158" : "#248A3D") : colors.accent;
-  const off =
-    variant === "glass"
-      ? isDark
-        ? "rgba(255, 255, 255, 0.20)"
-        : "rgba(60, 70, 90, 0.28)"
-      : colors.buttonSecondary;
+  const on = colors.accent;
 
   const track: ViewStyle = outlined
     ? {
@@ -61,8 +56,11 @@ export default function Toggle({
         borderColor: value ? on : colors.textMuted,
         backgroundColor: value ? on : "transparent",
       }
-    : { backgroundColor: value ? on : off };
-  const thumbColor = variant === "glass" ? "#FFFFFF" : value ? colors.onAccent : colors.textMuted;
+    : {
+        backgroundColor: value ? on : colors.buttonSecondary,
+        ...(sticker && { borderWidth: border, borderColor: colors.surfaceBorder }),
+      };
+  const thumbColor = value ? colors.onAccent : colors.textMuted;
 
   return (
     <Pressable
@@ -87,7 +85,6 @@ export default function Toggle({
             borderRadius: square ? 0 : thumb / 2,
             backgroundColor: thumbColor,
           },
-          variant === "glass" && styles.glassThumb,
           slide,
         ]}
       />
@@ -100,8 +97,5 @@ const styles = StyleSheet.create({
     width: WIDTH,
     height: HEIGHT,
     justifyContent: "center",
-  },
-  glassThumb: {
-    boxShadow: "0 2px 6px rgba(0, 0, 0, 0.3)",
   },
 });

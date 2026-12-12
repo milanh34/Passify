@@ -6,6 +6,7 @@
 import React from "react";
 import { StyleSheet, Text, View, type ViewStyle } from "react-native";
 import { useAppTheme } from "../../themes/hooks/useAppTheme";
+import { POP_INK, popColor } from "../../themes/pop";
 
 type AvatarProps = {
   /** The account's title; its first letter is shown. */
@@ -40,15 +41,15 @@ export default function Avatar({ name, index, size = 38 }: AvatarProps) {
 
   let letterColor = colors.accent;
   let box: ViewStyle = { borderRadius: size / 2, backgroundColor: colors.accentMuted };
-  if (variant === "glass") {
-    // The grey contact photo iOS gives people without one.
+  if (variant === "sticker") {
     box = {
-      borderRadius: size / 2,
-      backgroundColor: "#6B7489",
-      backgroundImage: "linear-gradient(180deg, #8A93A8 0%, #5D667B 100%)",
-      boxShadow: "inset 1px 1px 0 rgba(255, 255, 255, 0.45)",
+      borderRadius: size * 0.3,
+      borderWidth: 2,
+      borderColor: colors.surfaceBorder,
+      backgroundColor: popColor(index),
+      transform: [{ rotate: index % 2 === 0 ? "-5deg" : "5deg" }],
     };
-    letterColor = "#FFFFFF";
+    letterColor = POP_INK;
   } else if (variant === "solid") {
     box = { borderRadius: size / 2, backgroundColor: colors.accent };
     letterColor = colors.onAccent;

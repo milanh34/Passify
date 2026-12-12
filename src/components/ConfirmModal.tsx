@@ -44,7 +44,7 @@ export default function ConfirmModal({
 
   // Harbor, Midnight and Sharp set their dialogs like text, from the left edge.
   const variant = theme.look.surface;
-  const centered = variant === "glass" || variant === "solid" || variant === "ruled";
+  const centered = variant === "solid" || variant === "ruled";
 
   return (
     <Modal

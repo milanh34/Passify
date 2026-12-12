@@ -1,6 +1,6 @@
 // src/components/ui/OptionSheet.tsx
 //
-// Pick one of a list. Rises from the bottom edge in Midnight, Frost and Dusk; opens as a
+// Pick one of a list. Rises from the bottom edge in Midnight, Pop and Dusk; opens as a
 // dialog in the middle of the screen in Harbor, Ledger and Sharp.
 
 import React from "react";
@@ -33,7 +33,7 @@ export default function OptionSheet<T extends string>({
   const insets = useSafeAreaInsets();
   const { colors, components, shapes, surfaces, typography } = theme;
   const variant = theme.look.surface;
-  const fromBottom = variant === "flat" || variant === "glass" || variant === "solid";
+  const fromBottom = variant === "flat" || variant === "sticker" || variant === "solid";
   const lined = variant === "ruled" || variant === "editorial";
 
   const placement: ViewStyle = fromBottom
@@ -41,11 +41,11 @@ export default function OptionSheet<T extends string>({
         borderTopLeftRadius: components.modal.radius,
         borderTopRightRadius: components.modal.radius,
         paddingBottom: insets.bottom + 12,
-        // iOS floats its sheets clear of the screen's edges.
-        ...(variant === "glass" && {
+        // Clear of the screen's edges, so the hard shadow shows.
+        ...(variant === "sticker" && {
           borderRadius: components.modal.radius,
-          margin: 8,
-          marginBottom: insets.bottom + 8,
+          margin: 14,
+          marginBottom: insets.bottom + 14,
           paddingBottom: 14,
         }),
       }
