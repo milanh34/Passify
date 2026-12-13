@@ -62,14 +62,6 @@ export default function Avatar({ name, index, size = 38 }: AvatarProps) {
     letterColor = colors.onAccent;
   } else if (variant === "notched") {
     box = { borderWidth: 1, borderColor: colors.accent };
-  } else if (variant === "drawn") {
-    box = {
-      borderRadius: size / 2,
-      borderWidth: 2,
-      borderColor: colors.surfaceBorder,
-      backgroundColor: colors.accentMuted,
-    };
-    letterColor = colors.textPrimary;
   }
 
   return (

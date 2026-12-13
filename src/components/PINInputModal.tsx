@@ -648,7 +648,6 @@ function keyGap(theme: AppThemeValues): number {
     notched: 6,
     dex: 12,
     cut: 8,
-    drawn: 14,
   };
   return gaps[theme.look.surface];
 }
@@ -683,8 +682,6 @@ function keyLook(theme: AppThemeValues): ViewStyle {
       };
     case "cut":
       return { width: 88, height: 64, ...surfaces.control };
-    case "drawn":
-      return { ...surfaces.card, borderColor: colors.surfaceBorder };
     case "solid":
       return { borderRadius: round, backgroundColor: colors.surface };
     case "notched":

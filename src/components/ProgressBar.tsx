@@ -4,7 +4,6 @@ import React, { useEffect, useState, useRef } from "react";
 import { View, Text, StyleSheet, Animated } from "react-native";
 import { useAppTheme } from "../themes/hooks/useAppTheme";
 import { ProgressPhase } from "../types/progress";
-import { TransmuteCircle } from "./art/natsu/SeasideKit";
 
 interface ProgressBarProps {
   percent: number;
@@ -77,12 +76,6 @@ export default function ProgressBar({
 
   return (
     <View style={styles.container}>
-      {theme.look.surface === "drawn" && percent < 100 && (
-        // Natsu: a drawn circle turns while the work is under way.
-        <View style={styles.circle}>
-          <TransmuteCircle size={112} />
-        </View>
-      )}
       <View
         style={[
           styles.progressTrack,
@@ -140,10 +133,6 @@ export default function ProgressBar({
 }
 
 const styles = StyleSheet.create({
-  circle: {
-    alignItems: "center",
-    marginBottom: 14,
-  },
   container: { gap: 8, width: "100%" },
   progressTrack: { width: "100%", position: "relative" },
   overlayText: { textAlign: "center", width: "100%", zIndex: 10, paddingHorizontal: 10 },

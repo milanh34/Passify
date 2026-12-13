@@ -1,6 +1,6 @@
 // src/components/tool/themedHeroes.tsx
 //
-// How the tool screens open in Trainer, Duelist and Natsu.
+// How the tool screens open in Trainer and Duelist.
 
 import React from "react";
 import { StyleSheet, Text, View } from "react-native";
@@ -11,7 +11,6 @@ import { DUEL_INK, DUEL_RED } from "../../themes/duelist";
 import Ticker from "../art/Ticker";
 import { ScrambleText } from "../art/duel/DuelKit";
 import { dexShadow } from "../art/dex/DexKit";
-import { SeasideScene, Squiggle } from "../art/natsu/SeasideKit";
 
 export type HeroProps = {
   title: string;
@@ -116,49 +115,6 @@ export function DuelHero({ title, subtitle }: HeroProps) {
   );
 }
 
-/** A kanji for each tool screen, drawn small in the corner: sea, sky, wind, summer. */
-const NATSU_MARKS = ["海", "空", "風", "夏"];
-
-/** Natsu: a window onto the seaside town, then the title, underlined by hand. */
-export function SeasideHero({ title, subtitle, hue }: HeroProps) {
-  const { colors, typography, surfaces } = useAppTheme();
-  return (
-    <View style={styles.seaside}>
-      <View style={[styles.seasideWindow, surfaces.card, { borderColor: colors.surfaceBorder }]}>
-        <SeasideScene height={148} />
-        <Text style={[styles.seasideMark, { fontFamily: typography.fontDisplay }]}>
-          {NATSU_MARKS[Math.abs(hue) % NATSU_MARKS.length]}
-        </Text>
-      </View>
-      <View style={styles.seasideText}>
-        <Text
-          accessibilityRole="header"
-          style={{
-            color: colors.textPrimary,
-            fontFamily: typography.fontDisplay,
-            fontSize: typography.sizeXxl,
-            lineHeight: typography.sizeXxl + 8,
-          }}
-        >
-          {title}
-        </Text>
-        <Squiggle width={132} color={colors.accent} />
-        <Text
-          style={{
-            color: colors.textSecondary,
-            fontFamily: typography.fontRegular,
-            fontSize: typography.sizeMd,
-            lineHeight: 24,
-            marginTop: 4,
-          }}
-        >
-          {subtitle}
-        </Text>
-      </View>
-    </View>
-  );
-}
-
 const styles = StyleSheet.create({
   grow: { flex: 1 },
   guide: {
@@ -230,27 +186,6 @@ const styles = StyleSheet.create({
     boxShadow: "inset 0 0 0 2px #B8C8A8",
     padding: 14,
     gap: 6,
-  },
-  seaside: {
-    gap: 14,
-  },
-  seasideWindow: {
-    overflow: "hidden",
-    borderWidth: 2,
-  },
-  seasideMark: {
-    position: "absolute",
-    right: 12,
-    bottom: 6,
-    fontSize: 26,
-    color: "#FFFFFF",
-    textShadowColor: "rgba(20, 40, 70, 0.6)",
-    textShadowOffset: { width: 1, height: 1 },
-    textShadowRadius: 2,
-  },
-  seasideText: {
-    gap: 2,
-    paddingHorizontal: 2,
   },
   duel: {
     gap: 16,

@@ -29,7 +29,6 @@ import Toast from "../../src/components/Toast";
 import SearchBar from "../../src/components/SearchBar";
 import GroupBar from "../../src/components/GroupBar";
 import { ScrambleText, TickRule } from "../../src/components/art/duel/DuelKit";
-import { Nixie } from "../../src/components/art/natsu/SeasideKit";
 import { requestGroup } from "../../src/utils/pendingGroup";
 import SortModal from "../../src/components/SortModal";
 import PlatformIcon from "../../src/components/PlatformIcon";
@@ -715,22 +714,6 @@ export default function ManageScreen() {
             <TickRule color={theme.colors.textPrimary} />
           </View>
         )}
-        {theme.look.surface === "drawn" && !isSelectionMode && (
-          // Natsu: the count glows in nixie tubes, like an old meter on a desk.
-          <View style={[styles.nixie, { marginTop: -8, marginBottom: theme.spacing.md }]}>
-            <Nixie value={sortedPlatforms.length} digits={3} size={20} />
-            <Text
-              style={{
-                color: theme.colors.textSecondary,
-                fontFamily: theme.typography.fontRegular,
-                fontSize: theme.typography.sizeSm,
-              }}
-            >
-              {sortedPlatforms.length === 1 ? "platform" : "platforms"}
-              {activeGroup ? ` in ${activeGroup.name}` : " in your vault"}
-            </Text>
-          </View>
-        )}
 
         {!isSelectionMode && (
           <View style={[styles.searchSortRow, { marginBottom: theme.spacing.md }]}>
@@ -1246,11 +1229,6 @@ function LedgerColumns({ theme }: { theme: AppThemeValues }) {
 const ROW_ACTIONS_WIDTH = 78;
 
 const styles = StyleSheet.create({
-  nixie: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 10,
-  },
   root: { flex: 1 },
   headerRow: {
     flexDirection: "row",

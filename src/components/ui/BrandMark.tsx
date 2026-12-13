@@ -9,7 +9,6 @@ import { useAppTheme } from "../../themes/hooks/useAppTheme";
 import { popColor } from "../../themes/pop";
 import Starburst from "./Starburst";
 import VaultBall from "../art/VaultBall";
-import { WindChime } from "../art/natsu/SeasideKit";
 import Wobble from "../art/Wobble";
 import { cutCorner } from "../../themes/duelist";
 
@@ -53,8 +52,6 @@ export default function BrandMark({ icon, size = 88 }: BrandMarkProps) {
           <VaultBall size={size * 1.25} />
         </Wobble>
       );
-    case "drawn":
-      return <WindChime size={size * 0.95} />;
     case "cut":
       box = { backgroundImage: cutCorner(colors.accent, 16) };
       iconColor = colors.onAccent;

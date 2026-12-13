@@ -11,7 +11,6 @@ import type { ViewStyle } from "react-native";
 import type { SurfaceVariant, ThemeLook } from "./types";
 import { cutCorner } from "./duelist";
 import { DEX_LINE } from "./trainer";
-import { NATSU_SHADE } from "./natsu";
 
 export interface ThemeSurfaces {
   /** Containers of content: platform and account cards, setting groups, results. */
@@ -37,20 +36,6 @@ interface SurfaceColors {
   accent: string;
   isDark: boolean;
 }
-
-/** Corners a little uneven, the way a pen draws a box. Specific corners beat borderRadius. */
-export const HAND_CORNERS: ViewStyle = {
-  borderTopLeftRadius: 20,
-  borderTopRightRadius: 13,
-  borderBottomRightRadius: 22,
-  borderBottomLeftRadius: 11,
-};
-export const HAND_CORNERS_SMALL: ViewStyle = {
-  borderTopLeftRadius: 14,
-  borderTopRightRadius: 9,
-  borderBottomRightRadius: 15,
-  borderBottomLeftRadius: 8,
-};
 
 // Drop the old iOS shadow / Android elevation so they don't double up with boxShadow.
 const NO_LEGACY_SHADOW: ViewStyle = { shadowOpacity: 0, elevation: 0 };
@@ -138,23 +123,6 @@ function surfacesFor(variant: SurfaceVariant, c: SurfaceColors) {
         control: { ...control, ...window },
         sheet: { ...sheet, ...window },
         primary: { borderWidth: 2, boxShadow: "inset 0 -3px 0 rgba(0, 0, 0, 0.25)" },
-      };
-    }
-
-    case "drawn": {
-      // Natsu: an ink outline drawn by hand, so no two corners quite match, over a flat
-      // offset shade like a cel's.
-      const shade = c.isDark ? NATSU_SHADE.dark : NATSU_SHADE.light;
-      return {
-        card: { ...card, ...HAND_CORNERS, borderWidth: 2, boxShadow: `3px 4px 0 ${shade}` },
-        control: { ...control, ...HAND_CORNERS_SMALL, borderWidth: 2 },
-        sheet: { ...sheet, borderWidth: 2 },
-        primary: {
-          ...HAND_CORNERS_SMALL,
-          borderWidth: 2,
-          borderColor: c.surfaceBorder,
-          boxShadow: `2px 3px 0 ${c.surfaceBorder}`,
-        },
       };
     }
 

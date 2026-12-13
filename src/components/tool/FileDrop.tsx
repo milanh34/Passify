@@ -10,7 +10,6 @@ import { headingText } from "../../themes/layouts";
 import { POP_INK, popColor } from "../../themes/pop";
 import { cutCorner } from "../../themes/duelist";
 import VaultBall from "../art/VaultBall";
-import { HAND_CORNERS_SMALL } from "../../themes/surfaces";
 
 type FileDropProps = {
   title: string;
@@ -105,14 +104,6 @@ function boxLook(theme: AppThemeValues, picked: boolean): ViewStyle {
       return { borderRadius: 20, backgroundColor: colors.background };
     case "dex":
       return { borderRadius: 18, backgroundColor: colors.backgroundSecondary };
-    case "drawn":
-      return {
-        ...HAND_CORNERS_SMALL,
-        borderWidth: 2,
-        borderStyle: picked ? "solid" : "dashed",
-        borderColor: picked ? colors.accent : colors.surfaceBorder,
-        backgroundColor: colors.well,
-      };
     case "cut":
       return { backgroundImage: cutCorner(colors.buttonSecondary, 14) };
     case "notched":

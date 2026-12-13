@@ -1,8 +1,7 @@
 // src/components/TabFlourish.tsx
 //
-// What marks the chosen tab in Trainer, Duelist and Natsu. It slides along the bar with the
-// indicator: a start menu's band and ▶ cursor in Trainer, a red slash in Duelist, a
-// swallow on the wire in Natsu.
+// What marks the chosen tab in Trainer and Duelist. It slides along the bar with the
+// indicator: a start menu's band and ▶ cursor in Trainer, a red slash in Duelist.
 
 import React from "react";
 import { StyleSheet, View } from "react-native";
@@ -12,19 +11,15 @@ import { DUEL_RED } from "../themes/duelist";
 import type { TabBarVariant } from "../themes/types";
 import { useAppTheme } from "../themes/hooks/useAppTheme";
 import { Cursor } from "./art/dex/DexKit";
-import { Swallow } from "./art/natsu/SeasideKit";
 
 type TabFlourishProps = {
   variant: TabBarVariant;
   /** Distance slid along the bar, and the width of one tab. */
   position: SharedValue<number>;
   width: number;
-  /** The chosen tab, so the swallow knows when it has flown somewhere new. */
-  index: number;
-  count: number;
 };
 
-export default function TabFlourish({ variant, width, index, count }: TabFlourishProps) {
+export default function TabFlourish({ variant, width }: TabFlourishProps) {
   const { colors } = useAppTheme();
   switch (variant) {
     case "ball":
@@ -35,8 +30,6 @@ export default function TabFlourish({ variant, width, index, count }: TabFlouris
           </View>
         </View>
       );
-    case "wire":
-      return <Swallow landedAt={index} count={count} />;
     case "slash":
       return (
         <View style={styles.slash}>

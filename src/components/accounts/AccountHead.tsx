@@ -42,7 +42,6 @@ export default function AccountHead(props: AccountHeadProps) {
     case "cards":
     case "compact":
     case "plain":
-    case "ticket":
       return <PlainHead {...props} theme={theme} />;
   }
 }

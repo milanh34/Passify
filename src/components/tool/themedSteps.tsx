@@ -70,39 +70,6 @@ export function DuelStep({ step, title, aside, children }: StepProps) {
   );
 }
 
-/** Natsu: a page from a summer notebook, its heading written in with a margin tick. */
-export function NoteStep({ step, title, aside, children }: StepProps) {
-  const { colors, surfaces, typography } = useAppTheme();
-  return (
-    <View style={[styles.note, surfaces.card, { borderColor: colors.surfaceBorder }]}>
-      <View style={styles.head}>
-        <Text
-          style={[
-            styles.noteNumber,
-            { color: colors.accent, borderColor: colors.accent, fontFamily: typography.fontBold },
-          ]}
-        >
-          {step}
-        </Text>
-        <Text
-          style={[
-            styles.grow,
-            {
-              color: colors.textPrimary,
-              fontFamily: typography.fontDisplay,
-              fontSize: typography.sizeLg,
-            },
-          ]}
-        >
-          {title}
-        </Text>
-        {aside}
-      </View>
-      {children}
-    </View>
-  );
-}
-
 const styles = StyleSheet.create({
   grow: { flex: 1 },
   head: {
@@ -126,20 +93,6 @@ const styles = StyleSheet.create({
     width: 3,
     height: 2,
     opacity: 0.5,
-  },
-  note: {
-    marginTop: 16,
-    padding: 16,
-    gap: 12,
-  },
-  noteNumber: {
-    width: 26,
-    height: 26,
-    borderRadius: 13,
-    borderWidth: 1.5,
-    textAlign: "center",
-    lineHeight: 23,
-    fontSize: 14,
   },
   duelWipe: {
     marginTop: 12,

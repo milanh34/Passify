@@ -135,13 +135,6 @@ function getRowLook(theme: AppThemeValues, last: boolean): ViewStyle {
         paddingRight: 6,
         marginBottom: last ? 0 : 8,
       };
-    case "drawn":
-      return {
-        borderBottomWidth: last ? 0 : 1.5,
-        borderBottomColor: colors.surfaceBorder,
-        borderStyle: "dashed",
-        paddingVertical: 8,
-      };
     case "solid":
       return {
         backgroundColor: colors.background,

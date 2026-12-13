@@ -5,7 +5,7 @@
 // the system or stays light or dark.
 
 export type ThemeId =
-  "harbor" | "ledger" | "midnight" | "dusk" | "sharp" | "pop" | "trainer" | "duelist" | "natsu";
+  "harbor" | "ledger" | "midnight" | "dusk" | "sharp" | "pop" | "trainer" | "duelist";
 
 export type ColorMode = "light" | "dark";
 
@@ -22,10 +22,9 @@ export type AppearancePreference = "system" | ColorMode;
  * - angular: square segments, the active one filled and underlined
  * - ball: a red bar with a capture ball that rolls to the active tab
  * - slash: a dark bar, a slanted block of red behind the active icon
- * - wire: tabs under sagging telephone wires, a swallow perched over the active one
  */
 export type TabBarVariant =
-  "dock" | "ledger" | "minimal" | "blocks" | "pill" | "angular" | "ball" | "slash" | "wire";
+  "dock" | "ledger" | "minimal" | "blocks" | "pill" | "angular" | "ball" | "slash";
 
 /**
  * How cards, controls and sheets are drawn.
@@ -37,10 +36,9 @@ export type TabBarVariant =
  * - notched: square corners, accent rule down the left edge
  * - dex: white guide cards, colour-coded tags (Trainer)
  * - cut: no outline, the bottom right corner sliced off (Duelist)
- * - drawn: an ink outline with uneven corners and a flat offset shade (Natsu)
  */
 export type SurfaceVariant =
-  "editorial" | "ruled" | "flat" | "sticker" | "solid" | "notched" | "dex" | "cut" | "drawn";
+  "editorial" | "ruled" | "flat" | "sticker" | "solid" | "notched" | "dex" | "cut";
 
 /**
  * How the platform list on Manage is laid out.
@@ -49,10 +47,10 @@ export type SurfaceVariant =
  * - plain: rows straight on the background, no lines
  * - tiles: big blocks of colour, two to a row
  * - ledger: ruled rows with the account counts in a column of their own
- * - dex, roster, ticket: drawn by the components in
+ * - dex, roster: drawn by the components in
  *   src/components/platforms
  */
-export type ListVariant = "cards" | "compact" | "plain" | "tiles" | "ledger" | "dex" | "roster" | "ticket";
+export type ListVariant = "cards" | "compact" | "plain" | "tiles" | "ledger" | "dex" | "roster";
 
 export interface ThemePalette {
   background: string;

@@ -8,7 +8,7 @@ import React from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { useAppTheme } from "../../themes/hooks/useAppTheme";
 import { POP_INK, popColor } from "../../themes/pop";
-import { DuelStep, GuideStep, NoteStep } from "./themedSteps";
+import { DuelStep, GuideStep } from "./themedSteps";
 
 type ToolStepProps = {
   step: number;
@@ -183,12 +183,6 @@ export default function ToolStep({
         <DuelStep step={step} title={title} aside={aside}>
           {children}
         </DuelStep>
-      );
-    case "drawn":
-      return (
-        <NoteStep step={step} title={title} aside={aside}>
-          {children}
-        </NoteStep>
       );
     case "sticker":
       return (
