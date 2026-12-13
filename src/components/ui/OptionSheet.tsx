@@ -10,13 +10,20 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useAppTheme } from "../../themes/hooks/useAppTheme";
 import { headingText } from "../../themes/layouts";
 
-type Option<T extends string> = { id: T; label: string; icon: string };
+type Option<T extends string> = {
+  id: T;
+  label: string;
+  icon: string;
+  /** A muted line under the label, such as an example. */
+  detail?: string;
+};
 
 type OptionSheetProps<T extends string> = {
   visible: boolean;
   title: string;
   options: readonly Option<T>[];
-  selected: T;
+  /** The current choice, ticked. Leave out for a list of actions. */
+  selected?: T;
   onSelect: (id: T) => void;
   onClose: () => void;
 };
@@ -96,8 +103,8 @@ export default function OptionSheet<T extends string>({
                     onSelect(option.id);
                     onClose();
                   }}
-                  accessibilityRole="radio"
-                  accessibilityState={{ selected: active }}
+                  accessibilityRole={selected === undefined ? "button" : "radio"}
+                  accessibilityState={selected === undefined ? undefined : { selected: active }}
                   android_ripple={{ color: colors.accentMuted }}
                   style={[
                     styles.option,
@@ -122,18 +129,28 @@ export default function OptionSheet<T extends string>({
                     size={20}
                     color={active ? colors.accent : colors.textSecondary}
                   />
-                  <Text
-                    style={[
-                      styles.optionLabel,
-                      {
+                  <View style={styles.optionText}>
+                    <Text
+                      style={{
                         color: active ? colors.accent : colors.textPrimary,
                         fontFamily: active ? typography.fontBold : typography.fontRegular,
                         fontSize: typography.sizeMd + 1,
-                      },
-                    ]}
-                  >
-                    {option.label}
-                  </Text>
+                      }}
+                    >
+                      {option.label}
+                    </Text>
+                    {option.detail && (
+                      <Text
+                        style={{
+                          color: colors.textMuted,
+                          fontFamily: typography.fontRegular,
+                          fontSize: typography.sizeSm,
+                        }}
+                      >
+                        {option.detail}
+                      </Text>
+                    )}
+                  </View>
                   {active && <Ionicons name="checkmark" size={20} color={colors.accent} />}
                 </Pressable>
               );
@@ -180,7 +197,7 @@ const styles = StyleSheet.create({
     minHeight: 52,
     paddingHorizontal: 12,
   },
-  optionLabel: {
+  optionText: {
     flex: 1,
   },
 });

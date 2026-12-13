@@ -1,13 +1,8 @@
 // src/components/settings/SecuritySection.tsx
 
 import React, { useState, useEffect } from "react";
-import { View, Text, StyleSheet, Pressable } from "react-native";
 import { useAuth } from "../../context/AuthContext";
-import { useAppTheme } from "../../themes/hooks/useAppTheme";
-import { choiceBox } from "../../themes/layouts";
-import ActionButton, { ActionRow } from "../ui/ActionButton";
-import SectionLabel from "../ui/SectionLabel";
-import Toggle from "../ui/Toggle";
+import OptionSheet from "../ui/OptionSheet";
 import { authenticateWithBiometric, getBiometricTypeName } from "../../utils/biometricAuth";
 import { storePIN, changePIN, removePIN, verifyPIN } from "../../utils/pinCode";
 import {
@@ -15,17 +10,17 @@ import {
   getTimeoutLabel,
   LOCK_IMMEDIATELY,
 } from "../../utils/inactivityTracker";
-import SettingsSection from "./SettingsSection";
-import { SectionCard, SettingRow } from "./SettingRows";
+import { SettingsGroup, SettingRow } from "./SettingRows";
 import PINInputModal from "../PINInputModal";
 import ConfirmModal from "../ConfirmModal";
+
+const TIMEOUTS: InactivityTimeout[] = [LOCK_IMMEDIATELY, 1, 5, 10, 30, 0];
 
 interface SecuritySectionProps {
   showToast: (message: string, type: "success" | "error" | "info" | "warning") => void;
 }
 
 export default function SecuritySection({ showToast }: SecuritySectionProps) {
-  const theme = useAppTheme();
   const {
     preferences,
     biometricCapability,
@@ -41,6 +36,8 @@ export default function SecuritySection({ showToast }: SecuritySectionProps) {
   const [oldPIN, setOldPIN] = useState("");
   const [showOldPINModal, setShowOldPINModal] = useState(false);
   const [showRemovePINModal, setShowRemovePINModal] = useState(false);
+  const [pinSheetVisible, setPinSheetVisible] = useState(false);
+  const [timeoutSheetVisible, setTimeoutSheetVisible] = useState(false);
 
   useEffect(() => {
     refreshBiometricCapability();
@@ -134,89 +131,87 @@ export default function SecuritySection({ showToast }: SecuritySectionProps) {
     showToast(`Auto-lock: ${getTimeoutLabel(minutes)}`, "success");
   };
 
+  const pinActions = [
+    { id: "change", label: "Change PIN", icon: "create-outline" },
+    { id: "remove", label: "Remove PIN", icon: "trash-outline" },
+  ] as const;
+
+  const handlePINAction = (action: (typeof pinActions)[number]["id"]) => {
+    setPinSheetVisible(false);
+    if (action === "change") handleChangePIN();
+    else setShowRemovePINModal(true);
+  };
+
+  const biometricName = biometricCapability?.isAvailable
+    ? getBiometricTypeName(biometricCapability.biometricType)
+    : null;
+
   return (
-    <SettingsSection title="Security" icon="shield-checkmark">
-      <SectionLabel first>Authentication</SectionLabel>
-      <SectionCard>
+    <SettingsGroup
+      title="Security"
+      note={
+        isPINConfigured ? undefined : "Set up a PIN to lock the app and use fingerprint unlock."
+      }
+    >
+      <SettingRow
+        icon="keypad"
+        title="PIN code"
+        value={isPINConfigured ? "On" : "Set up"}
+        onPress={isPINConfigured ? () => setPinSheetVisible(true) : handleSetupPIN}
+      />
+      <SettingRow
+        icon="finger-print"
+        title={biometricName ? `${biometricName} unlock` : "Biometric unlock"}
+        subtitle={
+          !biometricName
+            ? "Not available on this phone"
+            : !isPINConfigured
+              ? "Needs a PIN first"
+              : undefined
+        }
+        toggle={{
+          value: preferences.biometricEnabled,
+          onChange: handleBiometricToggle,
+          disabled: !biometricName || !isPINConfigured,
+        }}
+      />
+      {biometricName && preferences.biometricEnabled && (
         <SettingRow
-          icon="finger-print"
-          title="Biometric"
-          subtitle={
-            biometricCapability?.isAvailable
-              ? getBiometricTypeName(biometricCapability.biometricType)
-              : "Not available"
-          }
-          rightElement={
-            <Toggle
-              accessibilityLabel="Biometric"
-              value={preferences.biometricEnabled}
-              onValueChange={handleBiometricToggle}
-              disabled={!biometricCapability?.isAvailable || !isPINConfigured}
-            />
-          }
+          icon="scan-outline"
+          title={`Test ${biometricName.toLowerCase()}`}
+          onPress={handleTestBiometric}
         />
-        <SettingRow
-          icon="keypad"
-          title="PIN Code"
-          subtitle={isPINConfigured ? "Configured" : "Not set"}
-          showBorder={false}
-        />
-      </SectionCard>
+      )}
+      <SettingRow
+        icon="timer-outline"
+        title="Auto-lock"
+        value={getTimeoutLabel(preferences.inactivityTimeout)}
+        onPress={() => setTimeoutSheetVisible(true)}
+      />
 
-      <View style={styles.actions}>
-        <ActionRow>
-          {isPINConfigured ? (
-            <>
-              <ActionButton
-                icon="create-outline"
-                label="Change"
-                tone="accent"
-                onPress={handleChangePIN}
-              />
-              <ActionButton
-                icon="trash-outline"
-                label="Remove"
-                tone="danger"
-                onPress={() => setShowRemovePINModal(true)}
-              />
-              {biometricCapability?.isAvailable && (
-                <ActionButton icon="scan-outline" label="Test" onPress={handleTestBiometric} />
-              )}
-            </>
-          ) : (
-            <ActionButton
-              icon="add-circle-outline"
-              label="Set up PIN"
-              tone="accent"
-              onPress={handleSetupPIN}
-            />
-          )}
-        </ActionRow>
-      </View>
+      <OptionSheet
+        visible={timeoutSheetVisible}
+        title="Auto-lock after"
+        options={TIMEOUTS.map((minutes) => ({
+          id: String(minutes),
+          label: getTimeoutLabel(minutes),
+          icon: minutes === 0 ? "lock-open-outline" : "timer-outline",
+        }))}
+        selected={String(preferences.inactivityTimeout)}
+        onSelect={(id) => {
+          setTimeoutSheetVisible(false);
+          handleTimeoutChange(Number(id) as InactivityTimeout);
+        }}
+        onClose={() => setTimeoutSheetVisible(false)}
+      />
 
-      <SectionLabel>Auto-lock after</SectionLabel>
-      <View style={styles.timeoutGrid}>
-        {([LOCK_IMMEDIATELY, 1, 5, 10, 30, 0] as InactivityTimeout[]).map((minutes) => {
-          const isActive = preferences.inactivityTimeout === minutes;
-          return (
-            <Pressable
-              key={minutes}
-              onPress={() => handleTimeoutChange(minutes)}
-              style={[styles.timeoutButton, choiceBox(theme, isActive)]}
-            >
-              <Text
-                style={{
-                  color: isActive ? theme.colors.accent : theme.colors.textPrimary,
-                  fontFamily: theme.typography.fontBold,
-                  fontSize: 13,
-                }}
-              >
-                {getTimeoutLabel(minutes)}
-              </Text>
-            </Pressable>
-          );
-        })}
-      </View>
+      <OptionSheet
+        visible={pinSheetVisible}
+        title="PIN code"
+        options={pinActions}
+        onSelect={handlePINAction}
+        onClose={() => setPinSheetVisible(false)}
+      />
 
       <PINInputModal
         visible={showOldPINModal}
@@ -247,23 +242,6 @@ export default function SecuritySection({ showToast }: SecuritySectionProps) {
         onConfirm={confirmRemovePIN}
         onCancel={() => setShowRemovePINModal(false)}
       />
-    </SettingsSection>
+    </SettingsGroup>
   );
 }
-
-const styles = StyleSheet.create({
-  actions: {
-    marginTop: 12,
-  },
-  timeoutGrid: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    gap: 8,
-  },
-  timeoutButton: {
-    paddingVertical: 12,
-    paddingHorizontal: 16,
-    minWidth: "18%",
-    alignItems: "center",
-  },
-});

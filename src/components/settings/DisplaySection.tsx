@@ -1,12 +1,9 @@
 // src/components/settings/DisplaySection.tsx
+//
+// How dates and phone numbers are written. Each row opens a picker with an example of
+// every format.
 
 import React, { useState, useEffect } from "react";
-import { View, Text, StyleSheet, Pressable } from "react-native";
-import { Ionicons } from "@expo/vector-icons";
-import { MotiView, AnimatePresence } from "../../lib/moti";
-import { useAppTheme } from "../../themes/hooks/useAppTheme";
-import { groupBox, sitsOnPage, choiceBox } from "../../themes/layouts";
-import IconTile from "../ui/IconTile";
 import {
   getDateFormat,
   setDateFormat,
@@ -19,18 +16,31 @@ import {
   PhoneFormatOption,
   PHONE_FORMAT_OPTIONS,
 } from "../../utils/phoneFormat";
-import SettingsSection from "./SettingsSection";
+import OptionSheet from "../ui/OptionSheet";
+import { SettingsGroup, SettingRow } from "./SettingRows";
 
 interface DisplaySectionProps {
   showToast: (message: string, type: "success" | "error" | "info" | "warning") => void;
 }
 
+const DATE_CHOICES = DATE_FORMAT_OPTIONS.map((option) => ({
+  id: option.id,
+  label: option.example,
+  detail: option.label,
+  icon: "calendar-outline",
+}));
+
+const PHONE_CHOICES = PHONE_FORMAT_OPTIONS.map((option) => ({
+  id: option.id,
+  label: option.example,
+  detail: option.label,
+  icon: "call-outline",
+}));
+
 export default function DisplaySection({ showToast }: DisplaySectionProps) {
-  const theme = useAppTheme();
   const [dateFormat, setDateFormatState] = useState<DateFormatOption>("DD/MM/YYYY");
   const [phoneFormat, setPhoneFormatState] = useState<PhoneFormatOption>("PLAIN");
-  const [showDateFormats, setShowDateFormats] = useState(false);
-  const [showPhoneFormats, setShowPhoneFormats] = useState(false);
+  const [picker, setPicker] = useState<"date" | "phone" | null>(null);
 
   useEffect(() => {
     getDateFormat().then(setDateFormatState);
@@ -49,279 +59,40 @@ export default function DisplaySection({ showToast }: DisplaySectionProps) {
     showToast("Phone format updated", "success");
   };
 
-  const getCurrentDateLabel = () => {
-    const option = DATE_FORMAT_OPTIONS.find((o) => o.id === dateFormat);
-    return option?.label || dateFormat;
-  };
-
-  const getCurrentPhoneLabel = () => {
-    const option = PHONE_FORMAT_OPTIONS.find((o) => o.id === phoneFormat);
-    return option?.label || phoneFormat;
-  };
+  const dateExample = DATE_FORMAT_OPTIONS.find((o) => o.id === dateFormat)?.example;
+  const phoneExample = PHONE_FORMAT_OPTIONS.find((o) => o.id === phoneFormat)?.example;
 
   return (
-    <SettingsSection title="Display Options" icon="options">
-      <View style={styles.collapsibleContainer}>
-        <Pressable
-          onPress={() => setShowDateFormats(!showDateFormats)}
-          style={[
-            styles.collapsibleHeader,
-            groupBox(theme),
-            sitsOnPage(theme) && styles.headerOnPage,
-          ]}
-          android_ripple={{ color: theme.colors.accentMuted }}
-        >
-          <View style={styles.collapsibleLeft}>
-            <IconTile icon="calendar-outline" />
-            <View style={styles.collapsibleTextContainer}>
-              <Text
-                style={[
-                  styles.collapsibleTitle,
-                  { color: theme.colors.textPrimary, fontFamily: theme.typography.fontBold },
-                ]}
-              >
-                Date Format
-              </Text>
-              <Text
-                style={[
-                  styles.collapsibleValue,
-                  { color: theme.colors.textMuted, fontFamily: theme.typography.fontRegular },
-                ]}
-              >
-                {getCurrentDateLabel()}
-              </Text>
-            </View>
-          </View>
-          <Ionicons
-            name={showDateFormats ? "chevron-up" : "chevron-down"}
-            size={20}
-            color={theme.colors.accent}
-          />
-        </Pressable>
+    <SettingsGroup title="Formats">
+      <SettingRow
+        icon="calendar-outline"
+        title="Dates"
+        value={dateExample}
+        onPress={() => setPicker("date")}
+      />
+      <SettingRow
+        icon="call-outline"
+        title="Phone numbers"
+        value={phoneExample}
+        onPress={() => setPicker("phone")}
+      />
 
-        <AnimatePresence>
-          {showDateFormats && (
-            <MotiView
-              from={{ opacity: 0, height: 0 }}
-              animate={{ opacity: 1, height: "auto" }}
-              exit={{ opacity: 0, height: 0 }}
-              transition={{ type: "timing", duration: theme.animations.durationNormal }}
-              style={styles.collapsibleContent}
-            >
-              <View style={styles.cardGrid}>
-                {DATE_FORMAT_OPTIONS.map((option) => (
-                  <Pressable
-                    key={option.id}
-                    onPress={() => handleDateFormatChange(option.id)}
-                    style={[styles.formatCard, choiceBox(theme, dateFormat === option.id)]}
-                  >
-                    <Text
-                      style={[
-                        styles.formatLabel,
-                        {
-                          color:
-                            dateFormat === option.id
-                              ? theme.colors.accent
-                              : theme.colors.textPrimary,
-                          fontFamily:
-                            dateFormat === option.id
-                              ? theme.typography.fontBold
-                              : theme.typography.fontRegular,
-                        },
-                      ]}
-                    >
-                      {option.label}
-                    </Text>
-                    <Text
-                      style={[
-                        styles.formatExample,
-                        {
-                          color:
-                            dateFormat === option.id ? theme.colors.accent : theme.colors.textMuted,
-                          fontFamily: theme.typography.fontRegular,
-                        },
-                      ]}
-                    >
-                      {option.id.replace(/-/g, "/").toLowerCase()}
-                    </Text>
-                    {dateFormat === option.id && (
-                      <Ionicons
-                        name="checkmark-circle"
-                        size={18}
-                        color={theme.colors.accent}
-                        style={styles.checkIcon}
-                      />
-                    )}
-                  </Pressable>
-                ))}
-              </View>
-            </MotiView>
-          )}
-        </AnimatePresence>
-      </View>
-
-      <View style={[styles.collapsibleContainer, { marginTop: 12 }]}>
-        <Pressable
-          onPress={() => setShowPhoneFormats(!showPhoneFormats)}
-          style={[
-            styles.collapsibleHeader,
-            groupBox(theme),
-            sitsOnPage(theme) && styles.headerOnPage,
-          ]}
-          android_ripple={{ color: theme.colors.accentMuted }}
-        >
-          <View style={styles.collapsibleLeft}>
-            <IconTile icon="call-outline" />
-            <View style={styles.collapsibleTextContainer}>
-              <Text
-                style={[
-                  styles.collapsibleTitle,
-                  { color: theme.colors.textPrimary, fontFamily: theme.typography.fontBold },
-                ]}
-              >
-                Phone Format
-              </Text>
-              <Text
-                style={[
-                  styles.collapsibleValue,
-                  { color: theme.colors.textMuted, fontFamily: theme.typography.fontRegular },
-                ]}
-              >
-                {getCurrentPhoneLabel()}
-              </Text>
-            </View>
-          </View>
-          <Ionicons
-            name={showPhoneFormats ? "chevron-up" : "chevron-down"}
-            size={20}
-            color={theme.colors.accent}
-          />
-        </Pressable>
-
-        <AnimatePresence>
-          {showPhoneFormats && (
-            <MotiView
-              from={{ opacity: 0, height: 0 }}
-              animate={{ opacity: 1, height: "auto" }}
-              exit={{ opacity: 0, height: 0 }}
-              transition={{ type: "timing", duration: theme.animations.durationNormal }}
-              style={styles.collapsibleContent}
-            >
-              <View style={styles.cardGrid}>
-                {PHONE_FORMAT_OPTIONS.map((option) => (
-                  <Pressable
-                    key={option.id}
-                    onPress={() => handlePhoneFormatChange(option.id)}
-                    style={[styles.formatCard, choiceBox(theme, phoneFormat === option.id)]}
-                  >
-                    <Text
-                      style={[
-                        styles.formatLabel,
-                        {
-                          color:
-                            phoneFormat === option.id
-                              ? theme.colors.accent
-                              : theme.colors.textPrimary,
-                          fontFamily:
-                            phoneFormat === option.id
-                              ? theme.typography.fontBold
-                              : theme.typography.fontRegular,
-                        },
-                      ]}
-                    >
-                      {option.label}
-                    </Text>
-                    <Text
-                      style={[
-                        styles.formatExample,
-                        {
-                          color:
-                            phoneFormat === option.id
-                              ? theme.colors.accent
-                              : theme.colors.textMuted,
-                          fontFamily: theme.typography.fontRegular,
-                        },
-                      ]}
-                    >
-                      {option.id === "PLAIN"
-                        ? "1234567890"
-                        : option.id === "DASHED"
-                          ? "123-456-7890"
-                          : "(123) 456-7890"}
-                    </Text>
-                    {phoneFormat === option.id && (
-                      <Ionicons
-                        name="checkmark-circle"
-                        size={18}
-                        color={theme.colors.accent}
-                        style={styles.checkIcon}
-                      />
-                    )}
-                  </Pressable>
-                ))}
-              </View>
-            </MotiView>
-          )}
-        </AnimatePresence>
-      </View>
-    </SettingsSection>
+      <OptionSheet
+        visible={picker === "date"}
+        title="Date format"
+        options={DATE_CHOICES}
+        selected={dateFormat}
+        onSelect={handleDateFormatChange}
+        onClose={() => setPicker(null)}
+      />
+      <OptionSheet
+        visible={picker === "phone"}
+        title="Phone format"
+        options={PHONE_CHOICES}
+        selected={phoneFormat}
+        onSelect={handlePhoneFormatChange}
+        onClose={() => setPicker(null)}
+      />
+    </SettingsGroup>
   );
 }
-
-const styles = StyleSheet.create({
-  collapsibleContainer: {},
-  collapsibleHeader: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    padding: 12,
-  },
-  headerOnPage: {
-    paddingHorizontal: 4,
-  },
-  collapsibleLeft: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 12,
-    flex: 1,
-  },
-  collapsibleTextContainer: {
-    flex: 1,
-  },
-  collapsibleTitle: {
-    fontSize: 15,
-  },
-  collapsibleValue: {
-    fontSize: 12,
-    marginTop: 2,
-  },
-  collapsibleContent: {
-    marginTop: 12,
-    overflow: "hidden",
-  },
-  cardGrid: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    gap: 10,
-  },
-  formatCard: {
-    width: "48%",
-    minHeight: 72,
-    paddingVertical: 14,
-    paddingHorizontal: 14,
-    justifyContent: "center",
-    position: "relative",
-  },
-  formatLabel: {
-    fontSize: 14,
-    marginBottom: 4,
-  },
-  formatExample: {
-    fontSize: 11,
-  },
-  checkIcon: {
-    position: "absolute",
-    top: 10,
-    right: 10,
-  },
-});

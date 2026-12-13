@@ -166,14 +166,14 @@ export const TOUR_STEPS: TourStep[] = [
     target: "settings-appearance",
     route: "/settings",
     title: "Make it yours",
-    body: "Pick a theme. Each one has its own colours, fonts, tab bar and cards.",
+    body: "Tap Theme to pick one. Each has its own colours, fonts, tab bar and cards.",
     action: "info",
   },
   {
     target: null,
     route: "/settings",
     title: "You're ready",
-    body: "Set a PIN under Settings, then Security. When you finish, the sample data goes away and your own empty vault opens.",
+    body: "Set a PIN under Settings, in Security. When you finish, the sample data goes away and your own empty vault opens.",
     action: "info",
   },
 ];

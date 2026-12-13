@@ -61,7 +61,7 @@ export default function Settings() {
         <SecuritySection showToast={showToastMessage} />
         <PrivacySection showToast={showToastMessage} />
         <DisplaySection showToast={showToastMessage} />
-        <TutorialSection />
+        <TutorialSection showToast={showToastMessage} />
         <LegalSection />
       </ScrollView>
       <Toast visible={showToast} message={toastMessage} type={toastType} />

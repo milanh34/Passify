@@ -1,12 +1,12 @@
 // src/components/settings/AppearanceSection.tsx
 //
-// Choose a theme and whether it follows the phone's light/dark setting. Each theme card
-// shows that theme's light and dark palettes side by side, in its own fonts and shapes.
+// Theme, light or dark, and how screens move in. Each opens on its own: the themes on a
+// full page of cards, each showing that theme's light and dark palettes side by side in its
+// own fonts and shapes.
 
 import React, { useEffect, useState } from "react";
 import { View, Text, StyleSheet, Pressable } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
-import { MotiView, AnimatePresence } from "../../lib/moti";
 import Animated, {
   useSharedValue,
   useAnimatedStyle,
@@ -22,52 +22,95 @@ import { useTheme } from "../../context/ThemeContext";
 import { useAnimation } from "../../context/AnimationContext";
 import { THEME_LIST, type AppearancePreference, type ThemeDefinition } from "../../themes";
 import { useAppTheme } from "../../themes/hooks/useAppTheme";
-import { groupBox, sitsOnPage } from "../../themes/layouts";
-import SectionLabel from "../ui/SectionLabel";
-import SegmentedSwitch from "../ui/SegmentedSwitch";
-import IconTile from "../ui/IconTile";
-import SettingsSection from "./SettingsSection";
+import OptionSheet from "../ui/OptionSheet";
+import SheetPage from "../ui/SheetPage";
+import { SettingsGroup, SettingRow } from "./SettingRows";
 
 const APPEARANCE_OPTIONS: {
   value: AppearancePreference;
   label: string;
+  detail: string;
   icon: keyof typeof Ionicons.glyphMap;
 }[] = [
-  { value: "system", label: "System", icon: "phone-portrait-outline" },
-  { value: "light", label: "Light", icon: "sunny-outline" },
-  { value: "dark", label: "Dark", icon: "moon-outline" },
+  {
+    value: "system",
+    label: "Match phone",
+    detail: "Follows your phone's setting",
+    icon: "phone-portrait-outline",
+  },
+  { value: "light", label: "Light", detail: "Always light", icon: "sunny-outline" },
+  { value: "dark", label: "Dark", detail: "Always dark", icon: "moon-outline" },
 ];
 
 export default function AppearanceSection() {
   const theme = useAppTheme();
   const { themeId, appearance, setThemeId, setAppearance } = useTheme();
   const { currentAnimation, changeAnimation, ANIMATION_PRESETS } = useAnimation();
-  const [showAnimations, setShowAnimations] = useState(false);
+  const [open, setOpen] = useState<"theme" | "mode" | "motion" | null>(null);
+
+  const current = THEME_LIST.find((def) => def.id === themeId);
+  const mode = APPEARANCE_OPTIONS.find((option) => option.value === appearance);
+  const motion = ANIMATION_PRESETS.find((preset) => preset.id === currentAnimation);
 
   return (
-    <SettingsSection title="Appearance" icon="color-palette">
-      <SectionLabel first>Light or dark</SectionLabel>
-      <SegmentedSwitch segments={APPEARANCE_OPTIONS} value={appearance} onChange={setAppearance} />
+    <SettingsGroup title="Appearance" first>
+      <SettingRow
+        icon="color-palette-outline"
+        title="Theme"
+        value={current?.name}
+        onPress={() => setOpen("theme")}
+      />
+      <SettingRow
+        icon={mode?.icon ?? "contrast-outline"}
+        title="Light or dark"
+        value={mode?.label}
+        onPress={() => setOpen("mode")}
+      />
+      <SettingRow
+        icon="flash-outline"
+        title="Screen animation"
+        value={motion?.name}
+        onPress={() => setOpen("motion")}
+      />
 
-      <SectionLabel>Theme</SectionLabel>
-      <View style={styles.themeList} accessibilityRole="radiogroup">
-        {THEME_LIST.map((def) => (
-          <ThemeCard
-            key={def.id}
-            def={def}
-            active={themeId === def.id}
-            onPress={() => setThemeId(def.id)}
-            theme={theme}
-          />
-        ))}
-      </View>
+      <SheetPage
+        visible={open === "theme"}
+        title="Theme"
+        subtitle="Each one changes the whole app"
+        onClose={() => setOpen(null)}
+      >
+        <View style={styles.themeList} accessibilityRole="radiogroup">
+          {THEME_LIST.map((def) => (
+            <ThemeCard
+              key={def.id}
+              def={def}
+              active={themeId === def.id}
+              onPress={() => setThemeId(def.id)}
+              theme={theme}
+            />
+          ))}
+        </View>
+      </SheetPage>
 
-      <CollapsibleSection
-        title="Animation Style"
-        icon="flash"
-        expanded={showAnimations}
-        onToggle={() => setShowAnimations(!showAnimations)}
-        theme={theme}
+      <OptionSheet
+        visible={open === "mode"}
+        title="Light or dark"
+        options={APPEARANCE_OPTIONS.map((option) => ({
+          id: option.value,
+          label: option.label,
+          detail: option.detail,
+          icon: option.icon,
+        }))}
+        selected={appearance}
+        onSelect={setAppearance}
+        onClose={() => setOpen(null)}
+      />
+
+      <SheetPage
+        visible={open === "motion"}
+        title="Screen animation"
+        subtitle="How screens move in when they open"
+        onClose={() => setOpen(null)}
       >
         <View style={styles.animationGrid}>
           {ANIMATION_PRESETS.map((preset) => (
@@ -80,8 +123,8 @@ export default function AppearanceSection() {
             />
           ))}
         </View>
-      </CollapsibleSection>
-    </SettingsSection>
+      </SheetPage>
+    </SettingsGroup>
   );
 }
 
@@ -184,67 +227,6 @@ function PreviewHalf({ def, mode }: { def: ThemeDefinition; mode: "light" | "dar
           />
         ))}
       </View>
-    </View>
-  );
-}
-
-function CollapsibleSection({
-  title,
-  icon,
-  expanded,
-  onToggle,
-  theme,
-  children,
-}: {
-  title: string;
-  icon: keyof typeof Ionicons.glyphMap;
-  expanded: boolean;
-  onToggle: () => void;
-  theme: ReturnType<typeof useAppTheme>;
-  children: React.ReactNode;
-}) {
-  return (
-    <View style={styles.collapsibleContainer}>
-      <Pressable
-        onPress={onToggle}
-        style={[
-          styles.collapsibleHeader,
-          groupBox(theme),
-          sitsOnPage(theme) && styles.headerOnPage,
-        ]}
-        android_ripple={{ color: theme.colors.accentMuted }}
-      >
-        <View style={styles.collapsibleLeft}>
-          <IconTile icon={icon} />
-          <Text
-            style={[
-              styles.collapsibleTitle,
-              { color: theme.colors.textPrimary, fontFamily: theme.typography.fontBold },
-            ]}
-          >
-            {title}
-          </Text>
-        </View>
-        <Ionicons
-          name={expanded ? "chevron-up" : "chevron-down"}
-          size={20}
-          color={theme.colors.accent}
-        />
-      </Pressable>
-
-      <AnimatePresence>
-        {expanded && (
-          <MotiView
-            from={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: "auto" }}
-            exit={{ opacity: 0, height: 0 }}
-            transition={{ type: "timing", duration: theme.animations.durationNormal }}
-            style={styles.collapsibleContent}
-          >
-            {children}
-          </MotiView>
-        )}
-      </AnimatePresence>
     </View>
   );
 }
@@ -575,30 +557,6 @@ const styles = StyleSheet.create({
     gap: 10,
     paddingHorizontal: 14,
     paddingVertical: 12,
-  },
-  collapsibleContainer: {
-    marginTop: 16,
-  },
-  collapsibleHeader: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    padding: 12,
-  },
-  headerOnPage: {
-    paddingHorizontal: 4,
-  },
-  collapsibleLeft: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 10,
-  },
-  collapsibleTitle: {
-    fontSize: 15,
-  },
-  collapsibleContent: {
-    marginTop: 12,
-    overflow: "hidden",
   },
   animationGrid: {
     flexDirection: "row",

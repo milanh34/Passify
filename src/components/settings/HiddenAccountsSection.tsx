@@ -27,7 +27,6 @@ export default function HiddenAccountsSection({ showToast }: HiddenAccountsSecti
   const [hiddenMap, setHiddenMap] = useState<HiddenAccountsMap>({});
   const [expandedPlatforms, setExpandedPlatforms] = useState<Set<string>>(new Set());
   const [showResetConfirm, setShowResetConfirm] = useState(false);
-  const [showPlatformList, setShowPlatformList] = useState(true);
 
   useEffect(() => {
     getHiddenAccounts().then(setHiddenMap);
@@ -96,72 +95,31 @@ export default function HiddenAccountsSection({ showToast }: HiddenAccountsSecti
       <View style={styles.headerRow}>
         <Text
           style={[
-            styles.sectionTitle,
-            { color: theme.colors.textPrimary, fontFamily: theme.typography.fontBold },
+            styles.description,
+            { color: theme.colors.textSecondary, fontFamily: theme.typography.fontRegular },
           ]}
         >
-          Hidden Accounts
+          Ticked accounts are left out of every list.
         </Text>
-        <View style={styles.headerActions}>
-          {totalHiddenCount > 0 && (
-            <Pressable
-              onPress={() => setShowResetConfirm(true)}
-              style={[
-                styles.resetButton,
-                {
-                  ...theme.surfaces.control,
-                  borderColor: theme.colors.surfaceBorder,
-                  borderRadius: theme.shapes.radiusSm,
-                },
-              ]}
-            >
-              <Ionicons name="refresh-outline" size={16} color={theme.colors.error} />
-              <Text
-                style={[
-                  styles.resetText,
-                  { color: theme.colors.error, fontFamily: theme.typography.fontBold },
-                ]}
-              >
-                Reset All
-              </Text>
-            </Pressable>
-          )}
+        {totalHiddenCount > 0 && (
           <Pressable
-            onPress={() => setShowPlatformList(!showPlatformList)}
-            style={[
-              styles.collapseButton,
-              {
-                ...theme.surfaces.control,
-                borderColor: theme.colors.surfaceBorder,
-                borderRadius: theme.shapes.radiusSm,
-              },
-            ]}
+            onPress={() => setShowResetConfirm(true)}
+            accessibilityRole="button"
+            hitSlop={8}
+            style={styles.resetButton}
           >
-            <Ionicons
-              name={showPlatformList ? "chevron-up" : "chevron-down"}
-              size={16}
-              color={theme.colors.accent}
-            />
+            <Ionicons name="refresh-outline" size={16} color={theme.colors.errorOnPage} />
             <Text
               style={[
-                styles.collapseText,
-                { color: theme.colors.accent, fontFamily: theme.typography.fontBold },
+                styles.resetText,
+                { color: theme.colors.errorOnPage, fontFamily: theme.typography.fontBold },
               ]}
             >
-              {showPlatformList ? "Hide" : "Show"} Platforms
+              Show all
             </Text>
           </Pressable>
-        </View>
+        )}
       </View>
-
-      <Text
-        style={[
-          styles.description,
-          { color: theme.colors.textSecondary, fontFamily: theme.typography.fontRegular },
-        ]}
-      >
-        Select accounts you want to hide from the main list. Checked accounts will be hidden.
-      </Text>
 
       {platformIds.length === 0 ? (
         <View style={styles.emptyState}>
@@ -175,7 +133,7 @@ export default function HiddenAccountsSection({ showToast }: HiddenAccountsSecti
             No platforms yet. Add some accounts first.
           </Text>
         </View>
-      ) : showPlatformList ? (
+      ) : (
         <View style={styles.platformsContainer}>
           {platformIds.map((platformKey) => {
             const accounts = database[platformKey] || [];
@@ -322,7 +280,7 @@ export default function HiddenAccountsSection({ showToast }: HiddenAccountsSecti
             );
           })}
         </View>
-      ) : null}
+      )}
 
       <ConfirmModal
         visible={showResetConfirm}
@@ -345,42 +303,22 @@ const styles = StyleSheet.create({
   },
   headerRow: {
     flexDirection: "row",
-    justifyContent: "space-between",
     alignItems: "center",
-    marginBottom: 8,
-  },
-  headerActions: {
-    flexDirection: "row",
-    gap: 8,
-  },
-  sectionTitle: {
-    fontSize: 16,
+    gap: 12,
+    marginBottom: 12,
   },
   resetButton: {
     flexDirection: "row",
     alignItems: "center",
     gap: 4,
-    paddingHorizontal: 10,
     paddingVertical: 6,
-    borderWidth: 1,
   },
   resetText: {
     fontSize: 12,
   },
-  collapseButton: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 4,
-    paddingHorizontal: 10,
-    paddingVertical: 6,
-    borderWidth: 1,
-  },
-  collapseText: {
-    fontSize: 12,
-  },
   description: {
+    flex: 1,
     fontSize: 13,
-    marginBottom: 12,
     lineHeight: 18,
   },
   emptyState: {

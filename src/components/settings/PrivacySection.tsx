@@ -1,175 +1,148 @@
 // src/components/settings/PrivacySection.tsx
+//
+// Screenshots, privacy mode, and which accounts stay hidden. What privacy mode hides, and
+// the hidden accounts themselves, each open on a page of their own.
 
 import React, { useState, useEffect } from "react";
-import SectionLabel from "../ui/SectionLabel";
-import Toggle from "../ui/Toggle";
 import { getScreenshotAllowed, setScreenshotAllowed } from "../../utils/screenSecurity";
-import SettingsSection from "./SettingsSection";
-import { SectionCard, SettingRow } from "./SettingRows";
-import HiddenAccountsSection from "./HiddenAccountsSection";
-import { useDemoMode } from "../../context/DemoModeContext";
-import { useDb } from "../../context/DbContext";
-import ConfirmModal from "../ConfirmModal";
+import { getHiddenAccounts } from "../../utils/hiddenAccounts";
 import {
   getPrivacyModeSettings,
   PrivacyModeSettings,
   updatePrivacyModeSettings,
 } from "../../utils/privacyMode";
+import SheetPage from "../ui/SheetPage";
+import { SettingsGroup, SettingRow } from "./SettingRows";
+import HiddenAccountsSection from "./HiddenAccountsSection";
 
 interface PrivacySectionProps {
   showToast: (message: string, type: "success" | "error" | "info" | "warning") => void;
 }
 
+/** What privacy mode can hide, in the order they're listed. */
+const HIDES = [
+  {
+    key: "hidePlatformAccountCounts",
+    icon: "stats-chart-outline",
+    title: "Account counts",
+    subtitle: "How many accounts each platform has",
+  },
+  {
+    key: "hidePlatformNames",
+    icon: "albums-outline",
+    title: "Platform names",
+    subtitle: "Shown as generic names on Manage",
+  },
+  {
+    key: "hideAccountCardIdentity",
+    icon: "person-circle-outline",
+    title: "Names on closed cards",
+    subtitle: "Account names and emails until a card is opened",
+  },
+  {
+    key: "maskExpandedDetails",
+    icon: "shield-outline",
+    title: "Details on open cards",
+    subtitle: "Emails, phones, notes and other values",
+  },
+] as const;
+
 export default function PrivacySection({ showToast }: PrivacySectionProps) {
-  const { refreshDatabase } = useDb();
-  const { isDemoMode, toggleDemoMode } = useDemoMode();
   const [screenshotAllowed, setScreenshotAllowedState] = useState(false);
-  const [showDemoConfirm, setShowDemoConfirm] = useState(false);
   const [privacyMode, setPrivacyMode] = useState<PrivacyModeSettings | null>(null);
+  const [hiddenCount, setHiddenCount] = useState(0);
+  const [page, setPage] = useState<"hides" | "hidden" | null>(null);
+
+  const countHidden = () =>
+    getHiddenAccounts().then((map) =>
+      setHiddenCount(Object.values(map).reduce((sum, ids) => sum + ids.length, 0))
+    );
 
   useEffect(() => {
     getScreenshotAllowed().then(setScreenshotAllowedState);
     getPrivacyModeSettings().then(setPrivacyMode);
+    countHidden();
   }, []);
 
-  const handleScreenshotToggle = async (value: boolean) => {
-    await setScreenshotAllowed(value);
-    setScreenshotAllowedState(value);
-    showToast(value ? "Screenshots enabled" : "Screenshots blocked", value ? "warning" : "success");
+  const handleScreenshotToggle = async (block: boolean) => {
+    await setScreenshotAllowed(!block);
+    setScreenshotAllowedState(!block);
+    showToast(block ? "Screenshots blocked" : "Screenshots allowed", block ? "success" : "warning");
   };
 
-  const handleDemoToggle = () => {
-    setShowDemoConfirm(true);
+  const updatePrivacy = async (patch: Partial<PrivacyModeSettings>) => {
+    setPrivacyMode(await updatePrivacyModeSettings(patch));
   };
 
-  const confirmDemoToggle = async () => {
-    setShowDemoConfirm(false);
-    await toggleDemoMode();
-    await refreshDatabase();
-    showToast(`Demo mode ${isDemoMode ? "disabled" : "enabled"}`, "success");
-  };
-
-  const updatePrivacyToggle = async (patch: Partial<PrivacyModeSettings>) => {
-    const updated = await updatePrivacyModeSettings(patch);
-    setPrivacyMode(updated);
-    showToast("Privacy settings updated", "success");
-  };
+  const hiddenWhileOn = HIDES.filter(({ key }) => privacyMode?.[key]).length;
 
   return (
-    <SettingsSection title="Privacy" icon="lock-closed">
-      <SectionLabel first>Screen security</SectionLabel>
-      <SectionCard>
-        <SettingRow
-          icon="camera-outline"
-          title="Block Screenshots"
-          subtitle={screenshotAllowed ? "Screenshots allowed" : "Screenshots blocked"}
-          showBorder={false}
-          rightElement={
-            <Toggle
-              accessibilityLabel="Block Screenshots"
-              value={!screenshotAllowed}
-              onValueChange={(value) => handleScreenshotToggle(!value)}
-            />
-          }
-        />
-      </SectionCard>
-
-      <SectionLabel>Privacy mode</SectionLabel>
-      <SectionCard>
-        <SettingRow
-          icon="eye-off-outline"
-          title="Privacy Mode"
-          subtitle={privacyMode?.publicModeEnabled ? "Public view is active" : "Public view is off"}
-          rightElement={
-            <Toggle
-              accessibilityLabel="Privacy Mode"
-              value={privacyMode?.publicModeEnabled || false}
-              onValueChange={(value) => updatePrivacyToggle({ publicModeEnabled: value })}
-            />
-          }
-        />
-        <SettingRow
-          icon="stats-chart-outline"
-          title="Hide Account Counts"
-          subtitle="Hide how many accounts are inside each platform"
-          rightElement={
-            <Toggle
-              accessibilityLabel="Hide how many accounts are inside each platform"
-              value={privacyMode?.hidePlatformAccountCounts || false}
-              onValueChange={(value) => updatePrivacyToggle({ hidePlatformAccountCounts: value })}
-            />
-          }
-        />
-        <SettingRow
-          icon="albums-outline"
-          title="Hide Platform Names"
-          subtitle="Show generic names on the Manage screen while privacy mode is on"
-          rightElement={
-            <Toggle
-              accessibilityLabel="Show generic names on the Manage screen while privacy mode is on"
-              value={privacyMode?.hidePlatformNames || false}
-              onValueChange={(value) => updatePrivacyToggle({ hidePlatformNames: value })}
-            />
-          }
-        />
-        <SettingRow
-          icon="person-circle-outline"
-          title="Hide Closed Card Identity"
-          subtitle="Hide account names/emails on collapsed cards"
-          rightElement={
-            <Toggle
-              accessibilityLabel="Hide account names/emails on collapsed cards"
-              value={privacyMode?.hideAccountCardIdentity || false}
-              onValueChange={(value) => updatePrivacyToggle({ hideAccountCardIdentity: value })}
-            />
-          }
-        />
-        <SettingRow
-          icon="shield-outline"
-          title="Mask Expanded Details"
-          subtitle="Mask emails, phones, notes, and other values until privacy mode is off"
-          showBorder={false}
-          rightElement={
-            <Toggle
-              accessibilityLabel="Mask emails, phones, notes, and other values until privacy mode is off"
-              value={privacyMode?.maskExpandedDetails || false}
-              onValueChange={(value) => updatePrivacyToggle({ maskExpandedDetails: value })}
-            />
-          }
-        />
-      </SectionCard>
-
-      <HiddenAccountsSection showToast={showToast} />
-
-      <SectionLabel>Advanced</SectionLabel>
-      <SectionCard>
-        <SettingRow
-          icon="phone-portrait"
-          title="Demo Mode"
-          subtitle={isDemoMode ? "Active – demo data" : "Inactive – your real data"}
-          showBorder={false}
-          rightElement={
-            <Toggle
-              accessibilityLabel="Demo Mode"
-              value={isDemoMode}
-              onValueChange={handleDemoToggle}
-            />
-          }
-        />
-      </SectionCard>
-
-      <ConfirmModal
-        visible={showDemoConfirm}
-        title="Demo Mode"
-        message={`Switching ${isDemoMode ? "off" : "on"} demo mode will reload the app with ${
-          isDemoMode ? "your real data" : "demo data"
-        }. Continue?`}
-        confirmText="Switch"
-        cancelText="Cancel"
-        type="info"
-        onConfirm={confirmDemoToggle}
-        onCancel={() => setShowDemoConfirm(false)}
+    <SettingsGroup
+      title="Privacy"
+      note="Privacy mode is for showing the app to someone else: it hides what you choose until you turn it off."
+    >
+      <SettingRow
+        icon="camera-outline"
+        title="Block screenshots"
+        toggle={{ value: !screenshotAllowed, onChange: handleScreenshotToggle }}
       />
-    </SettingsSection>
+      <SettingRow
+        icon="eye-off-outline"
+        title="Privacy mode"
+        toggle={{
+          value: privacyMode?.publicModeEnabled || false,
+          onChange: (value) => {
+            updatePrivacy({ publicModeEnabled: value });
+            showToast(value ? "Privacy mode on" : "Privacy mode off", "success");
+          },
+        }}
+      />
+      <SettingRow
+        icon="options-outline"
+        title="What privacy mode hides"
+        value={hiddenWhileOn ? `${hiddenWhileOn} of ${HIDES.length}` : "Nothing"}
+        onPress={() => setPage("hides")}
+      />
+      <SettingRow
+        icon="archive-outline"
+        title="Hidden accounts"
+        value={hiddenCount ? String(hiddenCount) : "None"}
+        onPress={() => setPage("hidden")}
+      />
+
+      <SheetPage
+        visible={page === "hides"}
+        title="Privacy mode"
+        subtitle="Hidden while privacy mode is on"
+        onClose={() => setPage(null)}
+      >
+        <SettingsGroup title="Hide" first>
+          {HIDES.map(({ key, icon, title, subtitle }) => (
+            <SettingRow
+              key={key}
+              icon={icon}
+              title={title}
+              subtitle={subtitle}
+              toggle={{
+                value: privacyMode?.[key] || false,
+                onChange: (value) => updatePrivacy({ [key]: value }),
+              }}
+            />
+          ))}
+        </SettingsGroup>
+      </SheetPage>
+
+      <SheetPage
+        visible={page === "hidden"}
+        title="Hidden accounts"
+        subtitle="Never shown, even with privacy mode off"
+        onClose={() => {
+          setPage(null);
+          countHidden();
+        }}
+      >
+        <HiddenAccountsSection showToast={showToast} />
+      </SheetPage>
+    </SettingsGroup>
   );
 }
