@@ -11,7 +11,7 @@ import { headingText } from "../../themes/layouts";
 import { POP_INK } from "../../themes/pop";
 import { cutCorner } from "../../themes/duelist";
 import PressSlab from "./PressSlab";
-import { withAlpha } from "../../themes/surfaces";
+import { HAND_CORNERS_SMALL, withAlpha } from "../../themes/surfaces";
 import { withSound } from "../../sound/sfx";
 
 type Tone = "accent" | "neutral" | "danger";
@@ -104,6 +104,21 @@ function getActionLook(theme: AppThemeValues, tone: Tone): { box: ViewStyle; col
             color: colors.onAccent,
           }
         : { box: { backgroundColor: withAlpha(toned, 0.12), borderRadius: 16 }, color: toned };
+    case "drawn":
+      return tone === "accent"
+        ? {
+            box: { backgroundColor: colors.accent, ...theme.surfaces.primary },
+            color: colors.onAccent,
+          }
+        : {
+            box: {
+              ...HAND_CORNERS_SMALL,
+              borderWidth: 2,
+              borderColor: toned,
+              backgroundColor: withAlpha(toned, 0.08),
+            },
+            color: toned,
+          };
     case "solid":
       return tone === "accent"
         ? { box: { backgroundColor: colors.accent, borderRadius: 999 }, color: colors.onAccent }

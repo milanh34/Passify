@@ -10,6 +10,7 @@ import { useAppTheme, type AppThemeValues } from "../../themes/hooks/useAppTheme
 import { cutCorner } from "../../themes/duelist";
 import { headingText } from "../../themes/layouts";
 import { withSound } from "../../sound/sfx";
+import { HAND_CORNERS_SMALL } from "../../themes/surfaces";
 
 type Segment<T extends string> = {
   value: T;
@@ -116,6 +117,17 @@ function getSwitchLook(theme: AppThemeValues): SwitchLook {
         segment: { borderRadius: 16 },
         active: { backgroundColor: colors.accent, ...surfaces.primary },
         activeColor: colors.onAccent,
+      };
+    case "drawn":
+      return {
+        track: { ...surfaces.control, borderColor: colors.surfaceBorder, padding: 4 },
+        segment: { ...HAND_CORNERS_SMALL },
+        active: {
+          backgroundColor: colors.accentMuted,
+          borderWidth: 2,
+          borderColor: colors.surfaceBorder,
+        },
+        activeColor: colors.textPrimary,
       };
     case "cut":
       return {

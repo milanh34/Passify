@@ -9,6 +9,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { useAppTheme, type AppThemeValues } from "../../themes/hooks/useAppTheme";
 import { headingText } from "../../themes/layouts";
 import { cutCorner } from "../../themes/duelist";
+import { HAND_CORNERS_SMALL } from "../../themes/surfaces";
 import type { Choice } from "./ChoiceList";
 import { withSound } from "../../sound/sfx";
 import { CornerBrackets } from "../art/duel/DuelKit";
@@ -79,6 +80,16 @@ function cardLook(theme: AppThemeValues, active: boolean): { box: ViewStyle; col
         box: {
           borderRadius: 4,
           paddingLeft: 4,
+          backgroundColor: active ? colors.accentMuted : "transparent",
+        },
+        color: colors.textPrimary,
+      };
+    case "drawn":
+      return {
+        box: {
+          ...HAND_CORNERS_SMALL,
+          borderWidth: 2,
+          borderColor: active ? colors.surfaceBorder : "transparent",
           backgroundColor: active ? colors.accentMuted : "transparent",
         },
         color: colors.textPrimary,

@@ -16,6 +16,7 @@ import CheckMark from "./CheckMark";
 import ChoiceCards from "./ChoiceCards";
 import { cutCorner } from "../../themes/duelist";
 import { withSound } from "../../sound/sfx";
+import { HAND_CORNERS_SMALL } from "../../themes/surfaces";
 
 export type Choice<T extends string> = {
   key: T;
@@ -31,7 +32,7 @@ type ChoiceListProps<T extends string> = {
 };
 
 /** Themes whose larger choices are drawn by ChoiceCards. */
-const THEMED = new Set<SurfaceVariant>(["dex", "cut"]);
+const THEMED = new Set<SurfaceVariant>(["dex", "cut", "drawn"]);
 
 export default function ChoiceList<T extends string>(props: ChoiceListProps<T>) {
   const theme = useAppTheme();
@@ -235,6 +236,7 @@ function ShortRow<T extends string>({ options, value, onChange, theme }: PartPro
     notched: 0,
     dex: 8,
     cut: 6,
+    drawn: 8,
   };
   const variant = theme.look.surface;
 
@@ -302,6 +304,17 @@ function shortLook(
       return {
         box: { paddingHorizontal: 0 },
         color: active ? colors.textPrimary : colors.textMuted,
+      };
+    case "drawn":
+      return {
+        box: {
+          ...HAND_CORNERS_SMALL,
+          flexGrow: 1,
+          borderWidth: 2,
+          borderColor: active ? colors.surfaceBorder : "transparent",
+          backgroundColor: active ? colors.accentMuted : colors.well,
+        },
+        color: active ? colors.textPrimary : colors.textSecondary,
       };
     case "solid":
       return {

@@ -7,6 +7,7 @@ import type { TextStyle, ViewStyle } from "react-native";
 import type { AppThemeValues } from "./hooks/useAppTheme";
 import { cutCorner } from "./duelist";
 import { DEX_TEXT_SHADOW } from "./trainer";
+import { HAND_CORNERS_SMALL } from "./surfaces";
 
 export interface ListLayout {
   item: ViewStyle;
@@ -100,6 +101,9 @@ export function nestedRow(theme: AppThemeValues): ViewStyle {
       return { backgroundImage: cutCorner(colors.buttonSecondary, 10) };
     case "dex":
       return { backgroundColor: colors.buttonSecondary, borderRadius: shapes.radiusMd };
+    case "drawn":
+      // A pencilled line under the row, as in a notebook.
+      return { borderTopWidth: 1.5, borderTopColor: colors.surfaceBorder, borderStyle: "dashed" };
     case "notched":
       return {
         backgroundColor: colors.background,
@@ -223,6 +227,14 @@ export function inputStyle(
         backgroundColor: colors.backgroundSecondary,
         borderWidth: 2,
         borderColor: line ?? colors.surfaceBorder,
+      };
+    case "drawn":
+      return {
+        ...boxed,
+        ...HAND_CORNERS_SMALL,
+        borderWidth: 2,
+        borderColor: line ?? colors.surfaceBorder,
+        backgroundColor: colors.well,
       };
     case "notched":
       return {

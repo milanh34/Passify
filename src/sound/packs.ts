@@ -43,6 +43,15 @@ export const SOUND_PACKS: Partial<Record<ThemeId, SoundPack>> = {
     error: require("../../assets/sounds/trainer/error.wav"),
     swoosh: require("../../assets/sounds/trainer/swoosh.wav"),
   },
+  natsu: {
+    tap: require("../../assets/sounds/natsu/tap.wav"),
+    open: require("../../assets/sounds/natsu/open.wav"),
+    close: require("../../assets/sounds/natsu/close.wav"),
+    select: require("../../assets/sounds/natsu/select.wav"),
+    success: require("../../assets/sounds/natsu/success.wav"),
+    error: require("../../assets/sounds/natsu/error.wav"),
+    swoosh: require("../../assets/sounds/natsu/swoosh.wav"),
+  },
 };
 
 export function hasSounds(themeId: ThemeId): boolean {

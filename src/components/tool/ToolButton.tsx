@@ -117,6 +117,14 @@ function buttonLook(theme: AppThemeValues, primary: boolean): ViewStyle {
     }
     case "notched":
       return { ...fill, height: 56 };
+    case "drawn":
+      return primary
+        ? { ...fill, height: 56 }
+        : {
+            ...surfaces.control,
+            height: 54,
+            borderColor: colors.surfaceBorder,
+          };
     case "sticker":
       return {
         backgroundColor: primary ? colors.accent : colors.surface,

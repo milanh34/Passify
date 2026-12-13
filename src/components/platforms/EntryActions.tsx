@@ -11,7 +11,10 @@ import type { IconName, PlatformEntryProps } from "./types";
 type EntryActionsProps = Pick<
   PlatformEntryProps,
   "name" | "selecting" | "selected" | "onEdit" | "onDelete"
->;
+> & {
+  /** One above the other, for a narrow column. */
+  stacked?: boolean;
+};
 
 export default function EntryActions({
   name,
@@ -19,6 +22,7 @@ export default function EntryActions({
   selected,
   onEdit,
   onDelete,
+  stacked = false,
 }: EntryActionsProps) {
   const { colors } = useAppTheme();
 
@@ -33,7 +37,7 @@ export default function EntryActions({
     );
   }
   return (
-    <View style={styles.row}>
+    <View style={stacked ? undefined : styles.row}>
       <Action
         icon="create-outline"
         label={`Edit ${name}`}

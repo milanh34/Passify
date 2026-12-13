@@ -10,7 +10,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { useAppTheme } from "../../themes/hooks/useAppTheme";
 import { POP_INK, popColor } from "../../themes/pop";
 import Starburst from "../ui/Starburst";
-import { DuelHero, GuideHero } from "./themedHeroes";
+import { DuelHero, GuideHero, SeasideHero } from "./themedHeroes";
 
 type ToolHeroProps = {
   title: string;
@@ -133,6 +133,8 @@ export default function ToolHero({ title, subtitle, icon, hue }: ToolHeroProps) 
       return <GuideHero title={title} subtitle={subtitle} icon={icon} hue={hue} />;
     case "cut":
       return <DuelHero title={title} subtitle={subtitle} icon={icon} hue={hue} />;
+    case "drawn":
+      return <SeasideHero title={title} subtitle={subtitle} icon={icon} hue={hue} />;
     case "sticker":
       return (
         <View

@@ -24,6 +24,7 @@ import { POP_INK, popColor } from "../themes/pop";
 import { DEX_LINE } from "../themes/trainer";
 import { DUEL_INK } from "../themes/duelist";
 import TabFlourish from "./TabFlourish";
+import { TabWires, WIRE_SPACE } from "./art/natsu/SeasideKit";
 import { FLOATING_BAR_HEIGHT, TAB_HOP, floatingBarBottom, isFloatingBar } from "./tabBarLayout";
 import { playSound } from "../sound/sfx";
 
@@ -80,6 +81,8 @@ export default function AppTabBar({
           height={rowHeight}
           slideStyle={slideStyle}
           position={position}
+          index={state.index}
+          count={tabCount}
         />
       )}
 
@@ -166,6 +169,7 @@ export default function AppTabBar({
 
   return (
     <View style={[barStyle(variant, theme), { paddingBottom: Math.max(insets.bottom, 8) + 2 }]}>
+      {variant === "wire" && <TabWires width={rowWidth} />}
       {row}
     </View>
   );
@@ -225,6 +229,9 @@ function barStyle(variant: TabBarVariant, theme: AppThemeValues): ViewStyle {
       };
     case "slash":
       return { backgroundColor: DUEL_INK, paddingTop: 4 };
+    case "wire":
+      // Natsu: the tabs hang under two telephone wires, straight on the page.
+      return { ...theme.surfaces.screen, paddingTop: WIRE_SPACE };
     case "dock":
     default:
       return {
@@ -325,6 +332,8 @@ function Indicator({
   height,
   slideStyle,
   position,
+  index,
+  count,
 }: {
   variant: TabBarVariant;
   theme: AppThemeValues;
@@ -332,6 +341,8 @@ function Indicator({
   height: number;
   slideStyle: ReturnType<typeof useAnimatedStyle>;
   position: SharedValue<number>;
+  index: number;
+  count: number;
 }) {
   const { colors } = theme;
   let mark: React.ReactNode = null;
@@ -400,7 +411,15 @@ function Indicator({
       );
       break;
     default:
-      mark = <TabFlourish variant={variant} position={position} width={width} />;
+      mark = (
+        <TabFlourish
+          variant={variant}
+          position={position}
+          width={width}
+          index={index}
+          count={count}
+        />
+      );
   }
 
   return (

@@ -218,6 +218,13 @@ function rowLook(theme: AppThemeValues, first: boolean): ViewStyle {
         borderRadius: 16,
         backgroundColor: colors.backgroundSecondary,
       };
+    case "drawn":
+      return {
+        paddingVertical: 11,
+        borderTopWidth: first ? 0 : 1.5,
+        borderTopColor: colors.surfaceBorder,
+        borderStyle: "dashed",
+      };
     case "solid":
       return {
         padding: 12,

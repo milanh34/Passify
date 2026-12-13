@@ -9,6 +9,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { useAppTheme } from "../../themes/hooks/useAppTheme";
 import { POP_INK, popColor } from "../../themes/pop";
 import { TRAINER_INK, typeColor } from "../../themes/trainer";
+import { HAND_CORNERS_SMALL } from "../../themes/surfaces";
 
 type IconTileProps = { icon: keyof typeof Ionicons.glyphMap; size?: number };
 
@@ -46,6 +47,16 @@ export default function IconTile({ icon, size = 34 }: IconTileProps) {
     case "dex":
       box = { width: size, borderRadius: size * 0.32, backgroundColor: typeColor(icon) };
       color = TRAINER_INK;
+      break;
+    case "drawn":
+      box = {
+        width: size,
+        ...HAND_CORNERS_SMALL,
+        borderWidth: 1.5,
+        borderColor: colors.surfaceBorder,
+        backgroundColor: colors.accentMuted,
+      };
+      color = colors.textPrimary;
       break;
     case "cut":
       box = { width: size, backgroundColor: colors.accent };
