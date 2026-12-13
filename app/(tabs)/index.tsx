@@ -27,6 +27,8 @@ import { useTabBarSpace } from "../../src/components/tabBarLayout";
 import DeleteModal from "../../src/components/DeleteModal";
 import Toast from "../../src/components/Toast";
 import SearchBar from "../../src/components/SearchBar";
+import GroupBar from "../../src/components/GroupBar";
+import { requestGroup } from "../../src/utils/pendingGroup";
 import SortModal from "../../src/components/SortModal";
 import PlatformIcon from "../../src/components/PlatformIcon";
 import PlatformTile from "../../src/components/PlatformTile";
@@ -131,6 +133,8 @@ export default function ManageScreen() {
   }>({ visible: false });
 
   const [manageGroupsModalVisible, setManageGroupsModalVisible] = useState(false);
+  // The group chosen in the group bar; null shows every platform.
+  const [activeGroupId, setActiveGroupId] = useState<string | null>(null);
 
   const [selectedPlatforms, setSelectedPlatforms] = useState<Set<string>>(new Set());
   const [isSelectionMode, setIsSelectionMode] = useState(false);
@@ -262,10 +266,21 @@ export default function ManageScreen() {
     return searchPlatforms(platforms, database, debouncedQuery);
   }, [platforms, database, debouncedQuery]);
 
+  // A group that was deleted while chosen simply stops filtering.
+  const activeGroup = customGroups.find((group) => group.id === activeGroupId) ?? null;
+
   const sortedPlatforms = useMemo(() => {
-    const platformsToSort = searchResults.map((result) => result.platform);
+    const members = activeGroup ? new Set(activeGroup.assignedPlatforms) : null;
+    const platformsToSort = searchResults
+      .map((result) => result.platform)
+      .filter((platform) => !members || members.has(platform.key));
     return sortPlatforms(platformsToSort, sortOption, platformsMetadata);
-  }, [searchResults, sortOption, platformsMetadata]);
+  }, [searchResults, sortOption, platformsMetadata, activeGroup]);
+
+  const openGroupIn = (action: "encode" | "export", groupId: string) => {
+    requestGroup(action, groupId);
+    router.navigate(action === "encode" ? "/encoder" : "/transfer");
+  };
 
   const platformRows = useMemo((): PlatformRow[] => {
     if (viewMode === "ungrouped") {
@@ -715,6 +730,20 @@ export default function ManageScreen() {
           </View>
         )}
 
+        {!isSelectionMode && (
+          <TourTarget id="manage-groups">
+            <GroupBar
+              groups={customGroups}
+              availableKeys={platforms.map((platform) => platform.key)}
+              activeGroupId={activeGroup?.id ?? null}
+              onSelect={setActiveGroupId}
+              onManage={() => setManageGroupsModalVisible(true)}
+              onEncode={(groupId) => openGroupIn("encode", groupId)}
+              onExport={(groupId) => openGroupIn("export", groupId)}
+            />
+          </TourTarget>
+        )}
+
         {!isSelectionMode && debouncedQuery.trim() && (
           <Text
             style={[
@@ -748,28 +777,7 @@ export default function ManageScreen() {
           }}
           ListHeaderComponent={
             isSelectionMode ? undefined : (
-              <>
-                {viewMode === "grouped" && (
-                  <Pressable
-                    onPress={() => setManageGroupsModalVisible(true)}
-                    accessibilityRole="button"
-                    android_ripple={{ color: theme.colors.accentMuted }}
-                    style={styles.manageGroups}
-                  >
-                    <Ionicons name="folder-open-outline" size={18} color={theme.colors.accent} />
-                    <Text
-                      style={{
-                        color: theme.colors.accent,
-                        fontFamily: theme.typography.fontBold,
-                        fontSize: theme.typography.sizeMd,
-                      }}
-                    >
-                      Manage groups
-                    </Text>
-                  </Pressable>
-                )}
-                {list.countColumn && platformRows.length > 0 && <LedgerColumns theme={theme} />}
-              </>
+              <>{list.countColumn && platformRows.length > 0 && <LedgerColumns theme={theme} />}</>
             )
           }
           showsVerticalScrollIndicator={false}

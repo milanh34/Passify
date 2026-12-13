@@ -37,6 +37,7 @@ import { log } from "@/src/utils/logger";
 import { toTitleCase } from "../../src/utils/transferParser";
 import { TourTarget } from "../../src/tour/TourContext";
 import type { CustomGroup } from "../../src/utils/platformGroups";
+import { takeGroupRequest } from "../../src/utils/pendingGroup";
 import { groupsForBackup } from "../../src/utils/backupGroups";
 import { pickKeys } from "../../src/utils/pickKeys";
 import { base64ToBytes } from "../../src/utils/base64";
@@ -61,6 +62,8 @@ export default function EncoderScreen() {
   const { database, schemas, platformsMetadata, customGroups } = useDb();
   // The group picked in the group row; the backup then carries just that group.
   const [activeGroupId, setActiveGroupId] = useState<string | null>(null);
+  // A group sent here from Manage's group bar, applied once the screen is in view.
+  const [requestedGroupId, setRequestedGroupId] = useState<string | null>(null);
   const insets = useSafeAreaInsets();
   const tabBarSpace = useTabBarSpace();
   const { isAuthEnabled } = useAuth();
@@ -131,6 +134,8 @@ export default function EncoderScreen() {
   useFocusEffect(
     React.useCallback(() => {
       setAnimationKey((prev) => prev + 1);
+      const requested = takeGroupRequest("encode");
+      if (requested) setRequestedGroupId(requested);
       if (isAuthEnabled && !isProcessingRef.current) {
         updateActivity();
       }
@@ -254,6 +259,12 @@ export default function EncoderScreen() {
     setSelection(newSelection);
     setActiveGroupId(group.id);
   };
+
+  if (requestedGroupId) {
+    setRequestedGroupId(null);
+    const group = customGroups.find((g) => g.id === requestedGroupId);
+    if (group) selectGroup(group);
+  }
 
   const selectAll = () => {
     setActiveGroupId(null);

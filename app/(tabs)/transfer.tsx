@@ -10,6 +10,7 @@ import SegmentedSwitch from "../../src/components/ui/SegmentedSwitch";
 import { TourTarget } from "../../src/tour/TourContext";
 import ImportTab from "../../src/components/transfer/ImportTab";
 import ExportTab from "../../src/components/transfer/ExportTab";
+import { takeGroupRequest } from "../../src/utils/pendingGroup";
 
 const TABS = [
   { value: "import", label: "Import", icon: "cloud-upload-outline" },
@@ -21,10 +22,17 @@ export default function TransferScreen() {
   const insets = useSafeAreaInsets();
   const [animationKey, setAnimationKey] = useState(0);
   const [activeTab, setActiveTab] = useState<"import" | "export">("import");
+  // A group sent here from Manage's group bar.
+  const [groupRequest, setGroupRequest] = useState<{ groupId: string; at: number } | null>(null);
 
   useFocusEffect(
     React.useCallback(() => {
       setAnimationKey((prev) => prev + 1);
+      const requested = takeGroupRequest("export");
+      if (requested) {
+        setActiveTab("export");
+        setGroupRequest({ groupId: requested, at: Date.now() });
+      }
     }, [])
   );
 
@@ -73,7 +81,7 @@ export default function TransferScreen() {
               transition={{ type: "timing", duration: theme.animations.durationFast }}
               style={{ flex: 1 }}
             >
-              <ExportTab />
+              <ExportTab groupRequest={groupRequest} />
             </MotiView>
           )}
         </AnimatePresence>

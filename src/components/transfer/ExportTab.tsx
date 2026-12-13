@@ -34,10 +34,15 @@ type Selection = {
   };
 };
 
-export default function ExportTab() {
+type ExportTabProps = {
+  /** A group to select straight away, sent from Manage's group bar. */
+  groupRequest?: { groupId: string; at: number } | null;
+};
+
+export default function ExportTab({ groupRequest }: ExportTabProps) {
   const theme = useAppTheme();
   const tabBarSpace = useTabBarSpace();
-  const { database, schemas, platformsMetadata } = useDb();
+  const { database, schemas, platformsMetadata, customGroups } = useDb();
   const [activeGroupId, setActiveGroupId] = useState<string | null>(null);
 
   const [selection, setSelection] = useState<Selection>({});
@@ -141,6 +146,14 @@ export default function ExportTab() {
     setExportedText("");
     setActiveGroupId(group.id);
   };
+
+  // Each request is applied once; a later one for the same group still applies.
+  const [handledRequestAt, setHandledRequestAt] = useState(0);
+  if (groupRequest && groupRequest.at !== handledRequestAt) {
+    setHandledRequestAt(groupRequest.at);
+    const group = customGroups.find((g) => g.id === groupRequest.groupId);
+    if (group) selectGroup(group);
+  }
 
   const selectAll = () => {
     setActiveGroupId(null);
