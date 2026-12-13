@@ -7,6 +7,7 @@ import React from "react";
 import { Pressable, StyleSheet, Text, View, type TextStyle, type ViewStyle } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useAppTheme, type AppThemeValues } from "../../themes/hooks/useAppTheme";
+import { cutCorner } from "../../themes/duelist";
 import { headingText } from "../../themes/layouts";
 
 export type FieldAction = {
@@ -66,6 +67,7 @@ export default function AccountField({
             labelStyle,
             inColumns && styles.labelColumn,
             variant === "notched" && { letterSpacing: 1, fontSize: typography.sizeXs },
+            variant === "code" && { color: colors.accentSecondary },
           ]}
         >
           {headingText(theme, label)}
@@ -117,6 +119,37 @@ function getRowLook(theme: AppThemeValues, last: boolean): ViewStyle {
         borderBottomWidth: last ? 0 : 2,
         borderBottomColor: colors.surfaceBorder,
       };
+    case "cut":
+      return {
+        backgroundImage: cutCorner(colors.buttonSecondary, 10),
+        paddingVertical: 7,
+        paddingLeft: 12,
+        paddingRight: 8,
+        marginBottom: last ? 0 : 6,
+      };
+    case "washi":
+      return {
+        borderBottomWidth: last ? 0 : 1,
+        borderBottomColor: colors.surfaceBorder,
+        paddingVertical: 10,
+      };
+    case "code":
+      return {
+        borderLeftWidth: 1,
+        borderLeftColor: colors.surfaceBorder,
+        paddingLeft: 12,
+        paddingVertical: 5,
+      };
+    case "dex":
+    case "sky":
+      return {
+        backgroundColor: colors.backgroundSecondary,
+        borderRadius: shapes.radiusMd,
+        paddingVertical: 9,
+        paddingLeft: 14,
+        paddingRight: 6,
+        marginBottom: last ? 0 : 8,
+      };
     case "solid":
       return {
         backgroundColor: colors.background,
@@ -147,7 +180,7 @@ export function AccountFieldGroup({ children }: { children: React.ReactNode }) {
     <View
       style={
         theme.look.surface === "sticker" && {
-          backgroundColor: theme.colors.background,
+          backgroundColor: theme.colors.well,
           borderWidth: 2,
           borderColor: theme.colors.surfaceBorder,
           borderRadius: theme.shapes.radiusMd,

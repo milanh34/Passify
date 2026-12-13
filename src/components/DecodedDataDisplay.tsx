@@ -230,7 +230,7 @@ export default function DecodedDataDisplay({
                             style={[
                               styles.accountCard,
                               {
-                                backgroundColor: theme.colors.background,
+                                backgroundColor: theme.colors.well,
                                 borderColor: theme.colors.surfaceBorder,
                                 borderRadius: theme.shapes.radiusMd,
                               },

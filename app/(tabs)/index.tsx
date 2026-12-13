@@ -30,6 +30,7 @@ import SearchBar from "../../src/components/SearchBar";
 import SortModal from "../../src/components/SortModal";
 import PlatformIcon from "../../src/components/PlatformIcon";
 import PlatformTile from "../../src/components/PlatformTile";
+import ThemedPlatform, { hasThemedPlatform } from "../../src/components/platforms/ThemedPlatform";
 import { popColor } from "../../src/themes/pop";
 import PlatformFormModal, { PlatformFormResult } from "../../src/components/PlatformFormModal";
 import ManageGroupsModal from "../../src/components/ManageGroupsModal";
@@ -48,6 +49,7 @@ import {
 } from "../../src/utils/privacyMode";
 import {
   getGroupSortOrder,
+  getPlatformGroupLabel,
   getPlatformGroupLabels,
   PLATFORM_VIEW_MODE_KEY,
   PlatformViewMode,
@@ -534,6 +536,11 @@ export default function ManageScreen() {
   }
 
   const listRows = theme.look.list === "tiles" ? toTileRows(platformRows) : platformRows;
+  const platformOrder = new Map(
+    platformRows
+      .filter((row) => row.type === "platform")
+      .map((row, position) => [row.platform.key, position])
+  );
   const firstPlatformKey = platformRows.find((row) => row.type === "platform")?.platform.key;
   const editingPlatformKey = platformModal.editing?.key;
   const initialGroupIds = editingPlatformKey
@@ -579,7 +586,7 @@ export default function ManageScreen() {
               },
             ]}
           >
-            {isSelectionMode ? `${selectedPlatforms.size} Selected` : "Manage"}
+            {headingText(theme, isSelectionMode ? `${selectedPlatforms.size} Selected` : "Manage")}
           </Text>
           {isSelectionMode ? (
             selectedPlatforms.size === sortedPlatforms.length ? (
@@ -880,6 +887,65 @@ export default function ManageScreen() {
               matchInfo?.matchType === "account" &&
               matchInfo.matchedAccounts &&
               matchInfo.matchedAccounts.length > 0;
+
+            if (hasThemedPlatform(theme.look.list)) {
+              const matches = showAccountMatchIndicator ? matchInfo.matchedAccounts!.length : 0;
+              const plural = (count: number) => (count !== 1 ? "s" : "");
+              const open = () => handlePlatformPress(platformItem.key, platformItem.name);
+              return (
+                <MotiView
+                  from={{ opacity: 0, translateY: 26 }}
+                  animate={{ opacity: 1, translateY: 0 }}
+                  transition={{
+                    type: "timing",
+                    duration: theme.animations.durationSlow,
+                    delay: Math.min(index, 8) * theme.animations.listItemStagger,
+                  }}
+                >
+                  <TourTarget
+                    id={
+                      platformItem.key === firstPlatformKey
+                        ? "manage-platform"
+                        : `platform-${platformItem.key}`
+                    }
+                    onActivate={open}
+                  >
+                    <ThemedPlatform
+                      list={theme.look.list}
+                      index={platformOrder.get(platformItem.key) ?? 0}
+                      name={
+                        privacyOn && privacySettings?.hidePlatformNames
+                          ? "Hidden Platform"
+                          : platformItem.name
+                      }
+                      platformName={platformItem.name}
+                      iconKey={platformItem.icon}
+                      iconColor={platformItem.iconColor}
+                      category={getPlatformGroupLabel(
+                        platformItem.key,
+                        platformItem.name,
+                        platformItem.icon,
+                        customGroups,
+                        platformsMetadata[platformItem.key]?.categoryOverride
+                      )}
+                      detail={
+                        matches
+                          ? `${matches} matching account${plural(matches)}`
+                          : showCount
+                            ? `${platformItem.count} account${plural(platformItem.count)}`
+                            : undefined
+                      }
+                      selecting={isSelectionMode}
+                      selected={selectedPlatforms.has(platformItem.key)}
+                      onPress={open}
+                      onLongPress={() => handleLongPress(platformItem.key)}
+                      onEdit={() => openPlatformEditor(platformItem)}
+                      onDelete={() => confirmPlatformDelete(platformItem)}
+                    />
+                  </TourTarget>
+                </MotiView>
+              );
+            }
 
             return (
               <MotiView

@@ -85,7 +85,19 @@ export default function SettingsSection({
 }
 
 function sectionGap(theme: AppThemeValues): number {
-  const gaps = { editorial: 4, ruled: 0, flat: 2, sticker: 14, solid: 12, notched: 8 };
+  const gaps = {
+    editorial: 4,
+    ruled: 0,
+    flat: 2,
+    sticker: 14,
+    solid: 12,
+    notched: 8,
+    dex: 12,
+    cut: 8,
+    washi: 12,
+    sky: 12,
+    code: 6,
+  };
   return gaps[theme.look.surface];
 }
 

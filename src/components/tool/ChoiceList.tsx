@@ -9,9 +9,13 @@ import { Pressable, StyleSheet, Text, View, type TextStyle, type ViewStyle } fro
 import { Ionicons } from "@expo/vector-icons";
 import { useAppTheme, type AppThemeValues } from "../../themes/hooks/useAppTheme";
 import { headingText } from "../../themes/layouts";
+import type { SurfaceVariant } from "../../themes/types";
 import { POP_INK, popColor } from "../../themes/pop";
 import PressSlab from "../ui/PressSlab";
 import CheckMark from "./CheckMark";
+import ChoiceCards from "./ChoiceCards";
+import { cutCorner } from "../../themes/duelist";
+import { animeGradient } from "../../themes/anime";
 
 export type Choice<T extends string> = {
   key: T;
@@ -26,6 +30,9 @@ type ChoiceListProps<T extends string> = {
   onChange: (key: T) => void;
 };
 
+/** Themes whose larger choices are drawn by ChoiceCards. */
+const THEMED = new Set<SurfaceVariant>(["dex", "cut", "washi", "sky", "code"]);
+
 export default function ChoiceList<T extends string>(props: ChoiceListProps<T>) {
   const theme = useAppTheme();
   const detailed = props.options.some((option) => option.hint);
@@ -37,6 +44,8 @@ export default function ChoiceList<T extends string>(props: ChoiceListProps<T>) 
         <ShortRow {...props} theme={theme} />
       ) : variant === "solid" || variant === "notched" ? (
         <Columns {...props} theme={theme} />
+      ) : THEMED.has(variant) ? (
+        <ChoiceCards {...props} />
       ) : (
         <Rows {...props} theme={theme} />
       )}
@@ -217,7 +226,19 @@ function Columns<T extends string>({ options, value, onChange, theme }: PartProp
 
 function ShortRow<T extends string>({ options, value, onChange, theme }: PartProps<T>) {
   const { typography } = theme;
-  const gaps = { editorial: 18, ruled: 0, flat: 22, sticker: 8, solid: 8, notched: 0 };
+  const gaps = {
+    editorial: 18,
+    ruled: 0,
+    flat: 22,
+    sticker: 8,
+    solid: 8,
+    notched: 0,
+    dex: 8,
+    cut: 6,
+    washi: 8,
+    sky: 8,
+    code: 6,
+  };
   const variant = theme.look.surface;
 
   return (
@@ -304,6 +325,42 @@ function shortLook(
           backgroundColor: active ? colors.accent : colors.surface,
         },
         color: active ? colors.onAccent : colors.textSecondary,
+      };
+    case "cut":
+      return {
+        box: {
+          flexGrow: 1,
+          backgroundImage: cutCorner(active ? colors.accent : colors.buttonSecondary, 8),
+        },
+        color: active ? colors.onAccent : colors.textPrimary,
+      };
+    case "dex":
+    case "sky":
+    case "washi":
+      return {
+        box: {
+          flexGrow: 1,
+          borderRadius: 21,
+          backgroundColor: active
+            ? colors.accent
+            : theme.look.surface === "washi"
+              ? colors.surface
+              : colors.backgroundSecondary,
+          ...(active &&
+            theme.look.surface === "sky" && { backgroundImage: animeGradient(theme.isDark) }),
+        },
+        color: active ? colors.onAccent : colors.textSecondary,
+      };
+    case "code":
+      return {
+        box: {
+          flexGrow: 1,
+          borderWidth: 1,
+          borderRadius: 6,
+          borderColor: active ? colors.accent : colors.surfaceBorder,
+          backgroundColor: active ? colors.accentMuted : "transparent",
+        },
+        color: active ? colors.accent : colors.textSecondary,
       };
     case "sticker":
       return {

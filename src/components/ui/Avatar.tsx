@@ -7,6 +7,8 @@ import React from "react";
 import { StyleSheet, Text, View, type ViewStyle } from "react-native";
 import { useAppTheme } from "../../themes/hooks/useAppTheme";
 import { POP_INK, popColor } from "../../themes/pop";
+import { TRAINER_INK, typeColor } from "../../themes/trainer";
+import { sceneGradient } from "../../themes/anime";
 
 type AvatarProps = {
   /** The account's title; its first letter is shown. */
@@ -53,6 +55,19 @@ export default function Avatar({ name, index, size = 38 }: AvatarProps) {
   } else if (variant === "solid") {
     box = { borderRadius: size / 2, backgroundColor: colors.accent };
     letterColor = colors.onAccent;
+  } else if (variant === "dex") {
+    box = { borderRadius: 14, backgroundColor: typeColor(name) };
+    letterColor = TRAINER_INK;
+  } else if (variant === "cut") {
+    box = { backgroundColor: colors.accent };
+    letterColor = colors.onAccent;
+  } else if (variant === "washi") {
+    box = { ...box, borderTopRightRadius: 5, borderBottomLeftRadius: 5 };
+  } else if (variant === "sky") {
+    box = { borderRadius: size / 2, backgroundImage: sceneGradient(index) };
+    letterColor = "#16204A";
+  } else if (variant === "code") {
+    box = { borderRadius: 6, backgroundColor: colors.accentMuted };
   } else if (variant === "notched") {
     box = { borderWidth: 1, borderColor: colors.accent };
   }

@@ -1,0 +1,145 @@
+// src/components/platforms/RosterEntry.tsx
+//
+// Duelist's platform: a name plate from the agent select, with the logo on a slanted panel
+// at the end. A slash of light crosses it when pressed.
+
+import React from "react";
+import { Pressable, StyleSheet, Text, View } from "react-native";
+import Animated, {
+  Easing,
+  useAnimatedStyle,
+  useReducedMotion,
+  useSharedValue,
+  withSequence,
+  withTiming,
+} from "react-native-reanimated";
+import Svg, { Path } from "react-native-svg";
+import { useAppTheme } from "../../themes/hooks/useAppTheme";
+import { DUEL_INK, DUEL_RED, cutCorner } from "../../themes/duelist";
+import PlatformIcon from "../PlatformIcon";
+import EntryActions from "./EntryActions";
+import { entryPress, type PlatformEntryProps } from "./types";
+
+const HEIGHT = 84;
+const PANEL = 104;
+const CUT = 16;
+
+export default function RosterEntry(props: PlatformEntryProps) {
+  const { name, platformName, iconKey, iconColor, detail, selected } = props;
+  const { colors, typography, isDark } = useAppTheme();
+  const reduceMotion = useReducedMotion();
+
+  const sweep = useSharedValue(0);
+  const slash = useAnimatedStyle(() => ({
+    opacity: sweep.get() > 0 && sweep.get() < 1 ? 0.5 : 0,
+    transform: [{ translateX: -140 + sweep.get() * 560 }],
+  }));
+  const strike = () => {
+    if (reduceMotion) return;
+    sweep.set(
+      withSequence(
+        withTiming(0, { duration: 0 }),
+        withTiming(1, { duration: 320, easing: Easing.out(Easing.quad) })
+      )
+    );
+  };
+
+  const fill = selected ? colors.accentMuted : colors.surface;
+  const panel = selected || isDark ? DUEL_RED : DUEL_INK;
+
+  return (
+    <Pressable
+      {...entryPress(props)}
+      onPressIn={strike}
+      style={[styles.plate, { backgroundImage: cutCorner(fill, CUT * Math.SQRT1_2) }]}
+    >
+      <View style={styles.text}>
+        <Text
+          numberOfLines={1}
+          adjustsFontSizeToFit
+          minimumFontScale={0.6}
+          style={[
+            styles.name,
+            {
+              color: colors.textPrimary,
+              fontFamily: typography.fontDisplay,
+              fontSize: typography.sizeXl + 2,
+            },
+          ]}
+        >
+          {name.toUpperCase()}
+        </Text>
+        {detail && (
+          <Text
+            numberOfLines={1}
+            style={{
+              color: colors.textSecondary,
+              fontFamily: typography.fontRegular,
+              fontSize: typography.sizeSm,
+            }}
+          >
+            {detail}
+          </Text>
+        )}
+      </View>
+      <EntryActions {...props} />
+      <View style={styles.panel}>
+        <Svg width={PANEL} height={HEIGHT} style={styles.shape}>
+          <Path d={`M30 0H${PANEL}V${HEIGHT - CUT}L${PANEL - CUT} ${HEIGHT}H0Z`} fill={panel} />
+        </Svg>
+        <View style={styles.logo}>
+          <PlatformIcon
+            platformName={platformName}
+            iconKey={iconKey}
+            iconColor={iconColor}
+            size={44}
+          />
+        </View>
+      </View>
+      <Animated.View pointerEvents="none" style={[styles.slash, slash]}>
+        <Svg width={120} height={HEIGHT}>
+          <Path d={`M40 0H120L80 ${HEIGHT}H0Z`} fill="#FFFFFF" />
+        </Svg>
+      </Animated.View>
+    </Pressable>
+  );
+}
+
+const styles = StyleSheet.create({
+  plate: {
+    flexDirection: "row",
+    alignItems: "center",
+    height: HEIGHT,
+    marginBottom: 8,
+    overflow: "hidden",
+  },
+  text: {
+    flex: 1,
+    paddingLeft: 14,
+  },
+  name: {
+    letterSpacing: 0.3,
+  },
+  panel: {
+    width: PANEL,
+    height: HEIGHT,
+    alignItems: "center",
+    justifyContent: "center",
+    paddingLeft: 10,
+  },
+  shape: {
+    position: "absolute",
+    left: 0,
+    top: 0,
+  },
+  logo: {
+    padding: 2,
+    borderRadius: 24,
+    backgroundColor: "#FFFFFF",
+  },
+  slash: {
+    position: "absolute",
+    left: 0,
+    top: 0,
+  },
+});

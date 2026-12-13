@@ -260,7 +260,7 @@ export default function CustomFormatModal({
               style={[
                 styles.previewBox,
                 {
-                  backgroundColor: theme.colors.background,
+                  backgroundColor: theme.colors.well,
                   borderColor: theme.colors.accentMuted,
                   borderRadius: theme.shapes.radiusMd,
                   padding: theme.spacing.md,

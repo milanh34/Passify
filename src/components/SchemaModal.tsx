@@ -651,7 +651,7 @@ export default function SchemaModal({
                 styles.bottomButton,
                 styles.cancelButton,
                 {
-                  backgroundColor: theme.colors.background,
+                  backgroundColor: theme.colors.well,
                   borderColor: theme.colors.surfaceBorder,
                   borderRadius: theme.components.button.radius,
                   height: theme.components.button.height,

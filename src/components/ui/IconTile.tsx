@@ -8,18 +8,21 @@ import { StyleSheet, View, type ViewStyle } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useAppTheme } from "../../themes/hooks/useAppTheme";
 import { POP_INK, popColor } from "../../themes/pop";
+import { TRAINER_INK, typeColor } from "../../themes/trainer";
+import { sceneGradient } from "../../themes/anime";
+import { syntax } from "../../themes/dev";
 
 type IconTileProps = { icon: keyof typeof Ionicons.glyphMap; size?: number };
 
 /** The same icon always gets the same colour. */
-function tileColor(icon: string): string {
+function tileNumber(icon: string): number {
   let sum = 0;
   for (const char of icon) sum += char.charCodeAt(0);
-  return popColor(sum);
+  return sum;
 }
 
 export default function IconTile({ icon, size = 34 }: IconTileProps) {
-  const { colors, look } = useAppTheme();
+  const { colors, look, isDark } = useAppTheme();
 
   let box: ViewStyle = { width: size * 0.75 };
   let color = colors.accent;
@@ -34,7 +37,7 @@ export default function IconTile({ icon, size = 34 }: IconTileProps) {
         borderRadius: size * 0.3,
         borderWidth: 2,
         borderColor: colors.surfaceBorder,
-        backgroundColor: tileColor(icon),
+        backgroundColor: popColor(tileNumber(icon)),
       };
       color = POP_INK;
       break;
@@ -42,6 +45,27 @@ export default function IconTile({ icon, size = 34 }: IconTileProps) {
       box = { width: size, borderRadius: size / 2, backgroundColor: colors.accent };
       color = colors.onAccent;
       break;
+    case "dex":
+      box = { width: size, borderRadius: size * 0.32, backgroundColor: typeColor(icon) };
+      color = TRAINER_INK;
+      break;
+    case "cut":
+      box = { width: size, backgroundColor: colors.accent };
+      color = colors.onAccent;
+      break;
+    case "sky":
+      box = {
+        width: size,
+        borderRadius: size / 2,
+        backgroundImage: sceneGradient(tileNumber(icon)),
+      };
+      color = "#16204A";
+      break;
+    case "code": {
+      const { keyword, string, number } = syntax(isDark);
+      color = [keyword, string, number, colors.accent][tileNumber(icon) % 4];
+      break;
+    }
     case "notched":
       box = { width: size, borderWidth: 1, borderColor: colors.accent };
       break;

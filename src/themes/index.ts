@@ -7,6 +7,11 @@ import { midnight } from "./midnight";
 import { dusk } from "./dusk";
 import { sharp } from "./sharp";
 import { pop } from "./pop";
+import { trainer } from "./trainer";
+import { duelist } from "./duelist";
+import { zen } from "./zen";
+import { anime } from "./anime";
+import { dev } from "./dev";
 
 export * from "./types";
 export { useAppTheme } from "./hooks/useAppTheme";
@@ -15,7 +20,19 @@ export type { AppThemeValues } from "./hooks/useAppTheme";
 export const DEFAULT_THEME_ID: ThemeId = "harbor";
 
 /** In the order Settings lists them. */
-export const THEME_LIST: ThemeDefinition[] = [harbor, ledger, midnight, pop, dusk, sharp];
+export const THEME_LIST: ThemeDefinition[] = [
+  harbor,
+  ledger,
+  midnight,
+  pop,
+  trainer,
+  duelist,
+  zen,
+  anime,
+  dev,
+  dusk,
+  sharp,
+];
 
 export const THEMES = Object.fromEntries(THEME_LIST.map((t) => [t.id, t])) as Record<
   ThemeId,

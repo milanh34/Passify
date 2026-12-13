@@ -355,7 +355,8 @@ export default function PINInputModal({
               styles.pinDot,
               {
                 backgroundColor: index < pin.length ? theme.colors.accent : theme.colors.textMuted,
-                borderRadius: theme.look.surface === "notched" ? 0 : 8,
+                borderRadius:
+                  theme.look.surface === "notched" || theme.look.surface === "cut" ? 0 : 8,
               },
             ]}
           />
@@ -379,17 +380,17 @@ export default function PINInputModal({
             styles.lockoutCard,
             {
               ...theme.surfaces.card,
-              borderColor: theme.colors.error,
+              borderColor: theme.colors.errorOnPage,
               borderRadius: theme.components.modal.radius,
             },
           ]}
         >
-          <Ionicons name="lock-closed" size={48} color={theme.colors.error} />
+          <Ionicons name="lock-closed" size={48} color={theme.colors.errorOnPage} />
           <Text
             style={[
               styles.lockoutTitle,
               {
-                color: theme.colors.error,
+                color: theme.colors.errorOnPage,
                 fontFamily: theme.typography.fontBold,
               },
             ]}
@@ -411,15 +412,18 @@ export default function PINInputModal({
           <View
             style={[
               styles.countdownContainer,
-              { backgroundColor: theme.colors.error + "15", borderRadius: theme.shapes.radiusMd },
+              {
+                backgroundColor: theme.colors.errorOnPage + "15",
+                borderRadius: theme.shapes.radiusMd,
+              },
             ]}
           >
-            <Ionicons name="time-outline" size={24} color={theme.colors.error} />
+            <Ionicons name="time-outline" size={24} color={theme.colors.errorOnPage} />
             <Text
               style={[
                 styles.countdownText,
                 {
-                  color: theme.colors.error,
+                  color: theme.colors.errorOnPage,
                   fontFamily: theme.typography.fontBold,
                 },
               ]}
@@ -531,12 +535,12 @@ export default function PINInputModal({
                 transition={{ type: "timing", duration: theme.animations.durationNormal }}
                 style={styles.errorContainer}
               >
-                <Ionicons name="alert-circle" size={16} color={theme.colors.error} />
+                <Ionicons name="alert-circle" size={16} color={theme.colors.errorOnPage} />
                 <Text
                   style={[
                     styles.errorText,
                     {
-                      color: theme.colors.error,
+                      color: theme.colors.errorOnPage,
                       fontFamily: theme.typography.fontRegular,
                     },
                   ]}
@@ -635,7 +639,19 @@ export default function PINInputModal({
 
 /** The space between keys; Ledger's share their lines like cells in a table. */
 function keyGap(theme: AppThemeValues): number {
-  const gaps = { editorial: 14, ruled: 0, flat: 4, sticker: 12, solid: 14, notched: 6 };
+  const gaps = {
+    editorial: 14,
+    ruled: 0,
+    flat: 4,
+    sticker: 12,
+    solid: 14,
+    notched: 6,
+    dex: 12,
+    cut: 8,
+    washi: 14,
+    sky: 14,
+    code: 8,
+  };
   return gaps[theme.look.surface];
 }
 
@@ -658,6 +674,25 @@ function keyLook(theme: AppThemeValues): ViewStyle {
       return { borderRadius: round };
     case "sticker":
       return { ...surfaces.control, borderRadius: 20, borderColor: colors.surfaceBorder };
+    case "dex":
+      return {
+        borderRadius: 24,
+        backgroundColor: colors.surface,
+        boxShadow: `inset 0 -4px 0 ${colors.surfaceBorder}`,
+      };
+    case "cut":
+      return { width: 88, height: 64, ...surfaces.control };
+    case "code":
+      return {
+        width: 84,
+        height: 58,
+        borderRadius: 8,
+        borderWidth: 1,
+        borderColor: colors.surfaceBorder,
+        backgroundColor: colors.surface,
+      };
+    case "washi":
+    case "sky":
     case "solid":
       return { borderRadius: round, backgroundColor: colors.surface };
     case "notched":

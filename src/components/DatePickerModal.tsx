@@ -171,7 +171,7 @@ export default function DatePickerModal({
             </Text>
             <Pressable
               onPress={onClose}
-              style={[styles.closeButton, { backgroundColor: theme.colors.background }]}
+              style={[styles.closeButton, { backgroundColor: theme.colors.well }]}
             >
               <Ionicons name="close" size={20} color={theme.colors.textMuted} />
             </Pressable>
@@ -278,7 +278,7 @@ export default function DatePickerModal({
               style={[
                 styles.actionButton,
                 {
-                  backgroundColor: theme.colors.background,
+                  backgroundColor: theme.colors.well,
                   borderColor: theme.colors.surfaceBorder,
                   borderRadius: theme.components.button.radius,
                 },

@@ -236,7 +236,7 @@ export default function PasswordGeneratorModal({
               style={[
                 styles.closeButton,
                 {
-                  backgroundColor: theme.colors.background,
+                  backgroundColor: theme.colors.well,
                   borderRadius: theme.shapes.radiusMd,
                 },
               ]}
@@ -259,7 +259,7 @@ export default function PasswordGeneratorModal({
                     styles.modeButton,
                     {
                       backgroundColor:
-                        mode === "password" ? theme.colors.accent : theme.colors.background,
+                        mode === "password" ? theme.colors.accent : theme.colors.well,
                       borderColor: theme.colors.accent,
                       borderRadius: theme.shapes.buttonRadius,
                     },
@@ -288,7 +288,7 @@ export default function PasswordGeneratorModal({
                     styles.modeButton,
                     {
                       backgroundColor:
-                        mode === "passphrase" ? theme.colors.accent : theme.colors.background,
+                        mode === "passphrase" ? theme.colors.accent : theme.colors.well,
                       borderColor: theme.colors.accent,
                       borderRadius: theme.shapes.buttonRadius,
                     },
@@ -328,7 +328,7 @@ export default function PasswordGeneratorModal({
                 style={[
                   styles.passwordBox,
                   {
-                    backgroundColor: theme.colors.background,
+                    backgroundColor: theme.colors.well,
                     borderColor: generated ? theme.colors.accent : theme.colors.surfaceBorder,
                     borderRadius: theme.shapes.cardRadius,
                     borderWidth: theme.shapes.borderThick,
@@ -513,7 +513,7 @@ export default function PasswordGeneratorModal({
                       style={[
                         styles.presetCard,
                         {
-                          backgroundColor: theme.colors.background,
+                          backgroundColor: theme.colors.well,
                           borderColor: theme.colors.surfaceBorder,
                           borderRadius: theme.shapes.radiusMd,
                         },
@@ -553,7 +553,7 @@ export default function PasswordGeneratorModal({
                 style={[
                   styles.advancedHeader,
                   {
-                    backgroundColor: theme.colors.background,
+                    backgroundColor: theme.colors.well,
                     borderColor: theme.colors.surfaceBorder,
                     borderRadius: theme.shapes.radiusMd,
                   },
@@ -579,7 +579,7 @@ export default function PasswordGeneratorModal({
                   style={[
                     styles.optionsBox,
                     {
-                      backgroundColor: theme.colors.background,
+                      backgroundColor: theme.colors.well,
                       borderColor: theme.colors.surfaceBorder,
                       borderRadius: theme.shapes.radiusMd,
                     },

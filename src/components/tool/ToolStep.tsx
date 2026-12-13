@@ -8,6 +8,7 @@ import React from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { useAppTheme } from "../../themes/hooks/useAppTheme";
 import { POP_INK, popColor } from "../../themes/pop";
+import { CodeStep, DuelStep, GardenStep, GuideStep, RibbonStep } from "./themedSteps";
 
 type ToolStepProps = {
   step: number;
@@ -160,6 +161,37 @@ export default function ToolStep({ step, title, aside, wide = false, children }:
             {children}
           </View>
         </View>
+      );
+
+    case "dex":
+      return (
+        <GuideStep step={step} title={title} aside={aside}>
+          {children}
+        </GuideStep>
+      );
+    case "cut":
+      return (
+        <DuelStep step={step} title={title} aside={aside}>
+          {children}
+        </DuelStep>
+      );
+    case "washi":
+      return (
+        <GardenStep step={step} title={title} aside={aside}>
+          {children}
+        </GardenStep>
+      );
+    case "sky":
+      return (
+        <RibbonStep step={step} title={title} aside={aside}>
+          {children}
+        </RibbonStep>
+      );
+    case "code":
+      return (
+        <CodeStep step={step} title={title} aside={aside}>
+          {children}
+        </CodeStep>
       );
 
     case "sticker":

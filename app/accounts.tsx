@@ -979,7 +979,7 @@ export default function AccountsScreen() {
                                               {
                                                 borderColor: theme.colors.surfaceBorder,
                                                 borderRadius: theme.shapes.radiusSm,
-                                                backgroundColor: theme.colors.background,
+                                                backgroundColor: theme.colors.well,
                                               },
                                             ]}
                                           >

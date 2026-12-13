@@ -1,8 +1,8 @@
 // src/components/AppTabBar.tsx
 //
 // Bottom tab bar drawn in the theme's own style (see TabBarVariant): Harbor's dock,
-// Ledger's ruled bar, Midnight's bare icons, Pop's hopping blocks, Dusk's solid pill and
-// Sharp's square segments. The indicator slides to the active tab with a spring.
+// Ledger's ruled bar, Midnight's bare icons, Pop's hopping blocks, Dusk's solid pill,
+// Sharp's square segments, and the marks in TabFlourish for the rest. The indicator slides to the active tab with a spring.
 //
 // The floating bars lie over the screen so content scrolls beneath them; screens keep
 // clear of them with useTabBarSpace().
@@ -15,11 +15,16 @@ import Animated, {
   useReducedMotion,
   useSharedValue,
   withSpring,
+  type SharedValue,
 } from "react-native-reanimated";
 import { useAppTheme, AppThemeValues } from "../themes/hooks/useAppTheme";
 import type { TabBarVariant } from "../themes/types";
 import { TourTarget } from "../tour/TourContext";
 import { POP_INK, popColor } from "../themes/pop";
+import { TRAINER_INK, TRAINER_RED } from "../themes/trainer";
+import { DUEL_INK } from "../themes/duelist";
+import { ZEN_SCENE } from "../themes/zen";
+import TabFlourish, { BALL_RISE, TabGlints } from "./TabFlourish";
 import { FLOATING_BAR_HEIGHT, TAB_HOP, floatingBarBottom, isFloatingBar } from "./tabBarLayout";
 
 /** Space between a floating bar's edge and its active-tab highlight, on every side. */
@@ -61,8 +66,13 @@ export default function AppTabBar({
   const onLayout = (event: LayoutChangeEvent) => setRowWidth(event.nativeEvent.layout.width);
 
   const isFloating = isFloatingBar(variant);
-  const rowHeight = isFloating ? FLOATING_BAR_HEIGHT - 2 : variant === "minimal" ? 52 : 58;
+  const rowHeight = isFloating
+    ? FLOATING_BAR_HEIGHT - 2
+    : variant === "minimal" || variant === "editor"
+      ? 52
+      : 58;
   const showLabels = variant !== "minimal";
+  const capitals = variant === "angular" || variant === "slash";
 
   const row = (
     <View style={[styles.row, { height: rowHeight }]} onLayout={onLayout}>
@@ -73,6 +83,7 @@ export default function AppTabBar({
           width={tabWidth}
           height={rowHeight}
           slideStyle={slideStyle}
+          position={position}
         />
       )}
 
@@ -80,11 +91,11 @@ export default function AppTabBar({
         const { options } = descriptors[route.key];
         const focused = state.index === index;
         const label = typeof options.title === "string" ? options.title : route.name;
-        const color = focused ? activeColor(variant, theme) : theme.colors.textMuted;
+        const color = focused ? activeColor(variant, theme) : idleColor(variant, theme);
 
         const icon = options.tabBarIcon?.({
           focused,
-          color: variant === "blocks" && focused ? POP_INK : color,
+          color: focused ? activeIconColor(variant, theme) : color,
           size: variant === "minimal" ? 26 : variant === "ledger" ? 20 : 22,
         });
 
@@ -116,6 +127,11 @@ export default function AppTabBar({
                 <HopBlock active={focused} color={popColor(index)}>
                   {icon}
                 </HopBlock>
+              ) : variant === "ball" || variant === "spark" ? (
+                <RisingIcon active={focused} by={variant === "ball" ? 12 : 5}>
+                  {variant === "spark" && <TabGlints active={focused} />}
+                  {icon}
+                </RisingIcon>
               ) : (
                 icon
               )}
@@ -128,10 +144,10 @@ export default function AppTabBar({
                     fontSize: variant === "ledger" ? 12 : theme.components.tabBar.labelSize,
                     lineHeight: 15,
                     includeFontPadding: false,
-                    letterSpacing: variant === "angular" ? 0.8 : 0.2,
+                    letterSpacing: capitals ? 0.8 : 0.2,
                   }}
                 >
-                  {variant === "angular" ? label.toUpperCase() : label}
+                  {capitals ? label.toUpperCase() : label}
                 </Text>
               )}
             </Pressable>
@@ -155,20 +171,84 @@ export default function AppTabBar({
   }
 
   return (
-    <View style={[barStyle(variant, theme), { paddingBottom: Math.max(insets.bottom, 8) + 2 }]}>
+    <View
+      style={[
+        barStyle(variant, theme),
+        { paddingBottom: variant === "editor" ? 0 : Math.max(insets.bottom, 8) + 2 },
+      ]}
+    >
       {row}
+      {variant === "editor" && <StatusLine bottomInset={insets.bottom} />}
     </View>
   );
 }
 
+/** Developer's status line, along the very bottom as in an editor. */
+function StatusLine({ bottomInset }: { bottomInset: number }) {
+  const { colors, typography } = useAppTheme();
+  const text = {
+    color: colors.onAccent,
+    fontFamily: typography.fontRegular,
+    fontSize: typography.sizeXs,
+  };
+  return (
+    <View
+      style={[
+        styles.statusLine,
+        { backgroundColor: colors.accent, paddingBottom: Math.max(bottomInset, 4) },
+      ]}
+    >
+      <Text style={text}>passify</Text>
+      <Text style={text}>encrypted, offline</Text>
+    </View>
+  );
+}
+
+/** Lifts a tab's icon while it is the chosen one. */
+function RisingIcon({
+  active,
+  by,
+  children,
+}: {
+  active: boolean;
+  by: number;
+  children: React.ReactNode;
+}) {
+  const up = useSharedValue(active ? 1 : 0);
+  useEffect(() => {
+    up.set(withSpring(active ? 1 : 0, { damping: 13, stiffness: 220 }));
+  }, [active, up]);
+  const rise = useAnimatedStyle(() => ({ transform: [{ translateY: -by * up.get() }] }));
+  return <Animated.View style={[styles.rising, rise]}>{children}</Animated.View>;
+}
+
+/** Tabs that aren't chosen. Two of the bars keep one colour in light and dark. */
+function idleColor(variant: TabBarVariant, theme: AppThemeValues): string {
+  if (variant === "ball") return "#FFE9EC";
+  if (variant === "slash") return "#A9B5BE";
+  if (variant === "brush") return theme.isDark ? theme.colors.textMuted : "#24382D";
+  return theme.colors.textMuted;
+}
+
+/** The chosen tab's icon, where it sits on a colour of its own. */
+function activeIconColor(variant: TabBarVariant, theme: AppThemeValues): string {
+  if (variant === "blocks") return POP_INK;
+  if (variant === "ball") return TRAINER_INK;
+  if (variant === "slash") return DUEL_INK;
+  if (variant === "spark") return theme.colors.onAccent;
+  return activeColor(variant, theme);
+}
+
 function activeColor(variant: TabBarVariant, theme: AppThemeValues): string {
+  if (variant === "ball" || variant === "slash") return "#FFFFFF";
+  if (variant === "brush") return theme.isDark ? theme.colors.accent : "#12241A";
   if (variant === "minimal") return theme.colors.textPrimary;
   if (variant === "blocks") return theme.colors.textPrimary;
   if (variant === "pill") return theme.colors.onAccent;
   return theme.colors.accent;
 }
 
-/** The full-width bars: dock, ledger, minimal and angular. */
+/** The bars that span the screen. */
 function barStyle(variant: TabBarVariant, theme: AppThemeValues): ViewStyle {
   const { colors } = theme;
   switch (variant) {
@@ -186,6 +266,34 @@ function barStyle(variant: TabBarVariant, theme: AppThemeValues): ViewStyle {
         backgroundColor: colors.surface,
         borderTopWidth: 2,
         borderTopColor: colors.accent,
+      };
+    case "ball":
+      return {
+        backgroundColor: theme.isDark ? "#A81B2F" : TRAINER_RED,
+        borderTopWidth: 4,
+        borderTopColor: TRAINER_INK,
+        // Leaves the screen above some room for the top of the ball.
+        marginTop: BALL_RISE - 14,
+      };
+    case "slash":
+      return { backgroundColor: DUEL_INK, paddingTop: 4 };
+    case "brush":
+      // The nearest hill runs down into the bar.
+      return { backgroundColor: ZEN_SCENE[theme.isDark ? "dark" : "light"].hills[2] };
+    case "spark":
+      return {
+        backgroundColor: colors.surface,
+        borderTopLeftRadius: 24,
+        borderTopRightRadius: 24,
+        paddingTop: 8,
+        paddingHorizontal: 8,
+        boxShadow: `0 -8px 24px -12px ${theme.isDark ? "rgba(0, 0, 0, 0.7)" : "rgba(36, 71, 216, 0.4)"}`,
+      };
+    case "editor":
+      return {
+        backgroundColor: colors.backgroundSecondary,
+        borderTopWidth: 1,
+        borderTopColor: colors.surfaceBorder,
       };
     case "dock":
     default:
@@ -286,12 +394,14 @@ function Indicator({
   width,
   height,
   slideStyle,
+  position,
 }: {
   variant: TabBarVariant;
   theme: AppThemeValues;
   width: number;
   height: number;
   slideStyle: ReturnType<typeof useAnimatedStyle>;
+  position: SharedValue<number>;
 }) {
   const { colors } = theme;
   let mark: React.ReactNode = null;
@@ -359,6 +469,8 @@ function Indicator({
         />
       );
       break;
+    default:
+      mark = <TabFlourish variant={variant} position={position} width={width} />;
   }
 
   return (
@@ -390,6 +502,16 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     gap: 3,
+  },
+  rising: {
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  statusLine: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    paddingTop: 4,
+    paddingHorizontal: 14,
   },
   ledgerTab: {
     gap: 2,

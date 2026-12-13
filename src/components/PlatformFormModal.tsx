@@ -304,7 +304,7 @@ export default function PlatformFormModal({
                       style={[
                         styles.suggestionChip,
                         {
-                          backgroundColor: theme.colors.background,
+                          backgroundColor: theme.colors.well,
                           borderColor: theme.colors.surfaceBorder,
                           borderRadius: theme.shapes.radiusMd,
                         },
@@ -357,7 +357,7 @@ export default function PlatformFormModal({
                     style={[
                       styles.currentIconBox,
                       {
-                        backgroundColor: theme.colors.background,
+                        backgroundColor: theme.colors.well,
                         borderColor:
                           selectedIconType === "default"
                             ? theme.colors.accent
@@ -407,7 +407,7 @@ export default function PlatformFormModal({
                     style={[
                       styles.currentIconBox,
                       {
-                        backgroundColor: theme.colors.background,
+                        backgroundColor: theme.colors.well,
                         borderColor:
                           selectedIconType === "custom"
                             ? theme.colors.accent
@@ -502,7 +502,7 @@ export default function PlatformFormModal({
                             {
                               backgroundColor: selected
                                 ? theme.colors.accentMuted
-                                : theme.colors.background,
+                                : theme.colors.well,
                               borderColor: selected
                                 ? theme.colors.accent
                                 : theme.colors.surfaceBorder,
@@ -566,9 +566,7 @@ export default function PlatformFormModal({
                       style={[
                         styles.groupChip,
                         {
-                          backgroundColor: selected
-                            ? theme.colors.accentMuted
-                            : theme.colors.background,
+                          backgroundColor: selected ? theme.colors.accentMuted : theme.colors.well,
                           borderColor: selected ? theme.colors.accent : theme.colors.surfaceBorder,
                           borderRadius: theme.shapes.radiusMd,
                         },

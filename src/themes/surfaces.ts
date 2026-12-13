@@ -9,6 +9,8 @@
 
 import type { ViewStyle } from "react-native";
 import type { SurfaceVariant, ThemeLook } from "./types";
+import { cutCorner } from "./duelist";
+import { animeGradient } from "./anime";
 
 export interface ThemeSurfaces {
   /** Containers of content: platform and account cards, setting groups, results. */
@@ -111,6 +113,58 @@ function surfacesFor(variant: SurfaceVariant, c: SurfaceColors) {
         sheet: { ...sheet, borderWidth: 1, borderTopWidth: 3, borderTopColor: c.accent },
         primary: { boxShadow: "inset 0 -3px 0 rgba(0, 0, 0, 0.35)" },
       };
+
+    case "dex":
+      // Trainer: clean cards, and buttons with the thick lower edge of a toy's.
+      return {
+        card: { ...card, borderWidth: 1 },
+        control: { ...control, borderWidth: 1 },
+        sheet: { ...sheet, borderWidth: 0 },
+        primary: { boxShadow: "inset 0 -4px 0 rgba(0, 0, 0, 0.2)" },
+      };
+
+    case "cut": {
+      // Duelist: the fill is painted as a gradient that leaves one corner out.
+      const cut = (color: string, size?: number) => ({
+        backgroundColor: "transparent",
+        backgroundImage: cutCorner(color, size),
+        borderWidth: 0,
+      });
+      return {
+        card: { ...card, ...cut(c.surface) },
+        control: cut(c.surface, 9),
+        sheet: cut(c.sheet, 20),
+        primary: cut(c.accent, 10),
+      };
+    }
+
+    case "washi": {
+      const leaf = { borderTopRightRadius: 8, borderBottomLeftRadius: 8 };
+      return {
+        card: { ...card, ...leaf, borderWidth: 0 },
+        control: { ...control, borderWidth: 0 },
+        sheet: { ...sheet, ...leaf, borderWidth: 0 },
+        primary: {},
+      };
+    }
+
+    case "sky": {
+      const glow = c.isDark ? "rgba(0, 0, 0, 0.8)" : "rgba(36, 71, 216, 0.45)";
+      return {
+        card: { ...card, borderWidth: 0, boxShadow: `0 8px 18px -10px ${glow}` },
+        control: { ...control, borderWidth: 0, boxShadow: `0 5px 12px -7px ${glow}` },
+        sheet: { ...sheet, borderWidth: 0 },
+        primary: { backgroundImage: animeGradient(c.isDark) },
+      };
+    }
+
+    case "code":
+      return {
+        card: { ...card, borderWidth: 1 },
+        control: { ...control, borderWidth: 1 },
+        sheet: { ...sheet, borderWidth: 1 },
+        primary: {},
+      };
   }
 }
 
@@ -121,7 +175,9 @@ export function buildSurfaces(look: ThemeLook, colors: SurfaceColors): ThemeSurf
     : { backgroundColor: colors.background };
   // No glow or ledge: a button that does nothing shouldn't look lit.
   const disabled: ViewStyle = {
-    backgroundColor: colors.buttonSecondary,
+    ...(look.surface === "cut"
+      ? { backgroundColor: "transparent", backgroundImage: cutCorner(colors.buttonSecondary, 10) }
+      : { backgroundColor: colors.buttonSecondary, backgroundImage: undefined }),
     boxShadow: "none",
   };
   return { card, control, sheet, primary, disabled, screen };

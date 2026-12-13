@@ -12,10 +12,13 @@
     "lint": "eslint . --ext .js,.jsx,.ts,.tsx"
   },
   "dependencies": {
+    "@expo-google-fonts/barlow-semi-condensed": "^0.4.1",
     "@expo-google-fonts/bricolage-grotesque": "^0.4.2",
     "@expo-google-fonts/chakra-petch": "^0.4.1",
+    "@expo-google-fonts/fredoka": "^0.4.1",
     "@expo-google-fonts/geist": "^0.4.2",
     "@expo-google-fonts/ibm-plex-sans": "^0.4.1",
+    "@expo-google-fonts/jetbrains-mono": "^0.4.1",
     "@expo-google-fonts/nunito": "^0.4.2",
     "@expo-google-fonts/source-serif-4": "^0.4.2",
     "@expo/vector-icons": "^15.1.1",

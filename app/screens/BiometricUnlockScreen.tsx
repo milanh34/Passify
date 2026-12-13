@@ -10,6 +10,7 @@ import { useDb } from "../../src/context/DbContext";
 import { useAppTheme } from "../../src/themes/hooks/useAppTheme";
 import { headingText } from "../../src/themes/layouts";
 import BrandMark from "../../src/components/ui/BrandMark";
+import Scenery from "../../src/components/art/Scenery";
 import { authenticateWithBiometric } from "../../src/utils/biometricAuth";
 import { verifyPINWithDetails, getPINLockoutStatus } from "../../src/utils/pinCode";
 import { formatRemainingTime, recordSuccessfulAttempt } from "../../src/utils/pinAttemptTracker";
@@ -194,7 +195,12 @@ export default function BiometricUnlockScreen() {
   const canUseBiometric = preferences.biometricEnabled && biometricCapability?.isAvailable;
 
   const variant = theme.look.surface;
-  const centered = variant === "sticker" || variant === "solid" || variant === "ruled";
+  const centered =
+    variant !== "editorial" &&
+    variant !== "flat" &&
+    variant !== "notched" &&
+    variant !== "cut" &&
+    variant !== "code";
 
   return (
     <View
@@ -205,6 +211,7 @@ export default function BiometricUnlockScreen() {
       ]}
     >
       <StatusBar barStyle={theme.isDark ? "light-content" : "dark-content"} />
+      <Scenery low />
 
       <MotiView
         from={{ opacity: 0, translateY: -30 }}
@@ -248,8 +255,8 @@ export default function BiometricUnlockScreen() {
           style={[
             styles.lockoutBanner,
             {
-              backgroundColor: theme.colors.error + "15",
-              borderColor: theme.colors.error,
+              backgroundColor: theme.colors.errorOnPage + "15",
+              borderColor: theme.colors.errorOnPage,
               borderWidth: theme.shapes.borderThick,
               borderRadius: theme.components.card.radius,
               padding: theme.spacing.lg,
@@ -257,13 +264,13 @@ export default function BiometricUnlockScreen() {
             },
           ]}
         >
-          <Ionicons name="lock-closed" size={24} color={theme.colors.error} />
+          <Ionicons name="lock-closed" size={24} color={theme.colors.errorOnPage} />
           <View style={styles.lockoutBannerText}>
             <Text
               style={[
                 styles.lockoutTitle,
                 {
-                  color: theme.colors.error,
+                  color: theme.colors.errorOnPage,
                   fontFamily: theme.typography.fontBold,
                   fontSize: theme.typography.sizeLg,
                 },
@@ -275,7 +282,7 @@ export default function BiometricUnlockScreen() {
               style={[
                 styles.lockoutCountdown,
                 {
-                  color: theme.colors.error,
+                  color: theme.colors.errorOnPage,
                   fontFamily: theme.typography.fontRegular,
                   fontSize: theme.typography.sizeMd,
                 },
@@ -305,7 +312,7 @@ export default function BiometricUnlockScreen() {
             style={({ pressed }) => [
               styles.fallbackButton,
               {
-                borderColor: isLockedOut ? theme.colors.error : theme.colors.surfaceBorder,
+                borderColor: isLockedOut ? theme.colors.errorOnPage : theme.colors.surfaceBorder,
                 borderWidth: theme.shapes.borderThin,
                 borderRadius: theme.shapes.radiusMd,
                 opacity: isLockedOut ? 0.6 : pressed ? 0.8 : 1,
@@ -318,11 +325,11 @@ export default function BiometricUnlockScreen() {
             <Ionicons
               name="keypad-outline"
               size={20}
-              color={isLockedOut ? theme.colors.error : theme.colors.textSecondary}
+              color={isLockedOut ? theme.colors.errorOnPage : theme.colors.textSecondary}
             />
             <Text
               style={{
-                color: isLockedOut ? theme.colors.error : theme.colors.textSecondary,
+                color: isLockedOut ? theme.colors.errorOnPage : theme.colors.textSecondary,
                 fontFamily: theme.typography.fontRegular,
                 fontSize: theme.typography.sizeMd,
               }}
@@ -369,7 +376,7 @@ export default function BiometricUnlockScreen() {
 
         {!canUseBiometric && !isPINConfigured && (
           <View style={styles.errorState}>
-            <Ionicons name="alert-circle" size={48} color={theme.colors.error} />
+            <Ionicons name="alert-circle" size={48} color={theme.colors.errorOnPage} />
             <Text
               style={{
                 color: theme.colors.textPrimary,

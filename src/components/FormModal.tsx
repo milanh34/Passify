@@ -350,7 +350,7 @@ export default function FormModal({
             style={[
               styles.imageFieldContainer,
               {
-                backgroundColor: theme.colors.background,
+                backgroundColor: theme.colors.well,
                 borderColor: error ? theme.colors.error : theme.colors.surfaceBorder,
                 borderRadius: theme.shapes.radiusMd,
               },
@@ -751,7 +751,7 @@ export default function FormModal({
                   style={[
                     styles.resizeOptionBtn,
                     {
-                      backgroundColor: theme.colors.background,
+                      backgroundColor: theme.colors.well,
                       borderColor: theme.colors.surfaceBorder,
                     },
                   ]}
@@ -787,7 +787,7 @@ export default function FormModal({
                   style={[
                     styles.resizeOptionBtn,
                     {
-                      backgroundColor: theme.colors.background,
+                      backgroundColor: theme.colors.well,
                       borderColor: theme.colors.surfaceBorder,
                     },
                   ]}
@@ -823,7 +823,7 @@ export default function FormModal({
                   style={[
                     styles.resizeOptionBtn,
                     {
-                      backgroundColor: theme.colors.background,
+                      backgroundColor: theme.colors.well,
                       borderColor: theme.colors.surfaceBorder,
                     },
                   ]}
@@ -859,7 +859,7 @@ export default function FormModal({
                   style={[
                     styles.resizeOptionBtn,
                     {
-                      backgroundColor: theme.colors.background,
+                      backgroundColor: theme.colors.well,
                       borderColor: theme.colors.surfaceBorder,
                     },
                   ]}

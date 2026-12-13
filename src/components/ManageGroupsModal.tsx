@@ -313,7 +313,7 @@ export default function ManageGroupsModal({ visible, onClose }: ManageGroupsModa
                           style={[
                             styles.editInput,
                             {
-                              backgroundColor: theme.colors.background,
+                              backgroundColor: theme.colors.well,
                               color: theme.colors.textPrimary,
                               fontFamily: theme.typography.fontRegular,
                               borderColor: theme.colors.accent,

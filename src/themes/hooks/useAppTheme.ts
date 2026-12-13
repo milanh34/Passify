@@ -4,7 +4,7 @@
 // (light or dark), with the derived sizes, shadows and surface styles filled in.
 
 import { useTheme } from "../../context/ThemeContext";
-import { textColorOn } from "../contrast";
+import { contrastRatio, textColorOn } from "../contrast";
 import { buildSurfaces, ThemeSurfaces } from "../surfaces";
 import type { ColorMode, ThemeDefinition, ThemeId, ThemeLook } from "../types";
 
@@ -20,6 +20,7 @@ export interface AppThemeValues {
   colors: {
     background: string;
     backgroundSecondary: string;
+    well: string;
     surface: string;
     surfaceBorder: string;
     textPrimary: string;
@@ -33,6 +34,8 @@ export interface AppThemeValues {
     success: string;
     warning: string;
     error: string;
+    /** Errors written on the page itself, where a red page would hide a red message. */
+    errorOnPage: string;
     info: string;
     buttonPrimary: string;
     buttonSecondary: string;
@@ -144,6 +147,7 @@ export function buildAppTheme(def: ThemeDefinition, mode: ColorMode): AppThemeVa
     colors: {
       background: p.background,
       backgroundSecondary: p.backgroundSecondary,
+      well: p.well ?? p.background,
       surface: p.surface,
       surfaceBorder: p.surfaceBorder,
       textPrimary: p.textPrimary,
@@ -156,6 +160,7 @@ export function buildAppTheme(def: ThemeDefinition, mode: ColorMode): AppThemeVa
       success: p.success,
       warning: p.warning,
       error: p.error,
+      errorOnPage: contrastRatio(p.error, p.background) < 4 ? p.textPrimary : p.error,
       info: p.info,
       buttonPrimary: p.accent,
       buttonSecondary: p.buttonSecondary,

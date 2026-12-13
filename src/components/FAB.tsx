@@ -3,6 +3,7 @@
 import React from "react";
 import { Pressable, StyleSheet, ViewStyle } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
+import { cutCorner } from "../themes/duelist";
 import { useAppTheme } from "../themes/hooks/useAppTheme";
 import { textColorOn } from "../themes/contrast";
 
@@ -35,6 +36,14 @@ export default function FAB({
           transform: [{ scale: pressed ? theme.animations.fabPressScale : 1 }],
           ...theme.shadows.lg,
           ...theme.surfaces.primary,
+          // A button in a colour of its own keeps it, rather than taking the theme's gradient.
+          ...(color && { backgroundColor, backgroundImage: undefined }),
+          ...(theme.look.surface === "cut" && {
+            backgroundColor: "transparent",
+            backgroundImage: cutCorner(backgroundColor, 12),
+            boxShadow: "none",
+            elevation: 0,
+          }),
         },
         style,
       ]}

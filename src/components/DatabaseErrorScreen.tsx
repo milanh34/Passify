@@ -40,7 +40,7 @@ export default function DatabaseErrorScreen({ error, onRetry, onReset }: Databas
     >
       <View style={styles.content}>
         <View style={[styles.iconContainer, { backgroundColor: theme.colors.error + "20" }]}>
-          <Ionicons name="alert-circle" size={64} color={theme.colors.error} />
+          <Ionicons name="alert-circle" size={64} color={theme.colors.errorOnPage} />
         </View>
 
         <Text
@@ -144,7 +144,7 @@ export default function DatabaseErrorScreen({ error, onRetry, onReset }: Databas
           <Text
             style={[
               styles.resetButtonText,
-              { color: theme.colors.error, fontFamily: theme.typography.fontBold },
+              { color: theme.colors.errorOnPage, fontFamily: theme.typography.fontBold },
             ]}
           >
             Erase and Start Fresh

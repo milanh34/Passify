@@ -8,6 +8,9 @@ import { Ionicons } from "@expo/vector-icons";
 import { useAppTheme, type AppThemeValues } from "../../themes/hooks/useAppTheme";
 import { headingText } from "../../themes/layouts";
 import { POP_INK, popColor } from "../../themes/pop";
+import { cutCorner } from "../../themes/duelist";
+import { ZEN_SEAL } from "../../themes/zen";
+import VaultBall from "../art/VaultBall";
 
 type FileDropProps = {
   title: string;
@@ -39,13 +42,19 @@ export default function FileDrop({ title, note, files, disabled, onPress }: File
         (pressed || disabled) && styles.dimmed,
       ]}
     >
-      <View style={variant === "solid" && [styles.circle, { backgroundColor: colors.accentMuted }]}>
-        <Ionicons
-          name={picked ? "document-attach-outline" : "add"}
-          size={inline ? 26 : 34}
-          color={ink ? POP_INK : variant === "flat" ? colors.textPrimary : colors.accent}
-        />
-      </View>
+      {variant === "dex" ? (
+        <VaultBall size={64} />
+      ) : (
+        <View
+          style={variant === "solid" && [styles.circle, { backgroundColor: colors.accentMuted }]}
+        >
+          <Ionicons
+            name={picked ? "document-attach-outline" : "add"}
+            size={inline ? 26 : 34}
+            color={ink ? POP_INK : variant === "flat" ? colors.textPrimary : colors.accent}
+          />
+        </View>
+      )}
       <View style={[styles.text, inline && styles.grow]}>
         <Text
           style={[
@@ -83,7 +92,7 @@ export default function FileDrop({ title, note, files, disabled, onPress }: File
 }
 
 function boxLook(theme: AppThemeValues, picked: boolean): ViewStyle {
-  const { colors } = theme;
+  const { colors, shapes } = theme;
   const line = picked ? colors.accent : colors.textMuted;
   switch (theme.look.surface) {
     case "editorial":
@@ -94,6 +103,29 @@ function boxLook(theme: AppThemeValues, picked: boolean): ViewStyle {
       return { paddingHorizontal: 0, paddingVertical: 4 };
     case "solid":
       return { borderRadius: 20, backgroundColor: colors.background };
+    case "dex":
+      return { borderRadius: 18, backgroundColor: colors.backgroundSecondary };
+    case "cut":
+      return { backgroundImage: cutCorner(colors.buttonSecondary, 14) };
+    case "washi":
+      return {
+        backgroundColor: colors.surface,
+        borderTopLeftRadius: 36,
+        borderBottomRightRadius: 36,
+        borderTopRightRadius: 8,
+        borderBottomLeftRadius: 8,
+        borderWidth: picked ? 1 : 0,
+        borderColor: ZEN_SEAL,
+      };
+    case "sky":
+    case "code":
+      return {
+        borderRadius: shapes.radiusMd,
+        borderWidth: 1.5,
+        borderStyle: picked ? "solid" : "dashed",
+        borderColor: line,
+        backgroundColor: colors.backgroundSecondary,
+      };
     case "notched":
       return {
         borderWidth: 2,

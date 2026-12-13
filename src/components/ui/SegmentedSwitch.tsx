@@ -7,6 +7,8 @@ import React from "react";
 import { Pressable, StyleSheet, Text, View, type ViewStyle } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useAppTheme, type AppThemeValues } from "../../themes/hooks/useAppTheme";
+import { cutCorner } from "../../themes/duelist";
+import { animeGradient } from "../../themes/anime";
 import { headingText } from "../../themes/layouts";
 
 type Segment<T extends string> = {
@@ -107,6 +109,47 @@ function getSwitchLook(theme: AppThemeValues): SwitchLook {
         segment: { borderRadius: 999 },
         active: { backgroundColor: colors.accent },
         activeColor: colors.onAccent,
+      };
+    case "dex":
+      return {
+        track: { backgroundColor: colors.surface, borderRadius: 20, padding: 5 },
+        segment: { borderRadius: 16 },
+        active: { backgroundColor: colors.accent, ...surfaces.primary },
+        activeColor: colors.onAccent,
+      };
+    case "cut":
+      return {
+        track: { gap: 6 },
+        segment: { backgroundImage: cutCorner(colors.surface, 9) },
+        active: { backgroundImage: cutCorner(colors.accent, 9) },
+        activeColor: colors.onAccent,
+      };
+    case "washi":
+      return {
+        track: { backgroundColor: colors.surface, borderRadius: 24, padding: 5 },
+        segment: { borderRadius: 20 },
+        active: { backgroundColor: colors.accentMuted },
+        activeColor: colors.accent,
+      };
+    case "sky":
+      return {
+        track: { ...surfaces.card, borderRadius: 27, padding: 5 },
+        segment: { borderRadius: 22 },
+        active: { backgroundImage: animeGradient(theme.isDark) },
+        activeColor: colors.onAccent,
+      };
+    case "code":
+      return {
+        track: {
+          backgroundColor: colors.surface,
+          borderWidth: 1,
+          borderColor: colors.surfaceBorder,
+          borderRadius: 8,
+          overflow: "hidden",
+        },
+        segment: { borderTopWidth: 2, borderTopColor: "transparent" },
+        active: { backgroundColor: colors.background, borderTopColor: colors.accent },
+        activeColor: colors.textPrimary,
       };
     case "notched":
       return {

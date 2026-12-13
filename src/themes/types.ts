@@ -4,7 +4,18 @@
 // palettes, light and dark. The person picks the theme and, separately, whether it follows
 // the system or stays light or dark.
 
-export type ThemeId = "harbor" | "ledger" | "midnight" | "dusk" | "sharp" | "pop";
+export type ThemeId =
+  | "harbor"
+  | "ledger"
+  | "midnight"
+  | "dusk"
+  | "sharp"
+  | "pop"
+  | "trainer"
+  | "duelist"
+  | "zen"
+  | "anime"
+  | "dev";
 
 export type ColorMode = "light" | "dark";
 
@@ -19,8 +30,24 @@ export type AppearancePreference = "system" | ColorMode;
  * - blocks: a floating outlined bar whose active tab is a colour block that hops up
  * - pill: a solid floating pill whose active tab is filled with the accent
  * - angular: square segments, the active one filled and underlined
+ * - ball: a red bar with a capture ball that rolls to the active tab
+ * - slash: a dark bar, a slanted block of red behind the active icon
+ * - brush: bare paper, a brush stroke under the active tab
+ * - spark: the active icon lit up on a disc, with glints around it
+ * - editor: file tabs over a status line
  */
-export type TabBarVariant = "dock" | "ledger" | "minimal" | "blocks" | "pill" | "angular";
+export type TabBarVariant =
+  | "dock"
+  | "ledger"
+  | "minimal"
+  | "blocks"
+  | "pill"
+  | "angular"
+  | "ball"
+  | "slash"
+  | "brush"
+  | "spark"
+  | "editor";
 
 /**
  * How cards, controls and sheets are drawn.
@@ -30,8 +57,24 @@ export type TabBarVariant = "dock" | "ledger" | "minimal" | "blocks" | "pill" | 
  * - sticker: thick outline and a hard shadow with no blur
  * - solid: flat, opaque colour blocks with a crisp border
  * - notched: square corners, accent rule down the left edge
+ * - dex: white guide cards, colour-coded tags (Trainer)
+ * - cut: no outline, the bottom right corner sliced off (Duelist)
+ * - washi: paper with two round corners and two sharp, like a leaf (Zen)
+ * - sky: bright cards floating on a tinted shadow (Anime)
+ * - code: an editor's panes and hairlines (Developer)
  */
-export type SurfaceVariant = "editorial" | "ruled" | "flat" | "sticker" | "solid" | "notched";
+export type SurfaceVariant =
+  | "editorial"
+  | "ruled"
+  | "flat"
+  | "sticker"
+  | "solid"
+  | "notched"
+  | "dex"
+  | "cut"
+  | "washi"
+  | "sky"
+  | "code";
 
 /**
  * How the platform list on Manage is laid out.
@@ -40,12 +83,26 @@ export type SurfaceVariant = "editorial" | "ruled" | "flat" | "sticker" | "solid
  * - plain: rows straight on the background, no lines
  * - tiles: big blocks of colour, two to a row
  * - ledger: ruled rows with the account counts in a column of their own
+ * - dex, roster, garden, episodes, explorer: drawn by the components in
+ *   src/components/platforms
  */
-export type ListVariant = "cards" | "compact" | "plain" | "tiles" | "ledger";
+export type ListVariant =
+  | "cards"
+  | "compact"
+  | "plain"
+  | "tiles"
+  | "ledger"
+  | "dex"
+  | "roster"
+  | "garden"
+  | "episodes"
+  | "explorer";
 
 export interface ThemePalette {
   background: string;
   backgroundSecondary: string;
+  /** Boxes set into a card or dialog. Left out, they take the background colour. */
+  well?: string;
   /** Cards and controls.  */
   surface: string;
   /** Opaque fill for sheets and dialogs; defaults to surface. */

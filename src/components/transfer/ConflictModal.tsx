@@ -91,7 +91,7 @@ export default function ConflictModal({ visible, conflict, onDecision }: Conflic
               style={[
                 styles.comparisonBox,
                 {
-                  backgroundColor: theme.colors.background,
+                  backgroundColor: theme.colors.well,
                   borderColor: theme.colors.accentMuted,
                   borderRadius: theme.shapes.radiusMd,
                 },

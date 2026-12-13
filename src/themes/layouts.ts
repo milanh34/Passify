@@ -5,6 +5,7 @@
 
 import type { ViewStyle } from "react-native";
 import type { AppThemeValues } from "./hooks/useAppTheme";
+import { cutCorner } from "./duelist";
 
 export interface ListLayout {
   item: ViewStyle;
@@ -58,7 +59,7 @@ export function getListLayout(theme: AppThemeValues): ListLayout {
     };
   }
 
-  const roomy = theme.look.list === "cards" || theme.look.list === "tiles";
+  const roomy = theme.look.list !== "compact" && theme.look.list !== "explorer";
   return {
     item: {
       ...surfaces.card,
@@ -94,6 +95,13 @@ export function nestedRow(theme: AppThemeValues): ViewStyle {
       };
     case "solid":
       return { backgroundColor: colors.background, borderRadius: shapes.radiusMd };
+    case "cut":
+      return { backgroundImage: cutCorner(colors.buttonSecondary, 10) };
+    case "dex":
+    case "washi":
+    case "sky":
+    case "code":
+      return { backgroundColor: colors.buttonSecondary, borderRadius: shapes.radiusMd };
     case "notched":
       return {
         backgroundColor: colors.background,
@@ -143,6 +151,12 @@ export function choiceBox(theme: AppThemeValues, active: boolean): ViewStyle {
         borderColor: colors.surfaceBorder,
         ...(active && { backgroundColor: colors.accentMuted, boxShadow: "none" }),
       };
+    case "cut":
+      return {
+        borderBottomWidth: 3,
+        borderColor: active ? colors.accent : "transparent",
+        backgroundColor: active ? colors.accentMuted : colors.buttonSecondary,
+      };
     case "notched":
       return {
         borderWidth: 1,
@@ -191,6 +205,24 @@ export function inputStyle(
       return { ...boxed, borderColor: line ?? "transparent" };
     case "sticker":
       return { ...boxed, borderWidth: 2 };
+    case "cut":
+      return {
+        ...boxed,
+        borderWidth: 0,
+        borderBottomWidth: 2,
+        borderColor: line ?? colors.textMuted,
+        backgroundColor: colors.backgroundSecondary,
+      };
+    case "dex":
+      return {
+        ...boxed,
+        borderWidth: 2,
+        backgroundColor: colors.backgroundSecondary,
+      };
+    case "washi":
+      return { ...boxed, borderColor: line ?? colors.surfaceBorder };
+    case "code":
+      return { ...boxed, minHeight: 46, backgroundColor: colors.background };
     case "solid":
       return {
         ...boxed,
@@ -211,7 +243,8 @@ export function inputStyle(
   }
 }
 
-/** Sharp sets its headings in capitals; every other theme leaves them as written. */
+/** Sharp and Duelist set their headings in capitals; the others leave them as written. */
 export function headingText(theme: AppThemeValues, text: string): string {
-  return theme.look.surface === "notched" ? text.toUpperCase() : text;
+  const capitals = theme.look.surface === "notched" || theme.look.surface === "cut";
+  return capitals ? text.toUpperCase() : text;
 }

@@ -182,7 +182,14 @@ export default function LegalScreen() {
   };
 
   return (
-    <View style={[styles.container, theme.surfaces.screen]}>
+    <View
+      style={[
+        styles.container,
+        theme.surfaces.screen,
+        // Pages of small print are easier to read on Duelist's bone than on its red.
+        theme.look.surface === "cut" && { backgroundColor: theme.colors.surface },
+      ]}
+    >
       <Stack.Screen options={{ headerShown: false }} />
 
       <ScreenHeader title={title} onBack={() => router.back()} />
@@ -223,6 +230,7 @@ function subheadingLook(theme: AppThemeValues): TextStyle {
     case "notched":
       return { borderLeftWidth: 4, borderLeftColor: theme.colors.accent, paddingLeft: 12 };
     case "solid":
+    case "code":
       return { color: theme.colors.accent };
     default:
       return {};

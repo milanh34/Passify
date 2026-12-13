@@ -46,6 +46,9 @@ export default function PlatformIcon({
     theme.colors.backgroundSecondary
   );
   const iconSize = Math.floor(size * 0.6);
+  // A pale tint of the brand colour, except on Duelist's red, where it would be lost.
+  const backing =
+    theme.look.surface === "cut" ? theme.colors.backgroundSecondary : displayColor + "20";
 
   const renderLibraryIcon = () => {
     if (!iconMapping) return null;
@@ -142,7 +145,7 @@ export default function PlatformIcon({
               width: size,
               height: size,
               borderRadius: size / 2,
-              backgroundColor: displayColor + "20",
+              backgroundColor: backing,
             },
           ]}
         >
@@ -158,7 +161,7 @@ export default function PlatformIcon({
               width: size,
               height: size,
               borderRadius: size / 2,
-              backgroundColor: displayColor + "20",
+              backgroundColor: backing,
             },
           ]}
         >
