@@ -8,6 +8,7 @@ import { MotiView } from "../lib/moti";
 import { useAppTheme } from "../themes/hooks/useAppTheme";
 import { headingText } from "../themes/layouts";
 import { textColorOn } from "../themes/contrast";
+import DuelDialog from "./art/duel/DuelDialog";
 
 interface ConfirmModalProps {
   visible: boolean;
@@ -44,6 +45,20 @@ export default function ConfirmModal({
 
   // Harbor, Midnight and Sharp set their dialogs like text, from the left edge.
   const variant = theme.look.surface;
+  if (variant === "cut") {
+    return (
+      <DuelDialog
+        visible={visible}
+        title={title}
+        message={message}
+        confirmText={confirmText}
+        cancelText={cancelText}
+        onConfirm={onConfirm}
+        onCancel={onCancel}
+        danger={type === "danger"}
+      />
+    );
+  }
   const centered = variant === "solid" || variant === "ruled";
 
   return (

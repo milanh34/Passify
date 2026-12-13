@@ -40,6 +40,7 @@ import Toast from "../src/components/Toast";
 import SearchBar from "../src/components/SearchBar";
 import AccountSortModal from "../src/components/AccountSortModal";
 import AccountHead from "../src/components/accounts/AccountHead";
+import { CornerBrackets, MaybeWipeIn } from "../src/components/art/duel/DuelKit";
 import PlatformIcon from "../src/components/PlatformIcon";
 import { searchAccounts, debounceSearch } from "../src/utils/searchAccounts";
 import { sortAccounts, AccountSortOption } from "../src/utils/sortAccounts";
@@ -618,6 +619,7 @@ export default function AccountsScreen() {
 
   const allSelected = selectedAccounts.size === sortedAccounts.length;
   const list = getListLayout(theme);
+  const duel = theme.look.surface === "cut";
   const privacyOn = privacySettings?.publicModeEnabled ?? false;
   const maskedText = "••••••••";
 
@@ -817,251 +819,254 @@ export default function AccountsScreen() {
                   id={index === 0 ? "accounts-card" : `account-${item.id}`}
                   onActivate={() => handleCardPress(item.id)}
                 >
-                  <Pressable
-                    onPress={() => handleCardPress(item.id)}
-                    onLongPress={() => handleLongPress(item.id)}
-                    delayLongPress={500}
-                    style={[
-                      styles.card,
-                      list.item,
-                      isExpanded && !isSelectionMode && list.expandedItem,
-                      (isHighlighted || selectedAccounts.has(item.id)) && list.selectedItem,
-                    ]}
-                    android_ripple={{ color: theme.colors.accentMuted }}
-                  >
-                    {isSelectionMode && (
-                      <View style={styles.selectionIndicator}>
-                        <Ionicons
-                          name={
-                            selectedAccounts.has(item.id) ? "checkmark-circle" : "ellipse-outline"
-                          }
-                          size={24}
-                          color={
-                            selectedAccounts.has(item.id)
-                              ? theme.colors.accent
-                              : theme.colors.textMuted
-                          }
-                        />
-                      </View>
-                    )}
-                    <AccountHead
-                      index={index}
-                      name={String(cardTitleText)}
-                      detail={shouldHideCardIdentity ? undefined : cardDetail(item)}
-                      expanded={isExpanded}
-                      selecting={isSelectionMode}
-                      matched={isHighlighted}
-                    />
-                    <AnimatePresence>
-                      {isExpanded && !isSelectionMode && (
-                        <MotiView
-                          from={{ opacity: 0, height: 0 }}
-                          animate={{ opacity: 1, height: "auto" }}
-                          exit={{ opacity: 0, height: 0 }}
-                          transition={{ type: "timing", duration: theme.animations.durationFast }}
-                        >
-                          <View style={styles.cardBody}>
-                            <AccountFieldGroup>
-                              {sortedFields.map((fieldName, fieldIndex) => {
-                                const value = item[fieldName];
-                                const fieldKey = `${item.id}-${fieldName}`;
+                  <MaybeWipeIn on={duel} index={index}>
+                    <Pressable
+                      onPress={() => handleCardPress(item.id)}
+                      onLongPress={() => handleLongPress(item.id)}
+                      delayLongPress={500}
+                      style={[
+                        styles.card,
+                        list.item,
+                        isExpanded && !isSelectionMode && list.expandedItem,
+                        (isHighlighted || selectedAccounts.has(item.id)) && list.selectedItem,
+                      ]}
+                      android_ripple={{ color: theme.colors.accentMuted }}
+                    >
+                      {duel && isExpanded && !isSelectionMode && <CornerBrackets inset={3} />}
+                      {isSelectionMode && (
+                        <View style={styles.selectionIndicator}>
+                          <Ionicons
+                            name={
+                              selectedAccounts.has(item.id) ? "checkmark-circle" : "ellipse-outline"
+                            }
+                            size={24}
+                            color={
+                              selectedAccounts.has(item.id)
+                                ? theme.colors.accent
+                                : theme.colors.textMuted
+                            }
+                          />
+                        </View>
+                      )}
+                      <AccountHead
+                        index={index}
+                        name={String(cardTitleText)}
+                        detail={shouldHideCardIdentity ? undefined : cardDetail(item)}
+                        expanded={isExpanded}
+                        selecting={isSelectionMode}
+                        matched={isHighlighted}
+                      />
+                      <AnimatePresence>
+                        {isExpanded && !isSelectionMode && (
+                          <MotiView
+                            from={{ opacity: 0, height: 0 }}
+                            animate={{ opacity: 1, height: "auto" }}
+                            exit={{ opacity: 0, height: 0 }}
+                            transition={{ type: "timing", duration: theme.animations.durationFast }}
+                          >
+                            <View style={styles.cardBody}>
+                              <AccountFieldGroup>
+                                {sortedFields.map((fieldName, fieldIndex) => {
+                                  const value = item[fieldName];
+                                  const fieldKey = `${item.id}-${fieldName}`;
 
-                                const hiddenFieldsList = platformMeta?.hiddenFields || [
-                                  "password",
-                                  "pin",
-                                  "secret",
-                                ];
-                                const isPassword =
-                                  isPasswordField(fieldName) ||
-                                  hiddenFieldsList.includes(
-                                    fieldName.toLowerCase().replace(/\s+/g, "_")
+                                  const hiddenFieldsList = platformMeta?.hiddenFields || [
+                                    "password",
+                                    "pin",
+                                    "secret",
+                                  ];
+                                  const isPassword =
+                                    isPasswordField(fieldName) ||
+                                    hiddenFieldsList.includes(
+                                      fieldName.toLowerCase().replace(/\s+/g, "_")
+                                    );
+
+                                  const isPwVisible = visiblePw[fieldKey];
+                                  const fieldType = getFieldType(fieldName);
+                                  const imageField = isImageField(fieldName);
+                                  const fieldPrivacyMasked =
+                                    privacyOn && !!privacySettings?.maskExpandedDetails;
+                                  const shouldMaskField = fieldPrivacyMasked && !isPwVisible;
+
+                                  let displayValue = value || "—";
+                                  if (fieldType === "date" && value) {
+                                    displayValue = formatDate(value, dateFormat);
+                                  } else if (fieldType === "phone" && value) {
+                                    displayValue = formatPhone(value, phoneFormat);
+                                  }
+
+                                  const label =
+                                    fieldName.charAt(0).toUpperCase() +
+                                    fieldName.slice(1).replace(/_/g, " ");
+                                  const isMasked = shouldMaskField || (isPassword && !isPwVisible);
+
+                                  const actions: FieldAction[] = [];
+                                  if (isPassword || fieldPrivacyMasked) {
+                                    actions.push({
+                                      icon: isPwVisible ? "eye-off-outline" : "eye-outline",
+                                      label: isPwVisible ? "Hide" : "Show",
+                                      onPress: () => {
+                                        setVisiblePw((prev) => ({
+                                          ...prev,
+                                          [fieldKey]: !prev[fieldKey],
+                                        }));
+                                        if (isAuthEnabled) updateActivity();
+                                      },
+                                    });
+                                  }
+                                  if (!imageField && !shouldMaskField) {
+                                    const copied = copiedField === fieldKey;
+                                    actions.push({
+                                      icon: copied ? "checkmark" : "copy-outline",
+                                      label: "Copy",
+                                      active: copied,
+                                      onPress: () =>
+                                        copyToClipboard(
+                                          isPassword && !isPwVisible ? value : displayValue,
+                                          fieldKey,
+                                          item.id
+                                        ),
+                                    });
+                                  }
+
+                                  const images = imageField ? normalizeImageArray(value) : [];
+                                  return (
+                                    <AccountField
+                                      key={fieldName}
+                                      icon={getFieldIcon(fieldType, isPassword, imageField)}
+                                      label={label}
+                                      text={
+                                        isMasked
+                                          ? maskedText
+                                          : imageField
+                                            ? "No images added"
+                                            : displayValue
+                                      }
+                                      selectable={!isMasked}
+                                      actions={actions}
+                                      last={fieldIndex === sortedFields.length - 1}
+                                    >
+                                      {images.length > 0 && !isMasked ? (
+                                        <View style={styles.imageGrid}>
+                                          {images.map((image) => (
+                                            <Pressable
+                                              key={image.id}
+                                              onPress={(e) => {
+                                                e.stopPropagation();
+                                                setViewingImages(images);
+                                                setCurrentImageIndex(0);
+                                              }}
+                                              style={[
+                                                styles.imageTile,
+                                                {
+                                                  borderColor: theme.colors.surfaceBorder,
+                                                  borderRadius: theme.shapes.radiusSm,
+                                                  backgroundColor: theme.colors.well,
+                                                },
+                                              ]}
+                                            >
+                                              <Image
+                                                source={{ uri: getImageDataUri(image) }}
+                                                style={styles.imageThumb}
+                                              />
+                                            </Pressable>
+                                          ))}
+                                        </View>
+                                      ) : undefined}
+                                    </AccountField>
                                   );
-
-                                const isPwVisible = visiblePw[fieldKey];
-                                const fieldType = getFieldType(fieldName);
-                                const imageField = isImageField(fieldName);
-                                const fieldPrivacyMasked =
-                                  privacyOn && !!privacySettings?.maskExpandedDetails;
-                                const shouldMaskField = fieldPrivacyMasked && !isPwVisible;
-
-                                let displayValue = value || "—";
-                                if (fieldType === "date" && value) {
-                                  displayValue = formatDate(value, dateFormat);
-                                } else if (fieldType === "phone" && value) {
-                                  displayValue = formatPhone(value, phoneFormat);
-                                }
-
-                                const label =
-                                  fieldName.charAt(0).toUpperCase() +
-                                  fieldName.slice(1).replace(/_/g, " ");
-                                const isMasked = shouldMaskField || (isPassword && !isPwVisible);
-
-                                const actions: FieldAction[] = [];
-                                if (isPassword || fieldPrivacyMasked) {
-                                  actions.push({
-                                    icon: isPwVisible ? "eye-off-outline" : "eye-outline",
-                                    label: isPwVisible ? "Hide" : "Show",
-                                    onPress: () => {
-                                      setVisiblePw((prev) => ({
-                                        ...prev,
-                                        [fieldKey]: !prev[fieldKey],
-                                      }));
-                                      if (isAuthEnabled) updateActivity();
-                                    },
-                                  });
-                                }
-                                if (!imageField && !shouldMaskField) {
-                                  const copied = copiedField === fieldKey;
-                                  actions.push({
-                                    icon: copied ? "checkmark" : "copy-outline",
-                                    label: "Copy",
-                                    active: copied,
-                                    onPress: () =>
-                                      copyToClipboard(
-                                        isPassword && !isPwVisible ? value : displayValue,
-                                        fieldKey,
-                                        item.id
-                                      ),
-                                  });
-                                }
-
-                                const images = imageField ? normalizeImageArray(value) : [];
-                                return (
-                                  <AccountField
-                                    key={fieldName}
-                                    icon={getFieldIcon(fieldType, isPassword, imageField)}
-                                    label={label}
-                                    text={
-                                      isMasked
-                                        ? maskedText
-                                        : imageField
-                                          ? "No images added"
-                                          : displayValue
-                                    }
-                                    selectable={!isMasked}
-                                    actions={actions}
-                                    last={fieldIndex === sortedFields.length - 1}
-                                  >
-                                    {images.length > 0 && !isMasked ? (
-                                      <View style={styles.imageGrid}>
-                                        {images.map((image) => (
-                                          <Pressable
-                                            key={image.id}
-                                            onPress={(e) => {
-                                              e.stopPropagation();
-                                              setViewingImages(images);
-                                              setCurrentImageIndex(0);
-                                            }}
-                                            style={[
-                                              styles.imageTile,
-                                              {
-                                                borderColor: theme.colors.surfaceBorder,
-                                                borderRadius: theme.shapes.radiusSm,
-                                                backgroundColor: theme.colors.well,
-                                              },
-                                            ]}
-                                          >
-                                            <Image
-                                              source={{ uri: getImageDataUri(image) }}
-                                              style={styles.imageThumb}
-                                            />
-                                          </Pressable>
-                                        ))}
-                                      </View>
-                                    ) : undefined}
-                                  </AccountField>
-                                );
-                              })}
-                            </AccountFieldGroup>
-                            <ActionRow>
-                              <ActionButton
-                                icon="create-outline"
-                                label="Edit"
-                                tone="accent"
-                                onPress={() => {
-                                  setAccModal({ visible: true, editing: item });
-                                  if (isAuthEnabled) updateActivity();
-                                }}
-                              />
-                              <ActionButton
-                                icon="trash-outline"
-                                label="Delete"
-                                tone="danger"
-                                onPress={() => {
-                                  setDeleteModal({ visible: true, item });
-                                  if (isAuthEnabled) updateActivity();
-                                }}
-                              />
-                            </ActionRow>
-                            {isConnectionSupportedPlatform &&
-                              (() => {
-                                const primaryIdentifier = getPrimaryIdentifier(item);
-                                if (!primaryIdentifier) return null;
-                                const connectedCount = countConnectedPlatforms(
-                                  database,
-                                  primaryIdentifier.value,
-                                  String(platformKey)
-                                );
-                                return (
-                                  <Pressable
-                                    onPress={() => handleViewConnectedPlatforms(item)}
-                                    style={[styles.connectedPlatformsButton, nestedRow(theme)]}
-                                    android_ripple={{ color: theme.colors.accentMuted }}
-                                  >
-                                    <View style={styles.connectedPlatformsLeft}>
-                                      <Ionicons
-                                        name="link"
-                                        size={20}
-                                        color={
-                                          connectedCount > 0
-                                            ? theme.colors.accent
-                                            : theme.colors.textMuted
-                                        }
-                                      />
-                                      <View>
-                                        <Text
-                                          style={[
-                                            styles.connectedPlatformsText,
-                                            {
-                                              color:
-                                                connectedCount > 0
-                                                  ? theme.colors.accent
-                                                  : theme.colors.textPrimary,
-                                              fontFamily: theme.typography.fontBold,
-                                            },
-                                          ]}
-                                        >
-                                          View connected platforms
-                                        </Text>
-                                        {connectedCount > 0 && (
+                                })}
+                              </AccountFieldGroup>
+                              <ActionRow>
+                                <ActionButton
+                                  icon="create-outline"
+                                  label="Edit"
+                                  tone="accent"
+                                  onPress={() => {
+                                    setAccModal({ visible: true, editing: item });
+                                    if (isAuthEnabled) updateActivity();
+                                  }}
+                                />
+                                <ActionButton
+                                  icon="trash-outline"
+                                  label="Delete"
+                                  tone="danger"
+                                  onPress={() => {
+                                    setDeleteModal({ visible: true, item });
+                                    if (isAuthEnabled) updateActivity();
+                                  }}
+                                />
+                              </ActionRow>
+                              {isConnectionSupportedPlatform &&
+                                (() => {
+                                  const primaryIdentifier = getPrimaryIdentifier(item);
+                                  if (!primaryIdentifier) return null;
+                                  const connectedCount = countConnectedPlatforms(
+                                    database,
+                                    primaryIdentifier.value,
+                                    String(platformKey)
+                                  );
+                                  return (
+                                    <Pressable
+                                      onPress={() => handleViewConnectedPlatforms(item)}
+                                      style={[styles.connectedPlatformsButton, nestedRow(theme)]}
+                                      android_ripple={{ color: theme.colors.accentMuted }}
+                                    >
+                                      <View style={styles.connectedPlatformsLeft}>
+                                        <Ionicons
+                                          name="link"
+                                          size={20}
+                                          color={
+                                            connectedCount > 0
+                                              ? theme.colors.accent
+                                              : theme.colors.textMuted
+                                          }
+                                        />
+                                        <View>
                                           <Text
                                             style={[
-                                              styles.connectedPlatformsCount,
+                                              styles.connectedPlatformsText,
                                               {
-                                                color: theme.colors.accent,
-                                                fontFamily: theme.typography.fontRegular,
+                                                color:
+                                                  connectedCount > 0
+                                                    ? theme.colors.accent
+                                                    : theme.colors.textPrimary,
+                                                fontFamily: theme.typography.fontBold,
                                               },
                                             ]}
                                           >
-                                            Used in {connectedCount} other platform
-                                            {connectedCount !== 1 ? "s" : ""}
+                                            View connected platforms
                                           </Text>
-                                        )}
+                                          {connectedCount > 0 && (
+                                            <Text
+                                              style={[
+                                                styles.connectedPlatformsCount,
+                                                {
+                                                  color: theme.colors.accent,
+                                                  fontFamily: theme.typography.fontRegular,
+                                                },
+                                              ]}
+                                            >
+                                              Used in {connectedCount} other platform
+                                              {connectedCount !== 1 ? "s" : ""}
+                                            </Text>
+                                          )}
+                                        </View>
                                       </View>
-                                    </View>
-                                    <Ionicons
-                                      name="chevron-forward"
-                                      size={18}
-                                      color={theme.colors.textMuted}
-                                    />
-                                  </Pressable>
-                                );
-                              })()}
-                          </View>
-                        </MotiView>
-                      )}
-                    </AnimatePresence>
-                  </Pressable>
+                                      <Ionicons
+                                        name="chevron-forward"
+                                        size={18}
+                                        color={theme.colors.textMuted}
+                                      />
+                                    </Pressable>
+                                  );
+                                })()}
+                            </View>
+                          </MotiView>
+                        )}
+                      </AnimatePresence>
+                    </Pressable>
+                  </MaybeWipeIn>
                 </TourTarget>
               </MotiView>
             );

@@ -28,6 +28,7 @@ import DeleteModal from "../../src/components/DeleteModal";
 import Toast from "../../src/components/Toast";
 import SearchBar from "../../src/components/SearchBar";
 import GroupBar from "../../src/components/GroupBar";
+import { ScrambleText, TickRule } from "../../src/components/art/duel/DuelKit";
 import { requestGroup } from "../../src/utils/pendingGroup";
 import SortModal from "../../src/components/SortModal";
 import PlatformIcon from "../../src/components/PlatformIcon";
@@ -591,18 +592,38 @@ export default function ManageScreen() {
             { marginTop: theme.spacing.lg, marginBottom: theme.spacing.lg },
           ]}
         >
-          <Text
-            style={[
-              styles.title,
-              {
-                color: theme.colors.textPrimary,
-                fontFamily: theme.typography.fontDisplay,
-                fontSize: theme.typography.sizeXxl,
-              },
-            ]}
-          >
-            {headingText(theme, isSelectionMode ? `${selectedPlatforms.size} Selected` : "Manage")}
-          </Text>
+          {theme.look.surface === "cut" ? (
+            <ScrambleText
+              text={headingText(
+                theme,
+                isSelectionMode ? `${selectedPlatforms.size} Selected` : "Manage"
+              )}
+              style={[
+                styles.title,
+                {
+                  color: theme.colors.textPrimary,
+                  fontFamily: theme.typography.fontDisplay,
+                  fontSize: theme.typography.sizeXxl,
+                },
+              ]}
+            />
+          ) : (
+            <Text
+              style={[
+                styles.title,
+                {
+                  color: theme.colors.textPrimary,
+                  fontFamily: theme.typography.fontDisplay,
+                  fontSize: theme.typography.sizeXxl,
+                },
+              ]}
+            >
+              {headingText(
+                theme,
+                isSelectionMode ? `${selectedPlatforms.size} Selected` : "Manage"
+              )}
+            </Text>
+          )}
           {isSelectionMode ? (
             selectedPlatforms.size === sortedPlatforms.length ? (
               <Pressable
@@ -686,6 +707,12 @@ export default function ManageScreen() {
             </View>
           )}
         </View>
+
+        {theme.look.surface === "cut" && (
+          <View style={{ marginTop: -8, marginBottom: theme.spacing.md }}>
+            <TickRule color={theme.colors.textPrimary} />
+          </View>
+        )}
 
         {!isSelectionMode && (
           <View style={[styles.searchSortRow, { marginBottom: theme.spacing.md }]}>

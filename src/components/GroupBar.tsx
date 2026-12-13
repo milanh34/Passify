@@ -11,6 +11,7 @@ import { useAppTheme } from "../themes/hooks/useAppTheme";
 import { choiceBox, headingText } from "../themes/layouts";
 import type { CustomGroup } from "../utils/platformGroups";
 import { withSound } from "../sound/sfx";
+import { CornerBrackets } from "./art/duel/DuelKit";
 
 type GroupBarProps = {
   groups: CustomGroup[];
@@ -138,6 +139,7 @@ function Chip({
         pressed && styles.pressed,
       ]}
     >
+      {active && theme.look.surface === "cut" && <CornerBrackets inset={2} size={8} />}
       {icon && <Ionicons name={icon} size={15} color={color} />}
       <Text style={{ color, fontFamily: typography.fontBold, fontSize: typography.sizeSm }}>
         {headingText(theme, label)}

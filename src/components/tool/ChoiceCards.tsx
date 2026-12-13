@@ -12,6 +12,7 @@ import { TRAINER_INK } from "../../themes/trainer";
 import { cutCorner } from "../../themes/duelist";
 import type { Choice } from "./ChoiceList";
 import { withSound } from "../../sound/sfx";
+import { CornerBrackets } from "../art/duel/DuelKit";
 
 type ChoiceCardsProps<T extends string> = {
   options: readonly Choice<T>[];
@@ -40,6 +41,7 @@ export default function ChoiceCards<T extends string>({
             accessibilityState={{ selected: active }}
             style={[styles.card, box]}
           >
+            {active && theme.look.surface === "cut" && <CornerBrackets />}
             {option.icon && <Ionicons name={option.icon} size={24} color={color} />}
             <View style={styles.text}>
               <Text

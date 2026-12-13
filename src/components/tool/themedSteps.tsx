@@ -7,6 +7,7 @@ import { StyleSheet, Text, View } from "react-native";
 import { useAppTheme } from "../../themes/hooks/useAppTheme";
 import { TRAINER_INK } from "../../themes/trainer";
 import { cutCorner } from "../../themes/duelist";
+import { WipeIn } from "../art/duel/DuelKit";
 
 export type StepProps = {
   step: number;
@@ -55,18 +56,20 @@ export function DuelStep({ step, title, aside, children }: StepProps) {
   const { colors, typography } = useAppTheme();
   const heading = { fontFamily: typography.fontDisplay, fontSize: typography.sizeXl };
   return (
-    <View style={[styles.duel, { backgroundImage: cutCorner(colors.surface, 18) }]}>
-      <View style={styles.head}>
-        <Text style={[heading, { color: colors.accentSecondary }]}>
-          {String(step).padStart(2, "0")}
-        </Text>
-        <Text style={[heading, styles.grow, { color: colors.textPrimary }]}>
-          {title.toUpperCase()}
-        </Text>
-        {aside}
+    <WipeIn index={step} style={styles.duelWipe}>
+      <View style={[styles.duel, { backgroundImage: cutCorner(colors.surface, 18) }]}>
+        <View style={styles.head}>
+          <Text style={[heading, { color: colors.accentSecondary }]}>
+            {String(step).padStart(2, "0")}
+          </Text>
+          <Text style={[heading, styles.grow, { color: colors.textPrimary }]}>
+            {title.toUpperCase()}
+          </Text>
+          {aside}
+        </View>
+        {children}
       </View>
-      {children}
-    </View>
+    </WipeIn>
   );
 }
 
@@ -88,8 +91,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: 13,
     paddingVertical: 5,
   },
-  duel: {
+  duelWipe: {
     marginTop: 12,
+  },
+  duel: {
     padding: 14,
     paddingBottom: 20,
     gap: 12,

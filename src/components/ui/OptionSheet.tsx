@@ -10,6 +10,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useAppTheme } from "../../themes/hooks/useAppTheme";
 import { headingText } from "../../themes/layouts";
 import { playSound, withSound } from "../../sound/sfx";
+import { CornerBrackets } from "../art/duel/DuelKit";
 
 type Option<T extends string> = {
   id: T;
@@ -126,6 +127,7 @@ export default function OptionSheet<T extends string>({
                       },
                   ]}
                 >
+                  {active && variant === "cut" && <CornerBrackets inset={2} size={10} />}
                   <Ionicons
                     name={option.icon as keyof typeof Ionicons.glyphMap}
                     size={20}

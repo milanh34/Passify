@@ -9,6 +9,7 @@ import { useAppTheme } from "../../themes/hooks/useAppTheme";
 import { TRAINER_INK, TRAINER_RED } from "../../themes/trainer";
 import { DUEL_INK, DUEL_RED } from "../../themes/duelist";
 import Ticker from "../art/Ticker";
+import { ScrambleText } from "../art/duel/DuelKit";
 
 export type HeroProps = {
   title: string;
@@ -64,8 +65,8 @@ export function DuelHero({ title, subtitle }: HeroProps) {
   const { colors, spacing, typography, isDark } = useAppTheme();
   return (
     <View style={styles.duel}>
-      <Text
-        accessibilityRole="header"
+      <ScrambleText
+        text={title.toUpperCase()}
         style={[
           styles.duelTitle,
           {
@@ -74,9 +75,7 @@ export function DuelHero({ title, subtitle }: HeroProps) {
             fontSize: typography.sizeHero,
           },
         ]}
-      >
-        {title.toUpperCase()}
-      </Text>
+      />
       <View style={{ marginHorizontal: -spacing.screenPadding }}>
         <Ticker
           text={title.toUpperCase()}

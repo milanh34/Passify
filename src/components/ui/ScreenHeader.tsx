@@ -11,6 +11,7 @@ import { useAppTheme } from "../../themes/hooks/useAppTheme";
 import { headingText } from "../../themes/layouts";
 import { TourTarget } from "../../tour/TourContext";
 import IconButton from "../IconButton";
+import { ScrambleText, TickRule } from "../art/duel/DuelKit";
 
 type ScreenHeaderProps = {
   title: string;
@@ -60,21 +61,33 @@ export default function ScreenHeader({
     <View style={[styles.heading, centered && styles.headingCentered]}>
       {icon}
       <View style={styles.headingText}>
-        <Text
-          accessibilityRole="header"
-          numberOfLines={headline ? 2 : 1}
-          style={[
-            {
+        {variant === "cut" ? (
+          <ScrambleText
+            text={headingText(theme, title)}
+            numberOfLines={1}
+            style={{
               color: colors.textPrimary,
               fontFamily: typography.fontDisplay,
-              fontSize: headline ? typography.sizeXxl : typography.sizeXl,
-            },
-            centered && styles.textCentered,
-            variant === "notched" && { fontSize: typography.sizeLg + 1, letterSpacing: 1.2 },
-          ]}
-        >
-          {headingText(theme, title)}
-        </Text>
+              fontSize: typography.sizeXl,
+            }}
+          />
+        ) : (
+          <Text
+            accessibilityRole="header"
+            numberOfLines={headline ? 2 : 1}
+            style={[
+              {
+                color: colors.textPrimary,
+                fontFamily: typography.fontDisplay,
+                fontSize: headline ? typography.sizeXxl : typography.sizeXl,
+              },
+              centered && styles.textCentered,
+              variant === "notched" && { fontSize: typography.sizeLg + 1, letterSpacing: 1.2 },
+            ]}
+          >
+            {headingText(theme, title)}
+          </Text>
+        )}
         {subtitle && (
           <Text
             numberOfLines={1}
@@ -118,6 +131,11 @@ export default function ScreenHeader({
         )}
       </View>
       {headline && <View style={styles.headline}>{heading}</View>}
+      {variant === "cut" && (
+        <View style={styles.rule}>
+          <TickRule color={colors.textPrimary} />
+        </View>
+      )}
     </View>
   );
 }
@@ -126,6 +144,9 @@ const styles = StyleSheet.create({
   header: {
     paddingBottom: 10,
     zIndex: 10,
+  },
+  rule: {
+    marginTop: 10,
   },
   row: {
     flexDirection: "row",

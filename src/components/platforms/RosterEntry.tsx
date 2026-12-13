@@ -18,6 +18,7 @@ import { useAppTheme } from "../../themes/hooks/useAppTheme";
 import { DUEL_INK, DUEL_RED, cutCorner } from "../../themes/duelist";
 import PlatformIcon from "../PlatformIcon";
 import EntryActions from "./EntryActions";
+import { WipeIn } from "../art/duel/DuelKit";
 import { entryPress, type PlatformEntryProps } from "./types";
 
 const HEIGHT = 84;
@@ -48,69 +49,73 @@ export default function RosterEntry(props: PlatformEntryProps) {
   const panel = selected || isDark ? DUEL_RED : DUEL_INK;
 
   return (
-    <Pressable
-      {...entryPress(props)}
-      onPressIn={strike}
-      style={[styles.plate, { backgroundImage: cutCorner(fill, CUT * Math.SQRT1_2) }]}
-    >
-      <View style={styles.text}>
-        <Text
-          numberOfLines={1}
-          adjustsFontSizeToFit
-          minimumFontScale={0.6}
-          style={[
-            styles.name,
-            {
-              color: colors.textPrimary,
-              fontFamily: typography.fontDisplay,
-              fontSize: typography.sizeXl + 2,
-            },
-          ]}
-        >
-          {name.toUpperCase()}
-        </Text>
-        {detail && (
+    <WipeIn index={props.index} style={styles.wipe}>
+      <Pressable
+        {...entryPress(props)}
+        onPressIn={strike}
+        style={[styles.plate, { backgroundImage: cutCorner(fill, CUT * Math.SQRT1_2) }]}
+      >
+        <View style={styles.text}>
           <Text
             numberOfLines={1}
-            style={{
-              color: colors.textSecondary,
-              fontFamily: typography.fontRegular,
-              fontSize: typography.sizeSm,
-            }}
+            adjustsFontSizeToFit
+            minimumFontScale={0.6}
+            style={[
+              styles.name,
+              {
+                color: colors.textPrimary,
+                fontFamily: typography.fontDisplay,
+                fontSize: typography.sizeXl + 2,
+              },
+            ]}
           >
-            {detail}
+            {name.toUpperCase()}
           </Text>
-        )}
-      </View>
-      <EntryActions {...props} />
-      <View style={styles.panel}>
-        <Svg width={PANEL} height={HEIGHT} style={styles.shape}>
-          <Path d={`M30 0H${PANEL}V${HEIGHT - CUT}L${PANEL - CUT} ${HEIGHT}H0Z`} fill={panel} />
-        </Svg>
-        <View style={styles.logo}>
-          <PlatformIcon
-            platformName={platformName}
-            iconKey={iconKey}
-            iconColor={iconColor}
-            size={44}
-          />
+          {detail && (
+            <Text
+              numberOfLines={1}
+              style={{
+                color: colors.textSecondary,
+                fontFamily: typography.fontRegular,
+                fontSize: typography.sizeSm,
+              }}
+            >
+              {detail}
+            </Text>
+          )}
         </View>
-      </View>
-      <Animated.View pointerEvents="none" style={[styles.slash, slash]}>
-        <Svg width={120} height={HEIGHT}>
-          <Path d={`M40 0H120L80 ${HEIGHT}H0Z`} fill="#FFFFFF" />
-        </Svg>
-      </Animated.View>
-    </Pressable>
+        <EntryActions {...props} />
+        <View style={styles.panel}>
+          <Svg width={PANEL} height={HEIGHT} style={styles.shape}>
+            <Path d={`M30 0H${PANEL}V${HEIGHT - CUT}L${PANEL - CUT} ${HEIGHT}H0Z`} fill={panel} />
+          </Svg>
+          <View style={styles.logo}>
+            <PlatformIcon
+              platformName={platformName}
+              iconKey={iconKey}
+              iconColor={iconColor}
+              size={44}
+            />
+          </View>
+        </View>
+        <Animated.View pointerEvents="none" style={[styles.slash, slash]}>
+          <Svg width={120} height={HEIGHT}>
+            <Path d={`M40 0H120L80 ${HEIGHT}H0Z`} fill="#FFFFFF" />
+          </Svg>
+        </Animated.View>
+      </Pressable>
+    </WipeIn>
   );
 }
 
 const styles = StyleSheet.create({
+  wipe: {
+    marginBottom: 8,
+  },
   plate: {
     flexDirection: "row",
     alignItems: "center",
     height: HEIGHT,
-    marginBottom: 8,
     overflow: "hidden",
   },
   text: {
