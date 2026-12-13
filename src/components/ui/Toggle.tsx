@@ -12,6 +12,7 @@ import Animated, {
   withTiming,
 } from "react-native-reanimated";
 import { useAppTheme } from "../../themes/hooks/useAppTheme";
+import { withSound } from "../../sound/sfx";
 
 type ToggleProps = {
   value: boolean;
@@ -64,7 +65,7 @@ export default function Toggle({
 
   return (
     <Pressable
-      onPress={() => onValueChange(!value)}
+      onPress={withSound("select", () => onValueChange(!value))}
       disabled={disabled}
       hitSlop={8}
       accessibilityRole="switch"

@@ -66,6 +66,7 @@ import {
   normalizeImageArray,
 } from "../src/utils/imageFields";
 import { getHiddenAccounts, HiddenAccountsMap } from "../src/utils/hiddenAccounts";
+import { playSound } from "../src/sound/sfx";
 
 const ACCOUNT_SORT_PREFERENCE_KEY = "@PM:account_sort_preference";
 
@@ -404,6 +405,7 @@ export default function AccountsScreen() {
     }
 
     if (!isSelectionMode) {
+      playSound(expandedCards.has(accountId) ? "close" : "open");
       toggleCard(accountId);
     } else {
       setSelectedAccounts((prev) => {

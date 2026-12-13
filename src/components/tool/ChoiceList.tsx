@@ -15,6 +15,7 @@ import PressSlab from "../ui/PressSlab";
 import CheckMark from "./CheckMark";
 import ChoiceCards from "./ChoiceCards";
 import { cutCorner } from "../../themes/duelist";
+import { withSound } from "../../sound/sfx";
 
 export type Choice<T extends string> = {
   key: T;
@@ -197,7 +198,7 @@ function Columns<T extends string>({ options, value, onChange, theme }: PartProp
           return (
             <Pressable
               key={option.key}
-              onPress={() => onChange(option.key)}
+              onPress={withSound("select", () => onChange(option.key))}
               accessibilityRole="radio"
               accessibilityState={{ selected: active }}
               style={[styles.column, box]}
@@ -245,7 +246,7 @@ function ShortRow<T extends string>({ options, value, onChange, theme }: PartPro
         return (
           <Pressable
             key={option.key}
-            onPress={() => onChange(option.key)}
+            onPress={withSound("select", () => onChange(option.key))}
             accessibilityRole="radio"
             accessibilityState={{ selected: active }}
             hitSlop={4}

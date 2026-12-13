@@ -13,6 +13,7 @@ import { groupBox, sitsOnPage } from "../../themes/layouts";
 import IconTile from "../ui/IconTile";
 import SectionLabel from "../ui/SectionLabel";
 import Toggle from "../ui/Toggle";
+import { withSound } from "../../sound/sfx";
 
 type IconName = React.ComponentProps<typeof Ionicons>["name"];
 
@@ -165,7 +166,7 @@ export function SettingRow({
   }
   return (
     <Pressable
-      onPress={onPress}
+      onPress={withSound("tap", onPress)}
       accessibilityRole="button"
       accessibilityLabel={value ? `${title}, ${value}` : title}
       accessibilityHint={subtitle}

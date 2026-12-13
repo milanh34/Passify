@@ -6,6 +6,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { cutCorner } from "../themes/duelist";
 import { useAppTheme } from "../themes/hooks/useAppTheme";
 import { textColorOn } from "../themes/contrast";
+import { withSound } from "../sound/sfx";
 
 export default function FAB({
   onPress,
@@ -47,7 +48,7 @@ export default function FAB({
         },
         style,
       ]}
-      onPress={onPress}
+      onPress={withSound("tap", onPress)}
       android_ripple={{ color: theme.colors.accentMuted }}
     >
       <Ionicons

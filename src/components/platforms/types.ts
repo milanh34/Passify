@@ -3,6 +3,7 @@
 // What Manage hands to a theme that draws its platforms its own way.
 
 import { Ionicons } from "@expo/vector-icons";
+import { withSound } from "../../sound/sfx";
 
 export type PlatformEntryProps = {
   /** Position in the whole list. */
@@ -25,7 +26,7 @@ export type PlatformEntryProps = {
 /** The press and screen-reader props every entry shares. */
 export function entryPress({ name, detail, selected, onPress, onLongPress }: PlatformEntryProps) {
   return {
-    onPress,
+    onPress: withSound("tap", onPress),
     onLongPress,
     delayLongPress: 500,
     accessibilityRole: "button" as const,

@@ -25,6 +25,7 @@ import { TRAINER_INK, TRAINER_RED } from "../themes/trainer";
 import { DUEL_INK } from "../themes/duelist";
 import TabFlourish, { BALL_RISE } from "./TabFlourish";
 import { FLOATING_BAR_HEIGHT, TAB_HOP, floatingBarBottom, isFloatingBar } from "./tabBarLayout";
+import { playSound } from "../sound/sfx";
 
 /** Space between a floating bar's edge and its active-tab highlight, on every side. */
 const HIGHLIGHT_INSET = 5;
@@ -100,7 +101,10 @@ export default function AppTabBar({
             target: route.key,
             canPreventDefault: true,
           });
-          if (!focused && !event.defaultPrevented) navigateToTab(route.key);
+          if (!focused && !event.defaultPrevented) {
+            playSound("swoosh");
+            navigateToTab(route.key);
+          }
         };
 
         return (

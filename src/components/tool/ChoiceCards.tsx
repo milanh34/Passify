@@ -11,6 +11,7 @@ import { headingText } from "../../themes/layouts";
 import { TRAINER_INK } from "../../themes/trainer";
 import { cutCorner } from "../../themes/duelist";
 import type { Choice } from "./ChoiceList";
+import { withSound } from "../../sound/sfx";
 
 type ChoiceCardsProps<T extends string> = {
   options: readonly Choice<T>[];
@@ -34,7 +35,7 @@ export default function ChoiceCards<T extends string>({
         return (
           <Pressable
             key={option.key}
-            onPress={() => onChange(option.key)}
+            onPress={withSound("select", () => onChange(option.key))}
             accessibilityRole="radio"
             accessibilityState={{ selected: active }}
             style={[styles.card, box]}

@@ -9,6 +9,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { useAppTheme, type AppThemeValues } from "../../themes/hooks/useAppTheme";
 import { cutCorner } from "../../themes/duelist";
 import { headingText } from "../../themes/layouts";
+import { withSound } from "../../sound/sfx";
 
 type Segment<T extends string> = {
   value: T;
@@ -38,7 +39,7 @@ export default function SegmentedSwitch<T extends string>({
         return (
           <Pressable
             key={segment.value}
-            onPress={() => onChange(segment.value)}
+            onPress={withSound("select", () => onChange(segment.value))}
             accessibilityRole="radio"
             accessibilityState={{ selected: active }}
             style={[styles.segment, look.segment, active && look.active]}

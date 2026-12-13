@@ -10,6 +10,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { useAppTheme } from "../themes/hooks/useAppTheme";
 import { choiceBox, headingText } from "../themes/layouts";
 import type { CustomGroup } from "../utils/platformGroups";
+import { withSound } from "../sound/sfx";
 
 type GroupBarProps = {
   groups: CustomGroup[];
@@ -52,7 +53,7 @@ export default function GroupBar({
           label="All"
           count={availableKeys.length}
           active={!active}
-          onPress={() => onSelect(null)}
+          onPress={withSound("select", () => onSelect(null))}
         />
         {counted.map(({ group, count }) => (
           <Chip
@@ -61,13 +62,15 @@ export default function GroupBar({
             count={count}
             icon={group.id === activeGroupId ? "folder-open" : "folder-outline"}
             active={group.id === activeGroupId}
-            onPress={() => onSelect(group.id === activeGroupId ? null : group.id)}
+            onPress={withSound("select", () =>
+              onSelect(group.id === activeGroupId ? null : group.id)
+            )}
           />
         ))}
         <Chip
           label={groups.length ? "Edit" : "New group"}
           icon={groups.length ? "create-outline" : "add"}
-          onPress={onManage}
+          onPress={withSound("open", onManage)}
           active={false}
           quiet
         />
@@ -91,9 +94,13 @@ export default function GroupBar({
           <Action
             icon="lock-closed-outline"
             label="Encode"
-            onPress={() => onEncode(active.group.id)}
+            onPress={withSound("tap", () => onEncode(active.group.id))}
           />
-          <Action icon="share-outline" label="Export" onPress={() => onExport(active.group.id)} />
+          <Action
+            icon="share-outline"
+            label="Export"
+            onPress={withSound("tap", () => onExport(active.group.id))}
+          />
         </View>
       )}
     </View>

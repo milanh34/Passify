@@ -6,6 +6,7 @@ import { MotiView, AnimatePresence } from "../lib/moti";
 import { Ionicons } from "@expo/vector-icons";
 import { useAppTheme } from "../themes/hooks/useAppTheme";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { playSound } from "../sound/sfx";
 
 interface ToastProps {
   message: string;
@@ -31,6 +32,13 @@ export default function Toast({
     setPrevVisible(visible);
     setInternalVisible(visible);
   }
+
+  // The message's own sound: a chime when something worked, a buzz when it didn't.
+  useEffect(() => {
+    if (!visible) return;
+    if (type === "success") playSound("success");
+    else if (type === "error") playSound("error");
+  }, [visible, type]);
 
   useEffect(() => {
     if (visible && duration > 0) {

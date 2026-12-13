@@ -9,6 +9,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useAppTheme } from "../../themes/hooks/useAppTheme";
 import { headingText } from "../../themes/layouts";
+import { playSound, withSound } from "../../sound/sfx";
 
 type Option<T extends string> = {
   id: T;
@@ -68,7 +69,7 @@ export default function OptionSheet<T extends string>({
     >
       <Pressable
         accessibilityLabel="Close"
-        onPress={onClose}
+        onPress={withSound("close", onClose)}
         style={[
           styles.overlay,
           { backgroundColor: colors.overlay },
@@ -100,6 +101,7 @@ export default function OptionSheet<T extends string>({
                 <Pressable
                   key={option.id}
                   onPress={() => {
+                    playSound("select");
                     onSelect(option.id);
                     onClose();
                   }}

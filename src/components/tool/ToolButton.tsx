@@ -8,6 +8,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { useAppTheme, type AppThemeValues } from "../../themes/hooks/useAppTheme";
 import { headingText } from "../../themes/layouts";
 import PressSlab from "../ui/PressSlab";
+import { withSound } from "../../sound/sfx";
 
 type ToolButtonProps = {
   label: string;
@@ -46,7 +47,7 @@ export default function ToolButton({
 
   return (
     <PressSlab
-      onPress={onPress}
+      onPress={withSound("tap", onPress)}
       disabled={disabled || loading}
       accessibilityRole="button"
       accessibilityState={{ disabled: disabled || loading, busy: loading }}

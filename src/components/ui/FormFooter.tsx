@@ -7,6 +7,7 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useAppTheme } from "../../themes/hooks/useAppTheme";
+import { withSound } from "../../sound/sfx";
 
 type FormFooterProps = {
   onCancel: () => void;
@@ -31,7 +32,7 @@ export default function FormFooter({ onCancel, onSave, saveLabel }: FormFooterPr
       ]}
     >
       <Pressable
-        onPress={onCancel}
+        onPress={withSound("close", onCancel)}
         accessibilityRole="button"
         style={[
           styles.button,
@@ -51,7 +52,7 @@ export default function FormFooter({ onCancel, onSave, saveLabel }: FormFooterPr
         </Text>
       </Pressable>
       <Pressable
-        onPress={onSave}
+        onPress={withSound("tap", onSave)}
         accessibilityRole="button"
         style={[
           styles.button,

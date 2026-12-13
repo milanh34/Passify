@@ -23,6 +23,8 @@ import { useAnimation } from "../../context/AnimationContext";
 import { THEME_LIST, type AppearancePreference, type ThemeDefinition } from "../../themes";
 import { useAppTheme } from "../../themes/hooks/useAppTheme";
 import OptionSheet from "../ui/OptionSheet";
+import { loadSoundSetting, setSoundsEnabled, soundAvailable } from "../../sound/sfx";
+import { hasSounds } from "../../sound/packs";
 import SheetPage from "../ui/SheetPage";
 import { SettingsGroup, SettingRow } from "./SettingRows";
 
@@ -47,6 +49,18 @@ export default function AppearanceSection() {
   const { themeId, appearance, setThemeId, setAppearance } = useTheme();
   const { currentAnimation, changeAnimation, ANIMATION_PRESETS } = useAnimation();
   const [open, setOpen] = useState<"theme" | "mode" | "motion" | null>(null);
+  const [soundsOn, setSoundsOn] = useState(true);
+
+  useEffect(() => {
+    loadSoundSetting().then(setSoundsOn);
+  }, []);
+
+  const themeSounds = hasSounds(themeId);
+  const soundNote = !themeSounds
+    ? "This theme is silent"
+    : soundAvailable()
+      ? undefined
+      : "Plays after the next app build";
 
   const current = THEME_LIST.find((def) => def.id === themeId);
   const mode = APPEARANCE_OPTIONS.find((option) => option.value === appearance);
@@ -65,6 +79,19 @@ export default function AppearanceSection() {
         title="Light or dark"
         value={mode?.label}
         onPress={() => setOpen("mode")}
+      />
+      <SettingRow
+        icon="volume-medium-outline"
+        title="Sounds"
+        subtitle={soundNote}
+        toggle={{
+          value: soundsOn && themeSounds,
+          disabled: !themeSounds,
+          onChange: (on) => {
+            setSoundsOn(on);
+            setSoundsEnabled(on);
+          },
+        }}
       />
       <SettingRow
         icon="flash-outline"

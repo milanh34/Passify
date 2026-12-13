@@ -7,6 +7,7 @@ import { Pressable, StyleSheet, type ViewStyle } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useAppTheme } from "../themes/hooks/useAppTheme";
 import PressSlab from "./ui/PressSlab";
+import { withSound } from "../sound/sfx";
 
 type IconButtonProps = {
   icon: keyof typeof Ionicons.glyphMap;
@@ -64,7 +65,7 @@ export default function IconButton({
   if (bare) {
     return (
       <Pressable
-        onPress={onPress}
+        onPress={withSound("tap", onPress)}
         accessibilityRole="button"
         accessibilityLabel={label}
         android_ripple={{ color: colors.accentMuted, borderless: true }}
@@ -77,7 +78,7 @@ export default function IconButton({
 
   return (
     <PressSlab
-      onPress={onPress}
+      onPress={withSound("tap", onPress)}
       accessibilityRole="button"
       accessibilityLabel={label}
       accessibilityState={{ selected: active }}

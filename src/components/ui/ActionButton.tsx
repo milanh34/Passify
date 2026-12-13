@@ -12,6 +12,7 @@ import { POP_INK } from "../../themes/pop";
 import { cutCorner } from "../../themes/duelist";
 import PressSlab from "./PressSlab";
 import { withAlpha } from "../../themes/surfaces";
+import { withSound } from "../../sound/sfx";
 
 type Tone = "accent" | "neutral" | "danger";
 
@@ -33,7 +34,7 @@ export default function ActionButton({
 
   return (
     <PressSlab
-      onPress={onPress}
+      onPress={withSound("tap", onPress)}
       accessibilityRole="button"
       depth={3}
       containerStyle={styles.slot}
