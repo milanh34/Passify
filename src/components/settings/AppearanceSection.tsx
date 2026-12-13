@@ -24,7 +24,6 @@ import { THEME_LIST, type AppearancePreference, type ThemeDefinition } from "../
 import { useAppTheme } from "../../themes/hooks/useAppTheme";
 import OptionSheet from "../ui/OptionSheet";
 import { loadSoundSetting, setSoundsEnabled, soundAvailable } from "../../sound/sfx";
-import { hasSounds } from "../../sound/packs";
 import SheetPage from "../ui/SheetPage";
 import { SettingsGroup, SettingRow } from "./SettingRows";
 
@@ -55,12 +54,7 @@ export default function AppearanceSection() {
     loadSoundSetting().then(setSoundsOn);
   }, []);
 
-  const themeSounds = hasSounds(themeId);
-  const soundNote = !themeSounds
-    ? "This theme is silent"
-    : soundAvailable()
-      ? undefined
-      : "Plays after the next app build";
+  const soundNote = soundAvailable() ? undefined : "Plays after the next app build";
 
   const current = THEME_LIST.find((def) => def.id === themeId);
   const mode = APPEARANCE_OPTIONS.find((option) => option.value === appearance);
@@ -85,8 +79,7 @@ export default function AppearanceSection() {
         title="Sounds"
         subtitle={soundNote}
         toggle={{
-          value: soundsOn && themeSounds,
-          disabled: !themeSounds,
+          value: soundsOn,
           onChange: (on) => {
             setSoundsOn(on);
             setSoundsEnabled(on);
