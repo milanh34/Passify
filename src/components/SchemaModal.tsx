@@ -17,7 +17,8 @@ import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useAppTheme } from "../themes/hooks/useAppTheme";
 import { groupBox, choiceBox } from "../themes/layouts";
-import SectionLabel from "./ui/SectionLabel";
+import ToolStep from "./tool/ToolStep";
+import FormFooter from "./ui/FormFooter";
 import ScreenHeader from "./ui/ScreenHeader";
 import IconButton from "./IconButton";
 import { useDb } from "../context/DbContext";
@@ -219,6 +220,11 @@ export default function SchemaModal({
     return fuzzySearchStrings(query, candidates, 2).slice(0, 6);
   };
 
+  const hint = [
+    styles.displayFieldHint,
+    { color: theme.colors.textMuted, fontFamily: theme.typography.fontRegular },
+  ];
+
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
       <View style={[styles.modalContainer, theme.surfaces.screen]}>
@@ -243,31 +249,10 @@ export default function SchemaModal({
             showsVerticalScrollIndicator={false}
             keyboardShouldPersistTaps="handled"
           >
-            <View
-              style={[
-                styles.infoBox,
-                {
-                  backgroundColor: theme.colors.accentMuted,
-                  borderColor: theme.colors.accent + "30",
-                  borderRadius: theme.shapes.radiusMd,
-                  padding: theme.spacing.lg,
-                },
-              ]}
-            >
-              <Ionicons name="information-circle-outline" size={20} color={theme.colors.accent} />
-              <Text
-                style={[
-                  styles.infoText,
-                  { color: theme.colors.textSecondary, fontFamily: theme.typography.fontRegular },
-                ]}
-              >
-                Define the fields for this platform. Drag to reorder, or tap the arrows to move
-                fields up/down.
+            <ToolStep step={1} title="Fields" wide dense>
+              <Text style={hint}>
+                Shown in this order on every account. Use the arrows to move one.
               </Text>
-            </View>
-
-            <View style={[styles.section, { gap: theme.spacing.md }]}>
-              <SectionLabel first>Schema Fields</SectionLabel>
 
               <View style={[styles.fieldsCard, groupBox(theme)]}>
                 {fields.length === 0 ? (
@@ -302,49 +287,70 @@ export default function SchemaModal({
                         { padding: theme.spacing.md },
                       ]}
                     >
-                      <View
-                        style={[
-                          styles.fieldNumber,
-                          {
-                            backgroundColor: theme.colors.accentMuted,
-                            borderRadius: theme.shapes.radiusSm,
-                          },
-                        ]}
-                      >
-                        <Text
+                      <View style={styles.fieldMain}>
+                        <Ionicons
+                          name={getFieldIcon(field.value) as any}
+                          size={20}
+                          color={theme.colors.accent}
+                          style={styles.fieldIcon}
+                        />
+
+                        <TextInput
+                          value={field.value}
+                          onChangeText={(v) => updateField(field.id, v)}
+                          onFocus={() => setActiveFieldId(field.id)}
+                          placeholder="Field name"
+                          placeholderTextColor={theme.colors.textMuted}
+                          autoCapitalize="none"
                           style={[
-                            styles.fieldNumberText,
-                            { color: theme.colors.accent, fontFamily: theme.typography.fontBold },
+                            styles.fieldInput,
+                            {
+                              color: theme.colors.textPrimary,
+                              fontFamily: theme.typography.fontRegular,
+                              fontSize: theme.typography.sizeMd,
+                            },
                           ]}
-                        >
-                          {index + 1}
-                        </Text>
+                        />
+
+                        <View style={styles.fieldActions}>
+                          <Pressable
+                            onPress={() => moveFieldUp(index)}
+                            disabled={index === 0}
+                            style={[
+                              styles.actionBtn,
+                              {
+                                opacity: index === 0 ? 0.3 : 1,
+                                borderRadius: theme.shapes.radiusSm,
+                              },
+                            ]}
+                          >
+                            <Ionicons name="chevron-up" size={18} color={theme.colors.textMuted} />
+                          </Pressable>
+                          <Pressable
+                            onPress={() => moveFieldDown(index)}
+                            disabled={index === fields.length - 1}
+                            style={[
+                              styles.actionBtn,
+                              {
+                                opacity: index === fields.length - 1 ? 0.3 : 1,
+                                borderRadius: theme.shapes.radiusSm,
+                              },
+                            ]}
+                          >
+                            <Ionicons
+                              name="chevron-down"
+                              size={18}
+                              color={theme.colors.textMuted}
+                            />
+                          </Pressable>
+                          <Pressable
+                            onPress={() => removeField(field.id)}
+                            style={[styles.actionBtn, { borderRadius: theme.shapes.radiusSm }]}
+                          >
+                            <Ionicons name="trash-outline" size={18} color={theme.colors.error} />
+                          </Pressable>
+                        </View>
                       </View>
-
-                      <Ionicons
-                        name={getFieldIcon(field.value) as any}
-                        size={20}
-                        color={theme.colors.accent}
-                        style={styles.fieldIcon}
-                      />
-
-                      <TextInput
-                        value={field.value}
-                        onChangeText={(v) => updateField(field.id, v)}
-                        onFocus={() => setActiveFieldId(field.id)}
-                        placeholder="Field name"
-                        placeholderTextColor={theme.colors.textMuted}
-                        autoCapitalize="none"
-                        style={[
-                          styles.fieldInput,
-                          {
-                            color: theme.colors.textPrimary,
-                            fontFamily: theme.typography.fontRegular,
-                            fontSize: theme.typography.sizeMd,
-                          },
-                        ]}
-                      />
-
                       {activeFieldId === field.id && getFuzzySuggestions(field).length > 0 && (
                         <View style={styles.inlineSuggestions}>
                           {getFuzzySuggestions(field).map((suggestion) => (
@@ -380,57 +386,118 @@ export default function SchemaModal({
                           ))}
                         </View>
                       )}
-
-                      <View style={styles.fieldActions}>
-                        <Pressable
-                          onPress={() => moveFieldUp(index)}
-                          disabled={index === 0}
-                          style={[
-                            styles.actionBtn,
-                            {
-                              opacity: index === 0 ? 0.3 : 1,
-                              borderRadius: theme.shapes.radiusSm,
-                            },
-                          ]}
-                        >
-                          <Ionicons name="chevron-up" size={18} color={theme.colors.textMuted} />
-                        </Pressable>
-                        <Pressable
-                          onPress={() => moveFieldDown(index)}
-                          disabled={index === fields.length - 1}
-                          style={[
-                            styles.actionBtn,
-                            {
-                              opacity: index === fields.length - 1 ? 0.3 : 1,
-                              borderRadius: theme.shapes.radiusSm,
-                            },
-                          ]}
-                        >
-                          <Ionicons name="chevron-down" size={18} color={theme.colors.textMuted} />
-                        </Pressable>
-                        <Pressable
-                          onPress={() => removeField(field.id)}
-                          style={[styles.actionBtn, { borderRadius: theme.shapes.radiusSm }]}
-                        >
-                          <Ionicons name="trash-outline" size={18} color={theme.colors.error} />
-                        </Pressable>
-                      </View>
                     </MotiView>
                   ))
                 )}
               </View>
-            </View>
+              <View style={styles.addArea}>
+                <Pressable
+                  onPress={() => addField()}
+                  style={[
+                    styles.addButton,
+                    choiceBox(theme, false),
+                    { height: theme.components.button.height },
+                  ]}
+                >
+                  <Ionicons name="add" size={20} color={theme.colors.accent} />
+                  <Text
+                    style={[
+                      styles.addButtonText,
+                      { fontFamily: theme.typography.fontBold, color: theme.colors.accent },
+                    ]}
+                  >
+                    Add a field
+                  </Text>
+                </Pressable>
 
-            <View style={[styles.section, { gap: theme.spacing.md }]}>
-              <SectionLabel first>Card Display Field</SectionLabel>
-              <Text
-                style={[
-                  styles.displayFieldHint,
-                  { color: theme.colors.textMuted, fontFamily: theme.typography.fontRegular },
-                ]}
-              >
-                Choose which field to show on collapsed account cards
-              </Text>
+                {availableSuggestions.length > 0 && (
+                  <>
+                    <Pressable
+                      onPress={() => setShowSuggestions(!showSuggestions)}
+                      style={[
+                        styles.suggestionsToggle,
+                        {
+                          ...theme.surfaces.control,
+                          borderColor: theme.colors.surfaceBorder,
+                          borderRadius: theme.shapes.radiusMd,
+                          padding: theme.spacing.md,
+                        },
+                      ]}
+                    >
+                      <Ionicons name="bulb-outline" size={18} color={theme.colors.accent} />
+                      <Text
+                        style={[
+                          styles.suggestionsToggleText,
+                          {
+                            color: theme.colors.textPrimary,
+                            fontFamily: theme.typography.fontRegular,
+                          },
+                        ]}
+                      >
+                        Common fields ({availableSuggestions.length})
+                      </Text>
+                      <Ionicons
+                        name={showSuggestions ? "chevron-up" : "chevron-down"}
+                        size={18}
+                        color={theme.colors.textMuted}
+                      />
+                    </Pressable>
+
+                    {showSuggestions && (
+                      <MotiView
+                        from={{ opacity: 0, height: 0 }}
+                        animate={{ opacity: 1, height: "auto" }}
+                        transition={{ type: "timing", duration: theme.animations.durationNormal }}
+                        style={[
+                          styles.suggestionsContainer,
+                          {
+                            ...theme.surfaces.card,
+                            borderColor: theme.colors.surfaceBorder,
+                            borderRadius: theme.shapes.radiusMd,
+                          },
+                        ]}
+                      >
+                        {availableSuggestions.map((suggestion) => (
+                          <Pressable
+                            key={suggestion.name}
+                            onPress={() => addField(suggestion.name)}
+                            style={[
+                              styles.suggestionItem,
+                              {
+                                borderColor: theme.colors.surfaceBorder,
+                                padding: theme.spacing.md,
+                              },
+                            ]}
+                            android_ripple={{ color: theme.colors.accentMuted }}
+                          >
+                            <Ionicons
+                              name={suggestion.icon as any}
+                              size={18}
+                              color={theme.colors.accent}
+                            />
+                            <Text
+                              style={[
+                                styles.suggestionText,
+                                {
+                                  color: theme.colors.textPrimary,
+                                  fontFamily: theme.typography.fontRegular,
+                                },
+                              ]}
+                            >
+                              {suggestion.label}
+                            </Text>
+                            <Ionicons name="add" size={18} color={theme.colors.accent} />
+                          </Pressable>
+                        ))}
+                      </MotiView>
+                    )}
+                  </>
+                )}
+              </View>
+            </ToolStep>
+
+            <ToolStep step={2} title="Name on closed cards" wide dense>
+              <Text style={hint}>Which field names an account before it&apos;s opened.</Text>
               <View style={[styles.displayFieldContainer]}>
                 {fields
                   .filter((f) => f.value.trim() !== "" && f.value.toLowerCase() !== "password")
@@ -469,18 +536,10 @@ export default function SchemaModal({
                     );
                   })}
               </View>
-            </View>
+            </ToolStep>
 
-            <View style={[styles.section, { gap: theme.spacing.md }]}>
-              <SectionLabel first>Hidden & Sensitive Fields</SectionLabel>
-              <Text
-                style={[
-                  styles.displayFieldHint,
-                  { color: theme.colors.textMuted, fontFamily: theme.typography.fontRegular },
-                ]}
-              >
-                Select fields to obscure with dots (••••) by default
-              </Text>
+            <ToolStep step={3} title="Hidden with dots" wide dense>
+              <Text style={hint}>These show as •••• until you tap the eye.</Text>
               <View style={[styles.displayFieldContainer]}>
                 {fields
                   .filter((f) => f.value.trim() !== "")
@@ -520,182 +579,10 @@ export default function SchemaModal({
                     );
                   })}
               </View>
-            </View>
-
-            <View style={[styles.section, { gap: theme.spacing.md }]}>
-              <Pressable
-                onPress={() => addField()}
-                style={[
-                  styles.addButton,
-                  {
-                    backgroundColor: theme.colors.accent,
-                    ...theme.surfaces.primary,
-                    borderColor: theme.colors.accent,
-                    borderRadius: theme.components.button.radius,
-                    height: theme.components.button.height,
-                  },
-                ]}
-              >
-                <Ionicons name="add-circle-outline" size={20} color={theme.colors.textInverse} />
-                <Text
-                  style={[
-                    styles.addButtonText,
-                    { fontFamily: theme.typography.fontBold, color: theme.colors.textInverse },
-                  ]}
-                >
-                  Add Custom Field
-                </Text>
-              </Pressable>
-
-              {availableSuggestions.length > 0 && (
-                <>
-                  <Pressable
-                    onPress={() => setShowSuggestions(!showSuggestions)}
-                    style={[
-                      styles.suggestionsToggle,
-                      {
-                        ...theme.surfaces.control,
-                        borderColor: theme.colors.surfaceBorder,
-                        borderRadius: theme.shapes.radiusMd,
-                        padding: theme.spacing.md,
-                      },
-                    ]}
-                  >
-                    <Ionicons name="bulb-outline" size={18} color={theme.colors.accent} />
-                    <Text
-                      style={[
-                        styles.suggestionsToggleText,
-                        {
-                          color: theme.colors.textPrimary,
-                          fontFamily: theme.typography.fontRegular,
-                        },
-                      ]}
-                    >
-                      Suggested Fields ({availableSuggestions.length})
-                    </Text>
-                    <Ionicons
-                      name={showSuggestions ? "chevron-up" : "chevron-down"}
-                      size={18}
-                      color={theme.colors.textMuted}
-                    />
-                  </Pressable>
-
-                  {showSuggestions && (
-                    <MotiView
-                      from={{ opacity: 0, height: 0 }}
-                      animate={{ opacity: 1, height: "auto" }}
-                      transition={{ type: "timing", duration: theme.animations.durationNormal }}
-                      style={[
-                        styles.suggestionsContainer,
-                        {
-                          ...theme.surfaces.card,
-                          borderColor: theme.colors.surfaceBorder,
-                          borderRadius: theme.shapes.radiusMd,
-                        },
-                      ]}
-                    >
-                      {availableSuggestions.map((suggestion) => (
-                        <Pressable
-                          key={suggestion.name}
-                          onPress={() => addField(suggestion.name)}
-                          style={[
-                            styles.suggestionItem,
-                            {
-                              borderColor: theme.colors.surfaceBorder,
-                              padding: theme.spacing.md,
-                            },
-                          ]}
-                          android_ripple={{ color: theme.colors.accentMuted }}
-                        >
-                          <Ionicons
-                            name={suggestion.icon as any}
-                            size={18}
-                            color={theme.colors.accent}
-                          />
-                          <Text
-                            style={[
-                              styles.suggestionText,
-                              {
-                                color: theme.colors.textPrimary,
-                                fontFamily: theme.typography.fontRegular,
-                              },
-                            ]}
-                          >
-                            {suggestion.label}
-                          </Text>
-                          <Ionicons name="add" size={18} color={theme.colors.accent} />
-                        </Pressable>
-                      ))}
-                    </MotiView>
-                  )}
-                </>
-              )}
-            </View>
+            </ToolStep>
           </ScrollView>
 
-          <View
-            style={[
-              styles.bottomBar,
-              {
-                paddingBottom: insets.bottom + theme.spacing.lg,
-                backgroundColor: theme.colors.surface,
-                borderTopColor: theme.colors.surfaceBorder,
-                padding: theme.spacing.lg,
-                gap: theme.spacing.md,
-              },
-            ]}
-          >
-            <Pressable
-              onPress={onClose}
-              style={[
-                styles.bottomButton,
-                styles.cancelButton,
-                {
-                  backgroundColor: theme.colors.well,
-                  borderColor: theme.colors.surfaceBorder,
-                  borderRadius: theme.components.button.radius,
-                  height: theme.components.button.height,
-                },
-              ]}
-            >
-              <Ionicons name="close-outline" size={20} color={theme.colors.textPrimary} />
-              <Text
-                style={[
-                  styles.bottomButtonText,
-                  { color: theme.colors.textPrimary, fontFamily: theme.typography.fontBold },
-                ]}
-              >
-                Cancel
-              </Text>
-            </Pressable>
-            <Pressable
-              onPress={handleSave}
-              style={[
-                styles.bottomButton,
-                styles.submitButton,
-                {
-                  backgroundColor: theme.colors.buttonPrimary,
-                  ...theme.surfaces.primary,
-                  borderRadius: theme.components.button.radius,
-                  height: theme.components.button.height,
-                },
-              ]}
-            >
-              <Ionicons
-                name="checkmark-circle-outline"
-                size={20}
-                color={theme.colors.textInverse}
-              />
-              <Text
-                style={[
-                  styles.bottomButtonText,
-                  { color: theme.colors.textInverse, fontFamily: theme.typography.fontBold },
-                ]}
-              >
-                Save Schema
-              </Text>
-            </Pressable>
-          </View>
+          <FormFooter onCancel={onClose} onSave={handleSave} saveLabel="Save Fields" />
         </KeyboardAvoidingView>
       </View>
     </Modal>
@@ -707,32 +594,15 @@ const styles = StyleSheet.create({
   keyboardView: { flex: 1 },
   scrollView: { flex: 1 },
   scrollContent: { padding: 16 },
-  infoBox: {
-    flexDirection: "row",
-    alignItems: "flex-start",
-    gap: 12,
-    borderWidth: 1,
-  },
-  infoText: { flex: 1, fontSize: 13, lineHeight: 18 },
   section: {},
   fieldsCard: {
     overflow: "hidden",
   },
   emptyState: { alignItems: "center", gap: 12 },
   emptyText: { fontSize: 14, textAlign: "center" },
-  fieldRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 10,
-    flexWrap: "wrap",
-  },
-  fieldNumber: {
-    width: 28,
-    height: 28,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  fieldNumberText: { fontSize: 12 },
+  fieldRow: { gap: 8 },
+  fieldMain: { flexDirection: "row", alignItems: "center", gap: 6 },
+  addArea: { gap: 10, marginTop: 12 },
   fieldIcon: { width: 24 },
   fieldInput: {
     flex: 1,
@@ -741,11 +611,10 @@ const styles = StyleSheet.create({
   },
   fieldActions: { flexDirection: "row", gap: 4 },
   inlineSuggestions: {
-    width: "100%",
     flexDirection: "row",
     flexWrap: "wrap",
     gap: 8,
-    paddingLeft: 72,
+    paddingLeft: 36,
   },
   inlineSuggestionPill: {
     flexDirection: "row",
@@ -783,18 +652,7 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
   },
   suggestionText: { flex: 1, fontSize: 14 },
-  bottomBar: { flexDirection: "row", borderTopWidth: 1 },
-  bottomButton: {
-    flex: 1,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 8,
-  },
-  cancelButton: { borderWidth: 1 },
-  submitButton: {},
-  bottomButtonText: { fontSize: 15 },
-  displayFieldHint: { fontSize: 12, marginBottom: 8, paddingHorizontal: 4 },
+  displayFieldHint: { fontSize: 12, marginBottom: 10 },
   displayFieldContainer: {
     flexDirection: "row",
     flexWrap: "wrap",

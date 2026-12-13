@@ -19,8 +19,9 @@ import { Ionicons } from "@expo/vector-icons";
 import { BlurView } from "expo-blur";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useAppTheme } from "../themes/hooks/useAppTheme";
-import { inputStyle, headingText, groupBox, sitsOnPage } from "../themes/layouts";
-import SectionLabel from "./ui/SectionLabel";
+import { inputStyle } from "../themes/layouts";
+import ToolStep from "./tool/ToolStep";
+import FormFooter from "./ui/FormFooter";
 import ScreenHeader from "./ui/ScreenHeader";
 import IconButton from "./IconButton";
 import PasswordGeneratorModal from "./PasswordGeneratorModal";
@@ -299,250 +300,233 @@ export default function FormModal({
         }}
         style={styles.fieldContainer}
       >
-        <View style={styles.labelRow}>
-          <View style={styles.labelLeft}>
-            <Text
-              style={[
-                styles.label,
-                {
-                  color: error ? theme.colors.error : theme.colors.textPrimary,
-                  fontFamily: theme.typography.fontBold,
-                },
-              ]}
-            >
-              {headingText(theme, field.label)}
-              {isRequired && (
-                <Text style={{ color: theme.colors.error, fontFamily: theme.typography.fontBold }}>
-                  {" "}
-                  *
-                </Text>
-              )}
-            </Text>
-          </View>
-
-          {isPassword && (
-            <Pressable
-              onPress={() => handleOpenGenerator(field.name)}
-              style={[
-                styles.generateButton,
-                {
-                  backgroundColor: theme.colors.accentMuted,
-                  borderColor: theme.colors.accent + "40",
-                  borderRadius: theme.shapes.radiusSm,
-                },
-              ]}
-            >
-              <Ionicons name="key" size={14} color={theme.colors.accent} />
-              <Text
-                style={[
-                  styles.generateButtonText,
-                  { color: theme.colors.accent, fontFamily: theme.typography.fontBold },
-                ]}
-              >
-                Generate
-              </Text>
-            </Pressable>
-          )}
-        </View>
-
-        {imageField ? (
-          <View
-            style={[
-              styles.imageFieldContainer,
-              {
-                backgroundColor: theme.colors.well,
-                borderColor: error ? theme.colors.error : theme.colors.surfaceBorder,
-                borderRadius: theme.shapes.radiusMd,
-              },
-            ]}
-          >
-            <View style={styles.imagePreviewGrid}>
-              {currentImages.map((image) => (
-                <View
-                  key={image.id}
-                  style={[
-                    styles.imagePreviewTile,
-                    {
-                      backgroundColor: theme.colors.surface,
-                      borderColor: theme.colors.surfaceBorder,
-                    },
-                  ]}
-                >
-                  <Image source={{ uri: getImageDataUri(image) }} style={styles.imagePreview} />
-                  <Pressable
-                    onPress={() => handleRemoveImage(field.name, image.id)}
-                    style={[styles.removeImageButton, { backgroundColor: theme.colors.error }]}
-                  >
-                    <Ionicons name="close" size={14} color={theme.colors.textInverse} />
-                  </Pressable>
-                </View>
-              ))}
+        <ToolStep
+          step={index + 1}
+          title={isRequired ? `${field.label} *` : field.label}
+          wide={imageField}
+          dense
+          aside={
+            isPassword ? (
               <Pressable
-                onPress={() => handleAddImage(field.name)}
+                onPress={() => handleOpenGenerator(field.name)}
                 style={[
-                  styles.addImageTile,
+                  styles.generateButton,
                   {
-                    borderColor: theme.colors.accent,
                     backgroundColor: theme.colors.accentMuted,
+                    borderColor: theme.colors.accent + "40",
+                    borderRadius: theme.shapes.radiusSm,
                   },
                 ]}
               >
-                <Ionicons name="image-outline" size={22} color={theme.colors.accent} />
+                <Ionicons name="key" size={14} color={theme.colors.accent} />
                 <Text
                   style={[
-                    styles.addImageText,
+                    styles.generateButtonText,
                     { color: theme.colors.accent, fontFamily: theme.typography.fontBold },
                   ]}
                 >
-                  Add Image
+                  Generate
                 </Text>
               </Pressable>
+            ) : undefined
+          }
+        >
+          {imageField ? (
+            <View
+              style={[
+                styles.imageFieldContainer,
+                {
+                  backgroundColor: theme.colors.well,
+                  borderColor: error ? theme.colors.error : theme.colors.surfaceBorder,
+                  borderRadius: theme.shapes.radiusMd,
+                },
+              ]}
+            >
+              <View style={styles.imagePreviewGrid}>
+                {currentImages.map((image) => (
+                  <View
+                    key={image.id}
+                    style={[
+                      styles.imagePreviewTile,
+                      {
+                        backgroundColor: theme.colors.surface,
+                        borderColor: theme.colors.surfaceBorder,
+                      },
+                    ]}
+                  >
+                    <Image source={{ uri: getImageDataUri(image) }} style={styles.imagePreview} />
+                    <Pressable
+                      onPress={() => handleRemoveImage(field.name, image.id)}
+                      style={[styles.removeImageButton, { backgroundColor: theme.colors.error }]}
+                    >
+                      <Ionicons name="close" size={14} color={theme.colors.textInverse} />
+                    </Pressable>
+                  </View>
+                ))}
+                <Pressable
+                  onPress={() => handleAddImage(field.name)}
+                  style={[
+                    styles.addImageTile,
+                    {
+                      borderColor: theme.colors.accent,
+                      backgroundColor: theme.colors.accentMuted,
+                    },
+                  ]}
+                >
+                  <Ionicons name="image-outline" size={22} color={theme.colors.accent} />
+                  <Text
+                    style={[
+                      styles.addImageText,
+                      { color: theme.colors.accent, fontFamily: theme.typography.fontBold },
+                    ]}
+                  >
+                    Add Image
+                  </Text>
+                </Pressable>
+              </View>
+              <Text
+                style={[
+                  styles.hint,
+                  { color: theme.colors.textMuted, fontFamily: theme.typography.fontRegular },
+                ]}
+              >
+                {currentImages.length} image{currentImages.length !== 1 ? "s" : ""} attached
+              </Text>
             </View>
+          ) : isDate ? (
+            <Pressable
+              onPress={() => handleOpenDatePicker(field.name)}
+              style={[
+                styles.inputContainer,
+                styles.dateInputContainer,
+                inputStyle(theme, { error: !!error, focused: wasRecentlyGenerated }),
+              ]}
+            >
+              <Ionicons name="calendar-outline" size={20} color={theme.colors.textMuted} />
+              <Text
+                style={[
+                  styles.dateText,
+                  {
+                    color: currentValue ? theme.colors.textPrimary : theme.colors.textMuted,
+                    fontFamily: theme.typography.fontRegular,
+                  },
+                ]}
+              >
+                {currentValue || "Select date"}
+              </Text>
+              <Ionicons name="chevron-down" size={18} color={theme.colors.textMuted} />
+            </Pressable>
+          ) : (
+            <View
+              style={[
+                styles.inputContainer,
+                inputStyle(theme, { error: !!error, focused: wasRecentlyGenerated }),
+              ]}
+            >
+              <TextInput
+                value={currentValue}
+                onChangeText={(v) => handleFieldChange(field.name, v)}
+                onBlur={() => handleFieldBlur(field.name)}
+                placeholder={getPlaceholder(field)}
+                placeholderTextColor={theme.colors.textMuted}
+                secureTextEntry={isPassword && !isVisible}
+                keyboardType={getKeyboardType(field.name)}
+                autoCapitalize={getAutoCapitalize(field.name)}
+                autoCorrect={!isPassword && fieldType !== "email"}
+                style={[
+                  styles.input,
+                  {
+                    color: theme.colors.textPrimary,
+                    fontFamily: theme.typography.fontRegular,
+                    fontSize: theme.typography.sizeMd,
+                  },
+                ]}
+              />
+
+              {isPassword && currentValue.length > 0 && (
+                <Pressable
+                  onPress={() => toggleFieldVisibility(field.name)}
+                  style={styles.inputIconButton}
+                >
+                  <Ionicons
+                    name={isVisible ? "eye-off-outline" : "eye-outline"}
+                    size={20}
+                    color={theme.colors.textMuted}
+                  />
+                </Pressable>
+              )}
+            </View>
+          )}
+
+          {error && (
+            <MotiView
+              from={{ opacity: 0, translateY: -5 }}
+              animate={{ opacity: 1, translateY: 0 }}
+              transition={{ type: "timing", duration: theme.animations.durationFast }}
+              style={styles.errorContainer}
+            >
+              <Ionicons name="alert-circle" size={14} color={theme.colors.error} />
+              <Text
+                style={[
+                  styles.errorText,
+                  { color: theme.colors.error, fontFamily: theme.typography.fontRegular },
+                ]}
+              >
+                {error}
+              </Text>
+            </MotiView>
+          )}
+
+          {isPassword && currentValue.length > 0 && !error && (
+            <PasswordStrengthIndicator
+              password={currentValue}
+              showSuggestions={currentValue.length < 12}
+            />
+          )}
+
+          {wasRecentlyGenerated && (
+            <MotiView
+              from={{ opacity: 0, translateY: -5 }}
+              animate={{ opacity: 1, translateY: 0 }}
+              transition={{ type: "timing", duration: theme.animations.durationFast }}
+              style={styles.generatedIndicator}
+            >
+              <Ionicons name="checkmark-circle" size={14} color={theme.colors.accent} />
+              <Text
+                style={[
+                  styles.generatedText,
+                  { color: theme.colors.accent, fontFamily: theme.typography.fontRegular },
+                ]}
+              >
+                Password generated successfully
+              </Text>
+            </MotiView>
+          )}
+
+          {fieldType === "email" && !error && !touched[field.name] && (
             <Text
               style={[
                 styles.hint,
                 { color: theme.colors.textMuted, fontFamily: theme.typography.fontRegular },
               ]}
             >
-              {currentImages.length} image{currentImages.length !== 1 ? "s" : ""} attached
+              Enter a valid email address
             </Text>
-          </View>
-        ) : isDate ? (
-          <Pressable
-            onPress={() => handleOpenDatePicker(field.name)}
-            style={[
-              styles.inputContainer,
-              styles.dateInputContainer,
-              inputStyle(theme, { error: !!error, focused: wasRecentlyGenerated }),
-            ]}
-          >
-            <Ionicons name="calendar-outline" size={20} color={theme.colors.textMuted} />
+          )}
+          {fieldType === "phone" && !error && !touched[field.name] && (
             <Text
               style={[
-                styles.dateText,
-                {
-                  color: currentValue ? theme.colors.textPrimary : theme.colors.textMuted,
-                  fontFamily: theme.typography.fontRegular,
-                },
+                styles.hint,
+                { color: theme.colors.textMuted, fontFamily: theme.typography.fontRegular },
               ]}
             >
-              {currentValue || "Select date"}
+              Include country code for international numbers
             </Text>
-            <Ionicons name="chevron-down" size={18} color={theme.colors.textMuted} />
-          </Pressable>
-        ) : (
-          <View
-            style={[
-              styles.inputContainer,
-              inputStyle(theme, { error: !!error, focused: wasRecentlyGenerated }),
-            ]}
-          >
-            <TextInput
-              value={currentValue}
-              onChangeText={(v) => handleFieldChange(field.name, v)}
-              onBlur={() => handleFieldBlur(field.name)}
-              placeholder={getPlaceholder(field)}
-              placeholderTextColor={theme.colors.textMuted}
-              secureTextEntry={isPassword && !isVisible}
-              keyboardType={getKeyboardType(field.name)}
-              autoCapitalize={getAutoCapitalize(field.name)}
-              autoCorrect={!isPassword && fieldType !== "email"}
-              style={[
-                styles.input,
-                {
-                  color: theme.colors.textPrimary,
-                  fontFamily: theme.typography.fontRegular,
-                  fontSize: theme.typography.sizeMd,
-                },
-              ]}
-            />
-
-            {isPassword && currentValue.length > 0 && (
-              <Pressable
-                onPress={() => toggleFieldVisibility(field.name)}
-                style={styles.inputIconButton}
-              >
-                <Ionicons
-                  name={isVisible ? "eye-off-outline" : "eye-outline"}
-                  size={20}
-                  color={theme.colors.textMuted}
-                />
-              </Pressable>
-            )}
-          </View>
-        )}
-
-        {error && (
-          <MotiView
-            from={{ opacity: 0, translateY: -5 }}
-            animate={{ opacity: 1, translateY: 0 }}
-            transition={{ type: "timing", duration: theme.animations.durationFast }}
-            style={styles.errorContainer}
-          >
-            <Ionicons name="alert-circle" size={14} color={theme.colors.error} />
-            <Text
-              style={[
-                styles.errorText,
-                { color: theme.colors.error, fontFamily: theme.typography.fontRegular },
-              ]}
-            >
-              {error}
-            </Text>
-          </MotiView>
-        )}
-
-        {isPassword && currentValue.length > 0 && !error && (
-          <PasswordStrengthIndicator
-            password={currentValue}
-            showSuggestions={currentValue.length < 12}
-          />
-        )}
-
-        {wasRecentlyGenerated && (
-          <MotiView
-            from={{ opacity: 0, translateY: -5 }}
-            animate={{ opacity: 1, translateY: 0 }}
-            transition={{ type: "timing", duration: theme.animations.durationFast }}
-            style={styles.generatedIndicator}
-          >
-            <Ionicons name="checkmark-circle" size={14} color={theme.colors.accent} />
-            <Text
-              style={[
-                styles.generatedText,
-                { color: theme.colors.accent, fontFamily: theme.typography.fontRegular },
-              ]}
-            >
-              Password generated successfully
-            </Text>
-          </MotiView>
-        )}
-
-        {fieldType === "email" && !error && !touched[field.name] && (
-          <Text
-            style={[
-              styles.hint,
-              { color: theme.colors.textMuted, fontFamily: theme.typography.fontRegular },
-            ]}
-          >
-            Enter a valid email address
-          </Text>
-        )}
-        {fieldType === "phone" && !error && !touched[field.name] && (
-          <Text
-            style={[
-              styles.hint,
-              { color: theme.colors.textMuted, fontFamily: theme.typography.fontRegular },
-            ]}
-          >
-            Include country code for international numbers
-          </Text>
-        )}
+          )}
+        </ToolStep>
       </MotiView>
     );
   };
-
-  // Harbor, Ledger and Midnight lay the form straight on the page.
-  const boxed = !sitsOnPage(theme) && theme.look.surface !== "flat";
 
   return (
     <>
@@ -567,16 +551,7 @@ export default function FormModal({
               keyboardShouldPersistTaps="handled"
             >
               <View style={styles.section}>
-                <SectionLabel first>Account Details</SectionLabel>
-
-                <View
-                  style={[
-                    styles.fieldsCard,
-                    boxed && [groupBox(theme), { padding: theme.spacing.cardPadding }],
-                  ]}
-                >
-                  {organizedFields.map((field, index) => renderField(field, index))}
-                </View>
+                {organizedFields.map((field, index) => renderField(field, index))}
               </View>
 
               <View
@@ -602,72 +577,7 @@ export default function FormModal({
               </View>
             </ScrollView>
 
-            <View
-              style={[
-                styles.bottomBar,
-                {
-                  paddingBottom: insets.bottom + theme.spacing.lg,
-                  backgroundColor: theme.colors.surface,
-                  borderTopColor: theme.colors.surfaceBorder,
-                  padding: theme.spacing.lg,
-                },
-              ]}
-            >
-              <Pressable
-                onPress={onClose}
-                style={[
-                  styles.bottomButton,
-                  styles.cancelButton,
-                  {
-                    ...theme.surfaces.control,
-                    ...(theme.look.surface === "flat" && {
-                      backgroundColor: theme.colors.buttonSecondary,
-                    }),
-                    borderColor: theme.colors.surfaceBorder,
-                    borderRadius: theme.shapes.buttonRadius,
-                    height: theme.components.button.height,
-                  },
-                ]}
-              >
-                <Ionicons name="close-outline" size={20} color={theme.colors.textPrimary} />
-                <Text
-                  style={[
-                    styles.bottomButtonText,
-                    { color: theme.colors.textPrimary, fontFamily: theme.typography.fontBold },
-                  ]}
-                >
-                  Cancel
-                </Text>
-              </Pressable>
-
-              <Pressable
-                onPress={handleSave}
-                style={[
-                  styles.bottomButton,
-                  styles.submitButton,
-                  {
-                    backgroundColor: theme.colors.buttonPrimary,
-                    ...theme.surfaces.primary,
-                    borderRadius: theme.shapes.buttonRadius,
-                    height: theme.components.button.height,
-                  },
-                ]}
-              >
-                <Ionicons
-                  name="checkmark-circle-outline"
-                  size={20}
-                  color={theme.colors.textInverse}
-                />
-                <Text
-                  style={[
-                    styles.bottomButtonText,
-                    { color: theme.colors.textInverse, fontFamily: theme.typography.fontBold },
-                  ]}
-                >
-                  Save Account
-                </Text>
-              </Pressable>
-            </View>
+            <FormFooter onCancel={onClose} onSave={handleSave} saveLabel="Save Account" />
           </KeyboardAvoidingView>
         </View>
       </Modal>
@@ -1040,25 +950,6 @@ const styles = StyleSheet.create({
     flex: 1,
     fontSize: 13,
     lineHeight: 18,
-  },
-  bottomBar: {
-    flexDirection: "row",
-    gap: 12,
-    borderTopWidth: 1,
-  },
-  bottomButton: {
-    flex: 1,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 8,
-  },
-  cancelButton: {
-    borderWidth: 1,
-  },
-  submitButton: {},
-  bottomButtonText: {
-    fontSize: 15,
   },
   darkOverlay: {
     flex: 1,

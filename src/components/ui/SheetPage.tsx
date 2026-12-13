@@ -22,13 +22,7 @@ export default function SheetPage({ visible, title, subtitle, onClose, children 
   const theme = useAppTheme();
   const insets = useSafeAreaInsets();
   return (
-    <Modal
-      visible={visible}
-      animationType="slide"
-      onRequestClose={onClose}
-      statusBarTranslucent
-      navigationBarTranslucent
-    >
+    <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
       <View style={[styles.root, theme.surfaces.screen]}>
         <ScreenHeader title={title} subtitle={subtitle} onBack={onClose} backIcon="close" />
         <ScrollView

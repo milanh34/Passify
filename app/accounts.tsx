@@ -31,7 +31,6 @@ import AccountField, {
   type FieldAction,
 } from "../src/components/ui/AccountField";
 import ActionButton, { ActionRow } from "../src/components/ui/ActionButton";
-import Avatar from "../src/components/ui/Avatar";
 import ScreenHeader from "../src/components/ui/ScreenHeader";
 import { TourTarget } from "../src/tour/TourContext";
 import FormModal from "../src/components/FormModal";
@@ -40,6 +39,7 @@ import DeleteModal from "../src/components/DeleteModal";
 import Toast from "../src/components/Toast";
 import SearchBar from "../src/components/SearchBar";
 import AccountSortModal from "../src/components/AccountSortModal";
+import AccountHead from "../src/components/accounts/AccountHead";
 import PlatformIcon from "../src/components/PlatformIcon";
 import { searchAccounts, debounceSearch } from "../src/utils/searchAccounts";
 import { sortAccounts, AccountSortOption } from "../src/utils/sortAccounts";
@@ -605,6 +605,15 @@ export default function AccountsScreen() {
     }
   };
 
+  // The second line on a closed card: the first of these the account has, other than the
+  // field already used as its name.
+  const cardDetail = (account: any): string | undefined => {
+    const key = ["email", "username", "user_id", "phone", "mobile"].find(
+      (field) => field !== displayField && typeof account[field] === "string" && account[field]
+    );
+    return key ? account[key] : undefined;
+  };
+
   const allSelected = selectedAccounts.size === sortedAccounts.length;
   const list = getListLayout(theme);
   const privacyOn = privacySettings?.publicModeEnabled ?? false;
@@ -833,47 +842,14 @@ export default function AccountsScreen() {
                         />
                       </View>
                     )}
-                    <View style={styles.cardHeader}>
-                      <View style={styles.cardHeaderLeft}>
-                        <Avatar name={String(cardTitleText)} index={index} />
-                        <View style={{ flex: 1 }}>
-                          <Text
-                            style={[
-                              {
-                                color: theme.colors.textPrimary,
-                                fontFamily: theme.typography.fontBold,
-                                fontSize: list.nameSize,
-                              },
-                            ]}
-                            numberOfLines={2}
-                          >
-                            {cardTitleText}
-                          </Text>
-                          {isHighlighted && (
-                            <Text
-                              style={[
-                                styles.matchBadge,
-                                {
-                                  color: theme.colors.accent,
-                                  fontFamily: theme.typography.fontRegular,
-                                },
-                              ]}
-                            >
-                              <Ionicons name="search" size={12} /> Matched
-                            </Text>
-                          )}
-                        </View>
-                      </View>
-                      {!isSelectionMode && (
-                        <View style={styles.cardHeaderRight}>
-                          <Ionicons
-                            name={isExpanded ? "chevron-up" : "chevron-down"}
-                            size={24}
-                            color={theme.colors.textMuted}
-                          />
-                        </View>
-                      )}
-                    </View>
+                    <AccountHead
+                      index={index}
+                      name={String(cardTitleText)}
+                      detail={shouldHideCardIdentity ? undefined : cardDetail(item)}
+                      expanded={isExpanded}
+                      selecting={isSelectionMode}
+                      matched={isHighlighted}
+                    />
                     <AnimatePresence>
                       {isExpanded && !isSelectionMode && (
                         <MotiView
@@ -1326,25 +1302,6 @@ const styles = StyleSheet.create({
     top: 12,
     right: 12,
     zIndex: 1,
-  },
-  cardHeader: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-  },
-  cardHeaderLeft: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 12,
-    flex: 1,
-  },
-  cardHeaderRight: {
-    marginLeft: 8,
-  },
-  matchBadge: {
-    fontSize: 11,
-    marginTop: 4,
-    fontStyle: "italic",
   },
   cardBody: {
     marginTop: 14,

@@ -17,17 +17,26 @@ type ToolStepProps = {
   aside?: React.ReactNode;
   /** The content needs the full width, so Ledger puts the name above it. */
   wide?: boolean;
+  /** Closer together, for forms with many fields. */
+  dense?: boolean;
   children: React.ReactNode;
 };
 
-export default function ToolStep({ step, title, aside, wide = false, children }: ToolStepProps) {
+export default function ToolStep({
+  step,
+  title,
+  aside,
+  wide = false,
+  dense = false,
+  children,
+}: ToolStepProps) {
   const theme = useAppTheme();
   const { colors, surfaces, typography } = theme;
 
   switch (theme.look.surface) {
     case "editorial":
       return (
-        <View style={styles.editorial}>
+        <View style={[styles.editorial, dense && { marginTop: 22 }]}>
           <View style={styles.head}>
             <Text
               style={[
@@ -84,7 +93,7 @@ export default function ToolStep({ step, title, aside, wide = false, children }:
 
     case "flat":
       return (
-        <View style={styles.flat}>
+        <View style={[styles.flat, dense && { marginTop: 24 }]}>
           <View style={styles.head}>
             <Text
               style={[
@@ -180,6 +189,7 @@ export default function ToolStep({ step, title, aside, wide = false, children }:
         <View
           style={[
             styles.sticker,
+            dense && { marginTop: 28 },
             surfaces.card,
             { borderColor: colors.surfaceBorder },
             aside != null && styles.stickerWithAside,
