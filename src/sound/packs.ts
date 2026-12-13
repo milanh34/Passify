@@ -34,6 +34,15 @@ export const SOUND_PACKS: Partial<Record<ThemeId, SoundPack>> = {
     error: require("../../assets/sounds/duelist/error.wav"),
     swoosh: require("../../assets/sounds/duelist/swoosh.wav"),
   },
+  trainer: {
+    tap: require("../../assets/sounds/trainer/tap.wav"),
+    open: require("../../assets/sounds/trainer/open.wav"),
+    close: require("../../assets/sounds/trainer/close.wav"),
+    select: require("../../assets/sounds/trainer/select.wav"),
+    success: require("../../assets/sounds/trainer/success.wav"),
+    error: require("../../assets/sounds/trainer/error.wav"),
+    swoosh: require("../../assets/sounds/trainer/swoosh.wav"),
+  },
 };
 
 export function hasSounds(themeId: ThemeId): boolean {

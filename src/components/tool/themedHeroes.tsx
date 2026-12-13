@@ -10,6 +10,7 @@ import { TRAINER_INK, TRAINER_RED } from "../../themes/trainer";
 import { DUEL_INK, DUEL_RED } from "../../themes/duelist";
 import Ticker from "../art/Ticker";
 import { ScrambleText } from "../art/duel/DuelKit";
+import { dexShadow } from "../art/dex/DexKit";
 
 export type HeroProps = {
   title: string;
@@ -18,39 +19,53 @@ export type HeroProps = {
   hue: number;
 };
 
-/** Trainer: the red field guide, with its lens, lights and screen. */
+/**
+ * Trainer: the lid of a pocket field guide. A red shell with a big blue lens and three
+ * lights, and a pale screen below with the title in pixel type.
+ */
 export function GuideHero({ title, subtitle, icon }: HeroProps) {
-  const { typography } = useAppTheme();
+  const theme = useAppTheme();
+  const { typography } = theme;
   return (
     <View style={styles.guide}>
       <View style={styles.guideTop}>
         <View style={styles.lens}>
           <View style={styles.lensGlass}>
-            <Ionicons name={icon} size={26} color="#FFFFFF" />
+            <View style={styles.glint} />
+            <Ionicons name={icon} size={20} color="#FFFFFF" />
           </View>
         </View>
-        <View style={[styles.light, { backgroundColor: "#FF8C9A" }]} />
-        <View style={[styles.light, { backgroundColor: "#FFD84D" }]} />
-        <View style={[styles.light, { backgroundColor: "#7FD88F" }]} />
+        <View style={[styles.light, { backgroundColor: "#F87070" }]} />
+        <View style={[styles.light, { backgroundColor: "#F8D030" }]} />
+        <View style={[styles.light, { backgroundColor: "#70D870" }]} />
+        <View style={styles.grow} />
+        <View style={styles.grille}>
+          {[0, 1, 2].map((i) => (
+            <View key={i} style={styles.grilleLine} />
+          ))}
+        </View>
       </View>
       <View style={styles.guideScreen}>
         <Text
           accessibilityRole="header"
-          style={{
-            color: TRAINER_INK,
-            fontFamily: typography.fontDisplay,
-            fontSize: typography.sizeXxl,
-            lineHeight: 36,
-          }}
+          style={[
+            {
+              color: TRAINER_INK,
+              fontFamily: typography.fontDisplay,
+              fontSize: typography.sizeXxl,
+              lineHeight: typography.sizeXxl + 2,
+            },
+            dexShadow({ ...theme, isDark: false }),
+          ]}
         >
-          {title}
+          {title.toUpperCase()}
         </Text>
         <Text
           style={{
-            color: "#33446B",
+            color: "#404848",
             fontFamily: typography.fontRegular,
             fontSize: typography.sizeMd,
-            lineHeight: 22,
+            lineHeight: typography.sizeMd + 4,
           }}
         >
           {subtitle}
@@ -60,7 +75,6 @@ export function GuideHero({ title, subtitle, icon }: HeroProps) {
   );
 }
 
-/** Duelist: a title as large as it will go, over a band that never stops moving. */
 export function DuelHero({ title, subtitle }: HeroProps) {
   const { colors, spacing, typography, isDark } = useAppTheme();
   return (
@@ -102,48 +116,76 @@ export function DuelHero({ title, subtitle }: HeroProps) {
 }
 
 const styles = StyleSheet.create({
+  grow: { flex: 1 },
   guide: {
     backgroundColor: TRAINER_RED,
-    borderRadius: 28,
-    padding: 14,
+    borderRadius: 8,
+    borderWidth: 2,
+    borderColor: "#302020",
+    padding: 12,
     gap: 12,
-    boxShadow: "inset 0 -6px 0 rgba(20, 33, 61, 0.25)",
+    boxShadow: "inset 0 -4px 0 rgba(0, 0, 0, 0.22), inset 0 2px 0 rgba(255, 255, 255, 0.25)",
   },
   guideTop: {
     flexDirection: "row",
-    gap: 9,
+    alignItems: "flex-start",
+    gap: 8,
   },
   lens: {
-    width: 60,
-    height: 60,
-    borderRadius: 30,
-    marginRight: 4,
-    backgroundColor: "#FFFFFF",
+    width: 58,
+    height: 58,
+    borderRadius: 29,
+    marginRight: 6,
+    backgroundColor: "#F8F8F8",
+    borderWidth: 2,
+    borderColor: "#302020",
     alignItems: "center",
     justifyContent: "center",
   },
   lensGlass: {
-    width: 48,
-    height: 48,
-    borderRadius: 24,
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    borderWidth: 2,
+    borderColor: "#183878",
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: "#2456C7",
-    backgroundImage: "linear-gradient(145deg, #6FB6FF, #2456C7 60%)",
+    backgroundColor: "#3070D8",
+  },
+  glint: {
+    position: "absolute",
+    top: 4,
+    left: 6,
+    width: 6,
+    height: 6,
+    borderRadius: 2,
+    backgroundColor: "#A8D0F8",
   },
   light: {
     width: 14,
     height: 14,
-    borderRadius: 7,
+    borderRadius: 3,
     borderWidth: 2,
-    borderColor: "rgba(20, 33, 61, 0.45)",
+    borderColor: "#302020",
+  },
+  grille: {
+    gap: 4,
+    paddingTop: 4,
+  },
+  grilleLine: {
+    width: 30,
+    height: 3,
+    borderRadius: 1,
+    backgroundColor: "#8A1C18",
   },
   guideScreen: {
-    backgroundColor: "#F3F8FF",
-    borderRadius: 18,
-    padding: 16,
-    marginBottom: 6,
-    gap: 4,
+    backgroundColor: "#E8F0D8",
+    borderRadius: 6,
+    borderWidth: 2,
+    borderColor: "#302020",
+    boxShadow: "inset 0 0 0 2px #B8C8A8",
+    padding: 14,
+    gap: 6,
   },
   duel: {
     gap: 16,

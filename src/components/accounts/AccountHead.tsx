@@ -13,7 +13,8 @@ import { useAppTheme, type AppThemeValues } from "../../themes/hooks/useAppTheme
 import { POP_INK, popColor } from "../../themes/pop";
 import { DUEL_INK, DUEL_RED } from "../../themes/duelist";
 import Avatar from "../ui/Avatar";
-import { BallOutline } from "../art/VaultBall";
+import { DEX_LINE } from "../../themes/trainer";
+import { headingShadow } from "../../themes/layouts";
 
 type AccountHeadProps = {
   index: number;
@@ -64,11 +65,14 @@ function Name({
   return (
     <Text
       numberOfLines={1}
-      style={{
-        color: color ?? colors.textPrimary,
-        fontFamily: display ? typography.fontDisplay : typography.fontBold,
-        fontSize: display ? typography.sizeXl : typography.sizeLg,
-      }}
+      style={[
+        {
+          color: color ?? colors.textPrimary,
+          fontFamily: display ? typography.fontDisplay : typography.fontBold,
+          fontSize: display ? typography.sizeXl : typography.sizeLg,
+        },
+        headingShadow(theme),
+      ]}
     >
       {upper ? name.toUpperCase() : name}
     </Text>
@@ -204,14 +208,25 @@ function TileHead({ index, name, detail, expanded, selecting, matched, theme }: 
 
 /** Trainer: a field-guide entry, numbered, with the initial on a ball. */
 function DexHead({ index, name, detail, expanded, selecting, matched, theme }: HeadProps) {
-  const { colors, typography } = theme;
+  const { colors, typography, isDark } = theme;
   return (
     <View style={styles.row}>
-      <View style={[styles.dexBadge, { backgroundColor: colors.accent }]}>
-        <View style={styles.dexBall}>
-          <BallOutline size={64} color="rgba(255, 255, 255, 0.45)" />
-        </View>
-        <Text style={{ color: colors.onAccent, fontFamily: typography.fontDisplay, fontSize: 20 }}>
+      <View
+        style={[
+          styles.dexSprite,
+          {
+            backgroundColor: colors.well,
+            borderColor: colors.surfaceBorder,
+            boxShadow: `inset 0 0 0 2px ${isDark ? DEX_LINE.dark : DEX_LINE.light}`,
+          },
+        ]}
+      >
+        <Text
+          style={[
+            { color: colors.textPrimary, fontFamily: typography.fontDisplay, fontSize: 30 },
+            headingShadow(theme),
+          ]}
+        >
           {name.trim().charAt(0).toUpperCase() || "?"}
         </Text>
       </View>
@@ -220,16 +235,22 @@ function DexHead({ index, name, detail, expanded, selecting, matched, theme }: H
           style={{
             color: colors.textMuted,
             fontFamily: typography.fontBold,
-            fontSize: typography.sizeXs,
+            fontSize: typography.sizeSm,
           }}
         >
-          No. {String(index + 1).padStart(3, "0")}
+          No.{String(index + 1).padStart(3, "0")}
         </Text>
-        <Name name={name} theme={theme} display />
+        <Name name={name} theme={theme} display upper />
         <Detail text={detail} theme={theme} />
         <Matched matched={matched} theme={theme} />
       </View>
-      {!selecting && <Chevron expanded={expanded} theme={theme} />}
+      {!selecting && (
+        <Ionicons
+          name={expanded ? "caret-up" : "caret-down"}
+          size={16}
+          color={colors.textPrimary}
+        />
+      )}
     </View>
   );
 }
@@ -302,16 +323,13 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  dexBadge: {
-    width: 48,
-    height: 48,
-    borderRadius: 16,
+  dexSprite: {
+    width: 50,
+    height: 50,
+    borderRadius: 6,
+    borderWidth: 2,
     alignItems: "center",
     justifyContent: "center",
-    overflow: "hidden",
-  },
-  dexBall: {
-    position: "absolute",
   },
   rosterPanel: {
     width: PLATE + 14,

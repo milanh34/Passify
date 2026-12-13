@@ -672,10 +672,13 @@ function keyLook(theme: AppThemeValues): ViewStyle {
     case "sticker":
       return { ...surfaces.control, borderRadius: 20, borderColor: colors.surfaceBorder };
     case "dex":
+      // A window per key, as on a handheld's number entry screen.
       return {
-        borderRadius: 24,
-        backgroundColor: colors.surface,
-        boxShadow: `inset 0 -4px 0 ${colors.surfaceBorder}`,
+        ...surfaces.control,
+        width: 86,
+        height: 64,
+        borderRadius: 8,
+        borderColor: colors.surfaceBorder,
       };
     case "cut":
       return { width: 88, height: 64, ...surfaces.control };

@@ -1,7 +1,8 @@
 // src/components/platforms/DexEntry.tsx
 //
-// Trainer's platform: an entry in the field guide, coloured by category. The ball behind
-// the logo shakes when pressed, as if something were inside.
+// Trainer's platform: a line of a handheld field guide. The logo sits in a framed sprite
+// box with a capture ball in its corner, then the entry number, the name in pixel
+// capitals, and a type badge for its category. The sprite hops when pressed.
 
 import React from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
@@ -12,29 +13,32 @@ import Animated, {
   withSequence,
   withTiming,
 } from "react-native-reanimated";
+import Svg, { Circle, Path } from "react-native-svg";
 import { useAppTheme } from "../../themes/hooks/useAppTheme";
-import { TRAINER_INK, typeColor } from "../../themes/trainer";
+import { DEX_LINE, TRAINER_INK, typeColor } from "../../themes/trainer";
 import PlatformIcon from "../PlatformIcon";
-import { BallOutline } from "../art/VaultBall";
+import { Cursor, dexShadow } from "../art/dex/DexKit";
 import EntryActions from "./EntryActions";
 import { entryPress, type PlatformEntryProps } from "./types";
 
 export default function DexEntry(props: PlatformEntryProps) {
   const { index, name, platformName, iconKey, iconColor, category, detail, selected } = props;
-  const { colors, typography, isDark } = useAppTheme();
+  const theme = useAppTheme();
+  const { colors, typography, isDark, surfaces } = theme;
   const reduceMotion = useReducedMotion();
-  const color = typeColor(category);
 
-  const shake = useSharedValue(0);
-  const ball = useAnimatedStyle(() => ({ transform: [{ rotate: `${shake.get()}deg` }] }));
-  const wobble = () => {
+  const hop = useSharedValue(0);
+  const sprite = useAnimatedStyle(() => ({ transform: [{ translateY: hop.get() }] }));
+  const jump = () => {
     if (reduceMotion) return;
-    shake.set(
+    // Whole-pixel steps, as a sprite moves.
+    hop.set(
       withSequence(
-        withTiming(-22, { duration: 90 }),
-        withTiming(18, { duration: 120 }),
-        withTiming(-10, { duration: 110 }),
-        withTiming(0, { duration: 100 })
+        withTiming(-4, { duration: 0 }),
+        withTiming(-4, { duration: 70 }),
+        withTiming(-2, { duration: 0 }),
+        withTiming(-2, { duration: 60 }),
+        withTiming(0, { duration: 0 })
       )
     );
   };
@@ -42,77 +46,103 @@ export default function DexEntry(props: PlatformEntryProps) {
   return (
     <Pressable
       {...entryPress(props)}
-      onPressIn={wobble}
+      onPressIn={jump}
       style={({ pressed }) => [
         styles.card,
+        surfaces.card,
         {
+          borderColor: selected ? colors.accent : colors.surfaceBorder,
           backgroundColor: selected ? colors.accentMuted : colors.surface,
-          borderColor: selected ? colors.accent : "transparent",
-          boxShadow: `0 6px 14px -8px ${isDark ? "rgba(0, 0, 0, 0.7)" : "rgba(20, 33, 61, 0.35)"}`,
         },
         pressed && styles.pressed,
       ]}
     >
-      <View style={[styles.panel, { backgroundColor: color }]}>
-        <Animated.View style={[styles.ball, ball]}>
-          <BallOutline size={104} color="rgba(255, 255, 255, 0.5)" />
+      {selected && (
+        <View style={styles.cursor}>
+          <Cursor color={colors.textPrimary} />
+        </View>
+      )}
+      <View
+        style={[
+          styles.spriteBox,
+          {
+            backgroundColor: colors.well,
+            borderColor: colors.surfaceBorder,
+            boxShadow: `inset 0 0 0 2px ${isDark ? DEX_LINE.dark : DEX_LINE.light}`,
+          },
+        ]}
+      >
+        <Animated.View style={sprite}>
+          <View style={styles.logo}>
+            <PlatformIcon
+              platformName={platformName}
+              iconKey={iconKey}
+              iconColor={iconColor}
+              size={38}
+            />
+          </View>
         </Animated.View>
-        <View style={styles.logo}>
-          <PlatformIcon
-            platformName={platformName}
-            iconKey={iconKey}
-            iconColor={iconColor}
-            size={44}
-          />
+        <View style={styles.caught}>
+          <CaughtBall />
         </View>
       </View>
 
       <View style={styles.body}>
         <Text
-          style={{
-            color: colors.textMuted,
-            fontFamily: typography.fontBold,
-            fontSize: typography.sizeXs,
-          }}
+          style={[
+            {
+              color: colors.textMuted,
+              fontFamily: typography.fontBold,
+              fontSize: typography.sizeSm,
+            },
+            dexShadow(theme),
+          ]}
         >
-          No. {String(index + 1).padStart(3, "0")}
+          No.{String(index + 1).padStart(3, "0")}
         </Text>
         <Text
           numberOfLines={1}
           adjustsFontSizeToFit
-          minimumFontScale={0.75}
-          style={{
-            color: colors.textPrimary,
-            fontFamily: typography.fontDisplay,
-            fontSize: typography.sizeLg + 2,
-            lineHeight: 25,
-          }}
+          minimumFontScale={0.7}
+          style={[
+            {
+              color: colors.textPrimary,
+              fontFamily: typography.fontDisplay,
+              fontSize: typography.sizeXl,
+              lineHeight: typography.sizeXl + 2,
+            },
+            dexShadow(theme),
+          ]}
         >
-          {name}
+          {name.toUpperCase()}
         </Text>
         <View style={styles.facts}>
-          <View style={[styles.type, { backgroundColor: color }]}>
+          <View
+            style={[
+              styles.type,
+              { backgroundColor: typeColor(category), borderColor: colors.surfaceBorder },
+            ]}
+          >
             <Text numberOfLines={1} style={[styles.typeText, { fontFamily: typography.fontBold }]}>
-              {category}
+              {category.toUpperCase()}
             </Text>
           </View>
           {detail && (
             <Text
               numberOfLines={1}
-              style={[
-                styles.detail,
-                {
-                  color: colors.textSecondary,
-                  fontFamily: typography.fontRegular,
-                  fontSize: typography.sizeXs + 1,
-                },
-              ]}
+              style={{
+                flexShrink: 0,
+                color: colors.textSecondary,
+                fontFamily: typography.fontRegular,
+                fontSize: typography.sizeSm,
+              }}
             >
               {detail}
             </Text>
           )}
         </View>
       </View>
+
       <View style={styles.actions}>
         <EntryActions {...props} />
       </View>
@@ -120,60 +150,78 @@ export default function DexEntry(props: PlatformEntryProps) {
   );
 }
 
+/** A tiny capture ball, drawn on a pixel grid. */
+function CaughtBall() {
+  return (
+    <Svg width={14} height={14} viewBox="0 0 14 14">
+      <Circle cx={7} cy={7} r={6} fill="#F8F8F8" stroke={TRAINER_INK} strokeWidth={1.5} />
+      <Path d="M1.2 7A5.8 5.8 0 0 1 12.8 7Z" fill="#E83830" />
+      <Path d="M1 7H13" stroke={TRAINER_INK} strokeWidth={1.5} />
+      <Circle cx={7} cy={7} r={1.8} fill="#F8F8F8" stroke={TRAINER_INK} strokeWidth={1.2} />
+    </Svg>
+  );
+}
+
 const styles = StyleSheet.create({
   card: {
     flexDirection: "row",
-    minHeight: 96,
-    marginBottom: 12,
-    borderRadius: 22,
-    borderWidth: 2,
+    alignItems: "center",
+    minHeight: 86,
+    marginBottom: 10,
+    borderRadius: 8,
+    padding: 10,
+    gap: 12,
   },
   pressed: {
-    transform: [{ scale: 0.98 }],
+    opacity: 0.85,
   },
-  panel: {
-    width: 88,
+  cursor: {
+    position: "absolute",
+    left: -4,
+    top: "50%",
+    marginTop: -6,
+  },
+  spriteBox: {
+    width: 62,
+    height: 62,
+    borderRadius: 6,
+    borderWidth: 2,
     alignItems: "center",
     justifyContent: "center",
-    overflow: "hidden",
-    borderRadius: 20,
-  },
-  ball: {
-    position: "absolute",
   },
   logo: {
-    padding: 3,
-    borderRadius: 25,
+    padding: 2,
+    borderRadius: 22,
     backgroundColor: "#FFFFFF",
+  },
+  caught: {
+    position: "absolute",
+    right: 2,
+    bottom: 2,
   },
   body: {
     flex: 1,
     justifyContent: "center",
-    paddingLeft: 14,
-    paddingVertical: 10,
+    gap: 1,
   },
   facts: {
     flexDirection: "row",
     alignItems: "center",
     gap: 8,
-    marginTop: 4,
+    marginTop: 3,
   },
   type: {
     flexShrink: 1,
-    borderRadius: 10,
-    paddingHorizontal: 9,
-    paddingVertical: 2,
+    borderRadius: 3,
+    borderWidth: 2,
+    paddingHorizontal: 6,
   },
   typeText: {
     color: TRAINER_INK,
-    fontSize: 12,
-  },
-  detail: {
-    flexShrink: 0,
+    fontSize: 14,
+    letterSpacing: 0.5,
   },
   actions: {
     alignSelf: "flex-start",
-    paddingTop: 4,
-    paddingRight: 4,
   },
 });

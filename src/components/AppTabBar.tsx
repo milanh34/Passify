@@ -21,9 +21,9 @@ import { useAppTheme, AppThemeValues } from "../themes/hooks/useAppTheme";
 import type { TabBarVariant } from "../themes/types";
 import { TourTarget } from "../tour/TourContext";
 import { POP_INK, popColor } from "../themes/pop";
-import { TRAINER_INK, TRAINER_RED } from "../themes/trainer";
+import { DEX_LINE } from "../themes/trainer";
 import { DUEL_INK } from "../themes/duelist";
-import TabFlourish, { BALL_RISE } from "./TabFlourish";
+import TabFlourish from "./TabFlourish";
 import { FLOATING_BAR_HEIGHT, TAB_HOP, floatingBarBottom, isFloatingBar } from "./tabBarLayout";
 import { playSound } from "../sound/sfx";
 
@@ -68,7 +68,7 @@ export default function AppTabBar({
   const isFloating = isFloatingBar(variant);
   const rowHeight = isFloating ? FLOATING_BAR_HEIGHT - 2 : variant === "minimal" ? 52 : 58;
   const showLabels = variant !== "minimal";
-  const capitals = variant === "angular" || variant === "slash";
+  const capitals = variant === "angular" || variant === "slash" || variant === "ball";
 
   const row = (
     <View style={[styles.row, { height: rowHeight }]} onLayout={onLayout}>
@@ -126,10 +126,6 @@ export default function AppTabBar({
                 <HopBlock active={focused} color={popColor(index)}>
                   {icon}
                 </HopBlock>
-              ) : variant === "ball" ? (
-                <RisingIcon active={focused} by={12}>
-                  {icon}
-                </RisingIcon>
               ) : (
                 icon
               )}
@@ -175,27 +171,9 @@ export default function AppTabBar({
   );
 }
 
-/** Lifts a tab's icon while it is the chosen one. */
-function RisingIcon({
-  active,
-  by,
-  children,
-}: {
-  active: boolean;
-  by: number;
-  children: React.ReactNode;
-}) {
-  const up = useSharedValue(active ? 1 : 0);
-  useEffect(() => {
-    up.set(withSpring(active ? 1 : 0, { damping: 13, stiffness: 220 }));
-  }, [active, up]);
-  const rise = useAnimatedStyle(() => ({ transform: [{ translateY: -by * up.get() }] }));
-  return <Animated.View style={[styles.rising, rise]}>{children}</Animated.View>;
-}
-
 /** Tabs that aren't chosen. Two of the bars keep one colour in light and dark. */
 function idleColor(variant: TabBarVariant, theme: AppThemeValues): string {
-  if (variant === "ball") return "#FFE9EC";
+  if (variant === "ball") return theme.colors.textSecondary;
   if (variant === "slash") return "#A9B5BE";
   return theme.colors.textMuted;
 }
@@ -203,13 +181,13 @@ function idleColor(variant: TabBarVariant, theme: AppThemeValues): string {
 /** The chosen tab's icon, where it sits on a colour of its own. */
 function activeIconColor(variant: TabBarVariant, theme: AppThemeValues): string {
   if (variant === "blocks") return POP_INK;
-  if (variant === "ball") return TRAINER_INK;
   if (variant === "slash") return DUEL_INK;
   return activeColor(variant, theme);
 }
 
 function activeColor(variant: TabBarVariant, theme: AppThemeValues): string {
-  if (variant === "ball" || variant === "slash") return "#FFFFFF";
+  if (variant === "ball") return theme.colors.textPrimary;
+  if (variant === "slash") return "#FFFFFF";
   if (variant === "minimal") return theme.colors.textPrimary;
   if (variant === "blocks") return theme.colors.textPrimary;
   if (variant === "pill") return theme.colors.onAccent;
@@ -236,12 +214,14 @@ function barStyle(variant: TabBarVariant, theme: AppThemeValues): ViewStyle {
         borderTopColor: colors.accent,
       };
     case "ball":
+      // A handheld's start menu: a framed window along the bottom.
       return {
-        backgroundColor: theme.isDark ? "#A81B2F" : TRAINER_RED,
-        borderTopWidth: 4,
-        borderTopColor: TRAINER_INK,
-        // Leaves the screen above some room for the top of the ball.
-        marginTop: BALL_RISE - 14,
+        ...theme.surfaces.card,
+        borderColor: colors.surfaceBorder,
+        borderWidth: 0,
+        borderTopWidth: 3,
+        boxShadow: `inset 0 2px 0 ${theme.isDark ? DEX_LINE.dark : DEX_LINE.light}`,
+        paddingHorizontal: 4,
       };
     case "slash":
       return { backgroundColor: DUEL_INK, paddingTop: 4 };
@@ -452,10 +432,6 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     gap: 3,
-  },
-  rising: {
-    alignItems: "center",
-    justifyContent: "center",
   },
   ledgerTab: {
     gap: 2,

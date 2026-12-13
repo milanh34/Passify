@@ -5,9 +5,9 @@
 import React from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { useAppTheme } from "../../themes/hooks/useAppTheme";
-import { TRAINER_INK } from "../../themes/trainer";
 import { cutCorner } from "../../themes/duelist";
 import { WipeIn } from "../art/duel/DuelKit";
+import { dexShadow } from "../art/dex/DexKit";
 
 export type StepProps = {
   step: number;
@@ -16,35 +16,32 @@ export type StepProps = {
   children: React.ReactNode;
 };
 
-const TAG_COLORS = ["#FFD84D", "#74BCFF", "#7FD88F", "#FF9DB8"];
-
-/** Trainer: a card with its name on a coloured tag. */
-export function GuideStep({ step, title, aside, children }: StepProps) {
-  const { colors, typography, isDark } = useAppTheme();
+/** Trainer: a handheld's window, its name over a dotted line. */
+export function GuideStep({ title, aside, children }: StepProps) {
+  const theme = useAppTheme();
+  const { colors, surfaces, typography } = theme;
   return (
-    <View
-      style={[
-        styles.guide,
-        {
-          backgroundColor: colors.surface,
-          boxShadow: `0 6px 14px -8px ${isDark ? "rgba(0, 0, 0, 0.7)" : "rgba(20, 33, 61, 0.35)"}`,
-        },
-      ]}
-    >
+    <View style={[styles.guide, surfaces.card, { borderColor: colors.surfaceBorder }]}>
       <View style={styles.head}>
-        <View style={[styles.tag, { backgroundColor: TAG_COLORS[(step - 1) % 4] }]}>
-          <Text
-            style={{
-              color: TRAINER_INK,
-              fontFamily: typography.fontBold,
-              fontSize: typography.sizeMd,
-            }}
-          >
-            {title}
-          </Text>
-        </View>
-        <View style={styles.grow} />
+        <Text
+          style={[
+            styles.grow,
+            {
+              color: colors.textPrimary,
+              fontFamily: typography.fontDisplay,
+              fontSize: typography.sizeLg + 1,
+            },
+            dexShadow(theme),
+          ]}
+        >
+          {title.toUpperCase()}
+        </Text>
         {aside}
+      </View>
+      <View style={styles.dots}>
+        {Array.from({ length: 40 }, (_, i) => (
+          <View key={i} style={[styles.dot, { backgroundColor: colors.textMuted }]} />
+        ))}
       </View>
       {children}
     </View>
@@ -81,15 +78,21 @@ const styles = StyleSheet.create({
     gap: 10,
   },
   guide: {
-    marginTop: 14,
+    marginTop: 12,
     padding: 14,
-    gap: 12,
-    borderRadius: 24,
+    gap: 10,
+    borderRadius: 8,
   },
-  tag: {
-    borderRadius: 12,
-    paddingHorizontal: 13,
-    paddingVertical: 5,
+  dots: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    overflow: "hidden",
+    marginTop: -4,
+  },
+  dot: {
+    width: 3,
+    height: 2,
+    opacity: 0.5,
   },
   duelWipe: {
     marginTop: 12,

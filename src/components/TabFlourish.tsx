@@ -1,19 +1,16 @@
 // src/components/TabFlourish.tsx
 //
-// What marks the chosen tab in Trainer and Duelist. It slides along
-// the bar with the indicator; the ball also rolls.
+// What marks the chosen tab in Trainer and Duelist. It slides along the bar with the
+// indicator: a start menu's band and ▶ cursor in Trainer, a red slash in Duelist.
 
 import React from "react";
 import { StyleSheet, View } from "react-native";
-import Animated, { useAnimatedStyle, type SharedValue } from "react-native-reanimated";
+import type { SharedValue } from "react-native-reanimated";
 import Svg, { Path } from "react-native-svg";
 import { DUEL_RED } from "../themes/duelist";
 import type { TabBarVariant } from "../themes/types";
-import VaultBall from "./art/VaultBall";
-
-export const BALL = 52;
-/** How far the ball, and the icon in it, stand above the bar's own line. */
-export const BALL_RISE = 18;
+import { useAppTheme } from "../themes/hooks/useAppTheme";
+import { Cursor } from "./art/dex/DexKit";
 
 type TabFlourishProps = {
   variant: TabBarVariant;
@@ -22,18 +19,16 @@ type TabFlourishProps = {
   width: number;
 };
 
-export default function TabFlourish({ variant, position, width }: TabFlourishProps) {
-  // One full turn per tab, so the ball always comes to rest the right way up.
-  const roll = useAnimatedStyle(() => ({
-    transform: [{ rotate: `${(position.get() / Math.max(width, 1)) * 360}deg` }],
-  }));
-
+export default function TabFlourish({ variant, width }: TabFlourishProps) {
+  const { colors } = useAppTheme();
   switch (variant) {
     case "ball":
       return (
-        <Animated.View style={[styles.ball, roll]}>
-          <VaultBall size={BALL} plain />
-        </Animated.View>
+        <View style={[styles.menu, { width: width - 8, backgroundColor: colors.accentMuted }]}>
+          <View style={styles.cursor}>
+            <Cursor color={colors.textPrimary} size={11} />
+          </View>
+        </View>
       );
     case "slash":
       return (
@@ -49,9 +44,17 @@ export default function TabFlourish({ variant, position, width }: TabFlourishPro
 }
 
 const styles = StyleSheet.create({
-  ball: {
+  menu: {
     position: "absolute",
-    top: -BALL_RISE,
+    left: 4,
+    top: 5,
+    bottom: 5,
+    borderRadius: 4,
+    justifyContent: "center",
+  },
+  cursor: {
+    position: "absolute",
+    left: 5,
   },
   slash: {
     position: "absolute",

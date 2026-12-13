@@ -8,11 +8,11 @@ import { Pressable, StyleSheet, Text, View, type ViewStyle } from "react-native"
 import { Ionicons } from "@expo/vector-icons";
 import { useAppTheme, type AppThemeValues } from "../../themes/hooks/useAppTheme";
 import { headingText } from "../../themes/layouts";
-import { TRAINER_INK } from "../../themes/trainer";
 import { cutCorner } from "../../themes/duelist";
 import type { Choice } from "./ChoiceList";
 import { withSound } from "../../sound/sfx";
 import { CornerBrackets } from "../art/duel/DuelKit";
+import { Cursor } from "../art/dex/DexKit";
 
 type ChoiceCardsProps<T extends string> = {
   options: readonly Choice<T>[];
@@ -42,6 +42,9 @@ export default function ChoiceCards<T extends string>({
             style={[styles.card, box]}
           >
             {active && theme.look.surface === "cut" && <CornerBrackets />}
+            {theme.look.surface === "dex" && (
+              <View style={styles.cursor}>{active && <Cursor color={color} />}</View>
+            )}
             {option.icon && <Ionicons name={option.icon} size={24} color={color} />}
             <View style={styles.text}>
               <Text
@@ -71,9 +74,14 @@ function cardLook(theme: AppThemeValues, active: boolean): { box: ViewStyle; col
   const { colors } = theme;
   switch (theme.look.surface) {
     case "dex":
+      // A handheld menu: plain lines, the chosen one marked by the cursor and a light band.
       return {
-        box: { borderRadius: 16, backgroundColor: active ? "#FFD84D" : colors.backgroundSecondary },
-        color: active ? TRAINER_INK : colors.textPrimary,
+        box: {
+          borderRadius: 4,
+          paddingLeft: 4,
+          backgroundColor: active ? colors.accentMuted : "transparent",
+        },
+        color: colors.textPrimary,
       };
     case "cut":
       return {
@@ -109,6 +117,9 @@ const styles = StyleSheet.create({
   },
   text: {
     flex: 1,
+  },
+  cursor: {
+    width: 12,
   },
   hint: {
     marginTop: 3,

@@ -9,6 +9,7 @@ import { useAppTheme } from "../themes/hooks/useAppTheme";
 import { headingText } from "../themes/layouts";
 import { textColorOn } from "../themes/contrast";
 import DuelDialog from "./art/duel/DuelDialog";
+import DexDialog from "./art/dex/DexDialog";
 
 interface ConfirmModalProps {
   visible: boolean;
@@ -45,9 +46,10 @@ export default function ConfirmModal({
 
   // Harbor, Midnight and Sharp set their dialogs like text, from the left edge.
   const variant = theme.look.surface;
-  if (variant === "cut") {
+  if (variant === "cut" || variant === "dex") {
+    const Dialog = variant === "cut" ? DuelDialog : DexDialog;
     return (
-      <DuelDialog
+      <Dialog
         visible={visible}
         title={title}
         message={message}

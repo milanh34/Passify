@@ -10,6 +10,7 @@
 import type { ViewStyle } from "react-native";
 import type { SurfaceVariant, ThemeLook } from "./types";
 import { cutCorner } from "./duelist";
+import { DEX_LINE } from "./trainer";
 
 export interface ThemeSurfaces {
   /** Containers of content: platform and account cards, setting groups, results. */
@@ -113,14 +114,17 @@ function surfacesFor(variant: SurfaceVariant, c: SurfaceColors) {
         primary: { boxShadow: "inset 0 -3px 0 rgba(0, 0, 0, 0.35)" },
       };
 
-    case "dex":
-      // Trainer: clean cards, and buttons with the thick lower edge of a toy's.
+    case "dex": {
+      // Trainer: a handheld's message window, a dark frame with a pale line just inside.
+      const line = c.isDark ? DEX_LINE.dark : DEX_LINE.light;
+      const window = { borderWidth: 2, boxShadow: `inset 0 0 0 2px ${line}` };
       return {
-        card: { ...card, borderWidth: 1 },
-        control: { ...control, borderWidth: 1 },
-        sheet: { ...sheet, borderWidth: 0 },
-        primary: { boxShadow: "inset 0 -4px 0 rgba(0, 0, 0, 0.2)" },
+        card: { ...card, ...window },
+        control: { ...control, ...window },
+        sheet: { ...sheet, ...window },
+        primary: { borderWidth: 2, boxShadow: "inset 0 -3px 0 rgba(0, 0, 0, 0.25)" },
       };
+    }
 
     case "cut": {
       // Duelist: the fill is painted as a gradient that leaves one corner out.

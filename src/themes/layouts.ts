@@ -3,9 +3,10 @@
 // Layout choices that belong to a theme rather than to one screen: how list items are
 // drawn, how inputs look, how headings are cased.
 
-import type { ViewStyle } from "react-native";
+import type { TextStyle, ViewStyle } from "react-native";
 import type { AppThemeValues } from "./hooks/useAppTheme";
 import { cutCorner } from "./duelist";
+import { DEX_TEXT_SHADOW } from "./trainer";
 
 export interface ListLayout {
   item: ViewStyle;
@@ -238,6 +239,16 @@ export function inputStyle(
 
 /** Sharp and Duelist set their headings in capitals; the others leave them as written. */
 export function headingText(theme: AppThemeValues, text: string): string {
-  const capitals = theme.look.surface === "notched" || theme.look.surface === "cut";
+  const capitals = ["notched", "cut", "dex"].includes(theme.look.surface);
   return capitals ? text.toUpperCase() : text;
+}
+
+/** The soft drop shadow Trainer's pixel headings cast; nothing in other themes. */
+export function headingShadow(theme: AppThemeValues): TextStyle {
+  if (theme.look.surface !== "dex") return {};
+  return {
+    textShadowColor: theme.isDark ? DEX_TEXT_SHADOW.dark : DEX_TEXT_SHADOW.light,
+    textShadowOffset: { width: 2, height: 2 },
+    textShadowRadius: 0.01,
+  };
 }

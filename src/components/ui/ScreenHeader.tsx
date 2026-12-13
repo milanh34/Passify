@@ -8,7 +8,7 @@ import React from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useAppTheme } from "../../themes/hooks/useAppTheme";
-import { headingText } from "../../themes/layouts";
+import { headingText, headingShadow } from "../../themes/layouts";
 import { TourTarget } from "../../tour/TourContext";
 import IconButton from "../IconButton";
 import { ScrambleText, TickRule } from "../art/duel/DuelKit";
@@ -83,6 +83,7 @@ export default function ScreenHeader({
               },
               centered && styles.textCentered,
               variant === "notched" && { fontSize: typography.sizeLg + 1, letterSpacing: 1.2 },
+              headingShadow(theme),
             ]}
           >
             {headingText(theme, title)}

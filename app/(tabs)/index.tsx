@@ -20,7 +20,7 @@ import { useDb } from "../../src/context/DbContext";
 import { useAuth } from "../../src/context/AuthContext";
 import { useInactivityTracker } from "../../src/utils/inactivityTracker";
 import { useAppTheme, type AppThemeValues } from "../../src/themes/hooks/useAppTheme";
-import { getListLayout, headingText } from "../../src/themes/layouts";
+import { getListLayout, headingText, headingShadow } from "../../src/themes/layouts";
 import FAB from "../../src/components/FAB";
 import IconButton from "../../src/components/IconButton";
 import { useTabBarSpace } from "../../src/components/tabBarLayout";
@@ -616,6 +616,7 @@ export default function ManageScreen() {
                   fontFamily: theme.typography.fontDisplay,
                   fontSize: theme.typography.sizeXxl,
                 },
+                headingShadow(theme),
               ]}
             >
               {headingText(
