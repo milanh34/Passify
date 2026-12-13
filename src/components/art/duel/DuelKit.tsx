@@ -24,6 +24,7 @@ import Animated, {
   withTiming,
 } from "react-native-reanimated";
 import { DUEL_RED } from "../../../themes/duelist";
+import { animatesIn } from "../../../utils/entrance";
 
 const GLYPHS = "ABCDEFGHJKLMNPQRSTUVWXYZ0123456789#/<>";
 /** Frames of pure noise before the first letter settles. */
@@ -107,11 +108,12 @@ export function WipeIn({
   style?: StyleProp<ViewStyle>;
   children: React.ReactNode;
 }) {
-  const reduceMotion = useReducedMotion();
-  const progress = useSharedValue(reduceMotion ? 2 : 0);
+  // Rows further down a list, or recreated while scrolling, are shown as they are.
+  const still = useReducedMotion() || !animatesIn(index);
+  const progress = useSharedValue(still ? 2 : 0);
 
   useEffect(() => {
-    if (reduceMotion) return;
+    if (still) return;
     progress.set(
       withDelay(
         Math.min(index, 10) * 45,
@@ -121,7 +123,7 @@ export function WipeIn({
         )
       )
     );
-  }, [index, progress, reduceMotion]);
+  }, [index, progress, still]);
 
   const growing = useAnimatedStyle(() => ({
     opacity: progress.get() < 1 ? 1 : 0,

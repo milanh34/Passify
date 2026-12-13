@@ -68,6 +68,7 @@ import {
 } from "../src/utils/imageFields";
 import { getHiddenAccounts, HiddenAccountsMap } from "../src/utils/hiddenAccounts";
 import { playSound } from "../src/sound/sfx";
+import { animatesIn } from "../src/utils/entrance";
 
 const ACCOUNT_SORT_PREFERENCE_KEY = "@PM:account_sort_preference";
 
@@ -807,7 +808,7 @@ export default function AccountsScreen() {
             return (
               <MotiView
                 key={item.id}
-                from={{ opacity: 0, translateY: 50 }}
+                from={animatesIn(index) ? { opacity: 0, translateY: 50 } : undefined}
                 animate={{ opacity: 1, translateY: 0 }}
                 transition={{
                   type: "timing",

@@ -59,6 +59,7 @@ import {
 } from "../../src/utils/platformGroups";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { log } from "@/src/utils/logger";
+import { animatesIn } from "../../src/utils/entrance";
 
 const SORT_PREFERENCE_KEY = "@PM:sort_preference";
 
@@ -866,7 +867,11 @@ export default function ManageScreen() {
             if (item.type === "tiles") {
               return (
                 <MotiView
-                  from={{ opacity: 0, scale: 0.7, rotate: item.start % 2 === 0 ? "-5deg" : "5deg" }}
+                  from={
+                    animatesIn(index)
+                      ? { opacity: 0, scale: 0.7, rotate: item.start % 2 === 0 ? "-5deg" : "5deg" }
+                      : undefined
+                  }
                   animate={{ opacity: 1, scale: 1, rotate: "0deg" }}
                   transition={{
                     type: "spring",
@@ -930,7 +935,7 @@ export default function ManageScreen() {
               const open = () => handlePlatformPress(platformItem.key, platformItem.name);
               return (
                 <MotiView
-                  from={{ opacity: 0, translateY: 26 }}
+                  from={animatesIn(index) ? { opacity: 0, translateY: 26 } : undefined}
                   animate={{ opacity: 1, translateY: 0 }}
                   transition={{
                     type: "timing",
@@ -985,13 +990,12 @@ export default function ManageScreen() {
 
             return (
               <MotiView
-                from={{ opacity: 0, translateY: 30 }}
+                from={animatesIn(index) ? { opacity: 0, translateY: 30 } : undefined}
                 animate={{ opacity: 1, translateY: 0 }}
                 transition={{
                   type: "timing",
                   duration: theme.animations.durationNormal,
-                  // CAP THE DELAY AT 10 ITEMS SO IT DOESN'T FREEZE LONG LISTS
-                  delay: Math.min(index, 10) * 30,
+                  delay: index * 30,
                 }}
               >
                 <TourTarget
