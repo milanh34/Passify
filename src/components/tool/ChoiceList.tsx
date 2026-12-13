@@ -15,7 +15,6 @@ import PressSlab from "../ui/PressSlab";
 import CheckMark from "./CheckMark";
 import ChoiceCards from "./ChoiceCards";
 import { cutCorner } from "../../themes/duelist";
-import { animeGradient } from "../../themes/anime";
 
 export type Choice<T extends string> = {
   key: T;
@@ -31,7 +30,7 @@ type ChoiceListProps<T extends string> = {
 };
 
 /** Themes whose larger choices are drawn by ChoiceCards. */
-const THEMED = new Set<SurfaceVariant>(["dex", "cut", "washi", "sky", "code"]);
+const THEMED = new Set<SurfaceVariant>(["dex", "cut"]);
 
 export default function ChoiceList<T extends string>(props: ChoiceListProps<T>) {
   const theme = useAppTheme();
@@ -235,9 +234,6 @@ function ShortRow<T extends string>({ options, value, onChange, theme }: PartPro
     notched: 0,
     dex: 8,
     cut: 6,
-    washi: 8,
-    sky: 8,
-    code: 6,
   };
   const variant = theme.look.surface;
 
@@ -335,32 +331,13 @@ function shortLook(
         color: active ? colors.onAccent : colors.textPrimary,
       };
     case "dex":
-    case "sky":
-    case "washi":
       return {
         box: {
           flexGrow: 1,
           borderRadius: 21,
-          backgroundColor: active
-            ? colors.accent
-            : theme.look.surface === "washi"
-              ? colors.surface
-              : colors.backgroundSecondary,
-          ...(active &&
-            theme.look.surface === "sky" && { backgroundImage: animeGradient(theme.isDark) }),
+          backgroundColor: active ? colors.accent : colors.backgroundSecondary,
         },
         color: active ? colors.onAccent : colors.textSecondary,
-      };
-    case "code":
-      return {
-        box: {
-          flexGrow: 1,
-          borderWidth: 1,
-          borderRadius: 6,
-          borderColor: active ? colors.accent : colors.surfaceBorder,
-          backgroundColor: active ? colors.accentMuted : "transparent",
-        },
-        color: active ? colors.accent : colors.textSecondary,
       };
     case "sticker":
       return {

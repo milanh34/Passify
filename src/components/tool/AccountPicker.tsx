@@ -212,21 +212,12 @@ function rowLook(theme: AppThemeValues, first: boolean): ViewStyle {
         backgroundImage: cutCorner(colors.buttonSecondary, 10),
       };
     case "dex":
-    case "sky":
       return {
         padding: 12,
         marginBottom: 8,
         borderRadius: 16,
         backgroundColor: colors.backgroundSecondary,
       };
-    case "washi":
-      return {
-        paddingVertical: 11,
-        borderTopWidth: first ? 0 : 1,
-        borderTopColor: colors.surfaceBorder,
-      };
-    case "code":
-      return { paddingVertical: 7 };
     case "solid":
       return {
         padding: 12,

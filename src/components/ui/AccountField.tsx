@@ -67,7 +67,6 @@ export default function AccountField({
             labelStyle,
             inColumns && styles.labelColumn,
             variant === "notched" && { letterSpacing: 1, fontSize: typography.sizeXs },
-            variant === "code" && { color: colors.accentSecondary },
           ]}
         >
           {headingText(theme, label)}
@@ -127,21 +126,7 @@ function getRowLook(theme: AppThemeValues, last: boolean): ViewStyle {
         paddingRight: 8,
         marginBottom: last ? 0 : 6,
       };
-    case "washi":
-      return {
-        borderBottomWidth: last ? 0 : 1,
-        borderBottomColor: colors.surfaceBorder,
-        paddingVertical: 10,
-      };
-    case "code":
-      return {
-        borderLeftWidth: 1,
-        borderLeftColor: colors.surfaceBorder,
-        paddingLeft: 12,
-        paddingVertical: 5,
-      };
     case "dex":
-    case "sky":
       return {
         backgroundColor: colors.backgroundSecondary,
         borderRadius: shapes.radiusMd,

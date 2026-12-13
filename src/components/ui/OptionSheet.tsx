@@ -34,12 +34,7 @@ export default function OptionSheet<T extends string>({
   const { colors, components, shapes, surfaces, typography } = theme;
   const variant = theme.look.surface;
   const fromBottom =
-    variant === "flat" ||
-    variant === "sticker" ||
-    variant === "solid" ||
-    variant === "dex" ||
-    variant === "washi" ||
-    variant === "sky";
+    variant === "flat" || variant === "sticker" || variant === "solid" || variant === "dex";
   const lined = variant === "ruled" || variant === "editorial";
 
   const placement: ViewStyle = fromBottom

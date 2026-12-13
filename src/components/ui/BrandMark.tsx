@@ -8,11 +8,8 @@ import { Ionicons } from "@expo/vector-icons";
 import { useAppTheme } from "../../themes/hooks/useAppTheme";
 import { popColor } from "../../themes/pop";
 import Starburst from "./Starburst";
-import Enso from "../art/Enso";
-import SpeedLines from "../art/SpeedLines";
 import VaultBall from "../art/VaultBall";
 import Wobble from "../art/Wobble";
-import { animeGradient } from "../../themes/anime";
 import { cutCorner } from "../../themes/duelist";
 
 type BrandMarkProps = { icon: keyof typeof Ionicons.glyphMap; size?: number };
@@ -58,43 +55,6 @@ export default function BrandMark({ icon, size = 88 }: BrandMarkProps) {
     case "cut":
       box = { backgroundImage: cutCorner(colors.accent, 16) };
       iconColor = colors.onAccent;
-      break;
-    case "washi":
-      return (
-        <View style={[styles.box, { width: size * 1.3, height: size * 1.3 }]}>
-          <View style={styles.behind}>
-            <Enso size={size * 1.3} color={colors.accent} delay={300} />
-          </View>
-          <Ionicons name={icon} size={size * 0.5} color={colors.accent} />
-        </View>
-      );
-    case "sky":
-      return (
-        <View
-          style={[
-            styles.box,
-            styles.clipped,
-            {
-              width: size * 1.15,
-              height: size * 1.15,
-              borderRadius: size,
-              backgroundImage: animeGradient(theme.isDark),
-            },
-          ]}
-        >
-          <View style={styles.behind}>
-            <SpeedLines size={size * 1.2} color="rgba(255, 255, 255, 0.35)" />
-          </View>
-          <Ionicons name={icon} size={size * 0.55} color={colors.onAccent} />
-        </View>
-      );
-    case "code":
-      box = {
-        borderRadius: 18,
-        borderWidth: 1,
-        borderColor: colors.surfaceBorder,
-        backgroundColor: colors.surface,
-      };
       break;
     case "solid":
       box = { backgroundColor: colors.surface, borderRadius: size / 2 };

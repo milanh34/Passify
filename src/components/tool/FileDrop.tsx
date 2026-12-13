@@ -9,7 +9,6 @@ import { useAppTheme, type AppThemeValues } from "../../themes/hooks/useAppTheme
 import { headingText } from "../../themes/layouts";
 import { POP_INK, popColor } from "../../themes/pop";
 import { cutCorner } from "../../themes/duelist";
-import { ZEN_SEAL } from "../../themes/zen";
 import VaultBall from "../art/VaultBall";
 
 type FileDropProps = {
@@ -92,7 +91,7 @@ export default function FileDrop({ title, note, files, disabled, onPress }: File
 }
 
 function boxLook(theme: AppThemeValues, picked: boolean): ViewStyle {
-  const { colors, shapes } = theme;
+  const { colors } = theme;
   const line = picked ? colors.accent : colors.textMuted;
   switch (theme.look.surface) {
     case "editorial":
@@ -107,25 +106,6 @@ function boxLook(theme: AppThemeValues, picked: boolean): ViewStyle {
       return { borderRadius: 18, backgroundColor: colors.backgroundSecondary };
     case "cut":
       return { backgroundImage: cutCorner(colors.buttonSecondary, 14) };
-    case "washi":
-      return {
-        backgroundColor: colors.surface,
-        borderTopLeftRadius: 36,
-        borderBottomRightRadius: 36,
-        borderTopRightRadius: 8,
-        borderBottomLeftRadius: 8,
-        borderWidth: picked ? 1 : 0,
-        borderColor: ZEN_SEAL,
-      };
-    case "sky":
-    case "code":
-      return {
-        borderRadius: shapes.radiusMd,
-        borderWidth: 1.5,
-        borderStyle: picked ? "solid" : "dashed",
-        borderColor: line,
-        backgroundColor: colors.backgroundSecondary,
-      };
     case "notched":
       return {
         borderWidth: 2,

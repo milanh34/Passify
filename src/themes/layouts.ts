@@ -59,7 +59,7 @@ export function getListLayout(theme: AppThemeValues): ListLayout {
     };
   }
 
-  const roomy = theme.look.list !== "compact" && theme.look.list !== "explorer";
+  const roomy = theme.look.list !== "compact";
   return {
     item: {
       ...surfaces.card,
@@ -98,9 +98,6 @@ export function nestedRow(theme: AppThemeValues): ViewStyle {
     case "cut":
       return { backgroundImage: cutCorner(colors.buttonSecondary, 10) };
     case "dex":
-    case "washi":
-    case "sky":
-    case "code":
       return { backgroundColor: colors.buttonSecondary, borderRadius: shapes.radiusMd };
     case "notched":
       return {
@@ -219,10 +216,6 @@ export function inputStyle(
         borderWidth: 2,
         backgroundColor: colors.backgroundSecondary,
       };
-    case "washi":
-      return { ...boxed, borderColor: line ?? colors.surfaceBorder };
-    case "code":
-      return { ...boxed, minHeight: 46, backgroundColor: colors.background };
     case "solid":
       return {
         ...boxed,

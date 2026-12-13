@@ -10,7 +10,6 @@ import { useDb } from "../../src/context/DbContext";
 import { useAppTheme } from "../../src/themes/hooks/useAppTheme";
 import { headingText } from "../../src/themes/layouts";
 import BrandMark from "../../src/components/ui/BrandMark";
-import Scenery from "../../src/components/art/Scenery";
 import { authenticateWithBiometric } from "../../src/utils/biometricAuth";
 import { verifyPINWithDetails, getPINLockoutStatus } from "../../src/utils/pinCode";
 import { formatRemainingTime, recordSuccessfulAttempt } from "../../src/utils/pinAttemptTracker";
@@ -196,11 +195,7 @@ export default function BiometricUnlockScreen() {
 
   const variant = theme.look.surface;
   const centered =
-    variant !== "editorial" &&
-    variant !== "flat" &&
-    variant !== "notched" &&
-    variant !== "cut" &&
-    variant !== "code";
+    variant !== "editorial" && variant !== "flat" && variant !== "notched" && variant !== "cut";
 
   return (
     <View
@@ -211,7 +206,6 @@ export default function BiometricUnlockScreen() {
       ]}
     >
       <StatusBar barStyle={theme.isDark ? "light-content" : "dark-content"} />
-      <Scenery low />
 
       <MotiView
         from={{ opacity: 0, translateY: -30 }}

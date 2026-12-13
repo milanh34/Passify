@@ -10,7 +10,6 @@ import { View, LogBox, ActivityIndicator, Text, Platform } from "react-native";
 import { useReducedMotion } from "react-native-reanimated";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import ErrorBoundary from "../src/components/ErrorBoundary";
-import Scenery from "../src/components/art/Scenery";
 import DatabaseErrorScreen from "../src/components/DatabaseErrorScreen";
 import BiometricUnlockScreen from "./screens/BiometricUnlockScreen";
 import { useState, useEffect, useEffectEvent, useRef } from "react";
@@ -155,7 +154,6 @@ function RootStack() {
 
   return (
     <View style={[{ flex: 1 }, theme.surfaces.screen]}>
-      <Scenery />
       <OnboardingGate>
         <AuthGate>
           <DatabaseGate>

@@ -14,7 +14,6 @@ import { completeOnboarding } from "../src/utils/onboardingState";
 import { useAppTheme } from "../src/themes/hooks/useAppTheme";
 import { headingText, groupBox, sitsOnPage } from "../src/themes/layouts";
 import BrandMark from "../src/components/ui/BrandMark";
-import Scenery from "../src/components/art/Scenery";
 import IconTile from "../src/components/ui/IconTile";
 import { useTour, endTourDemoMode } from "../src/tour/TourContext";
 import { useDemoMode } from "../src/context/DemoModeContext";
@@ -66,11 +65,7 @@ export default function OnboardingScreen() {
 
   const variant = theme.look.surface;
   const centered =
-    variant !== "editorial" &&
-    variant !== "flat" &&
-    variant !== "notched" &&
-    variant !== "cut" &&
-    variant !== "code";
+    variant !== "editorial" && variant !== "flat" && variant !== "notched" && variant !== "cut";
 
   const enter = (delay: number) => ({
     from: { opacity: 0, translateY: reduceMotion ? 0 : 16 },
@@ -86,7 +81,6 @@ export default function OnboardingScreen() {
         { paddingTop: insets.top + 48, paddingBottom: insets.bottom + 24 },
       ]}
     >
-      <Scenery low />
       <View style={styles.hero}>
         <MotiView {...enter(0)}>
           <View style={centered && styles.centered}>

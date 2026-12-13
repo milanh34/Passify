@@ -94,9 +94,6 @@ function sectionGap(theme: AppThemeValues): number {
     notched: 8,
     dex: 12,
     cut: 8,
-    washi: 12,
-    sky: 12,
-    code: 6,
   };
   return gaps[theme.look.surface];
 }

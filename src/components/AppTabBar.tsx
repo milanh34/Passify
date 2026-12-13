@@ -23,8 +23,7 @@ import { TourTarget } from "../tour/TourContext";
 import { POP_INK, popColor } from "../themes/pop";
 import { TRAINER_INK, TRAINER_RED } from "../themes/trainer";
 import { DUEL_INK } from "../themes/duelist";
-import { ZEN_SCENE } from "../themes/zen";
-import TabFlourish, { BALL_RISE, TabGlints } from "./TabFlourish";
+import TabFlourish, { BALL_RISE } from "./TabFlourish";
 import { FLOATING_BAR_HEIGHT, TAB_HOP, floatingBarBottom, isFloatingBar } from "./tabBarLayout";
 
 /** Space between a floating bar's edge and its active-tab highlight, on every side. */
@@ -66,11 +65,7 @@ export default function AppTabBar({
   const onLayout = (event: LayoutChangeEvent) => setRowWidth(event.nativeEvent.layout.width);
 
   const isFloating = isFloatingBar(variant);
-  const rowHeight = isFloating
-    ? FLOATING_BAR_HEIGHT - 2
-    : variant === "minimal" || variant === "editor"
-      ? 52
-      : 58;
+  const rowHeight = isFloating ? FLOATING_BAR_HEIGHT - 2 : variant === "minimal" ? 52 : 58;
   const showLabels = variant !== "minimal";
   const capitals = variant === "angular" || variant === "slash";
 
@@ -127,9 +122,8 @@ export default function AppTabBar({
                 <HopBlock active={focused} color={popColor(index)}>
                   {icon}
                 </HopBlock>
-              ) : variant === "ball" || variant === "spark" ? (
-                <RisingIcon active={focused} by={variant === "ball" ? 12 : 5}>
-                  {variant === "spark" && <TabGlints active={focused} />}
+              ) : variant === "ball" ? (
+                <RisingIcon active={focused} by={12}>
                   {icon}
                 </RisingIcon>
               ) : (
@@ -171,35 +165,8 @@ export default function AppTabBar({
   }
 
   return (
-    <View
-      style={[
-        barStyle(variant, theme),
-        { paddingBottom: variant === "editor" ? 0 : Math.max(insets.bottom, 8) + 2 },
-      ]}
-    >
+    <View style={[barStyle(variant, theme), { paddingBottom: Math.max(insets.bottom, 8) + 2 }]}>
       {row}
-      {variant === "editor" && <StatusLine bottomInset={insets.bottom} />}
-    </View>
-  );
-}
-
-/** Developer's status line, along the very bottom as in an editor. */
-function StatusLine({ bottomInset }: { bottomInset: number }) {
-  const { colors, typography } = useAppTheme();
-  const text = {
-    color: colors.onAccent,
-    fontFamily: typography.fontRegular,
-    fontSize: typography.sizeXs,
-  };
-  return (
-    <View
-      style={[
-        styles.statusLine,
-        { backgroundColor: colors.accent, paddingBottom: Math.max(bottomInset, 4) },
-      ]}
-    >
-      <Text style={text}>passify</Text>
-      <Text style={text}>encrypted, offline</Text>
     </View>
   );
 }
@@ -226,7 +193,6 @@ function RisingIcon({
 function idleColor(variant: TabBarVariant, theme: AppThemeValues): string {
   if (variant === "ball") return "#FFE9EC";
   if (variant === "slash") return "#A9B5BE";
-  if (variant === "brush") return theme.isDark ? theme.colors.textMuted : "#24382D";
   return theme.colors.textMuted;
 }
 
@@ -235,13 +201,11 @@ function activeIconColor(variant: TabBarVariant, theme: AppThemeValues): string 
   if (variant === "blocks") return POP_INK;
   if (variant === "ball") return TRAINER_INK;
   if (variant === "slash") return DUEL_INK;
-  if (variant === "spark") return theme.colors.onAccent;
   return activeColor(variant, theme);
 }
 
 function activeColor(variant: TabBarVariant, theme: AppThemeValues): string {
   if (variant === "ball" || variant === "slash") return "#FFFFFF";
-  if (variant === "brush") return theme.isDark ? theme.colors.accent : "#12241A";
   if (variant === "minimal") return theme.colors.textPrimary;
   if (variant === "blocks") return theme.colors.textPrimary;
   if (variant === "pill") return theme.colors.onAccent;
@@ -277,24 +241,6 @@ function barStyle(variant: TabBarVariant, theme: AppThemeValues): ViewStyle {
       };
     case "slash":
       return { backgroundColor: DUEL_INK, paddingTop: 4 };
-    case "brush":
-      // The nearest hill runs down into the bar.
-      return { backgroundColor: ZEN_SCENE[theme.isDark ? "dark" : "light"].hills[2] };
-    case "spark":
-      return {
-        backgroundColor: colors.surface,
-        borderTopLeftRadius: 24,
-        borderTopRightRadius: 24,
-        paddingTop: 8,
-        paddingHorizontal: 8,
-        boxShadow: `0 -8px 24px -12px ${theme.isDark ? "rgba(0, 0, 0, 0.7)" : "rgba(36, 71, 216, 0.4)"}`,
-      };
-    case "editor":
-      return {
-        backgroundColor: colors.backgroundSecondary,
-        borderTopWidth: 1,
-        borderTopColor: colors.surfaceBorder,
-      };
     case "dock":
     default:
       return {
@@ -506,12 +452,6 @@ const styles = StyleSheet.create({
   rising: {
     alignItems: "center",
     justifyContent: "center",
-  },
-  statusLine: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    paddingTop: 4,
-    paddingHorizontal: 14,
   },
   ledgerTab: {
     gap: 2,

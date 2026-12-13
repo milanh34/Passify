@@ -10,7 +10,6 @@
 import type { ViewStyle } from "react-native";
 import type { SurfaceVariant, ThemeLook } from "./types";
 import { cutCorner } from "./duelist";
-import { animeGradient } from "./anime";
 
 export interface ThemeSurfaces {
   /** Containers of content: platform and account cards, setting groups, results. */
@@ -137,34 +136,6 @@ function surfacesFor(variant: SurfaceVariant, c: SurfaceColors) {
         primary: cut(c.accent, 10),
       };
     }
-
-    case "washi": {
-      const leaf = { borderTopRightRadius: 8, borderBottomLeftRadius: 8 };
-      return {
-        card: { ...card, ...leaf, borderWidth: 0 },
-        control: { ...control, borderWidth: 0 },
-        sheet: { ...sheet, ...leaf, borderWidth: 0 },
-        primary: {},
-      };
-    }
-
-    case "sky": {
-      const glow = c.isDark ? "rgba(0, 0, 0, 0.8)" : "rgba(36, 71, 216, 0.45)";
-      return {
-        card: { ...card, borderWidth: 0, boxShadow: `0 8px 18px -10px ${glow}` },
-        control: { ...control, borderWidth: 0, boxShadow: `0 5px 12px -7px ${glow}` },
-        sheet: { ...sheet, borderWidth: 0 },
-        primary: { backgroundImage: animeGradient(c.isDark) },
-      };
-    }
-
-    case "code":
-      return {
-        card: { ...card, borderWidth: 1 },
-        control: { ...control, borderWidth: 1 },
-        sheet: { ...sheet, borderWidth: 1 },
-        primary: {},
-      };
   }
 }
 

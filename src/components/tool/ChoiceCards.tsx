@@ -1,6 +1,6 @@
 // src/components/tool/ChoiceCards.tsx
 //
-// The larger choices in Trainer, Duelist, Zen, Anime and Developer: one under another,
+// The larger choices in Trainer and Duelist: one under another,
 // with the chosen one filled in and explained.
 
 import React from "react";
@@ -10,8 +10,6 @@ import { useAppTheme, type AppThemeValues } from "../../themes/hooks/useAppTheme
 import { headingText } from "../../themes/layouts";
 import { TRAINER_INK } from "../../themes/trainer";
 import { cutCorner } from "../../themes/duelist";
-import { animeGradient } from "../../themes/anime";
-import CheckMark from "./CheckMark";
 import type { Choice } from "./ChoiceList";
 
 type ChoiceCardsProps<T extends string> = {
@@ -27,7 +25,6 @@ export default function ChoiceCards<T extends string>({
 }: ChoiceCardsProps<T>) {
   const theme = useAppTheme();
   const { typography } = theme;
-  const marked = theme.look.surface === "washi";
 
   return (
     <View style={styles.list}>
@@ -60,7 +57,6 @@ export default function ChoiceCards<T extends string>({
                 </Text>
               )}
             </View>
-            {marked && <CheckMark checked={active} />}
           </Pressable>
         );
       })}
@@ -80,26 +76,6 @@ function cardLook(theme: AppThemeValues, active: boolean): { box: ViewStyle; col
       return {
         box: { backgroundImage: cutCorner(active ? colors.accent : colors.buttonSecondary, 10) },
         color: active ? colors.onAccent : colors.textPrimary,
-      };
-    case "sky":
-      return {
-        box: {
-          borderRadius: 16,
-          backgroundColor: colors.backgroundSecondary,
-          ...(active && { backgroundImage: animeGradient(theme.isDark) }),
-        },
-        color: active ? colors.onAccent : colors.textPrimary,
-      };
-    case "code":
-      return {
-        box: {
-          borderRadius: 6,
-          borderLeftWidth: 3,
-          borderLeftColor: active ? colors.accent : "transparent",
-          backgroundColor: active ? colors.accentMuted : "transparent",
-          paddingVertical: 9,
-        },
-        color: active ? colors.textPrimary : colors.textSecondary,
       };
     default:
       return {

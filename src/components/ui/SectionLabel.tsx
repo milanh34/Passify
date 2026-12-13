@@ -44,7 +44,7 @@ export default function SectionLabel({ children, first = false }: SectionLabelPr
           variant === "flat" && { color: colors.textPrimary, fontSize: typography.sizeMd },
           variant === "sticker" && { color: colors.background, fontSize: typography.sizeMd },
           variant === "solid" && { color: colors.accent, fontSize: typography.sizeMd },
-          (variant === "dex" || variant === "washi" || variant === "sky") && {
+          variant === "dex" && {
             color: colors.textPrimary,
             fontSize: typography.sizeLg,
           },
@@ -53,11 +53,9 @@ export default function SectionLabel({ children, first = false }: SectionLabelPr
             fontFamily: typography.fontDisplay,
             fontSize: typography.sizeXl,
           },
-          variant === "code" && { color: colors.accentSecondary, fontSize: typography.sizeMd },
           variant === "notched" && { letterSpacing: 1.4, color: colors.textPrimary },
         ]}
       >
-        {variant === "code" && "# "}
         {headingText(theme, children)}
       </Text>
     </View>

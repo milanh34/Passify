@@ -104,11 +104,8 @@ function buttonLook(theme: AppThemeValues, primary: boolean): ViewStyle {
         : { backgroundColor: colors.buttonSecondary, height: 52, borderRadius: 16 };
     case "cut":
       return primary ? { ...surfaces.primary, height: 60 } : { ...surfaces.control, height: 54 };
-    case "dex":
-    case "sky":
-    case "washi":
-    case "code": {
-      const height = theme.look.surface === "code" ? 48 : 56;
+    case "dex": {
+      const height = 56;
       return {
         height,
         borderRadius: Math.min(components.button.radius, height / 2),

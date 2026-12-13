@@ -230,7 +230,6 @@ function subheadingLook(theme: AppThemeValues): TextStyle {
     case "notched":
       return { borderLeftWidth: 4, borderLeftColor: theme.colors.accent, paddingLeft: 12 };
     case "solid":
-    case "code":
       return { color: theme.colors.accent };
     default:
       return {};

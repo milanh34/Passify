@@ -9,9 +9,6 @@ import { sharp } from "./sharp";
 import { pop } from "./pop";
 import { trainer } from "./trainer";
 import { duelist } from "./duelist";
-import { zen } from "./zen";
-import { anime } from "./anime";
-import { dev } from "./dev";
 
 export * from "./types";
 export { useAppTheme } from "./hooks/useAppTheme";
@@ -27,9 +24,6 @@ export const THEME_LIST: ThemeDefinition[] = [
   pop,
   trainer,
   duelist,
-  zen,
-  anime,
-  dev,
   dusk,
   sharp,
 ];
