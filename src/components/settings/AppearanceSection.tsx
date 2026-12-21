@@ -1,6 +1,6 @@
 // src/components/settings/AppearanceSection.tsx
 //
-// Theme, light or dark, and how screens move in. Each opens on its own: the themes on a
+// Theme, light or dark, sounds, and how screens move in. Each opens on its own: the themes on a
 // full page of cards, each showing that theme's light and dark palettes side by side in its
 // own fonts and shapes.
 
@@ -23,9 +23,10 @@ import { useAnimation } from "../../context/AnimationContext";
 import { THEME_LIST, type AppearancePreference, type ThemeDefinition } from "../../themes";
 import { useAppTheme } from "../../themes/hooks/useAppTheme";
 import OptionSheet from "../ui/OptionSheet";
-import { loadSoundSetting, setSoundsEnabled, soundAvailable } from "../../sound/sfx";
+import { loadSoundSettings, type SoundSettings } from "../../sound/sfx";
 import SheetPage from "../ui/SheetPage";
 import { SettingsGroup, SettingRow } from "./SettingRows";
+import SoundPage from "./SoundPage";
 
 const APPEARANCE_OPTIONS: {
   value: AppearancePreference;
@@ -47,14 +48,12 @@ export default function AppearanceSection() {
   const theme = useAppTheme();
   const { themeId, appearance, setThemeId, setAppearance } = useTheme();
   const { currentAnimation, changeAnimation, ANIMATION_PRESETS } = useAnimation();
-  const [open, setOpen] = useState<"theme" | "mode" | "motion" | null>(null);
-  const [soundsOn, setSoundsOn] = useState(true);
+  const [open, setOpen] = useState<"theme" | "mode" | "sound" | "motion" | null>(null);
+  const [sound, setSound] = useState<SoundSettings | null>(null);
 
   useEffect(() => {
-    loadSoundSetting().then(setSoundsOn);
+    loadSoundSettings().then(setSound);
   }, []);
-
-  const soundNote = soundAvailable() ? undefined : "Plays after the next app build";
 
   const current = THEME_LIST.find((def) => def.id === themeId);
   const mode = APPEARANCE_OPTIONS.find((option) => option.value === appearance);
@@ -77,14 +76,8 @@ export default function AppearanceSection() {
       <SettingRow
         icon="volume-medium-outline"
         title="Sounds"
-        subtitle={soundNote}
-        toggle={{
-          value: soundsOn,
-          onChange: (on) => {
-            setSoundsOn(on);
-            setSoundsEnabled(on);
-          },
-        }}
+        value={sound ? (sound.enabled ? `${Math.round(sound.volume * 100)}%` : "Off") : undefined}
+        onPress={() => setOpen("sound")}
       />
       <SettingRow
         icon="flash-outline"
@@ -125,6 +118,15 @@ export default function AppearanceSection() {
         onSelect={setAppearance}
         onClose={() => setOpen(null)}
       />
+
+      {sound && (
+        <SoundPage
+          visible={open === "sound"}
+          settings={sound}
+          onChange={setSound}
+          onClose={() => setOpen(null)}
+        />
+      )}
 
       <SheetPage
         visible={open === "motion"}

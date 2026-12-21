@@ -14,17 +14,42 @@ type Audio = typeof import("expo-audio");
 type Player = ReturnType<Audio["createAudioPlayer"]>;
 
 const ENABLED_KEY = "@Passify:sounds";
-const VOLUME = 0.7;
+const OPTIONS_KEY = "@Passify:soundOptions";
+
+/** The kinds of sound a person can turn off separately in Settings. */
+export type SoundGroup = "buttons" | "choices" | "opening" | "tabs" | "success" | "error";
+
+const GROUP_OF: Record<SoundName, SoundGroup> = {
+  tap: "buttons",
+  select: "choices",
+  open: "opening",
+  close: "opening",
+  swoosh: "tabs",
+  success: "success",
+  error: "error",
+};
+
+export type SoundSettings = {
+  enabled: boolean;
+  /** From 0 (silent) to 1. */
+  volume: number;
+  /** The groups turned off. */
+  muted: SoundGroup[];
+};
 
 let audio: Audio | null | undefined;
 let pack: SoundPack = {};
-let enabled = true;
+let settings: SoundSettings = { enabled: true, volume: 0.7, muted: [] };
 const players = new Map<SoundName, Player>();
 let warmUp: ReturnType<typeof setTimeout> | undefined;
 
 /** Lets a screen finish appearing before its sounds are loaded. */
 const WARM_UP_AFTER_MS = 800;
 const WARM_UP_GAP_MS = 60;
+
+function isAudible(name: SoundName): boolean {
+  return settings.enabled && settings.volume > 0 && !settings.muted.includes(GROUP_OF[name]);
+}
 
 /** expo-audio, or null when this build of the app doesn't include it. */
 function loadAudio(): Audio | null {
@@ -59,7 +84,7 @@ function playerFor(name: SoundName): Player | undefined {
   const lib = source === undefined ? null : loadAudio();
   if (!lib) return undefined;
   const player = lib.createAudioPlayer(source);
-  player.volume = VOLUME;
+  player.volume = settings.volume;
   players.set(name, player);
   return player;
 }
@@ -71,11 +96,10 @@ function playerFor(name: SoundName): Player | undefined {
  */
 function warmUpPlayers() {
   clearTimeout(warmUp);
-  if (!enabled) return;
-  const waiting = Object.keys(pack) as SoundName[];
+  const waiting = (Object.keys(pack) as SoundName[]).filter(isAudible);
   const next = () => {
     const name = waiting.shift();
-    if (!name || !enabled) return;
+    if (!name || !settings.enabled) return;
     try {
       playerFor(name);
     } catch (error) {
@@ -108,7 +132,15 @@ export function setSoundTheme(themeId: ThemeId) {
 }
 
 export function playSound(name: SoundName) {
-  if (!enabled) return;
+  if (isAudible(name)) play(name);
+}
+
+/** Plays a sound as an example in Settings, even if its group is off. */
+export function previewSound(name: SoundName) {
+  if (settings.enabled) play(name);
+}
+
+function play(name: SoundName) {
   try {
     const used = players.has(name);
     const player = playerFor(name);
@@ -140,21 +172,50 @@ export function withSound<A extends unknown[]>(
   };
 }
 
-export async function loadSoundSetting(): Promise<boolean> {
+/** Reads the saved settings. Anything missing or unreadable keeps its default. */
+export async function loadSoundSettings(): Promise<SoundSettings> {
   try {
-    enabled = (await AsyncStorage.getItem(ENABLED_KEY)) !== "off";
-  } catch {
-    enabled = true;
+    const [on, options] = await Promise.all([
+      AsyncStorage.getItem(ENABLED_KEY),
+      AsyncStorage.getItem(OPTIONS_KEY),
+    ]);
+    const saved = options ? JSON.parse(options) : {};
+    const groups = Object.values(GROUP_OF);
+    applySettings({
+      enabled: on !== "off",
+      volume:
+        typeof saved.volume === "number" ? Math.min(1, Math.max(0, saved.volume)) : settings.volume,
+      muted: Array.isArray(saved.muted)
+        ? groups.filter((group, i) => groups.indexOf(group) === i && saved.muted.includes(group))
+        : settings.muted,
+    });
+  } catch (error) {
+    log.warn("Could not read the sound settings", error);
   }
-  if (!enabled) releasePlayers();
-  return enabled;
+  return settings;
 }
 
-export async function setSoundsEnabled(on: boolean): Promise<void> {
-  enabled = on;
-  if (on) warmUpPlayers();
-  else releasePlayers();
-  await AsyncStorage.setItem(ENABLED_KEY, on ? "on" : "off");
+/** Changes some of the settings, at once and for next time. */
+export function updateSoundSettings(change: Partial<SoundSettings>): SoundSettings {
+  applySettings({ ...settings, ...change });
+  const { enabled, volume, muted } = settings;
+  Promise.all([
+    AsyncStorage.setItem(ENABLED_KEY, enabled ? "on" : "off"),
+    AsyncStorage.setItem(OPTIONS_KEY, JSON.stringify({ volume, muted })),
+  ]).catch((error) => log.warn("Could not save the sound settings", error));
+  return settings;
+}
+
+function applySettings(next: SoundSettings) {
+  settings = next;
+  if (!next.enabled) {
+    releasePlayers();
+    return;
+  }
+  players.forEach((player) => {
+    player.volume = next.volume;
+  });
+  warmUpPlayers();
 }
 
 /** Whether this build of the app can play sound at all. */
