@@ -1,6 +1,6 @@
 // src/components/art/dex/DexKit.tsx
 //
-// Trainer's handheld pieces: the ▶ cursor that bobs beside whatever is chosen, the ▼ that
+// Trainer's handheld pieces: the ▶ cursor that nudges beside whatever is chosen, the ▼ that
 // blinks when a message is waiting, text that types itself out, the soft shadow under
 // pixel type, and an HP bar. All of them hold still when the phone asks for reduced motion.
 
@@ -28,7 +28,10 @@ export function dexShadow(theme: AppThemeValues): TextStyle {
   };
 }
 
-/** A pixel triangle pointing right, nudging forward and back. */
+/** How many times the cursor nudges before it rests; in the tab bar it's always on screen. */
+const NUDGES = 6;
+
+/** A pixel triangle pointing right, nudging forward and back when it appears. */
 export function Cursor({ color, size = 12 }: { color: string; size?: number }) {
   const reduceMotion = useReducedMotion();
   const nudge = useSharedValue(0);
@@ -43,7 +46,7 @@ export function Cursor({ color, size = 12 }: { color: string; size?: number }) {
           withTiming(0, { duration: 0 }),
           withTiming(0, { duration: 260 })
         ),
-        -1
+        NUDGES
       )
     );
   }, [nudge, reduceMotion]);

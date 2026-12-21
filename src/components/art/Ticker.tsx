@@ -1,11 +1,14 @@
 // src/components/art/Ticker.tsx
 //
-// Duelist's running band: a title repeated across the screen, always moving.
+// Duelist's running band: a title repeated across the screen, moving while its
+// screen is the one showing.
 
 import React, { useEffect, useState } from "react";
 import { StyleSheet, Text, View, type TextStyle } from "react-native";
+import { useIsFocused } from "expo-router";
 import Animated, {
   Easing,
+  cancelAnimation,
   useAnimatedStyle,
   useReducedMotion,
   useSharedValue,
@@ -19,14 +22,16 @@ const COPIES = 4;
 
 export default function Ticker({ text, color, textStyle }: TickerProps) {
   const reduceMotion = useReducedMotion();
+  const showing = useIsFocused();
   const [width, setWidth] = useState(0);
   const moved = useSharedValue(0);
 
   useEffect(() => {
-    if (reduceMotion || width === 0) return;
+    if (reduceMotion || !showing || width === 0) return;
     moved.set(0);
     moved.set(withRepeat(withTiming(1, { duration: width * 28, easing: Easing.linear }), -1));
-  }, [reduceMotion, width, moved]);
+    return () => cancelAnimation(moved);
+  }, [reduceMotion, showing, width, moved]);
   const run = useAnimatedStyle(() => ({ transform: [{ translateX: -moved.get() * width }] }));
 
   return (

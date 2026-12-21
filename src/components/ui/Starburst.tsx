@@ -7,6 +7,7 @@ import { StyleSheet, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import Animated, {
   Easing,
+  cancelAnimation,
   useAnimatedStyle,
   useReducedMotion,
   useSharedValue,
@@ -28,17 +29,25 @@ const STAR = Array.from({ length: POINTS * 2 }, (_, i) => {
   return `${i === 0 ? "M" : "L"}${x.toFixed(2)} ${y.toFixed(2)}`;
 }).join(" ");
 
-type StarburstProps = { icon: keyof typeof Ionicons.glyphMap; size: number; color: string };
+type StarburstProps = {
+  icon: keyof typeof Ionicons.glyphMap;
+  size: number;
+  color: string;
+  /** Stops turning, for a screen that isn't showing. */
+  still?: boolean;
+};
 
-export default function Starburst({ icon, size, color }: StarburstProps) {
+export default function Starburst({ icon, size, color, still = false }: StarburstProps) {
   const { colors } = useAppTheme();
   const reduceMotion = useReducedMotion();
   const turn = useSharedValue(0);
 
   useEffect(() => {
-    if (reduceMotion) return;
+    if (reduceMotion || still) return;
+    turn.set(0);
     turn.set(withRepeat(withTiming(360, { duration: 16000, easing: Easing.linear }), -1));
-  }, [reduceMotion, turn]);
+    return () => cancelAnimation(turn);
+  }, [reduceMotion, still, turn]);
   const spin = useAnimatedStyle(() => ({ transform: [{ rotate: `${turn.get()}deg` }] }));
 
   return (

@@ -7,6 +7,7 @@
 import React from "react";
 import { StyleSheet, Text, View, type TextStyle } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
+import { useIsFocused } from "expo-router";
 import { useAppTheme } from "../../themes/hooks/useAppTheme";
 import { POP_INK, popColor } from "../../themes/pop";
 import Starburst from "../ui/Starburst";
@@ -22,6 +23,7 @@ type ToolHeroProps = {
 
 export default function ToolHero({ title, subtitle, icon, hue }: ToolHeroProps) {
   const theme = useAppTheme();
+  const showing = useIsFocused();
   const { colors, spacing, typography } = theme;
 
   const titleStyle: TextStyle = {
@@ -146,7 +148,7 @@ export default function ToolHero({ title, subtitle, icon, hue }: ToolHeroProps) 
           ]}
         >
           <View style={styles.stickerBadge}>
-            <Starburst icon={icon} size={104} color={popColor(hue + 2)} />
+            <Starburst icon={icon} size={104} color={popColor(hue + 2)} still={!showing} />
           </View>
           <Text
             accessibilityRole="header"
