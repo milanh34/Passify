@@ -1,7 +1,7 @@
 // src/sound/packs.ts
 //
-// The interface sounds each theme plays: real clicks, switches and knocks from public
-// domain (CC0) recordings, softened and brought to one level. assets/sounds/SOURCES.md
+// The interface sounds each theme plays: clicks, cards, pops and game beeps from public
+// domain (CC0) sounds, softened and brought to one level. assets/sounds/SOURCES.md
 // lists where each came from.
 
 import type { ThemeId } from "../themes";
