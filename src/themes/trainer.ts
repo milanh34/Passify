@@ -1,6 +1,6 @@
 // src/themes/trainer.ts
 //
-// Trainer: a handheld creature-collecting adventure from the early 2000s. Pixel type with a
+// Trainer (shown as "Cartridge"): a handheld adventure from the early 2000s. Pixel type with a
 // drop shadow, white message windows with a dark frame and a pale inner line, a ▶ cursor
 // on whatever is chosen, an HP bar for password strength and square-wave blips. Daytime is
 // the route outside; night turns the windows deep blue. Platforms are numbered guide
@@ -41,8 +41,8 @@ export function typeColor(category: string): string {
 
 export const trainer: ThemeDefinition = {
   id: "trainer",
-  name: "Trainer",
-  tagline: "A pocket field guide, pixel by pixel",
+  name: "Cartridge",
+  tagline: "An old handheld, pixel by pixel",
 
   fonts: { display: "PassifyPixel", regular: "PassifyPixel", bold: "PassifyPixel" },
   fontFiles: { PassifyPixel: PIXEL },
