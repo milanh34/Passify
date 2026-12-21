@@ -135,6 +135,8 @@ export function WipeIn({
   }));
   const content = useAnimatedStyle(() => ({ opacity: progress.get() >= 1 ? 1 : 0 }));
 
+  // Nothing to wipe, so no bars are laid over the row.
+  if (still) return <View style={style}>{children}</View>;
   return (
     <View style={style}>
       <Animated.View style={content}>{children}</Animated.View>

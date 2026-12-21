@@ -17,6 +17,7 @@ import FileDrop from "../../src/components/tool/FileDrop";
 import PasswordField from "../../src/components/tool/PasswordField";
 import { Ionicons } from "@expo/vector-icons";
 import { MotiView } from "../../src/lib/moti";
+import ScreenFade from "../../src/components/ui/ScreenFade";
 import Toast from "../../src/components/Toast";
 import { useTabBarSpace } from "../../src/components/tabBarLayout";
 import ProgressBar from "../../src/components/ProgressBar";
@@ -147,8 +148,6 @@ export default function DecoderScreen() {
   const insets = useSafeAreaInsets();
   const tabBarSpace = useTabBarSpace();
 
-  const [animationKey, setAnimationKey] = useState(0);
-
   const { isAuthEnabled } = useAuth();
   const { updateActivity } = useInactivityTracker(isAuthEnabled);
 
@@ -200,8 +199,6 @@ export default function DecoderScreen() {
 
   useFocusEffect(
     React.useCallback(() => {
-      setAnimationKey((prev) => prev + 1);
-
       if (isAuthEnabled && !isProcessingRef.current) {
         updateActivity();
       }
@@ -695,16 +692,7 @@ export default function DecoderScreen() {
 
   return (
     <View style={styles.container}>
-      <MotiView
-        key={animationKey}
-        from={{ opacity: 0, translateY: 20 }}
-        animate={{ opacity: 1, translateY: 0 }}
-        transition={{
-          type: "timing",
-          duration: theme.animations.durationNormal,
-        }}
-        style={{ flex: 1 }}
-      >
+      <ScreenFade>
         <ScrollView
           keyboardShouldPersistTaps="handled"
           contentContainerStyle={[
@@ -905,7 +893,7 @@ export default function DecoderScreen() {
             </MotiView>
           )}
         </ScrollView>
-      </MotiView>
+      </ScreenFade>
 
       <ConflictModal
         visible={conflictModalVisible}

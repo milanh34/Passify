@@ -165,6 +165,7 @@ export default function AccountsScreen() {
     item?: any;
   }>({ visible: false });
   const [animationKey, setAnimationKey] = useState(0);
+  const openedRef = useRef(false);
   const [expandedCards, setExpandedCards] = useState<Set<string>>(new Set());
   const [viewingImages, setViewingImages] = useState<any[] | null>(null);
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
@@ -240,7 +241,9 @@ export default function AccountsScreen() {
         return;
       }
 
-      setAnimationKey((prev) => prev + 1);
+      // Plays the entrance again on coming back; the first time it plays by itself.
+      if (openedRef.current) setAnimationKey((prev) => prev + 1);
+      openedRef.current = true;
       setVisiblePw({});
       setIsSelectionMode(false);
       setSelectedAccounts(new Set());

@@ -1,6 +1,6 @@
 // app/(tabs)/transfer.tsx
 
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 import { View, StyleSheet } from "react-native";
 import { useFocusEffect } from "expo-router";
 import { MotiView, AnimatePresence } from "../../src/lib/moti";
@@ -21,13 +21,16 @@ export default function TransferScreen() {
   const theme = useAppTheme();
   const insets = useSafeAreaInsets();
   const [animationKey, setAnimationKey] = useState(0);
+  const openedRef = useRef(false);
   const [activeTab, setActiveTab] = useState<"import" | "export">("import");
   // A group sent here from Manage's group bar.
   const [groupRequest, setGroupRequest] = useState<{ groupId: string; at: number } | null>(null);
 
   useFocusEffect(
     React.useCallback(() => {
-      setAnimationKey((prev) => prev + 1);
+      // Plays the entrance again on coming back; the first time it plays by itself.
+      if (openedRef.current) setAnimationKey((prev) => prev + 1);
+      openedRef.current = true;
       const requested = takeGroupRequest("export");
       if (requested) {
         setActiveTab("export");

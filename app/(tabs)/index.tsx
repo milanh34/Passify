@@ -13,7 +13,8 @@ import {
 } from "react-native";
 import { useRouter, useFocusEffect } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
-import { MotiView } from "../../src/lib/moti";
+import ScreenFade from "../../src/components/ui/ScreenFade";
+import RowEntrance from "../../src/components/ui/RowEntrance";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTheme } from "../../src/context/ThemeContext";
 import { useDb } from "../../src/context/DbContext";
@@ -59,7 +60,6 @@ import {
 } from "../../src/utils/platformGroups";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { log } from "@/src/utils/logger";
-import { animatesIn } from "../../src/utils/entrance";
 
 const SORT_PREFERENCE_KEY = "@PM:sort_preference";
 
@@ -123,8 +123,6 @@ export default function ManageScreen() {
   const { isAuthEnabled } = useAuth();
   const { updateActivity } = useInactivityTracker(isAuthEnabled);
 
-  const [animationKey, setAnimationKey] = useState(0);
-
   const [platformModal, setPlatformModal] = useState<{
     visible: boolean;
     editing?: { key: string; name: string; icon?: string | null; iconColor?: string | null };
@@ -158,8 +156,6 @@ export default function ManageScreen() {
 
   useFocusEffect(
     useCallback(() => {
-      setAnimationKey((prev) => prev + 1);
-
       const loadSortPreference = async () => {
         try {
           const saved = await AsyncStorage.getItem(SORT_PREFERENCE_KEY);
@@ -577,16 +573,7 @@ export default function ManageScreen() {
         },
       ]}
     >
-      <MotiView
-        key={animationKey}
-        from={{ opacity: 0, translateY: 20 }}
-        animate={{ opacity: 1, translateY: 0 }}
-        transition={{
-          type: "timing",
-          duration: theme.animations.durationNormal,
-        }}
-        style={{ flex: 1 }}
-      >
+      <ScreenFade>
         <View
           style={[
             styles.headerRow,
@@ -866,12 +853,13 @@ export default function ManageScreen() {
 
             if (item.type === "tiles") {
               return (
-                <MotiView
-                  from={
-                    animatesIn(index)
-                      ? { opacity: 0, scale: 0.7, rotate: item.start % 2 === 0 ? "-5deg" : "5deg" }
-                      : undefined
-                  }
+                <RowEntrance
+                  index={index}
+                  from={{
+                    opacity: 0,
+                    scale: 0.7,
+                    rotate: item.start % 2 === 0 ? "-5deg" : "5deg",
+                  }}
                   animate={{ opacity: 1, scale: 1, rotate: "0deg" }}
                   transition={{
                     type: "spring",
@@ -917,7 +905,7 @@ export default function ManageScreen() {
                       />
                     </TourTarget>
                   ))}
-                </MotiView>
+                </RowEntrance>
               );
             }
 
@@ -934,8 +922,10 @@ export default function ManageScreen() {
               const plural = (count: number) => (count !== 1 ? "s" : "");
               const open = () => handlePlatformPress(platformItem.key, platformItem.name);
               return (
-                <MotiView
-                  from={animatesIn(index) ? { opacity: 0, translateY: 26 } : undefined}
+                <RowEntrance
+                  index={index}
+                  off={theme.look.list === "roster"}
+                  from={{ opacity: 0, translateY: 26 }}
                   animate={{ opacity: 1, translateY: 0 }}
                   transition={{
                     type: "timing",
@@ -984,13 +974,14 @@ export default function ManageScreen() {
                       onDelete={() => confirmPlatformDelete(platformItem)}
                     />
                   </TourTarget>
-                </MotiView>
+                </RowEntrance>
               );
             }
 
             return (
-              <MotiView
-                from={animatesIn(index) ? { opacity: 0, translateY: 30 } : undefined}
+              <RowEntrance
+                index={index}
+                from={{ opacity: 0, translateY: 30 }}
                 animate={{ opacity: 1, translateY: 0 }}
                 transition={{
                   type: "timing",
@@ -1131,7 +1122,7 @@ export default function ManageScreen() {
                     </View>
                   </Pressable>
                 </TourTarget>
-              </MotiView>
+              </RowEntrance>
             );
           }}
           ListEmptyComponent={
@@ -1157,7 +1148,7 @@ export default function ManageScreen() {
             </View>
           }
         />
-      </MotiView>
+      </ScreenFade>
 
       {isSelectionMode && selectedPlatforms.size > 0 && (
         <View

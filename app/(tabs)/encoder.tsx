@@ -29,6 +29,7 @@ import Toast from "../../src/components/Toast";
 import { useTabBarSpace } from "../../src/components/tabBarLayout";
 import { Ionicons } from "@expo/vector-icons";
 import { MotiView } from "../../src/lib/moti";
+import ScreenFade from "../../src/components/ui/ScreenFade";
 import { encryptData } from "../../src/utils/crypto";
 import { bundleImagesForExport } from "../../src/utils/imageFields";
 import { saveFilesWithSAF, shareFile } from "../../src/utils/safFileManager";
@@ -69,7 +70,6 @@ export default function EncoderScreen() {
   const { isAuthEnabled } = useAuth();
   const { updateActivity } = useInactivityTracker(isAuthEnabled);
 
-  const [animationKey, setAnimationKey] = useState(0);
   const [password, setPassword] = useState("");
   const [outputs, setOutputs] = useState<BackupImageFile[]>([]);
   const imageUri = outputs[0]?.uri ?? "";
@@ -133,7 +133,6 @@ export default function EncoderScreen() {
 
   useFocusEffect(
     React.useCallback(() => {
-      setAnimationKey((prev) => prev + 1);
       const requested = takeGroupRequest("encode");
       if (requested) setRequestedGroupId(requested);
       if (isAuthEnabled && !isProcessingRef.current) {
@@ -552,16 +551,7 @@ export default function EncoderScreen() {
 
   return (
     <View style={styles.container}>
-      <MotiView
-        key={animationKey}
-        from={{ opacity: 0, translateY: 20 }}
-        animate={{ opacity: 1, translateY: 0 }}
-        transition={{
-          type: "timing",
-          duration: theme.animations.durationNormal,
-        }}
-        style={{ flex: 1 }}
-      >
+      <ScreenFade>
         <ScrollView
           keyboardShouldPersistTaps="handled"
           contentContainerStyle={[
@@ -851,7 +841,7 @@ export default function EncoderScreen() {
             </MotiView>
           )}
         </ScrollView>
-      </MotiView>
+      </ScreenFade>
 
       <Toast message={toastMessage} visible={showToast} type={toastType} />
     </View>
