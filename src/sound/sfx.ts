@@ -14,11 +14,17 @@ type Audio = typeof import("expo-audio");
 type Player = ReturnType<Audio["createAudioPlayer"]>;
 
 const ENABLED_KEY = "@Passify:sounds";
+const VOLUME = 0.7;
 
 let audio: Audio | null | undefined;
 let pack: SoundPack = {};
 let enabled = true;
 const players = new Map<SoundName, Player>();
+let warmUp: ReturnType<typeof setTimeout> | undefined;
+
+/** Lets a screen finish appearing before its sounds are loaded. */
+const WARM_UP_AFTER_MS = 800;
+const WARM_UP_GAP_MS = 60;
 
 /** expo-audio, or null when this build of the app doesn't include it. */
 function loadAudio(): Audio | null {
@@ -45,7 +51,43 @@ function loadAudio(): Audio | null {
   return audio;
 }
 
+/** The player for a sound, created the first time it's asked for. */
+function playerFor(name: SoundName): Player | undefined {
+  const ready = players.get(name);
+  if (ready) return ready;
+  const source = pack[name];
+  const lib = source === undefined ? null : loadAudio();
+  if (!lib) return undefined;
+  const player = lib.createAudioPlayer(source);
+  player.volume = VOLUME;
+  players.set(name, player);
+  return player;
+}
+
+/**
+ * Loads the theme's sounds ahead of time, one by one, so that the first press of a button
+ * is heard at once. Creating a player holds up the app briefly, which is why they are
+ * spread out and not left to the moment someone presses.
+ */
+function warmUpPlayers() {
+  clearTimeout(warmUp);
+  if (!enabled) return;
+  const waiting = Object.keys(pack) as SoundName[];
+  const next = () => {
+    const name = waiting.shift();
+    if (!name || !enabled) return;
+    try {
+      playerFor(name);
+    } catch (error) {
+      log.warn("Could not load a sound", error);
+    }
+    warmUp = setTimeout(next, WARM_UP_GAP_MS);
+  };
+  warmUp = setTimeout(next, WARM_UP_AFTER_MS);
+}
+
 function releasePlayers() {
+  clearTimeout(warmUp);
   players.forEach((player) => {
     try {
       player.remove();
@@ -62,23 +104,16 @@ export function setSoundTheme(themeId: ThemeId) {
   if (next === pack) return;
   releasePlayers();
   pack = next;
+  warmUpPlayers();
 }
 
 export function playSound(name: SoundName) {
   if (!enabled) return;
-  const source = pack[name];
-  if (source === undefined) return;
-  const lib = loadAudio();
-  if (!lib) return;
   try {
-    let player = players.get(name);
-    if (!player) {
-      player = lib.createAudioPlayer(source);
-      player.volume = 0.7;
-      players.set(name, player);
-    } else {
-      player.seekTo(0).catch(() => {});
-    }
+    const used = players.has(name);
+    const player = playerFor(name);
+    if (!player) return;
+    if (used) player.seekTo(0).catch(() => {});
     player.play();
   } catch (error) {
     log.warn("Could not play a sound", error);
@@ -111,12 +146,14 @@ export async function loadSoundSetting(): Promise<boolean> {
   } catch {
     enabled = true;
   }
+  if (!enabled) releasePlayers();
   return enabled;
 }
 
 export async function setSoundsEnabled(on: boolean): Promise<void> {
   enabled = on;
-  if (!on) releasePlayers();
+  if (on) warmUpPlayers();
+  else releasePlayers();
   await AsyncStorage.setItem(ENABLED_KEY, on ? "on" : "off");
 }
 
