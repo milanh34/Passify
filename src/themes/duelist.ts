@@ -1,6 +1,6 @@
 // src/themes/duelist.ts
 //
-// Duelist (shown as "Lock-In"): a tactical shooter's menus. Heavy condensed capitals, one corner cut off
+// Duelist: a tactical shooter's agent select. Heavy condensed capitals, one corner cut off
 // every panel, and fast slashing movement. Light is the red of a title screen with bone
 // panels on it; dark is the blacked-out lobby with red as the only light.
 
@@ -20,7 +20,7 @@ export function cutCorner(color: string, size = 14): string {
 
 export const duelist: ThemeDefinition = {
   id: "duelist",
-  name: "Lock-In",
+  name: "Duelist",
   tagline: "Bold red with sharp cut corners",
 
   fonts: {
