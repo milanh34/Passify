@@ -3,12 +3,20 @@
 // A platform on Pop's Manage screen: a block of colour with the name set large.
 
 import React from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, Text, View, useWindowDimensions } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useAppTheme } from "../themes/hooks/useAppTheme";
 import { POP_INK } from "../themes/pop";
+import { fitFontSize } from "../utils/fitText";
 import PlatformIcon from "./PlatformIcon";
 import PressSlab from "./ui/PressSlab";
+
+/** Between two tiles in a row; the same as Manage's tileRow. */
+const TILE_GAP = 12;
+/** A tile's padding, outline and shadow, both sides together. */
+const TILE_EDGES = 33;
+/** The display font's average letter, as a share of its size. */
+const LETTER_WIDTH = 0.58;
 
 type PlatformTileProps = {
   name: string;
@@ -43,7 +51,10 @@ export default function PlatformTile({
   onEdit,
   onDelete,
 }: PlatformTileProps) {
-  const { colors, typography } = useAppTheme();
+  const { colors, typography, spacing } = useAppTheme();
+  const rowWidth = useWindowDimensions().width - spacing.screenPadding * 2;
+  const nameWidth = (wide ? rowWidth : (rowWidth - TILE_GAP) / 2) - TILE_EDGES;
+  const nameSize = fitFontSize(name, wide ? 30 : typography.sizeXl, nameWidth, LETTER_WIDTH, 0.7);
 
   return (
     <PressSlab
@@ -82,12 +93,7 @@ export default function PlatformTile({
       <View>
         <Text
           numberOfLines={1}
-          adjustsFontSizeToFit
-          minimumFontScale={0.7}
-          style={[
-            styles.name,
-            { fontFamily: typography.fontDisplay, fontSize: wide ? 30 : typography.sizeXl },
-          ]}
+          style={[styles.name, { fontFamily: typography.fontDisplay, fontSize: nameSize }]}
         >
           {name}
         </Text>

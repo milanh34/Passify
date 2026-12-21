@@ -5,7 +5,7 @@
 // capitals, and a type badge for its category. The sprite hops when pressed.
 
 import React from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, Text, View, useWindowDimensions } from "react-native";
 import Animated, {
   useAnimatedStyle,
   useReducedMotion,
@@ -17,15 +17,22 @@ import Svg, { Circle, Path } from "react-native-svg";
 import { useAppTheme } from "../../themes/hooks/useAppTheme";
 import { DEX_LINE, TRAINER_INK, typeColor } from "../../themes/trainer";
 import PlatformIcon from "../PlatformIcon";
+import { fitFontSize } from "../../utils/fitText";
 import { Cursor, dexShadow } from "../art/dex/DexKit";
 import EntryActions from "./EntryActions";
 import { entryPress, type PlatformEntryProps } from "./types";
+
+/** The pixel font's letters are all this wide, as a share of their size. */
+const LETTER_WIDTH = 0.52;
 
 export default function DexEntry(props: PlatformEntryProps) {
   const { index, name, platformName, iconKey, iconColor, category, detail, selected } = props;
   const theme = useAppTheme();
   const { colors, typography, isDark, surfaces } = theme;
   const reduceMotion = useReducedMotion();
+  // What the picture, the buttons and the gaps leave for the name.
+  const nameWidth = useWindowDimensions().width - theme.spacing.screenPadding * 2 - 182;
+  const nameSize = fitFontSize(name, typography.sizeXl, nameWidth, LETTER_WIDTH, 0.7);
 
   const hop = useSharedValue(0);
   const sprite = useAnimatedStyle(() => ({ transform: [{ translateY: hop.get() }] }));
@@ -102,13 +109,11 @@ export default function DexEntry(props: PlatformEntryProps) {
         </Text>
         <Text
           numberOfLines={1}
-          adjustsFontSizeToFit
-          minimumFontScale={0.7}
           style={[
             {
               color: colors.textPrimary,
               fontFamily: typography.fontDisplay,
-              fontSize: typography.sizeXl,
+              fontSize: nameSize,
               lineHeight: typography.sizeXl + 2,
             },
             dexShadow(theme),

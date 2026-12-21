@@ -4,7 +4,7 @@
 // at the end. A slash of light crosses it when pressed.
 
 import React from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, Text, View, useWindowDimensions } from "react-native";
 import Animated, {
   Easing,
   useAnimatedStyle,
@@ -17,6 +17,7 @@ import Svg, { Path } from "react-native-svg";
 import { useAppTheme } from "../../themes/hooks/useAppTheme";
 import { DUEL_INK, DUEL_RED, cutCorner } from "../../themes/duelist";
 import PlatformIcon from "../PlatformIcon";
+import { fitFontSize } from "../../utils/fitText";
 import EntryActions from "./EntryActions";
 import { WipeIn } from "../art/duel/DuelKit";
 import { entryPress, type PlatformEntryProps } from "./types";
@@ -24,16 +25,21 @@ import { entryPress, type PlatformEntryProps } from "./types";
 const HEIGHT = 84;
 const PANEL = 104;
 const CUT = 16;
+/** The display font's average capital, as a share of its size. */
+const LETTER_WIDTH = 0.56;
 
 export default function RosterEntry(props: PlatformEntryProps) {
   const { name, platformName, iconKey, iconColor, detail, selected } = props;
-  const { colors, typography, isDark } = useAppTheme();
+  const { colors, typography, spacing, isDark } = useAppTheme();
   const reduceMotion = useReducedMotion();
+  // What the panel, the buttons and the padding leave for the name.
+  const nameWidth = useWindowDimensions().width - spacing.screenPadding * 2 - PANEL - 86;
+  const nameSize = fitFontSize(name, typography.sizeXl + 2, nameWidth, LETTER_WIDTH, 0.6);
 
   const sweep = useSharedValue(0);
   const slash = useAnimatedStyle(() => ({
     opacity: sweep.get() > 0 && sweep.get() < 1 ? 0.5 : 0,
-    transform: [{ translateX: -140 + sweep.get() * 560 }],
+    transform: [{ translateX: -120 + sweep.get() * 560 }, { skewX: "-25deg" }],
   }));
   const strike = () => {
     if (reduceMotion) return;
@@ -58,14 +64,12 @@ export default function RosterEntry(props: PlatformEntryProps) {
         <View style={styles.text}>
           <Text
             numberOfLines={1}
-            adjustsFontSizeToFit
-            minimumFontScale={0.6}
             style={[
               styles.name,
               {
                 color: colors.textPrimary,
                 fontFamily: typography.fontDisplay,
-                fontSize: typography.sizeXl + 2,
+                fontSize: nameSize,
               },
             ]}
           >
@@ -98,11 +102,7 @@ export default function RosterEntry(props: PlatformEntryProps) {
             />
           </View>
         </View>
-        <Animated.View pointerEvents="none" style={[styles.slash, slash]}>
-          <Svg width={120} height={HEIGHT}>
-            <Path d={`M40 0H120L80 ${HEIGHT}H0Z`} fill="#FFFFFF" />
-          </Svg>
-        </Animated.View>
+        <Animated.View pointerEvents="none" style={[styles.slash, slash]} />
       </Pressable>
     </WipeIn>
   );
@@ -146,5 +146,8 @@ const styles = StyleSheet.create({
     position: "absolute",
     left: 0,
     top: 0,
+    width: 80,
+    height: HEIGHT,
+    backgroundColor: "#FFFFFF",
   },
 });
