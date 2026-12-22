@@ -21,7 +21,7 @@ export type AppearancePreference = "system" | ColorMode;
  * - angular: square segments, the active one filled and underlined
  * - slash: a dark bar, a slanted block of red behind the active icon
  * - paper: a sheet with a wavy edge, a scalloped disc that rolls to the active tab
- * - keys: a flat bar, a white key that slides to the active tab
+ * - keys: a flat bar, a coral key that slides to the active tab
  */
 export type TabBarVariant =
   "dock" | "minimal" | "blocks" | "pill" | "angular" | "slash" | "paper" | "keys";

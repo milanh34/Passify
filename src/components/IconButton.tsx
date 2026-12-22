@@ -1,7 +1,7 @@
 // src/components/IconButton.tsx
 //
 // An icon-only button for screen headers and toolbars: round in Dusk, square-cut in Sharp,
-// a cut corner in Duelist, flat in Cobalt but for the main one, rounded square elsewhere.
+// a cut corner in Duelist, a raised key in Cobalt, rounded square elsewhere.
 
 import React from "react";
 import { Pressable, StyleSheet, type ViewStyle } from "react-native";
@@ -36,18 +36,16 @@ export default function IconButton({
 }: IconButtonProps) {
   const { colors, look, surfaces, shapes } = useAppTheme();
   const round = look.surface === "solid";
-  const keys = look.surface === "keys" && !bare;
-  const isKey = keys && filled;
-  const iconColor =
-    isKey || (keys && active)
-      ? KEY_INK
-      : filled
-        ? colors.onAccent
-        : active
-          ? colors.accent
-          : bare
-            ? colors.textPrimary
-            : colors.textSecondary;
+  const isKey = look.surface === "keys" && !bare;
+  const iconColor = isKey
+    ? KEY_INK
+    : filled
+      ? colors.onAccent
+      : active
+        ? colors.accent
+        : bare
+          ? colors.textPrimary
+          : colors.textSecondary;
 
   // Pop's shadow and Cobalt's edge have to fit inside the button's own size.
   const depth = 3;
@@ -64,8 +62,7 @@ export default function IconButton({
     }),
     ...(active && { backgroundColor: colors.accentMuted }),
     ...(filled && { backgroundColor: colors.accent }),
-    ...(keys && active && { backgroundColor: KEY }),
-    ...(isKey && { backgroundColor: KEY_HOT, borderWidth: 0 }),
+    ...(isKey && { backgroundColor: filled || active ? KEY_HOT : KEY, borderWidth: 0 }),
     // Duelist paints its fill as a gradient that cuts a corner off.
     ...(filled && look.surface === "cut" && surfaces.primary),
   };

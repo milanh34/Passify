@@ -8,7 +8,7 @@ import { Pressable, StyleSheet, Text, View, type ViewStyle } from "react-native"
 import { Ionicons } from "@expo/vector-icons";
 import { useAppTheme, type AppThemeValues } from "../../themes/hooks/useAppTheme";
 import { headingText } from "../../themes/layouts";
-import { KEY, KEY_INK } from "../../themes/cobalt";
+import { KEY_INK, optionKey } from "../../themes/cobalt";
 import { cutCorner } from "../../themes/duelist";
 import type { Choice } from "./ChoiceList";
 import { withSound } from "../../sound/sfx";
@@ -29,7 +29,7 @@ export default function ChoiceCards<T extends string>({
   const { typography } = theme;
 
   return (
-    <View style={styles.list}>
+    <View style={[styles.list, theme.look.surface === "keys" && styles.keys]}>
       {options.map((option) => {
         const active = option.key === value;
         const { box, color } = cardLook(theme, active);
@@ -80,8 +80,8 @@ function cardLook(theme: AppThemeValues, active: boolean): { box: ViewStyle; col
       };
     case "keys":
       return {
-        box: { borderRadius: 14, backgroundColor: active ? KEY : colors.buttonSecondary },
-        color: active ? KEY_INK : colors.textPrimary,
+        box: { borderRadius: 14, ...optionKey(active) },
+        color: KEY_INK,
       };
     case "cut":
       return {
@@ -106,6 +106,11 @@ function cardLook(theme: AppThemeValues, active: boolean): { box: ViewStyle; col
 const styles = StyleSheet.create({
   list: {
     gap: 7,
+  },
+  // Room for the edge under each key.
+  keys: {
+    gap: 12,
+    paddingBottom: 3,
   },
   card: {
     flexDirection: "row",

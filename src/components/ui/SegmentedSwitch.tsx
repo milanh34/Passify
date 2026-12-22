@@ -8,7 +8,7 @@ import { Pressable, StyleSheet, Text, View, type ViewStyle } from "react-native"
 import { Ionicons } from "@expo/vector-icons";
 import { useAppTheme, type AppThemeValues } from "../../themes/hooks/useAppTheme";
 import { cutCorner } from "../../themes/duelist";
-import { KEY, KEY_INK } from "../../themes/cobalt";
+import { KEY_HOT, KEY_INK } from "../../themes/cobalt";
 import { headingText } from "../../themes/layouts";
 import { withSound } from "../../sound/sfx";
 
@@ -121,7 +121,7 @@ function getSwitchLook(theme: AppThemeValues): SwitchLook {
       return {
         track: { backgroundColor: colors.buttonSecondary, borderRadius: 16, padding: 4 },
         segment: { borderRadius: 12 },
-        active: { backgroundColor: KEY },
+        active: { backgroundColor: KEY_HOT },
         activeColor: KEY_INK,
       };
     case "cut":

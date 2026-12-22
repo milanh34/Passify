@@ -5,7 +5,7 @@
 
 import type { ViewStyle } from "react-native";
 import type { AppThemeValues } from "./hooks/useAppTheme";
-import { KEY, KEY_INK } from "./cobalt";
+import { KEY_HOT, KEY_INK } from "./cobalt";
 import { cutCorner } from "./duelist";
 
 export interface ListLayout {
@@ -123,8 +123,8 @@ export function choiceBox(theme: AppThemeValues, active: boolean): ViewStyle {
       return {
         borderRadius: shapes.radiusMd,
         borderWidth: 2,
-        borderColor: active ? KEY : "transparent",
-        backgroundColor: active ? KEY : colors.buttonSecondary,
+        borderColor: active ? KEY_HOT : "transparent",
+        backgroundColor: active ? KEY_HOT : colors.buttonSecondary,
       };
     case "sticker":
       return {

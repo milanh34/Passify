@@ -8,7 +8,7 @@ import React from "react";
 import { Pressable, StyleSheet, Text, View, type TextStyle, type ViewStyle } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useAppTheme, type AppThemeValues } from "../../themes/hooks/useAppTheme";
-import { KEY, KEY_INK } from "../../themes/cobalt";
+import { KEY_INK, optionKey } from "../../themes/cobalt";
 import { headingText } from "../../themes/layouts";
 import type { SurfaceVariant } from "../../themes/types";
 import { POP_INK, popColor } from "../../themes/pop";
@@ -324,9 +324,9 @@ function shortLook(
         box: {
           flexGrow: 1,
           borderRadius: 12,
-          backgroundColor: active ? KEY : colors.buttonSecondary,
+          ...optionKey(active),
         },
-        color: active ? KEY_INK : colors.textPrimary,
+        color: KEY_INK,
       };
     case "cut":
       return {

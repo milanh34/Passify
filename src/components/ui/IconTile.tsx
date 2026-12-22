@@ -8,6 +8,7 @@ import { StyleSheet, View, type ViewStyle } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useAppTheme } from "../../themes/hooks/useAppTheme";
 import { POP_INK, popColor } from "../../themes/pop";
+import { KEY, KEY_INK } from "../../themes/cobalt";
 import { PAPER_INK, paperStack } from "../../themes/papercut";
 import { ScallopDisc } from "../art/paper/PaperKit";
 
@@ -27,8 +28,11 @@ export default function IconTile({ icon, size = 34 }: IconTileProps) {
   let color = colors.accent;
   switch (look.surface) {
     case "flat":
-    case "keys":
       color = colors.textSecondary;
+      break;
+    case "keys":
+      box = { width: size, borderRadius: size * 0.3, backgroundColor: KEY };
+      color = KEY_INK;
       break;
     case "sticker":
       box = {

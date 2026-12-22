@@ -7,7 +7,7 @@ import React from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useAppTheme } from "../../../themes/hooks/useAppTheme";
-import { KEY, KEY_INK, KEY_SIDE } from "../../../themes/cobalt";
+import { KEY_HOT, KEY_INK, keySide } from "../../../themes/cobalt";
 import type { HeroProps } from "../themedHeroes";
 import type { StepProps } from "../themedSteps";
 
@@ -91,8 +91,8 @@ const styles = StyleSheet.create({
     height: 56,
     marginBottom: 4,
     borderRadius: 18,
-    backgroundColor: KEY,
-    boxShadow: `0 4px 0 ${KEY_SIDE}`,
+    backgroundColor: KEY_HOT,
+    boxShadow: `0 4px 0 ${keySide(KEY_HOT)}`,
     alignItems: "center",
     justifyContent: "center",
   },

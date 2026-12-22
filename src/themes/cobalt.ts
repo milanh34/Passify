@@ -1,8 +1,8 @@
 // src/themes/cobalt.ts
 //
 // Cobalt: thick white keys on deep blue, with plenty of room around them. Only what you
-// press to go somewhere stands up: platforms, the PIN pad and each screen's main button.
-// Everything else is flat, so the keys are what you see first.
+// press stands up; panels and fields are flat. White keys can be pressed, and coral marks
+// what is chosen, switched on, or the main thing to do.
 
 import { Rubik_400Regular } from "@expo-google-fonts/rubik/400Regular";
 import { Rubik_500Medium } from "@expo-google-fonts/rubik/500Medium";
@@ -17,11 +17,22 @@ export const KEY_INK = "#101D63";
 export const KEY_HOT = "#FF6F61";
 const KEY_HOT_SIDE = "#B93A30";
 
+/** The key that deletes. */
+export const KEY_STOP = "#FFC9C2";
+const KEY_STOP_SIDE = "#D9857B";
+
 /** The edge under a key of this colour, or nothing for a flat button. */
 export function keySide(fill: unknown): string | undefined {
   if (fill === KEY_HOT) return KEY_HOT_SIDE;
+  if (fill === KEY_STOP) return KEY_STOP_SIDE;
   if (fill === KEY) return KEY_SIDE;
   return undefined;
+}
+
+/** One of a few options: white, or coral once chosen. */
+export function optionKey(chosen: boolean) {
+  const fill = chosen ? KEY_HOT : KEY;
+  return { backgroundColor: fill, boxShadow: `0 3px 0 ${keySide(fill)}` };
 }
 
 export const cobalt: ThemeDefinition = {

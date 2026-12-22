@@ -24,7 +24,7 @@ import { TourTarget } from "../tour/TourContext";
 import { POP_INK, popColor } from "../themes/pop";
 import { DUEL_INK } from "../themes/duelist";
 import { PAPER_INK } from "../themes/papercut";
-import { KEY, KEY_INK, KEY_SIDE } from "../themes/cobalt";
+import { KEY_HOT, KEY_INK, keySide } from "../themes/cobalt";
 import { PaperEdge } from "./art/paper/PaperKit";
 import TabFlourish from "./TabFlourish";
 import { FLOATING_BAR_HEIGHT, TAB_HOP, floatingBarBottom, isFloatingBar } from "./tabBarLayout";
@@ -395,8 +395,8 @@ function Indicator({
               margin: 3,
               marginBottom: 6,
               borderRadius: 16,
-              backgroundColor: KEY,
-              boxShadow: `0 4px 0 ${KEY_SIDE}`,
+              backgroundColor: KEY_HOT,
+              boxShadow: `0 4px 0 ${keySide(KEY_HOT)}`,
             },
           ]}
         />

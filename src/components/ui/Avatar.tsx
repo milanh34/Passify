@@ -6,6 +6,7 @@ import React from "react";
 import { StyleSheet, Text, View, type ViewStyle } from "react-native";
 import { useAppTheme } from "../../themes/hooks/useAppTheme";
 import { POP_INK, popColor } from "../../themes/pop";
+import { KEY, KEY_INK } from "../../themes/cobalt";
 import { PAPER_INK, paperStack } from "../../themes/papercut";
 import { ScallopDisc } from "../art/paper/PaperKit";
 
@@ -49,8 +50,8 @@ export default function Avatar({ name, index, size = 38 }: AvatarProps) {
       </ScallopDisc>
     );
   } else if (variant === "keys") {
-    box = { borderRadius: size / 2, backgroundColor: colors.well };
-    letterColor = colors.textPrimary;
+    box = { borderRadius: size * 0.3, backgroundColor: KEY };
+    letterColor = KEY_INK;
   } else if (variant === "cut") {
     box = { backgroundColor: colors.accent };
     letterColor = colors.onAccent;
