@@ -17,7 +17,10 @@ import Animated, {
 } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { MotiView } from "../lib/moti";
+import { useTheme } from "../context/ThemeContext";
+import { THEMES } from "../themes";
 import { useAppTheme } from "../themes/hooks/useAppTheme";
+import { headingText } from "../themes/layouts";
 import { useTour, TourRect } from "./TourContext";
 import TourHint from "./TourHint";
 
@@ -32,6 +35,10 @@ const TARGET_TIMEOUT_MS = 1600;
 export default function TourOverlay() {
   const tour = useTour();
   const theme = useAppTheme();
+  // The page is dimmed, so what is drawn over it uses the theme's dark accent: the light
+  // one is black in Midnight, for example.
+  const accent = THEMES[useTheme().themeId].dark.accent;
+  const corner = Math.min(18, theme.shapes.radiusMd + 4);
   const reduceMotion = useReducedMotion();
   const insets = useSafeAreaInsets();
   const { width: screenW, height: screenH } = useWindowDimensions();
@@ -68,7 +75,7 @@ export default function TourOverlay() {
     const y = hy.get();
     const w = hw.get();
     const h = hh.get();
-    const r = Math.min(18, w / 2, h / 2);
+    const r = Math.min(corner, w / 2, h / 2);
     const outer = `M0 0H${screenW}V${screenH}H0Z`;
     const inner =
       `M${x + r} ${y}H${x + w - r}A${r} ${r} 0 0 1 ${x + w} ${y + r}` +
@@ -136,8 +143,8 @@ export default function TourOverlay() {
             kind={step.hint ?? (step.action === "tap" ? "tap" : "point")}
             hole={hole}
             cardBelow={"top" in cardPosition}
-            accent={theme.colors.accent}
-            ink={theme.isDark ? "#0B1020" : "#FFFFFF"}
+            accent={accent}
+            ink="#0B1020"
           />
           <MotiView
             key={`ring-${index}`}
@@ -152,8 +159,8 @@ export default function TourOverlay() {
                 left: hole.x,
                 width: hole.width,
                 height: hole.height,
-                borderRadius: Math.min(18, hole.height / 2),
-                borderColor: theme.colors.accent,
+                borderRadius: Math.min(corner, hole.height / 2),
+                borderColor: accent,
               },
             ]}
           />
@@ -227,7 +234,7 @@ export default function TourOverlay() {
             ]}
             accessibilityRole="header"
           >
-            {step.title}
+            {headingText(theme, step.title)}
           </Text>
           <Text
             style={{

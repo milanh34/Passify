@@ -24,8 +24,8 @@ import { useDb } from "../src/context/DbContext";
 import { log } from "../src/utils/logger";
 
 const POINTS: { icon: keyof typeof Ionicons.glyphMap; text: string }[] = [
-  { icon: "lock-closed-outline", text: "Encrypted and stored only on this phone" },
-  { icon: "image-outline", text: "Back up your vault as an encrypted image" },
+  { icon: "lock-closed-outline", text: "Passwords are encrypted and stay on this phone" },
+  { icon: "image-outline", text: "Back up to an encrypted image, photo or file" },
   { icon: "cloud-offline-outline", text: "No account, no servers, no tracking" },
 ];
 

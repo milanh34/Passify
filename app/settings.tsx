@@ -1,13 +1,13 @@
 // app/settings.tsx
 
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { View, StyleSheet, ScrollView } from "react-native";
 import { Stack, useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTheme } from "../src/context/ThemeContext";
 import { useAppTheme } from "../src/themes/hooks/useAppTheme";
 import ScreenHeader from "../src/components/ui/ScreenHeader";
-import { TourTarget } from "../src/tour/TourContext";
+import { TourTarget, useTour } from "../src/tour/TourContext";
 import {
   AppearanceSection,
   SecuritySection,
@@ -38,6 +38,23 @@ export default function Settings() {
     setTimeout(() => setShowToast(false), 3000);
   };
 
+  // Brings the section the tour is about onto the screen.
+  const { step } = useTour();
+  const scrollRef = useRef<React.ComponentRef<typeof ScrollView>>(null);
+  const tops = useRef<Record<string, number>>({});
+  const tourTarget = step?.target;
+  useEffect(() => {
+    const top = tourTarget ? tops.current[tourTarget] : undefined;
+    if (top !== undefined) scrollRef.current?.scrollTo({ y: Math.max(0, top - 24) });
+  }, [tourTarget]);
+
+  /** A section the tour can point at. */
+  const spot = (id: string, section: React.ReactNode) => (
+    <View onLayout={(event) => (tops.current[id] = event.nativeEvent.layout.y)}>
+      <TourTarget id={id}>{section}</TourTarget>
+    </View>
+  );
+
   if (!fontsLoaded) {
     return <View style={[styles.root, theme.surfaces.screen]} />;
   }
@@ -49,17 +66,16 @@ export default function Settings() {
       <ScreenHeader title="Settings" onBack={() => router.back()} />
 
       <ScrollView
+        ref={scrollRef}
         showsVerticalScrollIndicator={false}
         contentContainerStyle={[
           styles.content,
           { paddingHorizontal: theme.spacing.screenPadding, paddingBottom: insets.bottom + 80 },
         ]}
       >
-        <TourTarget id="settings-appearance">
-          <AppearanceSection />
-        </TourTarget>
-        <SecuritySection showToast={showToastMessage} />
-        <PrivacySection showToast={showToastMessage} />
+        {spot("settings-appearance", <AppearanceSection />)}
+        {spot("settings-security", <SecuritySection showToast={showToastMessage} />)}
+        {spot("settings-privacy", <PrivacySection showToast={showToastMessage} />)}
         <DisplaySection showToast={showToastMessage} />
         <TutorialSection showToast={showToastMessage} />
         <LegalSection />

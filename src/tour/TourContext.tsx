@@ -181,16 +181,19 @@ export function TourProvider({ children }: { children: React.ReactNode }) {
 
 /**
  * Marks a control the tour can spotlight. `onActivate` is what tapping the control
- * does; the tour runs it when the person presses Next on a "tap" step instead.
+ * does; the tour runs it when the person presses Next on a "tap" step instead. `headroom`
+ * widens the spotlight upwards for a control that is drawn above its own box.
  */
 export function TourTarget({
   id,
   onActivate,
+  headroom = 0,
   style,
   children,
 }: {
   id: string;
   onActivate?: () => void;
+  headroom?: number;
   style?: StyleProp<ViewStyle>;
   children: React.ReactNode;
 }) {
@@ -210,9 +213,11 @@ export function TourTarget({
 
   const measure = useCallback(() => {
     ref.current?.measureInWindow((x, y, width, height) => {
-      if (width > 0 && height > 0) reportRect(id, { x, y, width, height });
+      if (width > 0 && height > 0) {
+        reportRect(id, { x, y: y - headroom, width, height: height + headroom });
+      }
     });
-  }, [id, reportRect]);
+  }, [id, headroom, reportRect]);
 
   // Measure a few times: the screen may still be sliding or fading in.
   useEffect(() => {

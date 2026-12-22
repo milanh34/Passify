@@ -148,6 +148,8 @@ export default function AppTabBar({
             id={`tab-${route.name}`}
             style={styles.tabSlot}
             onActivate={onPress}
+            // Harbor's buoy floats above the bar.
+            headroom={variant === "dock" && focused ? 16 : 0}
           >
             <Pressable
               onPress={onPress}
