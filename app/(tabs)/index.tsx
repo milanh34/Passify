@@ -21,7 +21,7 @@ import { useDb } from "../../src/context/DbContext";
 import { useAuth } from "../../src/context/AuthContext";
 import { useInactivityTracker } from "../../src/utils/inactivityTracker";
 import { useAppTheme, type AppThemeValues } from "../../src/themes/hooks/useAppTheme";
-import { getListLayout, headingText, headingShadow } from "../../src/themes/layouts";
+import { getListLayout, headingText } from "../../src/themes/layouts";
 import FAB from "../../src/components/FAB";
 import IconButton from "../../src/components/IconButton";
 import { useTabBarSpace } from "../../src/components/tabBarLayout";
@@ -29,12 +29,14 @@ import DeleteModal from "../../src/components/DeleteModal";
 import Toast from "../../src/components/Toast";
 import SearchBar from "../../src/components/SearchBar";
 import GroupBar from "../../src/components/GroupBar";
-import { ScrambleText, TickRule } from "../../src/components/art/duel/DuelKit";
-import { Halftone, SlipText } from "../../src/components/art/ink/InkKit";
+import { TickRule } from "../../src/components/art/duel/DuelKit";
+import DisplayTitle from "../../src/components/ui/DisplayTitle";
+import PageTop from "../../src/components/ui/PageTop";
 import { requestGroup } from "../../src/utils/pendingGroup";
 import SortModal from "../../src/components/SortModal";
 import PlatformIcon from "../../src/components/PlatformIcon";
 import PlatformTile from "../../src/components/PlatformTile";
+import KeyTile, { deskRow } from "../../src/components/platforms/KeyTile";
 import ThemedPlatform, { hasThemedPlatform } from "../../src/components/platforms/ThemedPlatform";
 import { popColor } from "../../src/themes/pop";
 import PlatformFormModal, { PlatformFormResult } from "../../src/components/PlatformFormModal";
@@ -549,7 +551,9 @@ export default function ManageScreen() {
     );
   }
 
-  const listRows = theme.look.list === "tiles" ? toTileRows(platformRows) : platformRows;
+  const onDesk = theme.look.list === "keys";
+  const Tile = onDesk ? KeyTile : PlatformTile;
+  const listRows = onDesk || theme.look.list === "tiles" ? toTileRows(platformRows) : platformRows;
   const platformOrder = new Map(
     platformRows
       .filter((row) => row.type === "platform")
@@ -574,7 +578,7 @@ export default function ManageScreen() {
         },
       ]}
     >
-      {theme.look.surface === "ink" && <Halftone color={theme.colors.accent} />}
+      <PageTop height={insets.top + theme.spacing.lg + 50} />
       <ScreenFade>
         <View
           style={[
@@ -582,55 +586,9 @@ export default function ManageScreen() {
             { marginTop: theme.spacing.lg, marginBottom: theme.spacing.lg },
           ]}
         >
-          {theme.look.surface === "cut" ? (
-            <ScrambleText
-              text={headingText(
-                theme,
-                isSelectionMode ? `${selectedPlatforms.size} Selected` : "Manage"
-              )}
-              style={[
-                styles.title,
-                {
-                  color: theme.colors.textPrimary,
-                  fontFamily: theme.typography.fontDisplay,
-                  fontSize: theme.typography.sizeXxl,
-                },
-              ]}
-            />
-          ) : theme.look.surface === "ink" ? (
-            <SlipText
-              text={headingText(
-                theme,
-                isSelectionMode ? `${selectedPlatforms.size} Selected` : "Manage"
-              )}
-              style={[
-                styles.title,
-                {
-                  color: theme.colors.textPrimary,
-                  fontFamily: theme.typography.fontDisplay,
-                  fontSize: theme.typography.sizeXxl,
-                  lineHeight: theme.typography.sizeXxl + 8,
-                },
-              ]}
-            />
-          ) : (
-            <Text
-              style={[
-                styles.title,
-                {
-                  color: theme.colors.textPrimary,
-                  fontFamily: theme.typography.fontDisplay,
-                  fontSize: theme.typography.sizeXxl,
-                },
-                headingShadow(theme),
-              ]}
-            >
-              {headingText(
-                theme,
-                isSelectionMode ? `${selectedPlatforms.size} Selected` : "Manage"
-              )}
-            </Text>
-          )}
+          <DisplayTitle size={theme.typography.sizeXxl} style={styles.title}>
+            {isSelectionMode ? `${selectedPlatforms.size} Selected` : "Manage"}
+          </DisplayTitle>
           {isSelectionMode ? (
             selectedPlatforms.size === sortedPlatforms.length ? (
               <Pressable
@@ -875,8 +833,9 @@ export default function ManageScreen() {
                   index={index}
                   from={{
                     opacity: 0,
-                    scale: 0.7,
-                    rotate: item.start % 2 === 0 ? "-5deg" : "5deg",
+                    // The desk stays level; stickers are slapped on.
+                    scale: onDesk ? 1 : 0.7,
+                    rotate: onDesk ? "0deg" : item.start % 2 === 0 ? "-5deg" : "5deg",
                   }}
                   animate={{ opacity: 1, scale: 1, rotate: "0deg" }}
                   transition={{
@@ -885,7 +844,16 @@ export default function ManageScreen() {
                     stiffness: 190,
                     delay: Math.min(index, 8) * theme.animations.listItemStagger,
                   }}
-                  style={styles.tileRow}
+                  style={[
+                    styles.tileRow,
+                    onDesk && {
+                      backgroundColor: theme.colors.surface,
+                      ...deskRow(
+                        listRows[index - 1]?.type !== "tiles",
+                        listRows[index + 1]?.type !== "tiles"
+                      ),
+                    },
+                  ]}
                 >
                   {item.platforms.map((platform, i) => (
                     <TourTarget
@@ -898,7 +866,7 @@ export default function ManageScreen() {
                       style={styles.tileSlot}
                       onActivate={() => handlePlatformPress(platform.key, platform.name)}
                     >
-                      <PlatformTile
+                      <Tile
                         name={
                           privacyOn && privacySettings?.hidePlatformNames
                             ? "Hidden Platform"

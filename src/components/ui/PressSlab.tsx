@@ -1,7 +1,8 @@
 // src/components/ui/PressSlab.tsx
 //
 // A pressable block. In Pop it stands on a hard shadow and slams down onto it when
-// pressed; in the other themes it shrinks slightly, by the theme's own amount.
+// pressed, and in Soundboard it is a key that goes down; in the other themes it shrinks
+// slightly, by the theme's own amount.
 
 import React from "react";
 import { Pressable, StyleSheet, View, type PressableProps, type ViewStyle } from "react-native";
@@ -11,6 +12,7 @@ import Animated, {
   withSpring,
   withTiming,
 } from "react-native-reanimated";
+import { keySide } from "../../themes/soundboard";
 import { useAppTheme } from "../../themes/hooks/useAppTheme";
 
 type PressSlabProps = Omit<PressableProps, "style" | "children"> & {
@@ -19,9 +21,9 @@ type PressSlabProps = Omit<PressableProps, "style" | "children"> & {
   style: ViewStyle;
   /** Size and position of the whole thing, shadow included. */
   containerStyle?: ViewStyle;
-  /** How far Pop's shadow sticks out. */
+  /** How far Pop's shadow or Soundboard's edge sticks out. */
   depth?: number;
-  /** Pop only: keep it down, as a chosen option is. */
+  /** Pop and Soundboard: keep it down, as a chosen option is. */
   down?: boolean;
 };
 
@@ -36,14 +38,16 @@ export default function PressSlab({
 }: PressSlabProps) {
   const { animations, colors, look } = useAppTheme();
   const isSticker = look.surface === "sticker";
+  const isKey = look.surface === "keys";
+  const raised = isSticker || isKey;
   const pressed = useSharedValue(0);
   const flat = down || Boolean(disabled);
 
   const motion = useAnimatedStyle(() => {
     const p = pressed.get();
-    if (!isSticker) return { transform: [{ scale: 1 - p * (1 - animations.buttonPressScale) }] };
+    if (!raised) return { transform: [{ scale: 1 - p * (1 - animations.buttonPressScale) }] };
     const offset = flat ? depth : p * depth;
-    return { transform: [{ translateX: offset }, { translateY: offset }] };
+    return { transform: [{ translateX: isKey ? 0 : offset }, { translateY: offset }] };
   });
 
   return (
@@ -58,17 +62,17 @@ export default function PressSlab({
         pressed.set(withSpring(0, { damping: 11, stiffness: 420 }));
         pressable.onPressOut?.(event);
       }}
-      style={[isSticker && { paddingRight: depth, paddingBottom: depth }, containerStyle]}
+      style={[raised && { paddingRight: isKey ? 0 : depth, paddingBottom: depth }, containerStyle]}
     >
-      {isSticker && !flat && (
+      {raised && !flat && (
         <View
           style={[
             styles.slab,
             {
               top: depth,
-              left: depth,
+              left: isKey ? 0 : depth,
               borderRadius: style.borderRadius,
-              backgroundColor: colors.surfaceBorder,
+              backgroundColor: isKey ? keySide(style.backgroundColor) : colors.surfaceBorder,
             },
           ]}
         />
@@ -81,6 +85,7 @@ export default function PressSlab({
             borderColor: colors.surfaceBorder,
             boxShadow: "none",
           },
+          isKey && { boxShadow: "none" },
           motion,
         ]}
       >

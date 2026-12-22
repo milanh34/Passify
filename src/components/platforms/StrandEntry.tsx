@@ -1,7 +1,7 @@
-// src/components/platforms/PanelEntry.tsx
+// src/components/platforms/StrandEntry.tsx
 //
-// Halftone's platform: a comic panel. The logo sits on a slanted block of dotted colour
-// that leans the other way on every second row, and the panel jolts when pressed.
+// Webline's platform: a card hanging from the one above by a thread. It swings when
+// pressed and takes a moment to settle.
 
 import React from "react";
 import { Pressable, StyleSheet, Text, View, useWindowDimensions } from "react-native";
@@ -9,69 +9,71 @@ import Animated, {
   useAnimatedStyle,
   useReducedMotion,
   useSharedValue,
-  withSequence,
+  withSpring,
   withTiming,
 } from "react-native-reanimated";
+import Svg, { Path } from "react-native-svg";
 import { useAppTheme } from "../../themes/hooks/useAppTheme";
-import { INK, panelColor, slip } from "../../themes/halftone";
+import { WEB_SILK, webColor } from "../../themes/webline";
 import { fitFontSize } from "../../utils/fitText";
-import { Halftone } from "../art/ink/InkKit";
+import { webPath } from "../art/web/web";
 import PlatformIcon from "../PlatformIcon";
 import EntryActions from "./EntryActions";
 import { entryPress, type PlatformEntryProps } from "./types";
 
-const HEIGHT = 80;
-const BLOCK = 92;
+const HEIGHT = 78;
+const BLOCK = 88;
+const THREAD = 15;
 /** The display font's average capital, as a share of its size. */
 const LETTER_WIDTH = 0.64;
 
-export default function PanelEntry(props: PlatformEntryProps) {
+/** A web spun around the logo, out to the edges of its block. */
+const WEB = webPath({
+  x: BLOCK / 2,
+  y: HEIGHT / 2,
+  from: 0,
+  to: 360,
+  spokes: 12,
+  rings: [31, 42, 54],
+  reach: 62,
+});
+
+export default function StrandEntry(props: PlatformEntryProps) {
   const { index, name, platformName, iconKey, iconColor, detail, selected } = props;
-  const { colors, spacing, typography } = useAppTheme();
+  const { colors, spacing, typography, isDark } = useAppTheme();
   const reduceMotion = useReducedMotion();
   // What the block, the buttons and the padding leave for the name.
-  const nameWidth = useWindowDimensions().width - spacing.screenPadding * 2 - BLOCK - 104;
+  const nameWidth = useWindowDimensions().width - spacing.screenPadding * 2 - BLOCK - 96;
   const nameSize = fitFontSize(name, typography.sizeXl, nameWidth, LETTER_WIDTH, 0.65);
 
-  const jolt = useSharedValue(0);
-  const jolted = useAnimatedStyle(() => ({ transform: [{ translateX: jolt.get() }] }));
-  const onPressIn = () => {
-    if (reduceMotion) return;
-    jolt.set(
-      withSequence(
-        withTiming(-4, { duration: 40 }),
-        withTiming(3, { duration: 50 }),
-        withTiming(0, { duration: 50 })
-      )
-    );
-  };
+  const swing = useSharedValue(0);
+  const hanging = useAnimatedStyle(() => ({ transform: [{ rotate: `${swing.get()}deg` }] }));
 
   return (
-    <Animated.View style={[styles.outer, jolted]}>
+    <Animated.View style={[styles.hanging, hanging]}>
+      <View
+        style={[styles.thread, { backgroundColor: isDark ? colors.textMuted : colors.textPrimary }]}
+      />
       <Pressable
         {...entryPress(props)}
-        onPressIn={onPressIn}
+        onPressIn={() => {
+          if (!reduceMotion) swing.set(withTiming(1.6, { duration: 110 }));
+        }}
+        onPressOut={() => {
+          if (!reduceMotion) swing.set(withSpring(0, { damping: 3.5, stiffness: 130, mass: 0.8 }));
+        }}
         style={[
-          styles.panel,
+          styles.card,
           {
             backgroundColor: selected ? colors.accentMuted : colors.surface,
-            borderColor: colors.surfaceBorder,
+            borderColor: selected ? colors.accent : colors.surfaceBorder,
           },
         ]}
       >
-        <View
-          style={[
-            styles.block,
-            {
-              backgroundColor: panelColor(index),
-              borderColor: colors.surfaceBorder,
-              transform: [{ skewX: index % 2 === 0 ? "-12deg" : "12deg" }],
-            },
-          ]}
-        >
-          <Halftone color={INK} opacity={0.22} style={styles.dots} />
-        </View>
-        <View style={styles.logoSlot}>
+        <View style={[styles.block, { backgroundColor: webColor(index) }]}>
+          <Svg width={BLOCK} height={HEIGHT} style={StyleSheet.absoluteFill}>
+            <Path d={WEB} stroke={WEB_SILK} strokeOpacity={0.5} strokeWidth={1} fill="none" />
+          </Svg>
           <View style={styles.logo}>
             <PlatformIcon
               platformName={platformName}
@@ -115,47 +117,40 @@ export default function PanelEntry(props: PlatformEntryProps) {
 }
 
 const styles = StyleSheet.create({
-  outer: {
-    marginBottom: 12,
-    marginHorizontal: 3,
-    borderRadius: 3,
-    boxShadow: slip(3),
+  // Turns about the top of its own thread.
+  hanging: {
+    paddingTop: THREAD,
+    transformOrigin: [BLOCK / 2, 0, 0],
   },
-  panel: {
+  thread: {
+    position: "absolute",
+    top: 0,
+    left: BLOCK / 2,
+    width: 1.5,
+    height: THREAD,
+  },
+  card: {
     flexDirection: "row",
     alignItems: "center",
     height: HEIGHT,
-    borderWidth: 2,
-    borderRadius: 3,
+    borderWidth: 1.5,
+    borderRadius: 12,
     paddingRight: 4,
     overflow: "hidden",
   },
   block: {
-    position: "absolute",
-    top: -2,
-    bottom: -2,
-    left: -20,
-    width: BLOCK + 20,
-    borderRightWidth: 2,
-    overflow: "hidden",
-  },
-  dots: {
-    width: 120,
+    width: BLOCK,
     height: HEIGHT,
-  },
-  logoSlot: {
-    width: BLOCK - 2,
     alignItems: "center",
+    justifyContent: "center",
   },
   logo: {
-    padding: 3,
-    borderRadius: 27,
-    borderWidth: 2,
-    borderColor: INK,
+    padding: 2,
+    borderRadius: 23,
     backgroundColor: "#FFFFFF",
   },
   text: {
     flex: 1,
-    paddingLeft: 14,
+    paddingLeft: 13,
   },
 });

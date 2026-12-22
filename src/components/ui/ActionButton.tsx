@@ -10,7 +10,7 @@ import { textColorOn } from "../../themes/contrast";
 import { headingText } from "../../themes/layouts";
 import { POP_INK } from "../../themes/pop";
 import { cutCorner } from "../../themes/duelist";
-import { INK } from "../../themes/halftone";
+import { KEY, KEY_HOT, KEY_INK, KEY_STOP } from "../../themes/soundboard";
 import PressSlab from "./PressSlab";
 import { withAlpha } from "../../themes/surfaces";
 import { withSound } from "../../sound/sfx";
@@ -94,19 +94,34 @@ function getActionLook(theme: AppThemeValues, tone: Tone): { box: ViewStyle; col
         color: tone === "neutral" ? colors.textPrimary : textColorOn(fill, ["#FFFFFF", POP_INK]),
       };
     }
-    case "ink": {
-      const fill =
-        tone === "danger" ? colors.error : tone === "accent" ? colors.accent : colors.surface;
+    case "web":
+    case "neon": {
+      if (tone === "accent") {
+        return {
+          box: { backgroundColor: colors.accent, borderRadius: shapes.radiusMd },
+          color: colors.onAccent,
+        };
+      }
       return {
-        box: {
-          backgroundColor: fill,
-          borderWidth: 2,
-          borderColor: colors.surfaceBorder,
-          borderRadius: shapes.radiusMd,
-        },
-        color: tone === "neutral" ? colors.textPrimary : textColorOn(fill, ["#FFFFFF", INK]),
+        box: { borderWidth: 1.5, borderColor: toned, borderRadius: shapes.radiusMd },
+        color: toned,
       };
     }
+    case "paper":
+      return tone === "accent"
+        ? {
+            box: { backgroundColor: colors.accent, ...theme.surfaces.primary, borderRadius: 22 },
+            color: colors.onAccent,
+          }
+        : { box: { backgroundColor: colors.buttonSecondary, borderRadius: 22 }, color: toned };
+    case "keys":
+      return {
+        box: {
+          backgroundColor: tone === "accent" ? KEY_HOT : tone === "danger" ? KEY_STOP : KEY,
+          borderRadius: shapes.radiusMd,
+        },
+        color: KEY_INK,
+      };
     case "cut":
       return tone === "accent"
         ? { box: theme.surfaces.primary, color: colors.onAccent }

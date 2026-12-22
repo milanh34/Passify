@@ -8,6 +8,7 @@ import React from "react";
 import { Pressable, StyleSheet, Text, View, type TextStyle, type ViewStyle } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useAppTheme, type AppThemeValues } from "../../themes/hooks/useAppTheme";
+import { KEY_INK, keyCap } from "../../themes/soundboard";
 import { headingText } from "../../themes/layouts";
 import type { SurfaceVariant } from "../../themes/types";
 import { POP_INK, popColor } from "../../themes/pop";
@@ -31,7 +32,7 @@ type ChoiceListProps<T extends string> = {
 };
 
 /** Themes whose larger choices are drawn by ChoiceCards. */
-const THEMED = new Set<SurfaceVariant>(["dex", "cut", "ink"]);
+const THEMED = new Set<SurfaceVariant>(["dex", "cut", "web", "neon", "paper", "keys"]);
 
 export default function ChoiceList<T extends string>(props: ChoiceListProps<T>) {
   const theme = useAppTheme();
@@ -235,7 +236,10 @@ function ShortRow<T extends string>({ options, value, onChange, theme }: PartPro
     notched: 0,
     dex: 8,
     cut: 6,
-    ink: 8,
+    web: 8,
+    neon: 8,
+    paper: 8,
+    keys: 8,
   };
   const variant = theme.look.surface;
 
@@ -324,17 +328,29 @@ function shortLook(
         },
         color: active ? colors.onAccent : colors.textSecondary,
       };
-    case "ink":
+    case "web":
+    case "neon":
       return {
         box: {
           flexGrow: 1,
-          borderWidth: 2,
-          borderRadius: 3,
-          borderColor: colors.surfaceBorder,
+          borderWidth: 1.5,
+          borderRadius: 8,
+          borderColor: active ? colors.accent : colors.surfaceBorder,
           backgroundColor: active ? colors.accent : colors.backgroundSecondary,
         },
         color: active ? colors.onAccent : colors.textPrimary,
       };
+    case "paper":
+      return {
+        box: {
+          flexGrow: 1,
+          borderRadius: 999,
+          backgroundColor: active ? colors.accent : colors.buttonSecondary,
+        },
+        color: active ? colors.onAccent : colors.textPrimary,
+      };
+    case "keys":
+      return { box: { flexGrow: 1, borderRadius: 10, ...keyCap(active) }, color: KEY_INK };
     case "cut":
       return {
         box: {

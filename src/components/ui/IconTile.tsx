@@ -9,7 +9,11 @@ import { Ionicons } from "@expo/vector-icons";
 import { useAppTheme } from "../../themes/hooks/useAppTheme";
 import { POP_INK, popColor } from "../../themes/pop";
 import { TRAINER_INK, typeColor } from "../../themes/trainer";
-import { INK, panelColor } from "../../themes/halftone";
+import { WEB_SILK, webColor } from "../../themes/webline";
+import { neonColor } from "../../themes/arcade";
+import { PAPER_INK, paperStack } from "../../themes/papercut";
+import { KEY, KEY_INK, KEY_SIDE } from "../../themes/soundboard";
+import { ScallopDisc } from "../art/paper/PaperKit";
 
 type IconTileProps = { icon: keyof typeof Ionicons.glyphMap; size?: number };
 
@@ -21,7 +25,7 @@ function tileNumber(icon: string): number {
 }
 
 export default function IconTile({ icon, size = 34 }: IconTileProps) {
-  const { colors, look } = useAppTheme();
+  const { colors, isDark, look } = useAppTheme();
 
   let box: ViewStyle = { width: size * 0.75 };
   let color = colors.accent;
@@ -48,15 +52,28 @@ export default function IconTile({ icon, size = 34 }: IconTileProps) {
       box = { width: size, borderRadius: size * 0.32, backgroundColor: typeColor(icon) };
       color = TRAINER_INK;
       break;
-    case "ink":
+    case "web":
+      box = { width: size, borderRadius: size / 2, backgroundColor: webColor(tileNumber(icon)) };
+      color = WEB_SILK;
+      break;
+    case "neon":
+      color = neonColor(tileNumber(icon), isDark);
+      box = { width: size, borderRadius: size / 2, borderWidth: 1.5, borderColor: color };
+      break;
+    case "paper":
+      return (
+        <ScallopDisc size={size + 4} colors={[paperStack(tileNumber(icon))[1]]}>
+          <Ionicons name={icon} size={Math.round(size * 0.5)} color={PAPER_INK} />
+        </ScallopDisc>
+      );
+    case "keys":
       box = {
         width: size,
-        borderWidth: 2,
-        borderColor: INK,
-        backgroundColor: panelColor(tileNumber(icon)),
-        transform: [{ skewX: "-8deg" }],
+        borderRadius: size * 0.28,
+        backgroundColor: KEY,
+        boxShadow: `0 3px 0 ${KEY_SIDE}`,
       };
-      color = INK;
+      color = KEY_INK;
       break;
     case "cut":
       box = { width: size, backgroundColor: colors.accent };

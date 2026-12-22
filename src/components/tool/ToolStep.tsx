@@ -8,7 +8,11 @@ import React from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { useAppTheme } from "../../themes/hooks/useAppTheme";
 import { POP_INK, popColor } from "../../themes/pop";
-import { DuelStep, GuideStep, InkStep } from "./themedSteps";
+import { DuelStep, GuideStep } from "./themedSteps";
+import { WebStep } from "./looks/WebTool";
+import { NeonStep } from "./looks/NeonTool";
+import { PaperStep } from "./looks/PaperTool";
+import { KeysStep } from "./looks/KeysTool";
 
 type ToolStepProps = {
   step: number;
@@ -178,11 +182,29 @@ export default function ToolStep({
           {children}
         </GuideStep>
       );
-    case "ink":
+    case "web":
       return (
-        <InkStep step={step} title={title} aside={aside}>
+        <WebStep step={step} title={title} aside={aside}>
           {children}
-        </InkStep>
+        </WebStep>
+      );
+    case "neon":
+      return (
+        <NeonStep step={step} title={title} aside={aside}>
+          {children}
+        </NeonStep>
+      );
+    case "paper":
+      return (
+        <PaperStep step={step} title={title} aside={aside}>
+          {children}
+        </PaperStep>
+      );
+    case "keys":
+      return (
+        <KeysStep step={step} title={title} aside={aside}>
+          {children}
+        </KeysStep>
       );
     case "cut":
       return (

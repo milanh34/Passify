@@ -18,7 +18,7 @@ const TILE_EDGES = 33;
 /** The display font's average letter, as a share of its size. */
 const LETTER_WIDTH = 0.58;
 
-type PlatformTileProps = {
+export type PlatformTileProps = {
   name: string;
   platformName: string;
   iconKey?: string | null;

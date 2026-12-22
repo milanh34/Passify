@@ -8,7 +8,11 @@ import { StyleSheet, Text, View, type ViewStyle } from "react-native";
 import { useAppTheme } from "../../themes/hooks/useAppTheme";
 import { POP_INK, popColor } from "../../themes/pop";
 import { TRAINER_INK, typeColor } from "../../themes/trainer";
-import { INK, panelColor } from "../../themes/halftone";
+import { WEB_SILK, webColor } from "../../themes/webline";
+import { neonColor } from "../../themes/arcade";
+import { PAPER_INK, paperStack } from "../../themes/papercut";
+import { KEY, KEY_INK, KEY_SIDE } from "../../themes/soundboard";
+import { ScallopDisc } from "../art/paper/PaperKit";
 
 type AvatarProps = {
   /** The account's title; its first letter is shown. */
@@ -41,6 +45,7 @@ export default function Avatar({ name, index, size = 38 }: AvatarProps) {
     );
   }
 
+  const initial = ([...name.trim()][0] ?? "?").toUpperCase();
   let letterColor = colors.accent;
   let box: ViewStyle = { borderRadius: size / 2, backgroundColor: colors.accentMuted };
   if (variant === "sticker") {
@@ -58,14 +63,25 @@ export default function Avatar({ name, index, size = 38 }: AvatarProps) {
   } else if (variant === "dex") {
     box = { borderRadius: 14, backgroundColor: typeColor(name) };
     letterColor = TRAINER_INK;
-  } else if (variant === "ink") {
-    box = {
-      borderWidth: 2,
-      borderColor: INK,
-      backgroundColor: panelColor(index),
-      transform: [{ skewX: index % 2 === 0 ? "-8deg" : "8deg" }],
-    };
-    letterColor = INK;
+  } else if (variant === "web") {
+    box = { borderRadius: size / 2, backgroundColor: webColor(index) };
+    letterColor = WEB_SILK;
+  } else if (variant === "neon") {
+    letterColor = neonColor(index, theme.isDark);
+    box = { borderRadius: size / 2, borderWidth: 2, borderColor: letterColor };
+  } else if (variant === "paper") {
+    return (
+      <ScallopDisc size={size + 6} colors={[paperStack(index)[1]]}>
+        <Text
+          style={{ color: PAPER_INK, fontFamily: typography.fontDisplay, fontSize: size * 0.52 }}
+        >
+          {initial}
+        </Text>
+      </ScallopDisc>
+    );
+  } else if (variant === "keys") {
+    box = { borderRadius: size * 0.28, backgroundColor: KEY, boxShadow: `0 3px 0 ${KEY_SIDE}` };
+    letterColor = KEY_INK;
   } else if (variant === "cut") {
     box = { backgroundColor: colors.accent };
     letterColor = colors.onAccent;
@@ -78,7 +94,7 @@ export default function Avatar({ name, index, size = 38 }: AvatarProps) {
       <Text
         style={{ color: letterColor, fontFamily: typography.fontDisplay, fontSize: size * 0.45 }}
       >
-        {([...name.trim()][0] ?? "?").toUpperCase()}
+        {initial}
       </Text>
     </View>
   );

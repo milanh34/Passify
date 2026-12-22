@@ -12,6 +12,7 @@ import Animated, {
   withTiming,
 } from "react-native-reanimated";
 import { useAppTheme } from "../../themes/hooks/useAppTheme";
+import { KEY_HOT, KEY_INK } from "../../themes/soundboard";
 import { withSound } from "../../sound/sfx";
 
 type ToggleProps = {
@@ -34,8 +35,8 @@ export default function Toggle({
   const reduceMotion = useReducedMotion();
   const variant = look.surface;
   const outlined = variant === "editorial" || variant === "ruled";
-  const square = variant === "notched" || variant === "cut" || variant === "ink";
-  const sticker = variant === "sticker" || variant === "ink";
+  const square = variant === "notched" || variant === "cut";
+  const sticker = variant === "sticker" || variant === "neon";
   const border = outlined || sticker ? 2 : 0;
   const thumb = outlined ? 16 : sticker ? 20 : square ? 22 : 24;
   const gap = (HEIGHT - thumb) / 2 - border;
@@ -49,7 +50,7 @@ export default function Toggle({
     transform: [{ translateX: progress.get() * travel }],
   }));
 
-  const on = colors.accent;
+  const on = variant === "keys" ? KEY_HOT : colors.accent;
 
   const track: ViewStyle = outlined
     ? {
@@ -61,7 +62,7 @@ export default function Toggle({
         backgroundColor: value ? on : colors.buttonSecondary,
         ...(sticker && { borderWidth: border, borderColor: colors.surfaceBorder }),
       };
-  const thumbColor = value ? colors.onAccent : colors.textMuted;
+  const thumbColor = value ? (variant === "keys" ? KEY_INK : colors.onAccent) : colors.textMuted;
 
   return (
     <Pressable

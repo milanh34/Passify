@@ -1,11 +1,13 @@
 // src/components/IconButton.tsx
 //
-// An icon-only button for screen headers and toolbars: round in Dusk, square-cut in Sharp, a cut corner in Duelist, rounded square elsewhere.
+// An icon-only button for screen headers and toolbars: round in Dusk, square-cut in Sharp,
+// a cut corner in Duelist, a raised key in Soundboard, rounded square elsewhere.
 
 import React from "react";
 import { Pressable, StyleSheet, type ViewStyle } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useAppTheme } from "../themes/hooks/useAppTheme";
+import { KEY, KEY_HOT, KEY_INK } from "../themes/soundboard";
 import PressSlab from "./ui/PressSlab";
 import { withSound } from "../sound/sfx";
 
@@ -34,21 +36,24 @@ export default function IconButton({
 }: IconButtonProps) {
   const { colors, look, surfaces, shapes } = useAppTheme();
   const round = look.surface === "solid";
-  const iconColor = filled
-    ? colors.onAccent
-    : active
-      ? colors.accent
-      : bare
-        ? colors.textPrimary
-        : colors.textSecondary;
+  const isKey = look.surface === "keys" && !bare;
+  const iconColor = isKey
+    ? KEY_INK
+    : filled
+      ? colors.onAccent
+      : active
+        ? colors.accent
+        : bare
+          ? colors.textPrimary
+          : colors.textSecondary;
 
-  // Pop's shadow has to fit inside the button's own size.
+  // Pop's shadow and Soundboard's edge have to fit inside the button's own size.
   const depth = 3;
   const boxSize = look.surface === "sticker" && !bare ? size - depth : size;
   const box: ViewStyle = {
     ...styles.button,
     width: boxSize,
-    height: boxSize,
+    height: isKey ? size - depth : boxSize,
     borderRadius: round ? size / 2 : shapes.radiusMd,
     ...(!bare && {
       borderWidth: 1,
@@ -57,6 +62,7 @@ export default function IconButton({
     }),
     ...(active && { backgroundColor: colors.accentMuted }),
     ...(filled && { backgroundColor: colors.accent }),
+    ...(isKey && { backgroundColor: filled || active ? KEY_HOT : KEY, borderWidth: 0 }),
     // Duelist paints its fill as a gradient that cuts a corner off.
     ...(filled && look.surface === "cut" && surfaces.primary),
   };

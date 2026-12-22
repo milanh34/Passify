@@ -8,12 +8,16 @@ import type { ListVariant } from "../../themes/types";
 import type { PlatformEntryProps } from "./types";
 import DexEntry from "./DexEntry";
 import RosterEntry from "./RosterEntry";
-import PanelEntry from "./PanelEntry";
+import StrandEntry from "./StrandEntry";
+import ScoreEntry from "./ScoreEntry";
+import CutoutEntry from "./CutoutEntry";
 
 const ENTRIES: Partial<Record<ListVariant, React.ComponentType<PlatformEntryProps>>> = {
   dex: DexEntry,
   roster: RosterEntry,
-  panels: PanelEntry,
+  strands: StrandEntry,
+  scores: ScoreEntry,
+  cutouts: CutoutEntry,
 };
 
 export function hasThemedPlatform(list: ListVariant): boolean {

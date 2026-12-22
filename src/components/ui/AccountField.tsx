@@ -9,6 +9,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { useAppTheme, type AppThemeValues } from "../../themes/hooks/useAppTheme";
 import { cutCorner } from "../../themes/duelist";
 import { headingText } from "../../themes/layouts";
+import type { SurfaceVariant } from "../../themes/types";
 
 export type FieldAction = {
   icon: keyof typeof Ionicons.glyphMap;
@@ -111,12 +112,13 @@ function getRowLook(theme: AppThemeValues, last: boolean): ViewStyle {
         paddingVertical: theme.look.surface === "ruled" ? 4 : 8,
       };
     case "sticker":
-    case "ink":
+    case "web":
+    case "neon":
       return {
         paddingLeft: 12,
         paddingRight: 6,
         paddingVertical: 8,
-        borderBottomWidth: last ? 0 : 2,
+        borderBottomWidth: last ? 0 : theme.look.surface === "sticker" ? 2 : 1,
         borderBottomColor: colors.surfaceBorder,
       };
     case "cut":
@@ -135,6 +137,16 @@ function getRowLook(theme: AppThemeValues, last: boolean): ViewStyle {
         paddingLeft: 14,
         paddingRight: 6,
         marginBottom: last ? 0 : 8,
+      };
+    case "paper":
+    case "keys":
+      return {
+        backgroundColor: colors.buttonSecondary,
+        borderRadius: shapes.radiusMd,
+        paddingVertical: 8,
+        paddingLeft: 14,
+        paddingRight: 6,
+        marginBottom: last ? 0 : 6,
       };
     case "solid":
       return {
@@ -159,15 +171,17 @@ function getRowLook(theme: AppThemeValues, last: boolean): ViewStyle {
   }
 }
 
-/** Wraps an account's fields; Pop and Halftone box them in. */
+const BOXED = new Set<SurfaceVariant>(["sticker", "web", "neon"]);
+
+/** Wraps an account's fields; Pop, Webline and Arcade box them in. */
 export function AccountFieldGroup({ children }: { children: React.ReactNode }) {
   const theme = useAppTheme();
   return (
     <View
       style={
-        (theme.look.surface === "sticker" || theme.look.surface === "ink") && {
+        BOXED.has(theme.look.surface) && {
           backgroundColor: theme.colors.well,
-          borderWidth: 2,
+          borderWidth: theme.look.surface === "sticker" ? 2 : 1.5,
           borderColor: theme.colors.surfaceBorder,
           borderRadius: theme.shapes.radiusMd,
           overflow: "hidden",

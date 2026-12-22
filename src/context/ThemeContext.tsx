@@ -43,6 +43,9 @@ const OLD_THEME_MAP: Record<string, { theme: ThemeId; appearance?: ColorMode }> 
   minimalDark: { theme: "midnight", appearance: "dark" },
 };
 
+/** Themes that were replaced by another. */
+const RENAMED: Record<string, ThemeId> = { frost: "pop", halftone: "webline" };
+
 type ThemeContextValue = {
   themeId: ThemeId;
   appearance: AppearancePreference;
@@ -65,8 +68,7 @@ async function loadSavedChoice(): Promise<{
     AsyncStorage.getItem(OLD_THEME_KEY),
   ]);
 
-  // Frost was replaced by Pop.
-  const current = savedTheme === "frost" ? "pop" : savedTheme;
+  const current = RENAMED[savedTheme ?? ""] ?? savedTheme;
   if (isThemeId(current)) {
     const appearance =
       savedAppearance === "light" || savedAppearance === "dark" ? savedAppearance : "system";

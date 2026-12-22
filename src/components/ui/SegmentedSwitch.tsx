@@ -8,6 +8,7 @@ import { Pressable, StyleSheet, Text, View, type ViewStyle } from "react-native"
 import { Ionicons } from "@expo/vector-icons";
 import { useAppTheme, type AppThemeValues } from "../../themes/hooks/useAppTheme";
 import { cutCorner } from "../../themes/duelist";
+import { KEY_INK, keyCap } from "../../themes/soundboard";
 import { headingText } from "../../themes/layouts";
 import { withSound } from "../../sound/sfx";
 
@@ -35,7 +36,7 @@ export default function SegmentedSwitch<T extends string>({
     <View accessibilityRole="radiogroup" style={[styles.track, look.track]}>
       {segments.map((segment) => {
         const active = segment.value === value;
-        const color = active ? look.activeColor : theme.colors.textSecondary;
+        const color = active ? look.activeColor : (look.idleColor ?? theme.colors.textSecondary);
         return (
           <Pressable
             key={segment.value}
@@ -67,6 +68,8 @@ type SwitchLook = {
   segment: ViewStyle;
   active: ViewStyle;
   activeColor: string;
+  /** Left out, the theme's secondary text colour. */
+  idleColor?: string;
 };
 
 function getSwitchLook(theme: AppThemeValues): SwitchLook {
@@ -117,17 +120,33 @@ function getSwitchLook(theme: AppThemeValues): SwitchLook {
         active: { backgroundColor: colors.accent, ...surfaces.primary },
         activeColor: colors.onAccent,
       };
-    case "ink":
+    case "web":
+    case "neon":
       return {
         track: { gap: 8 },
         segment: {
           backgroundColor: colors.surface,
-          borderWidth: 2,
+          borderWidth: 1.5,
           borderColor: colors.surfaceBorder,
           borderRadius: theme.shapes.radiusMd,
         },
+        active: { backgroundColor: colors.accent, borderColor: colors.accent },
+        activeColor: colors.onAccent,
+      };
+    case "paper":
+      return {
+        track: { backgroundColor: colors.surface, borderRadius: 26, padding: 4 },
+        segment: { borderRadius: 22 },
         active: { backgroundColor: colors.accent },
         activeColor: colors.onAccent,
+      };
+    case "keys":
+      return {
+        track: { backgroundColor: colors.surface, borderRadius: 18, padding: 8, gap: 8 },
+        segment: { ...keyCap(false), borderRadius: 12 },
+        active: { ...keyCap(true), boxShadow: "none" },
+        activeColor: KEY_INK,
+        idleColor: KEY_INK,
       };
     case "cut":
       return {

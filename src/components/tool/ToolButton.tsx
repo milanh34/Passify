@@ -6,6 +6,7 @@ import React from "react";
 import { ActivityIndicator, StyleSheet, Text, View, type ViewStyle } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useAppTheme, type AppThemeValues } from "../../themes/hooks/useAppTheme";
+import { KEY, KEY_HOT, KEY_INK } from "../../themes/soundboard";
 import { headingText } from "../../themes/layouts";
 import PressSlab from "../ui/PressSlab";
 import { withSound } from "../../sound/sfx";
@@ -33,7 +34,13 @@ export default function ToolButton({
   const { colors, typography } = theme;
   const variant = theme.look.surface;
   const primary = kind === "primary";
-  const color = disabled ? colors.textMuted : primary ? colors.onAccent : colors.accent;
+  const color = disabled
+    ? colors.textMuted
+    : variant === "keys"
+      ? KEY_INK
+      : primary
+        ? colors.onAccent
+        : colors.accent;
   // Set like a line of text with the icon at the far end.
   const spread =
     primary &&
@@ -117,14 +124,25 @@ function buttonLook(theme: AppThemeValues, primary: boolean): ViewStyle {
     }
     case "notched":
       return { ...fill, height: 56 };
-    case "ink":
+    case "web":
+    case "neon":
       return {
         height: 56,
         borderRadius: components.button.radius,
         ...(primary
           ? { backgroundColor: colors.accent, ...surfaces.primary }
-          : { ...surfaces.control, borderColor: colors.surfaceBorder }),
+          : { ...surfaces.control, borderColor: colors.accent }),
       };
+    case "paper":
+      return {
+        height: 56,
+        borderRadius: 28,
+        ...(primary
+          ? { backgroundColor: colors.accent, ...surfaces.primary }
+          : { ...surfaces.control }),
+      };
+    case "keys":
+      return { height: 58, borderRadius: 16, backgroundColor: primary ? KEY_HOT : KEY };
     case "sticker":
       return {
         backgroundColor: primary ? colors.accent : colors.surface,

@@ -96,13 +96,18 @@ export function nestedRow(theme: AppThemeValues): ViewStyle {
       };
     case "solid":
       return { backgroundColor: colors.background, borderRadius: shapes.radiusMd };
-    case "ink":
+    case "web":
+    case "neon":
       return {
         backgroundColor: colors.backgroundSecondary,
-        borderWidth: 2,
+        borderWidth: 1.5,
         borderColor: colors.surfaceBorder,
         borderRadius: shapes.radiusMd,
       };
+    case "paper":
+      return { backgroundColor: colors.buttonSecondary, borderRadius: shapes.radiusMd };
+    case "keys":
+      return { backgroundColor: colors.well, borderRadius: shapes.radiusMd };
     case "cut":
       return { backgroundImage: cutCorner(colors.buttonSecondary, 10) };
     case "dex":
@@ -143,6 +148,8 @@ export function choiceBox(theme: AppThemeValues, active: boolean): ViewStyle {
   const borderColor = active ? colors.accent : colors.surfaceBorder;
   switch (theme.look.surface) {
     case "flat":
+    case "paper":
+    case "keys":
       return {
         borderRadius: shapes.radiusMd,
         borderWidth: 2,
@@ -155,13 +162,6 @@ export function choiceBox(theme: AppThemeValues, active: boolean): ViewStyle {
         borderRadius: shapes.radiusMd,
         borderColor: colors.surfaceBorder,
         ...(active && { backgroundColor: colors.accentMuted, boxShadow: "none" }),
-      };
-    case "ink":
-      return {
-        borderRadius: shapes.radiusMd,
-        borderWidth: 2,
-        borderColor,
-        backgroundColor: active ? colors.accentMuted : colors.surface,
       };
     case "cut":
       return {
@@ -216,8 +216,19 @@ export function inputStyle(
     case "flat":
       return { ...boxed, borderColor: line ?? "transparent" };
     case "sticker":
-    case "ink":
       return { ...boxed, borderWidth: 2 };
+    case "web":
+    case "neon":
+      return { ...boxed, borderWidth: 1.5, backgroundColor: colors.backgroundSecondary };
+    case "paper":
+    case "keys":
+      // Cut into the sheet, or sunk into the desk.
+      return {
+        ...boxed,
+        borderWidth: 2,
+        borderColor: line ?? "transparent",
+        backgroundColor: colors.buttonSecondary,
+      };
     case "cut":
       return {
         ...boxed,
@@ -252,9 +263,9 @@ export function inputStyle(
   }
 }
 
-/** Sharp, Trainer, Duelist and Halftone set their headings in capitals; the others leave them as written. */
+/** Some themes set their headings in capitals; the others leave them as written. */
 export function headingText(theme: AppThemeValues, text: string): string {
-  const capitals = ["notched", "cut", "dex", "ink"].includes(theme.look.surface);
+  const capitals = ["notched", "cut", "dex", "web"].includes(theme.look.surface);
   return capitals ? text.toUpperCase() : text;
 }
 

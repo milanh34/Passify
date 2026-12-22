@@ -42,7 +42,10 @@ export default function AccountHead(props: AccountHeadProps) {
     case "cards":
     case "compact":
     case "plain":
-    case "panels":
+    case "strands":
+    case "scores":
+    case "cutouts":
+    case "keys":
       return <PlainHead {...props} theme={theme} />;
   }
 }
@@ -132,7 +135,7 @@ function Chevron({
   );
 }
 
-/** Harbor, Midnight, Dusk, Sharp and Halftone: initial, name and a quiet line under it. */
+/** The rest: initial, name and a quiet line under it. */
 function PlainHead({ index, name, detail, expanded, selecting, matched, theme }: HeadProps) {
   const editorial = theme.look.surface === "editorial";
   return (

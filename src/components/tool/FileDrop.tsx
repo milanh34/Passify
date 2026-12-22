@@ -104,14 +104,18 @@ function boxLook(theme: AppThemeValues, picked: boolean): ViewStyle {
       return { borderRadius: 20, backgroundColor: colors.background };
     case "dex":
       return { borderRadius: 18, backgroundColor: colors.backgroundSecondary };
-    case "ink":
+    case "web":
+    case "neon":
       return {
-        borderWidth: 2,
+        borderWidth: 1.5,
         borderStyle: picked ? "solid" : "dashed",
-        borderColor: picked ? colors.accent : colors.textMuted,
-        borderRadius: 3,
+        borderColor: line,
+        borderRadius: 12,
         backgroundColor: colors.backgroundSecondary,
       };
+    case "paper":
+    case "keys":
+      return { borderRadius: 16, backgroundColor: colors.buttonSecondary };
     case "cut":
       return { backgroundImage: cutCorner(colors.buttonSecondary, 14) };
     case "notched":

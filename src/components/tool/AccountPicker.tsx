@@ -205,14 +205,23 @@ function rowLook(theme: AppThemeValues, first: boolean): ViewStyle {
       };
     case "flat":
       return { paddingVertical: 9 };
-    case "ink":
+    case "web":
+    case "neon":
       return {
         padding: 10,
         marginBottom: 8,
-        borderWidth: 2,
-        borderRadius: 3,
+        borderWidth: 1.5,
+        borderRadius: 10,
         borderColor: colors.surfaceBorder,
         backgroundColor: colors.backgroundSecondary,
+      };
+    case "paper":
+    case "keys":
+      return {
+        padding: 10,
+        marginBottom: 8,
+        borderRadius: 12,
+        backgroundColor: colors.buttonSecondary,
       };
     case "cut":
       return {

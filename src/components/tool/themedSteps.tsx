@@ -1,6 +1,6 @@
 // src/components/tool/themedSteps.tsx
 //
-// One thing to fill in, as Trainer, Duelist and Halftone set it out.
+// One thing to fill in, as Trainer and Duelist set it out.
 
 import React from "react";
 import { StyleSheet, Text, View } from "react-native";
@@ -8,7 +8,6 @@ import { useAppTheme } from "../../themes/hooks/useAppTheme";
 import { cutCorner } from "../../themes/duelist";
 import { WipeIn } from "../art/duel/DuelKit";
 import { dexShadow } from "../art/dex/DexKit";
-import { Caption } from "../art/ink/InkKit";
 
 export type StepProps = {
   step: number;
@@ -71,21 +70,6 @@ export function DuelStep({ step, title, aside, children }: StepProps) {
   );
 }
 
-/** Halftone: a panel whose name is a caption box over its top edge. */
-export function InkStep({ title, aside, children }: StepProps) {
-  const { colors, surfaces } = useAppTheme();
-  return (
-    <View style={[styles.ink, surfaces.card, { borderColor: colors.surfaceBorder }]}>
-      <View style={[styles.head, styles.inkHead]}>
-        <Caption>{title.toUpperCase()}</Caption>
-        <View style={styles.grow} />
-        <View style={styles.inkAside}>{aside}</View>
-      </View>
-      {children}
-    </View>
-  );
-}
-
 const styles = StyleSheet.create({
   grow: { flex: 1 },
   head: {
@@ -109,22 +93,6 @@ const styles = StyleSheet.create({
     width: 3,
     height: 2,
     opacity: 0.5,
-  },
-  ink: {
-    marginTop: 22,
-    marginHorizontal: 3,
-    padding: 14,
-    paddingTop: 0,
-    gap: 12,
-    borderRadius: 3,
-  },
-  // Clear of the outline the caption sits on.
-  inkAside: {
-    marginTop: 19,
-  },
-  inkHead: {
-    marginTop: -13,
-    alignItems: "flex-start",
   },
   duelWipe: {
     marginTop: 12,

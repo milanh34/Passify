@@ -84,7 +84,7 @@
 | 🔗  | **Connected Accounts**  | Auto-detect accounts sharing emails for security audits |
 | 📸  | **Image Backups**       | Export encrypted database to PNG, store anywhere        |
 | 🔑  | **Password Generator**  | 8-64 chars, passphrases, entropy calculation            |
-| 🎨  | **9 Themes**            | Each with its own type, shapes and layout, light and dark |
+| 🎨  | **12 Themes**           | Each with its own type, shapes and layout, light and dark |
 | 🔍  | **Fuzzy Search**        | Typo-tolerant instant search with highlighting          |
 | 👆  | **Biometric Auth**      | Face ID, Touch ID, Fingerprint + PIN lockout            |
 | 📱  | **200+ Icons**          | Auto-detected platform icons                            |
@@ -301,7 +301,7 @@ graph TB
     subgraph STATE["🧩 State Management"]
         AUTH["AuthContext<br/>(Biometric/PIN)"]
         DB["DbContext<br/>(CRUD Ops)"]
-        THEME["ThemeContext<br/>(9 Themes)"]
+        THEME["ThemeContext<br/>(12 Themes)"]
         ANIM["AnimationContext<br/>(12 Presets)"]
     end
 

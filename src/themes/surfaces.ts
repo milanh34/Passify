@@ -11,7 +11,7 @@ import type { ViewStyle } from "react-native";
 import type { SurfaceVariant, ThemeLook } from "./types";
 import { cutCorner } from "./duelist";
 import { DEX_LINE } from "./trainer";
-import { INK, slip } from "./halftone";
+import { KEY_HOT, keySide } from "./soundboard";
 
 export interface ThemeSurfaces {
   /** Containers of content: platform and account cards, setting groups, results. */
@@ -127,15 +127,43 @@ function surfacesFor(variant: SurfaceVariant, c: SurfaceColors) {
       };
     }
 
-    case "ink":
-      // Halftone: inked outlines with the colour plates showing at the sides.
+    case "web":
       return {
-        card: { ...card, borderWidth: 2, boxShadow: slip(3) },
-        control: { ...control, borderWidth: 2 },
-        sheet: { ...sheet, borderWidth: 3, boxShadow: slip(5) },
-        primary: { borderWidth: 2, borderColor: INK, boxShadow: slip(3) },
+        card: { ...card, borderWidth: 1.5 },
+        control: { ...control, borderWidth: 1.5 },
+        sheet: { ...sheet, borderWidth: 1.5, borderTopWidth: 5, borderTopColor: c.accent },
+        primary: {},
       };
 
+    case "neon":
+      // Arcade: a lit edge with a faint line of its reflection just inside.
+      return {
+        card: { ...card, borderWidth: 1.5, boxShadow: "inset 0 0 0 3px rgba(130, 90, 255, 0.12)" },
+        control: { ...control, borderWidth: 1.5 },
+        sheet: { ...sheet, borderWidth: 2, borderColor: c.accent },
+        primary: c.isDark ? { boxShadow: `0 0 12px ${withAlpha(c.accent, 0.5)}` } : {},
+      };
+
+    case "paper": {
+      // Papercut: two narrower sheets show below; no outlines, no blur.
+      const under = c.isDark ? ["#23265A", "#15173B"] : ["#D9E7EC", "#8FC3D0"];
+      const stack = `0 4px 0 -1px ${under[0]}, 0 7px 0 -3px ${under[1]}`;
+      return {
+        card: { ...card, borderWidth: 0, boxShadow: stack },
+        control: { ...control, borderWidth: 0, boxShadow: `0 2px 0 ${under[1]}` },
+        sheet: { ...sheet, borderWidth: 0, boxShadow: `0 6px 0 -2px ${under[0]}` },
+        primary: { boxShadow: "0 3px 0 rgba(16, 20, 48, 0.35)" },
+      };
+    }
+
+    case "keys":
+      // Soundboard: slots sunk into the desk; the main button is the coral key.
+      return {
+        card: { ...card, borderWidth: 0 },
+        control: { backgroundColor: c.buttonSecondary, borderWidth: 0 },
+        sheet: { ...sheet, borderWidth: 0 },
+        primary: { backgroundColor: KEY_HOT, boxShadow: `0 4px 0 ${keySide(KEY_HOT)}` },
+      };
     case "cut": {
       // Duelist: the fill is painted as a gradient that leaves one corner out.
       const cut = (color: string, size?: number) => ({

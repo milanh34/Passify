@@ -5,7 +5,18 @@
 // the system or stays light or dark.
 
 export type ThemeId =
-  "harbor" | "ledger" | "midnight" | "dusk" | "sharp" | "pop" | "trainer" | "duelist" | "halftone";
+  | "harbor"
+  | "ledger"
+  | "midnight"
+  | "dusk"
+  | "sharp"
+  | "pop"
+  | "trainer"
+  | "duelist"
+  | "webline"
+  | "arcade"
+  | "papercut"
+  | "soundboard";
 
 export type ColorMode = "light" | "dark";
 
@@ -22,10 +33,24 @@ export type AppearancePreference = "system" | ColorMode;
  * - angular: square segments, the active one filled and underlined
  * - ball: a red bar with a capture ball that rolls to the active tab
  * - slash: a dark bar, a slanted block of red behind the active icon
- * - burst: an inked bar, a comic impact behind the active icon
+ * - thread: a night-blue bar, a round red web hanging behind the active icon
+ * - buttons: a control panel with a push button for each tab, the active one lit and down
+ * - paper: a sheet with a wavy edge, a scalloped disc that rolls to the active tab
+ * - keys: a thick key for each tab, the active one pressed down
  */
 export type TabBarVariant =
-  "dock" | "ledger" | "minimal" | "blocks" | "pill" | "angular" | "ball" | "slash" | "burst";
+  | "dock"
+  | "ledger"
+  | "minimal"
+  | "blocks"
+  | "pill"
+  | "angular"
+  | "ball"
+  | "slash"
+  | "thread"
+  | "buttons"
+  | "paper"
+  | "keys";
 
 /**
  * How cards, controls and sheets are drawn.
@@ -37,10 +62,24 @@ export type TabBarVariant =
  * - notched: square corners, accent rule down the left edge
  * - dex: white guide cards, colour-coded tags (Trainer)
  * - cut: no outline, the bottom right corner sliced off (Duelist)
- * - ink: a black outline with cyan and red slipping out on either side (Halftone)
+ * - web: rounded cards with a dark outline (Webline)
+ * - neon: glass panels edged with a thin tube of light (Arcade)
+ * - paper: sheets with no outline and more sheets stacked beneath (Papercut)
+ * - keys: panels of a desk, with raised keys on them (Soundboard)
  */
 export type SurfaceVariant =
-  "editorial" | "ruled" | "flat" | "sticker" | "solid" | "notched" | "dex" | "cut" | "ink";
+  | "editorial"
+  | "ruled"
+  | "flat"
+  | "sticker"
+  | "solid"
+  | "notched"
+  | "dex"
+  | "cut"
+  | "web"
+  | "neon"
+  | "paper"
+  | "keys";
 
 /**
  * How the platform list on Manage is laid out.
@@ -49,11 +88,22 @@ export type SurfaceVariant =
  * - plain: rows straight on the background, no lines
  * - tiles: big blocks of colour, two to a row
  * - ledger: ruled rows with the account counts in a column of their own
- * - dex, roster, panels: drawn by the components in
+ * - keys: thick keys on one board, laid out like tiles
+ * - dex, roster, strands, scores, cutouts: drawn by the components in
  *   src/components/platforms
  */
 export type ListVariant =
-  "cards" | "compact" | "plain" | "tiles" | "ledger" | "dex" | "roster" | "panels";
+  | "cards"
+  | "compact"
+  | "plain"
+  | "tiles"
+  | "ledger"
+  | "dex"
+  | "roster"
+  | "strands"
+  | "scores"
+  | "cutouts"
+  | "keys";
 
 export interface ThemePalette {
   background: string;
@@ -86,7 +136,7 @@ export interface ThemePalette {
   backdrop?: string;
 }
 
-/** Three weights of one family: a theme never mixes typefaces. */
+/** One family in three weights, or a display face with a plain one for reading. */
 export interface ThemeFonts {
   /** Headings and screen titles. */
   display: string;

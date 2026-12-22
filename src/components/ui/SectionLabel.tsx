@@ -6,7 +6,7 @@ import React from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { useAppTheme } from "../../themes/hooks/useAppTheme";
 import { headingText } from "../../themes/layouts";
-import { Caption } from "../art/ink/InkKit";
+import { WebTag } from "../art/web/WebKit";
 
 type SectionLabelProps = { children: string; first?: boolean };
 
@@ -15,11 +15,11 @@ export default function SectionLabel({ children, first = false }: SectionLabelPr
   const { colors, typography } = theme;
   const variant = theme.look.surface;
 
-  if (variant === "ink") {
+  if (variant === "web") {
     return (
-      <Caption style={[styles.caption, { marginTop: first ? 4 : 24 }]}>
+      <WebTag style={[styles.caption, { marginTop: first ? 4 : 24 }]}>
         {headingText(theme, children)}
-      </Caption>
+      </WebTag>
     );
   }
 
@@ -61,6 +61,21 @@ export default function SectionLabel({ children, first = false }: SectionLabelPr
             color: colors.textPrimary,
             fontFamily: typography.fontDisplay,
             fontSize: typography.sizeXl,
+          },
+          variant === "neon" && {
+            color: colors.accentSecondary,
+            fontFamily: typography.fontDisplay,
+            fontSize: typography.sizeLg + 2,
+          },
+          variant === "paper" && {
+            color: colors.textPrimary,
+            fontFamily: typography.fontDisplay,
+            fontSize: typography.sizeXl - 2,
+          },
+          variant === "keys" && {
+            color: colors.textPrimary,
+            fontFamily: typography.fontDisplay,
+            fontSize: typography.sizeLg,
           },
           variant === "notched" && { letterSpacing: 1.4, color: colors.textPrimary },
         ]}

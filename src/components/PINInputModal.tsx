@@ -12,6 +12,7 @@ import {
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { MotiView, AnimatePresence } from "../lib/moti";
+import { KEY_INK, keyCap } from "../themes/soundboard";
 import { useAppTheme, type AppThemeValues } from "../themes/hooks/useAppTheme";
 import { headingText } from "../themes/layouts";
 import BrandMark from "./ui/BrandMark";
@@ -278,7 +279,7 @@ export default function PINInputModal({
                     <Ionicons
                       name="checkmark"
                       size={28}
-                      color={canSubmit ? theme.colors.onAccent : theme.colors.textSecondary}
+                      color={canSubmit ? theme.colors.onAccent : keyColor(theme, true)}
                     />
                   </Pressable>
                 );
@@ -296,11 +297,7 @@ export default function PINInputModal({
                     <Ionicons
                       name="backspace-outline"
                       size={28}
-                      color={
-                        pin.length === 0 || isDisabled
-                          ? theme.colors.textSecondary
-                          : theme.colors.textPrimary
-                      }
+                      color={keyColor(theme, pin.length === 0 || isDisabled)}
                     />
                   </Pressable>
                 );
@@ -321,7 +318,7 @@ export default function PINInputModal({
                     style={[
                       styles.keyText,
                       {
-                        color: isDisabled ? theme.colors.textSecondary : theme.colors.textPrimary,
+                        color: keyColor(theme, isDisabled),
                         fontFamily: theme.typography.fontBold,
                       },
                     ]}
@@ -648,9 +645,18 @@ function keyGap(theme: AppThemeValues): number {
     notched: 6,
     dex: 12,
     cut: 8,
-    ink: 12,
+    web: 14,
+    neon: 14,
+    paper: 14,
+    keys: 12,
   };
   return gaps[theme.look.surface];
+}
+
+/** A number on its key. */
+function keyColor(theme: AppThemeValues, quiet: boolean): string {
+  if (theme.look.surface === "keys") return KEY_INK;
+  return quiet ? theme.colors.textSecondary : theme.colors.textPrimary;
 }
 
 function keyLook(theme: AppThemeValues): ViewStyle {
@@ -681,14 +687,13 @@ function keyLook(theme: AppThemeValues): ViewStyle {
         borderRadius: 8,
         borderColor: colors.surfaceBorder,
       };
-    case "ink":
-      return {
-        ...surfaces.control,
-        width: 84,
-        height: 64,
-        borderRadius: 3,
-        borderColor: colors.surfaceBorder,
-      };
+    case "web":
+    case "neon":
+      return { ...surfaces.control, borderRadius: round, borderColor: colors.surfaceBorder };
+    case "paper":
+      return { ...surfaces.control, borderRadius: round };
+    case "keys":
+      return { width: 88, height: 62, borderRadius: 14, ...keyCap(false) };
     case "cut":
       return { width: 88, height: 64, ...surfaces.control };
     case "solid":

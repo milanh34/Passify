@@ -1,13 +1,14 @@
 // src/components/tool/ChoiceCards.tsx
 //
-// The larger choices in Trainer, Duelist and Halftone: one under another,
-// with the chosen one filled in and explained.
+// The larger choices in the themes that stack them: one under another, with the chosen
+// one filled in and explained.
 
 import React from "react";
 import { Pressable, StyleSheet, Text, View, type ViewStyle } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useAppTheme, type AppThemeValues } from "../../themes/hooks/useAppTheme";
 import { headingText } from "../../themes/layouts";
+import { KEY_INK, keyCap } from "../../themes/soundboard";
 import { cutCorner } from "../../themes/duelist";
 import type { Choice } from "./ChoiceList";
 import { withSound } from "../../sound/sfx";
@@ -83,16 +84,27 @@ function cardLook(theme: AppThemeValues, active: boolean): { box: ViewStyle; col
         },
         color: colors.textPrimary,
       };
-    case "ink":
+    case "web":
+    case "neon":
       return {
         box: {
-          borderWidth: 2,
-          borderRadius: 3,
-          borderColor: colors.surfaceBorder,
-          backgroundColor: active ? colors.accent : colors.backgroundSecondary,
+          borderWidth: 1.5,
+          borderRadius: 10,
+          borderColor: active ? colors.accent : colors.surfaceBorder,
+          backgroundColor: active ? colors.accentMuted : colors.backgroundSecondary,
+        },
+        color: active && theme.look.surface === "neon" ? colors.accent : colors.textPrimary,
+      };
+    case "paper":
+      return {
+        box: {
+          borderRadius: 12,
+          backgroundColor: active ? colors.accent : colors.buttonSecondary,
         },
         color: active ? colors.onAccent : colors.textPrimary,
       };
+    case "keys":
+      return { box: { borderRadius: 14, ...keyCap(active) }, color: KEY_INK };
     case "cut":
       return {
         box: { backgroundImage: cutCorner(active ? colors.accent : colors.buttonSecondary, 10) },

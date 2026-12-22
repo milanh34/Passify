@@ -14,7 +14,15 @@ import {
 } from "@expo/vector-icons";
 import { getPlatformIcon, getPlatformInitials, getContrastColor } from "../utils/iconLibrary";
 import { useAppTheme } from "../themes/hooks/useAppTheme";
+import type { SurfaceVariant } from "../themes/types";
 import { ensureVisibleOn } from "../themes/contrast";
+
+/** Themes that keep logos on a pale disc, where their pages or panels are strongly coloured. */
+const BACKINGS: Partial<Record<SurfaceVariant, string>> = {
+  web: "#FFFFFF",
+  paper: "#FFFFFF",
+  keys: "#E3E9FF",
+};
 
 interface PlatformIconProps {
   platformName: string;
@@ -41,14 +49,15 @@ export default function PlatformIcon({
   const iconMapping =
     iconKey && !isImageIcon && !isEmojiIcon && !isInitialsIcon ? getPlatformIcon(iconKey) : null;
   // Brand colours stay as they are unless they would disappear into the background.
+  const pale = BACKINGS[theme.look.surface];
   const displayColor = ensureVisibleOn(
     iconColor || iconMapping?.defaultColor || theme.colors.accent,
-    theme.colors.backgroundSecondary
+    pale ?? theme.colors.backgroundSecondary
   );
   const iconSize = Math.floor(size * 0.6);
   // A pale tint of the brand colour, except on Duelist's red, where it would be lost.
   const backing =
-    theme.look.surface === "cut" ? theme.colors.backgroundSecondary : displayColor + "20";
+    pale ?? (theme.look.surface === "cut" ? theme.colors.backgroundSecondary : displayColor + "20");
 
   const renderLibraryIcon = () => {
     if (!iconMapping) return null;

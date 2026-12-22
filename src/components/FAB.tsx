@@ -24,6 +24,7 @@ export default function FAB({
   const theme = useAppTheme();
 
   const backgroundColor = color || theme.colors.buttonPrimary;
+  const ownColor = backgroundColor !== theme.colors.buttonPrimary;
 
   return (
     <Pressable
@@ -38,7 +39,7 @@ export default function FAB({
           ...theme.shadows.lg,
           ...theme.surfaces.primary,
           // A button in a colour of its own keeps it, rather than taking the theme's gradient.
-          ...(color && { backgroundColor, backgroundImage: undefined }),
+          ...(ownColor && { backgroundColor, backgroundImage: undefined }),
           ...(theme.look.surface === "cut" && {
             backgroundColor: "transparent",
             backgroundImage: cutCorner(backgroundColor, 12),

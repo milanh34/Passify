@@ -8,11 +8,11 @@ import React from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useAppTheme } from "../../themes/hooks/useAppTheme";
-import { headingText, headingShadow } from "../../themes/layouts";
 import { TourTarget } from "../../tour/TourContext";
 import IconButton from "../IconButton";
-import { ScrambleText, TickRule } from "../art/duel/DuelKit";
-import { Halftone, SlipText } from "../art/ink/InkKit";
+import { TickRule } from "../art/duel/DuelKit";
+import DisplayTitle from "./DisplayTitle";
+import PageTop from "./PageTop";
 
 type ScreenHeaderProps = {
   title: string;
@@ -62,46 +62,16 @@ export default function ScreenHeader({
     <View style={[styles.heading, centered && styles.headingCentered]}>
       {icon}
       <View style={styles.headingText}>
-        {variant === "cut" ? (
-          <ScrambleText
-            text={headingText(theme, title)}
-            numberOfLines={1}
-            style={{
-              color: colors.textPrimary,
-              fontFamily: typography.fontDisplay,
-              fontSize: typography.sizeXl,
-            }}
-          />
-        ) : variant === "ink" ? (
-          <SlipText
-            text={headingText(theme, title)}
-            numberOfLines={1}
-            gap={1.5}
-            style={{
-              color: colors.textPrimary,
-              fontFamily: typography.fontDisplay,
-              fontSize: typography.sizeXl,
-              lineHeight: typography.sizeXl + 7,
-            }}
-          />
-        ) : (
-          <Text
-            accessibilityRole="header"
-            numberOfLines={headline ? 2 : 1}
-            style={[
-              {
-                color: colors.textPrimary,
-                fontFamily: typography.fontDisplay,
-                fontSize: headline ? typography.sizeXxl : typography.sizeXl,
-              },
-              centered && styles.textCentered,
-              variant === "notched" && { fontSize: typography.sizeLg + 1, letterSpacing: 1.2 },
-              headingShadow(theme),
-            ]}
-          >
-            {headingText(theme, title)}
-          </Text>
-        )}
+        <DisplayTitle
+          numberOfLines={headline ? 2 : 1}
+          size={headline ? typography.sizeXxl : typography.sizeXl}
+          style={[
+            centered && styles.textCentered,
+            variant === "notched" && { fontSize: typography.sizeLg + 1, letterSpacing: 1.2 },
+          ]}
+        >
+          {title}
+        </DisplayTitle>
         {subtitle && (
           <Text
             numberOfLines={1}
@@ -126,6 +96,8 @@ export default function ScreenHeader({
       style={[
         styles.header,
         { paddingTop: insets.top + 10, paddingHorizontal: spacing.screenPadding },
+        // Room for the sheets of paper that hang below the title.
+        variant === "paper" && { paddingBottom: 28 },
         variant === "ruled" && { borderBottomWidth: 1, borderBottomColor: colors.textMuted },
         variant === "notched" && {
           backgroundColor: colors.surface,
@@ -134,7 +106,7 @@ export default function ScreenHeader({
         },
       ]}
     >
-      {variant === "ink" && <Halftone color={colors.accent} />}
+      <PageTop height={insets.top + 56} />
       <View style={[styles.row, headline && styles.pullBack]}>
         {back}
         {headline ? <View style={styles.spacer} /> : heading}

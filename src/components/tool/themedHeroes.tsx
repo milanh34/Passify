@@ -1,6 +1,6 @@
 // src/components/tool/themedHeroes.tsx
 //
-// How the tool screens open in Trainer, Duelist and Halftone.
+// How the tool screens open in Trainer and Duelist.
 
 import React from "react";
 import { StyleSheet, Text, View } from "react-native";
@@ -11,8 +11,6 @@ import { DUEL_INK, DUEL_RED } from "../../themes/duelist";
 import Ticker from "../art/Ticker";
 import { ScrambleText } from "../art/duel/DuelKit";
 import { dexShadow } from "../art/dex/DexKit";
-import { Halftone, InkBurst, SlipText } from "../art/ink/InkKit";
-import { INK, INK_YELLOW, panelColor, slip } from "../../themes/halftone";
 
 export type HeroProps = {
   title: string;
@@ -117,51 +115,6 @@ export function DuelHero({ title, subtitle }: HeroProps) {
   );
 }
 
-/** Halftone: a splash panel with its title across the dots and a caption underneath. */
-export function InkHero({ title, subtitle, icon, hue }: HeroProps) {
-  const { typography } = useAppTheme();
-  const panel = panelColor(hue + 1);
-  return (
-    <View style={styles.splash}>
-      <View style={[styles.splashPanel, { backgroundColor: panel }]}>
-        <Halftone color={INK} opacity={0.3} style={styles.splashDots} />
-        <View style={styles.splashBurst}>
-          <InkBurst width={104} color="#FFFFFF">
-            <Ionicons name={icon} size={36} color={INK} />
-          </InkBurst>
-        </View>
-        <SlipText
-          text={title.toUpperCase()}
-          gap={3}
-          style={{
-            color: INK,
-            fontFamily: typography.fontDisplay,
-            fontSize: typography.sizeHero,
-            lineHeight: typography.sizeHero + 6,
-          }}
-        />
-      </View>
-      <View
-        style={[
-          styles.splashNote,
-          { backgroundColor: panel === INK_YELLOW ? "#FFFFFF" : INK_YELLOW },
-        ]}
-      >
-        <Text
-          style={{
-            color: INK,
-            fontFamily: typography.fontRegular,
-            fontSize: typography.sizeMd,
-            lineHeight: typography.sizeMd + 6,
-          }}
-        >
-          {subtitle}
-        </Text>
-      </View>
-    </View>
-  );
-}
-
 const styles = StyleSheet.create({
   grow: { flex: 1 },
   guide: {
@@ -233,39 +186,6 @@ const styles = StyleSheet.create({
     boxShadow: "inset 0 0 0 2px #B8C8A8",
     padding: 14,
     gap: 6,
-  },
-  splash: {
-    marginTop: 14,
-    marginHorizontal: 5,
-    paddingBottom: 26,
-  },
-  splashPanel: {
-    borderWidth: 3,
-    borderColor: INK,
-    borderRadius: 3,
-    boxShadow: slip(5),
-    paddingTop: 66,
-    paddingBottom: 30,
-    paddingHorizontal: 14,
-  },
-  splashDots: {
-    width: 270,
-    height: 180,
-  },
-  splashBurst: {
-    position: "absolute",
-    top: -12,
-    right: -6,
-  },
-  splashNote: {
-    marginTop: -20,
-    marginLeft: 14,
-    marginRight: -5,
-    alignSelf: "flex-end",
-    borderWidth: 2,
-    borderColor: INK,
-    paddingHorizontal: 12,
-    paddingVertical: 7,
   },
   duel: {
     gap: 16,
