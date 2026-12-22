@@ -75,7 +75,7 @@ export function PaperStep({ step, title, aside, children }: StepProps) {
 const styles = StyleSheet.create({
   hero: {
     marginTop: 12,
-    borderRadius: 14,
+    borderRadius: 18,
     overflow: "hidden",
   },
   words: {
@@ -86,9 +86,9 @@ const styles = StyleSheet.create({
   },
   step: {
     marginTop: 16,
-    padding: 14,
-    gap: 12,
-    borderRadius: 10,
+    padding: 16,
+    gap: 14,
+    borderRadius: 16,
   },
   head: {
     flexDirection: "row",

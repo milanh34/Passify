@@ -21,6 +21,19 @@ const STACKS = [
   ["#FBC1DB", "#F593BE", "#E0629B", "#B84077"],
 ];
 
+/** The same hills after dark, the far one first. */
+const NIGHT_HILLS = [
+  ["#8A4A6B", "#6C3A60"],
+  ["#2F7184", "#27596F"],
+  ["#A06A58", "#7C4E5A"],
+  ["#6457AE", "#4F468F"],
+  ["#87508F", "#6A4078"],
+];
+
+export function nightHills(index: number): string[] {
+  return NIGHT_HILLS[index % NIGHT_HILLS.length];
+}
+
 export function paperStack(index: number): string[] {
   return STACKS[index % STACKS.length];
 }
@@ -37,9 +50,9 @@ export const papercut: ThemeDefinition = {
   },
   fontFiles: { LondrinaSolid_400Regular, Karla_400Regular, Karla_700Bold },
 
-  type: { xs: 12, sm: 14, md: 15, lg: 17, xl: 27, xxl: 42, hero: 50 },
+  type: { xs: 12, sm: 14, md: 15, lg: 17, xl: 26, xxl: 40, hero: 44 },
   spacing: { screen: 18, card: 16 },
-  shape: { sm: 6, md: 10, lg: 14, xl: 18, card: 10, button: 26, input: 10, modal: 18 },
+  shape: { sm: 8, md: 14, lg: 18, xl: 22, card: 16, button: 26, input: 14, modal: 22 },
   motion: {
     fast: 140,
     normal: 260,
@@ -53,21 +66,21 @@ export const papercut: ThemeDefinition = {
   look: { tabBar: "paper", surface: "paper", list: "cutouts" },
 
   light: {
-    background: "#BDE6EF",
-    backgroundSecondary: "#E4F5F8",
+    background: "#C9EAF1",
+    backgroundSecondary: "#F1FAFC",
     surface: "#FFFFFF",
     surfaceBorder: "#C3D3DC",
     textPrimary: PAPER_INK,
     textSecondary: "#38456B",
     textMuted: "#4C587C",
-    accent: "#8E1F63",
+    accent: "#4F3CB0",
     accentSecondary: "#0B6459",
-    accentMuted: "#FBDCEB",
+    accentMuted: "#E4DEFB",
     success: "#0B6459",
     warning: "#7A4B00",
     error: "#A8231A",
     info: "#23509C",
-    buttonSecondary: "#E3EEF2",
+    buttonSecondary: "#E9F4F7",
     overlay: "rgba(29, 39, 71, 0.6)",
   },
 

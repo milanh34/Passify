@@ -57,7 +57,7 @@ function RollingDisc({ position, width }: MovingProps) {
   }));
   return (
     <Animated.View style={[styles.disc, roll]}>
-      <ScallopDisc size={36} colors={[paperStack(2)[1]]} />
+      <ScallopDisc size={34} colors={[paperStack(2)[1]]} />
     </Animated.View>
   );
 }
@@ -77,7 +77,7 @@ const styles = StyleSheet.create({
   },
   disc: {
     position: "absolute",
-    top: 1,
+    top: 3,
   },
   slash: {
     position: "absolute",

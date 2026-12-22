@@ -31,6 +31,7 @@ import SearchBar from "../../src/components/SearchBar";
 import GroupBar from "../../src/components/GroupBar";
 import { TickRule } from "../../src/components/art/duel/DuelKit";
 import DisplayTitle from "../../src/components/ui/DisplayTitle";
+import { SHEETS_HANG } from "../../src/components/art/paper/PaperKit";
 import PageTop from "../../src/components/ui/PageTop";
 import { requestGroup } from "../../src/utils/pendingGroup";
 import SortModal from "../../src/components/SortModal";
@@ -585,6 +586,8 @@ export default function ManageScreen() {
           style={[
             styles.headerRow,
             { marginTop: theme.spacing.lg, marginBottom: theme.spacing.lg },
+            // Room for the sheets of paper that hang below the title.
+            theme.look.surface === "paper" && { marginBottom: SHEETS_HANG + 12 },
           ]}
         >
           <DisplayTitle size={theme.typography.sizeXxl} style={styles.title}>

@@ -87,7 +87,7 @@ function cardLook(theme: AppThemeValues, active: boolean): { box: ViewStyle; col
     case "paper":
       return {
         box: {
-          borderRadius: 12,
+          borderRadius: 14,
           backgroundColor: active ? colors.accent : colors.buttonSecondary,
         },
         color: active ? colors.onAccent : colors.textPrimary,

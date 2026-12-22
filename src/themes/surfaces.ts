@@ -128,13 +128,12 @@ function surfacesFor(variant: SurfaceVariant, c: SurfaceColors) {
     }
 
     case "paper": {
-      // Papercut: two narrower sheets show below; no outlines, no blur.
-      const under = c.isDark ? ["#23265A", "#15173B"] : ["#D9E7EC", "#8FC3D0"];
-      const stack = `0 4px 0 -1px ${under[0]}, 0 7px 0 -3px ${under[1]}`;
+      // Papercut: the sheet's own shadow, crisp and straight down; no outlines, no blur.
+      const under = c.isDark ? "#12143A" : "#9FCBD6";
       return {
-        card: { ...card, borderWidth: 0, boxShadow: stack },
-        control: { ...control, borderWidth: 0, boxShadow: `0 2px 0 ${under[1]}` },
-        sheet: { ...sheet, borderWidth: 0, boxShadow: `0 6px 0 -2px ${under[0]}` },
+        card: { ...card, borderWidth: 0, boxShadow: `0 3px 0 ${under}` },
+        control: { ...control, borderWidth: 0, boxShadow: `0 2px 0 ${under}` },
+        sheet: { ...sheet, borderWidth: 0, boxShadow: `0 4px 0 ${under}` },
         primary: { boxShadow: "0 3px 0 rgba(16, 20, 48, 0.35)" },
       };
     }

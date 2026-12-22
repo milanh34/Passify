@@ -20,7 +20,7 @@ export default function CutoutEntry(props: PlatformEntryProps) {
   const { index, name, platformName, iconKey, iconColor, detail, selected } = props;
   const { colors, spacing, surfaces, typography } = useAppTheme();
   // What the cut end, the buttons and the padding leave for the name.
-  const nameWidth = useWindowDimensions().width - spacing.screenPadding * 2 - CUTOUT.width - 92;
+  const nameWidth = useWindowDimensions().width - spacing.screenPadding * 2 - CUTOUT.width - 90;
   const nameSize = fitFontSize(name, typography.sizeXl, nameWidth, LETTER_WIDTH, 0.7);
 
   return (
@@ -40,7 +40,7 @@ export default function CutoutEntry(props: PlatformEntryProps) {
             platformName={platformName}
             iconKey={iconKey}
             iconColor={iconColor}
-            size={38}
+            size={34}
           />
         </View>
       </View>
@@ -76,33 +76,30 @@ export default function CutoutEntry(props: PlatformEntryProps) {
 
 const styles = StyleSheet.create({
   outer: {
-    marginBottom: 16,
+    marginBottom: 14,
   },
   card: {
     flexDirection: "row",
     alignItems: "center",
     height: CUTOUT.height,
-    borderRadius: 10,
-    paddingRight: 4,
+    borderRadius: 16,
+    paddingRight: 6,
   },
   cut: {
     width: CUTOUT.width,
     height: CUTOUT.height,
-    borderTopLeftRadius: 10,
-    borderBottomLeftRadius: 10,
+    borderTopLeftRadius: 16,
+    borderBottomLeftRadius: 16,
     overflow: "hidden",
   },
   // Over the middle of the hole.
   logo: {
     position: "absolute",
-    left: 48 - 20 + 1.5,
-    top: 42 - 20 + 2,
-    padding: 1,
-    borderRadius: 20,
-    backgroundColor: "#FFFFFF",
+    left: 42 - 17,
+    top: CUTOUT.height / 2 - 17 + 2,
   },
   text: {
     flex: 1,
-    paddingLeft: 8,
+    paddingLeft: 10,
   },
 });

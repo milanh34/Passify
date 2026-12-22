@@ -12,6 +12,7 @@ import { TourTarget } from "../../tour/TourContext";
 import IconButton from "../IconButton";
 import { TickRule } from "../art/duel/DuelKit";
 import DisplayTitle from "./DisplayTitle";
+import { SHEETS_HANG } from "../art/paper/PaperKit";
 import PageTop from "./PageTop";
 
 type ScreenHeaderProps = {
@@ -97,7 +98,7 @@ export default function ScreenHeader({
         styles.header,
         { paddingTop: insets.top + 10, paddingHorizontal: spacing.screenPadding },
         // Room for the sheets of paper that hang below the title.
-        variant === "paper" && { paddingBottom: 28 },
+        variant === "paper" && { paddingBottom: SHEETS_HANG + 14 },
         variant === "ruled" && { borderBottomWidth: 1, borderBottomColor: colors.textMuted },
         variant === "notched" && {
           backgroundColor: colors.surface,
@@ -106,7 +107,7 @@ export default function ScreenHeader({
         },
       ]}
     >
-      <PageTop height={insets.top + 56} />
+      <PageTop height={insets.top + (subtitle ? 61 : 56)} />
       <View style={[styles.row, headline && styles.pullBack]}>
         {back}
         {headline ? <View style={styles.spacer} /> : heading}
