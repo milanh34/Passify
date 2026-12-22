@@ -88,7 +88,13 @@ function boxLook(theme: AppThemeValues, picked: boolean): ViewStyle {
   const line = picked ? colors.accent : colors.textMuted;
   switch (theme.look.surface) {
     case "editorial":
-      return { borderWidth: 1, borderStyle: "dashed", borderColor: line, borderRadius: 16 };
+      return {
+        borderWidth: 1.5,
+        borderStyle: picked ? "solid" : "dashed",
+        borderColor: line,
+        borderRadius: 16,
+        backgroundColor: colors.background,
+      };
     case "flat":
       return { paddingHorizontal: 0, paddingVertical: 4 };
     case "solid":

@@ -1,6 +1,6 @@
 // src/components/IconButton.tsx
 //
-// An icon-only button for screen headers and toolbars: round in Dusk, square-cut in Sharp,
+// An icon-only button for screen headers and toolbars: round in Harbor and Dusk, square-cut in Sharp,
 // a cut corner in Duelist, a raised key in Cobalt, rounded square elsewhere.
 
 import React from "react";
@@ -35,7 +35,7 @@ export default function IconButton({
   bare = false,
 }: IconButtonProps) {
   const { colors, look, surfaces, shapes } = useAppTheme();
-  const round = look.surface === "solid";
+  const round = look.surface === "solid" || look.surface === "editorial";
   const isKey = look.surface === "keys" && !bare;
   const iconColor = isKey
     ? KEY_INK

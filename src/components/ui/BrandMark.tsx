@@ -11,6 +11,7 @@ import Starburst from "./Starburst";
 import { cutCorner } from "../../themes/duelist";
 import { paperStack } from "../../themes/papercut";
 import { KEY_HOT, KEY_INK, keySide } from "../../themes/cobalt";
+import { Compass } from "../art/harbor/HarborKit";
 import { ScallopDisc } from "../art/paper/PaperKit";
 
 type BrandMarkProps = { icon: keyof typeof Ionicons.glyphMap; size?: number };
@@ -24,9 +25,7 @@ export default function BrandMark({ icon, size = 88 }: BrandMarkProps) {
   let iconSize = size * 0.5;
   switch (theme.look.surface) {
     case "editorial":
-      box = { backgroundColor: colors.accent, borderRadius: size / 2 };
-      iconColor = colors.onAccent;
-      break;
+      return <Compass icon={icon} size={size * 1.6} />;
     case "flat":
       // The icon alone, large.
       iconColor = colors.textPrimary;

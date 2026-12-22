@@ -16,6 +16,8 @@ import { KEY, KEY_INK, KEY_SIDE } from "../themes/cobalt";
 import { useAppTheme, type AppThemeValues } from "../themes/hooks/useAppTheme";
 import { headingText } from "../themes/layouts";
 import BrandMark from "./ui/BrandMark";
+import HeaderTone from "./ui/HeaderTone";
+import { PageWater } from "./ui/PageTop";
 import { getStoredPINLength, validatePINFormat, getPINLockoutStatus } from "../utils/pinCode";
 import {
   formatRemainingTime,
@@ -50,7 +52,7 @@ async function fetchLockoutInfo(): Promise<LockoutInfo> {
   return { status, attemptsRemaining };
 }
 
-export default function PINInputModal({
+function PINPad({
   visible,
   onSubmit,
   onCancel,
@@ -489,6 +491,7 @@ export default function PINInputModal({
   return (
     <Modal visible={visible} animationType="fade" transparent onRequestClose={onCancel}>
       <View style={[styles.modalOverlay, theme.surfaces.screen]}>
+        <PageWater />
         <MotiView
           from={{ opacity: 0, translateY: 50 }}
           animate={{ opacity: 1, translateY: 0 }}
@@ -634,6 +637,14 @@ export default function PINInputModal({
   );
 }
 
+export default function PINInputModal(props: PINInputModalProps) {
+  return (
+    <HeaderTone>
+      <PINPad {...props} />
+    </HeaderTone>
+  );
+}
+
 /** The space between keys. */
 function keyGap(theme: AppThemeValues): number {
   const gaps = {
@@ -660,7 +671,13 @@ function keyLook(theme: AppThemeValues): ViewStyle {
   const round = 37;
   switch (theme.look.surface) {
     case "editorial":
-      return { borderRadius: round, borderWidth: 1, borderColor: colors.textMuted };
+      // Portholes.
+      return {
+        borderRadius: round,
+        borderWidth: 2,
+        borderColor: colors.surfaceBorder,
+        backgroundColor: colors.surface,
+      };
     case "flat":
       return { borderRadius: round };
     case "sticker":

@@ -10,7 +10,7 @@ import { useDb } from "../src/context/DbContext";
 import { useAuth } from "../src/context/AuthContext";
 import { useInactivityTracker } from "../src/utils/inactivityTracker";
 import { useAppTheme } from "../src/themes/hooks/useAppTheme";
-import { getListLayout, nestedRow, groupBox, sitsOnPage } from "../src/themes/layouts";
+import { getListLayout, nestedRow, groupBox } from "../src/themes/layouts";
 import ScreenHeader from "../src/components/ui/ScreenHeader";
 import Avatar from "../src/components/ui/Avatar";
 import IconTile from "../src/components/ui/IconTile";
@@ -233,7 +233,7 @@ export default function ConnectedAccountsScreen() {
                 exit={{ opacity: 0, height: 0 }}
                 transition={{ type: "timing", duration: theme.animations.durationFast }}
               >
-                <View style={[styles.accountsList, { gap: sitsOnPage(theme) ? 0 : 8 }]}>
+                <View style={[styles.accountsList, { gap: 8 }]}>
                   {item.accounts.map((account, accIndex) => {
                     const isSourceAccount =
                       isSourcePlatform && account.accountId === sourceAccountId;
@@ -345,7 +345,7 @@ export default function ConnectedAccountsScreen() {
           groupBox(theme),
           {
             marginHorizontal: theme.spacing.screenPadding,
-            paddingHorizontal: sitsOnPage(theme) ? 4 : 14,
+            paddingHorizontal: 14,
           },
         ]}
       >

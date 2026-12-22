@@ -1,6 +1,6 @@
 // src/components/AppTabBar.tsx
 //
-// Bottom tab bar drawn in the theme's own style (see TabBarVariant): Harbor's dock,
+// Bottom tab bar drawn in the theme's own style (see TabBarVariant): Harbor's buoy,
 // Midnight's bare icons, Pop's hopping blocks, Dusk's solid pill,
 // Sharp's square segments, Cobalt's sliding key, and the marks in
 // TabFlourish for the rest. The indicator slides to the active tab with a spring.
@@ -25,6 +25,7 @@ import { POP_INK, popColor } from "../themes/pop";
 import { DUEL_INK } from "../themes/duelist";
 import { PAPER_INK } from "../themes/papercut";
 import { KEY_HOT, KEY_INK, keySide } from "../themes/cobalt";
+import { HARBOR_CORAL, HARBOR_CREAM, HARBOR_NAVY } from "../themes/harbor";
 import { PaperEdge } from "./art/paper/PaperKit";
 import TabFlourish from "./TabFlourish";
 import { FLOATING_BAR_HEIGHT, TAB_HOP, floatingBarBottom, isFloatingBar } from "./tabBarLayout";
@@ -32,6 +33,8 @@ import { playSound } from "../sound/sfx";
 
 /** Space between a floating bar's edge and its active-tab highlight, on every side. */
 const HIGHLIGHT_INSET = 5;
+/** How far the open tab's buoy floats up in Harbor. */
+const BUOY_RISE = 13;
 const CAPSULE_RADIUS = FLOATING_BAR_HEIGHT / 2;
 
 export default function AppTabBar({
@@ -116,6 +119,8 @@ export default function AppTabBar({
               <HopBlock active={focused} color={popColor(index)}>
                 {icon}
               </HopBlock>
+            ) : variant === "dock" ? (
+              <Buoy up={focused}>{icon}</Buoy>
             ) : (
               icon
             )}
@@ -181,9 +186,10 @@ export default function AppTabBar({
   );
 }
 
-/** Tabs that aren't chosen. Duelist's bar keeps one colour in light and dark. */
+/** Tabs that aren't chosen. Duelist's and Harbor's bars keep one colour in light and dark. */
 function idleColor(variant: TabBarVariant, theme: AppThemeValues): string {
   if (variant === "slash") return "#A9B5BE";
+  if (variant === "dock") return "#B4BBC6";
   return theme.colors.textMuted;
 }
 
@@ -191,12 +197,14 @@ function idleColor(variant: TabBarVariant, theme: AppThemeValues): string {
 function activeIconColor(variant: TabBarVariant, theme: AppThemeValues): string {
   if (variant === "blocks") return POP_INK;
   if (variant === "slash") return DUEL_INK;
+  if (variant === "dock") return HARBOR_NAVY;
   if (variant === "paper") return PAPER_INK;
   return activeColor(variant, theme);
 }
 
 function activeColor(variant: TabBarVariant, theme: AppThemeValues): string {
   if (variant === "slash") return "#FFFFFF";
+  if (variant === "dock") return HARBOR_CREAM;
   if (variant === "keys") return KEY_INK;
   if (variant === "minimal") return theme.colors.textPrimary;
   if (variant === "blocks") return theme.colors.textPrimary;
@@ -225,14 +233,11 @@ function barStyle(variant: TabBarVariant, theme: AppThemeValues): ViewStyle {
     case "dock":
     default:
       return {
-        backgroundColor: colors.surface,
-        borderTopLeftRadius: 28,
-        borderTopRightRadius: 28,
-        borderTopWidth: StyleSheet.hairlineWidth,
-        borderColor: colors.surfaceBorder,
+        backgroundColor: HARBOR_NAVY,
+        borderTopLeftRadius: 26,
+        borderTopRightRadius: 26,
         paddingTop: 8,
-        paddingHorizontal: 8,
-        boxShadow: `0 -10px 30px -12px ${theme.isDark ? "rgba(0, 0, 0, 0.6)" : "rgba(14, 26, 46, 0.16)"}`,
+        paddingHorizontal: 10,
       };
   }
 }
@@ -315,6 +320,30 @@ function HopBlock({
   );
 }
 
+/** Harbor's tab icon: the open one floats up through the edge of the bar on a buoy. */
+function Buoy({ up, children }: { up: boolean; children: React.ReactNode }) {
+  const reduceMotion = useReducedMotion();
+  const afloat = useSharedValue(up ? 1 : 0);
+  useEffect(() => {
+    const target = up ? 1 : 0;
+    afloat.set(
+      reduceMotion ? target : withSpring(target, { damping: 11, stiffness: 190, mass: 0.8 })
+    );
+  }, [up, reduceMotion, afloat]);
+
+  const rise = useAnimatedStyle(() => ({ transform: [{ translateY: -BUOY_RISE * afloat.get() }] }));
+  const swell = useAnimatedStyle(() => ({
+    opacity: Math.min(1, Math.max(0, afloat.get() * 2)),
+    transform: [{ scale: 0.4 + 0.6 * afloat.get() }],
+  }));
+  return (
+    <Animated.View style={[styles.hop, rise]}>
+      <Animated.View style={[styles.buoy, swell]} />
+      {children}
+    </Animated.View>
+  );
+}
+
 function Indicator({
   variant,
   theme,
@@ -334,15 +363,8 @@ function Indicator({
   let mark: React.ReactNode = null;
 
   switch (variant) {
+    // The buoy is part of its tab.
     case "dock":
-      mark = (
-        <View
-          style={[
-            styles.underline,
-            { width: "34%", height: 3, borderRadius: 2, backgroundColor: colors.accent },
-          ]}
-        />
-      );
       break;
     case "minimal":
       mark = (
@@ -449,9 +471,15 @@ const styles = StyleSheet.create({
     borderRadius: 13,
     borderWidth: 2,
   },
-  underline: {
+  buoy: {
     position: "absolute",
-    bottom: 2,
+    width: 54,
+    height: 54,
+    borderRadius: 27,
+    // A ring of the bar's own navy, so the buoy stands clear of its edge.
+    borderWidth: 5,
+    borderColor: HARBOR_NAVY,
+    backgroundColor: HARBOR_CORAL,
   },
   indicatorTrack: {
     position: "absolute",

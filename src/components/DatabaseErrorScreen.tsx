@@ -5,6 +5,7 @@ import { View, Text, StyleSheet, Pressable, Alert } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useAppTheme } from "../themes/hooks/useAppTheme";
+import HeaderTone from "./ui/HeaderTone";
 
 interface DatabaseErrorScreenProps {
   error: string;
@@ -12,7 +13,15 @@ interface DatabaseErrorScreenProps {
   onReset: () => void;
 }
 
-export default function DatabaseErrorScreen({ error, onRetry, onReset }: DatabaseErrorScreenProps) {
+export default function DatabaseErrorScreen(props: DatabaseErrorScreenProps) {
+  return (
+    <HeaderTone>
+      <ErrorPage {...props} />
+    </HeaderTone>
+  );
+}
+
+function ErrorPage({ error, onRetry, onReset }: DatabaseErrorScreenProps) {
   const theme = useAppTheme();
   const insets = useSafeAreaInsets();
 

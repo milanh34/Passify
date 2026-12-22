@@ -1,7 +1,6 @@
 // src/components/ui/Toggle.tsx
 //
-// An on/off switch in the theme's own shape: chunky in Pop, square in Sharp, a thin
-// outline in Harbor.
+// An on/off switch in the theme's own shape: chunky in Pop, square in Sharp, round in the rest.
 
 import React, { useEffect } from "react";
 import { Pressable, StyleSheet, type ViewStyle } from "react-native";
@@ -34,11 +33,10 @@ export default function Toggle({
   const { colors, look } = useAppTheme();
   const reduceMotion = useReducedMotion();
   const variant = look.surface;
-  const outlined = variant === "editorial";
   const square = variant === "notched" || variant === "cut";
   const sticker = variant === "sticker";
-  const border = outlined || sticker ? 2 : 0;
-  const thumb = outlined ? 16 : sticker ? 20 : square ? 22 : 24;
+  const border = sticker ? 2 : 0;
+  const thumb = sticker ? 20 : square ? 22 : 24;
   const gap = (HEIGHT - thumb) / 2 - border;
   const travel = WIDTH - border * 2 - gap * 2 - thumb;
 
@@ -52,16 +50,10 @@ export default function Toggle({
 
   const on = variant === "keys" ? KEY_HOT : colors.accent;
 
-  const track: ViewStyle = outlined
-    ? {
-        borderWidth: border,
-        borderColor: value ? on : colors.textMuted,
-        backgroundColor: value ? on : "transparent",
-      }
-    : {
-        backgroundColor: value ? on : colors.buttonSecondary,
-        ...(sticker && { borderWidth: border, borderColor: colors.surfaceBorder }),
-      };
+  const track: ViewStyle = {
+    backgroundColor: value ? on : colors.buttonSecondary,
+    ...(sticker && { borderWidth: border, borderColor: colors.surfaceBorder }),
+  };
   const thumbColor = value ? (variant === "keys" ? KEY_INK : colors.onAccent) : colors.textMuted;
 
   return (

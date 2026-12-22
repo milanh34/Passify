@@ -29,6 +29,7 @@ import Toast from "../../src/components/Toast";
 import { useTabBarSpace } from "../../src/components/tabBarLayout";
 import { Ionicons } from "@expo/vector-icons";
 import { MotiView } from "../../src/lib/moti";
+import { WaterStrip } from "../../src/components/ui/PageTop";
 import ScreenFade from "../../src/components/ui/ScreenFade";
 import { encryptData } from "../../src/utils/crypto";
 import { bundleImagesForExport } from "../../src/utils/imageFields";
@@ -841,6 +842,8 @@ export default function EncoderScreen() {
           )}
         </ScrollView>
       </ScreenFade>
+      {/* Keeps the clock readable once the page has scrolled. */}
+      <WaterStrip height={insets.top + 8} fade />
 
       <Toast message={toastMessage} visible={showToast} type={toastType} />
     </View>

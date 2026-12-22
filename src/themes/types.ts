@@ -14,7 +14,7 @@ export type AppearancePreference = "system" | ColorMode;
 
 /**
  * How the bottom tab bar is drawn.
- * - dock: a sheet with rounded top corners rising from the bottom edge, sliding underline
+ * - dock: a navy bar with rounded top corners, a coral buoy afloat at the open tab
  * - minimal: no chrome, icons only, a dot under the active one
  * - blocks: a floating outlined bar whose active tab is a colour block that hops up
  * - pill: a solid floating pill whose active tab is filled with the accent
@@ -28,7 +28,7 @@ export type TabBarVariant =
 
 /**
  * How cards, controls and sheets are drawn.
- * - editorial: a plain printed card, thin border and a soft shadow
+ * - editorial: a plain card with a soft shadow (Harbor)
  * - flat: no border or shadow, set apart by a tonal fill
  * - sticker: thick outline and a hard shadow with no blur
  * - solid: flat, opaque colour blocks with a crisp border
@@ -78,9 +78,6 @@ export interface ThemePalette {
 
   buttonSecondary: string;
   overlay: string;
-
-  /** CSS background-image layered over the background colour behind every screen. */
-  backdrop?: string;
 }
 
 /** One family in three weights, or a display face with a plain one for reading. */
@@ -133,5 +130,4 @@ export interface ThemeLook {
   tabBar: TabBarVariant;
   surface: SurfaceVariant;
   list: ListVariant;
-  backdrop?: string;
 }

@@ -6,6 +6,8 @@ import { useFocusEffect } from "expo-router";
 import { MotiView, AnimatePresence } from "../../src/lib/moti";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useAppTheme } from "../../src/themes/hooks/useAppTheme";
+import HeaderTone from "../../src/components/ui/HeaderTone";
+import { WaterStrip } from "../../src/components/ui/PageTop";
 import SegmentedSwitch from "../../src/components/ui/SegmentedSwitch";
 import { TourTarget } from "../../src/tour/TourContext";
 import ImportTab from "../../src/components/transfer/ImportTab";
@@ -16,6 +18,9 @@ const TABS = [
   { value: "import", label: "Import", icon: "cloud-upload-outline" },
   { value: "export", label: "Export", icon: "cloud-download-outline" },
 ] as const;
+
+/** Harbor's import and export switch, padding included. */
+const SWITCH_HEIGHT = 53;
 
 export default function TransferScreen() {
   const theme = useAppTheme();
@@ -41,6 +46,7 @@ export default function TransferScreen() {
 
   return (
     <View style={styles.root}>
+      <WaterStrip height={insets.top + theme.spacing.xl * 2 + SWITCH_HEIGHT} />
       <MotiView
         key={animationKey}
         from={{ opacity: 0, translateY: 20 }}
@@ -59,7 +65,9 @@ export default function TransferScreen() {
       >
         <TourTarget id="transfer-switch">
           <View style={{ marginBottom: theme.spacing.xl }}>
-            <SegmentedSwitch segments={TABS} value={activeTab} onChange={setActiveTab} />
+            <HeaderTone>
+              <SegmentedSwitch segments={TABS} value={activeTab} onChange={setActiveTab} />
+            </HeaderTone>
           </View>
         </TourTarget>
 

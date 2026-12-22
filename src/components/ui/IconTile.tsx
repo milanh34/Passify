@@ -27,6 +27,10 @@ export default function IconTile({ icon, size = 34 }: IconTileProps) {
   let box: ViewStyle = { width: size * 0.75 };
   let color = colors.accent;
   switch (look.surface) {
+    case "editorial":
+      box = { width: size, borderRadius: 11, backgroundColor: colors.background };
+      color = colors.textPrimary;
+      break;
     case "flat":
       color = colors.textSecondary;
       break;

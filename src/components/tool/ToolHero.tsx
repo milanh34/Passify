@@ -1,7 +1,7 @@
 // src/components/tool/ToolHero.tsx
 //
-// The top of the encoder, decoder, import and export screens. Harbor opens like an
-// article, Midnight with nothing but large type, Dusk with a
+// The top of the encoder, decoder, import and export screens. Harbor has
+// its water and a compass, Midnight with nothing but large type, Dusk with a
 // centred card, Sharp with a red banner, and Pop with a sticker and a spinning badge.
 
 import React from "react";
@@ -12,6 +12,7 @@ import { useAppTheme } from "../../themes/hooks/useAppTheme";
 import { POP_INK, popColor } from "../../themes/pop";
 import Starburst from "../ui/Starburst";
 import { DuelHero } from "./themedHeroes";
+import { HarborHero } from "./looks/HarborTool";
 import { PaperHero } from "./looks/PaperTool";
 import { KeysHero } from "./looks/KeysTool";
 
@@ -42,20 +43,7 @@ export default function ToolHero({ title, subtitle, icon, hue }: ToolHeroProps) 
 
   switch (theme.look.surface) {
     case "editorial":
-      return (
-        <View style={styles.editorial}>
-          <Ionicons name={icon} size={30} color={colors.accent} />
-          <Text
-            accessibilityRole="header"
-            style={[titleStyle, { fontSize: typography.sizeHero, lineHeight: 44 }]}
-          >
-            {title}
-          </Text>
-          <Text style={[subtitleStyle, { fontSize: typography.sizeLg, lineHeight: 25 }]}>
-            {subtitle}
-          </Text>
-        </View>
-      );
+      return <HarborHero title={title} subtitle={subtitle} icon={icon} hue={hue} />;
 
     case "flat":
       return (
@@ -155,11 +143,6 @@ const styles = StyleSheet.create({
   grow: { flex: 1 },
   tight: { letterSpacing: -1.2 },
   centered: { textAlign: "center" },
-  editorial: {
-    gap: 12,
-    paddingTop: 8,
-    paddingBottom: 4,
-  },
   flat: {
     gap: 14,
     paddingTop: 20,

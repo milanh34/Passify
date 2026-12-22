@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useCallback, useEffectEvent } from "react";
 import { View, Text, StyleSheet, Pressable, StatusBar, Alert } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
+import { NavigationBar } from "expo-navigation-bar";
 import { MotiView } from "../../src/lib/moti";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useAuth } from "../../src/context/AuthContext";
@@ -10,6 +11,8 @@ import { useDb } from "../../src/context/DbContext";
 import { useAppTheme } from "../../src/themes/hooks/useAppTheme";
 import { headingText } from "../../src/themes/layouts";
 import BrandMark from "../../src/components/ui/BrandMark";
+import HeaderTone from "../../src/components/ui/HeaderTone";
+import { PageWater } from "../../src/components/ui/PageTop";
 import { authenticateWithBiometric } from "../../src/utils/biometricAuth";
 import { verifyPINWithDetails, getPINLockoutStatus } from "../../src/utils/pinCode";
 import { formatRemainingTime, recordSuccessfulAttempt } from "../../src/utils/pinAttemptTracker";
@@ -24,6 +27,14 @@ import Toast from "../../src/components/Toast";
 import { log } from "@/src/utils/logger";
 
 export default function BiometricUnlockScreen() {
+  return (
+    <HeaderTone>
+      <Unlock />
+    </HeaderTone>
+  );
+}
+
+function Unlock() {
   const theme = useAppTheme();
   const { unlock, biometricCapability, preferences, isPINConfigured, handleDataWiped } = useAuth();
   const { reloadAfterWipe } = useDb();
@@ -194,8 +205,7 @@ export default function BiometricUnlockScreen() {
   const canUseBiometric = preferences.biometricEnabled && biometricCapability?.isAvailable;
 
   const variant = theme.look.surface;
-  const centered =
-    variant !== "editorial" && variant !== "flat" && variant !== "notched" && variant !== "cut";
+  const centered = variant !== "flat" && variant !== "notched" && variant !== "cut";
 
   return (
     <View
@@ -205,7 +215,9 @@ export default function BiometricUnlockScreen() {
         { paddingTop: insets.top, paddingBottom: insets.bottom },
       ]}
     >
+      <PageWater />
       <StatusBar barStyle={theme.isDark ? "light-content" : "dark-content"} />
+      <NavigationBar style={theme.isDark ? "light" : "dark"} />
 
       <MotiView
         from={{ opacity: 0, translateY: -30 }}

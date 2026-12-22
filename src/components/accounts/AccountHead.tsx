@@ -128,12 +128,11 @@ function Chevron({
 
 /** The rest: initial, name and a quiet line under it. */
 function PlainHead({ index, name, detail, expanded, selecting, matched, theme }: HeadProps) {
-  const editorial = theme.look.surface === "editorial";
   return (
     <View style={styles.row}>
       <Avatar name={name} index={index} />
       <View style={styles.text}>
-        <Name name={name} theme={theme} display={editorial} />
+        <Name name={name} theme={theme} />
         <Detail text={detail} theme={theme} />
         <Matched matched={matched} theme={theme} />
       </View>

@@ -23,7 +23,7 @@ export interface ThemeSurfaces {
   primary: ViewStyle;
   /** A primary button that can't be pressed yet (spread after `primary`). */
   disabled: ViewStyle;
-  /** Full-screen roots: the background colour plus the theme's backdrop, if any. */
+  /** Full-screen roots. */
   screen: ViewStyle;
 }
 
@@ -57,12 +57,16 @@ function surfacesFor(variant: SurfaceVariant, c: SurfaceColors) {
 
   switch (variant) {
     case "editorial":
-      // Harbor: a plain printed card, lifted slightly off the page.
+      // Harbor: plain cards lying on the shore; at night their colour alone sets them apart.
       return {
-        card: { ...card, borderWidth: 1, boxShadow: `0 14px 24px -20px ${drop}` },
+        card: {
+          ...card,
+          borderWidth: 0,
+          ...(!c.isDark && { boxShadow: `0 8px 18px -12px ${drop}` }),
+        },
         control: { ...control, borderWidth: 1 },
-        sheet: { ...sheet, borderWidth: 1 },
-        primary: { boxShadow: `0 10px 22px -12px ${withAlpha(c.accent, 0.7)}` },
+        sheet: { ...sheet, borderWidth: 0 },
+        primary: {},
       };
 
     case "flat":
@@ -143,9 +147,7 @@ function surfacesFor(variant: SurfaceVariant, c: SurfaceColors) {
 
 export function buildSurfaces(look: ThemeLook, colors: SurfaceColors): ThemeSurfaces {
   const { card, control, sheet, primary } = surfacesFor(look.surface, colors);
-  const screen: ViewStyle = look.backdrop
-    ? { backgroundColor: colors.background, backgroundImage: look.backdrop }
-    : { backgroundColor: colors.background };
+  const screen: ViewStyle = { backgroundColor: colors.background };
   // No glow or ledge: a button that does nothing shouldn't look lit.
   const disabled: ViewStyle = {
     ...(look.surface === "cut"

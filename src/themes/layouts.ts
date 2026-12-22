@@ -58,7 +58,6 @@ export function nestedRow(theme: AppThemeValues): ViewStyle {
   const { colors, shapes } = theme;
   switch (theme.look.surface) {
     case "editorial":
-      return { borderTopWidth: 1, borderTopColor: colors.surfaceBorder };
     case "flat":
       return { backgroundColor: colors.buttonSecondary, borderRadius: shapes.radiusMd };
     case "sticker":
@@ -85,17 +84,9 @@ export function nestedRow(theme: AppThemeValues): ViewStyle {
   }
 }
 
-/** Themes that print their groups straight on the page, ruled off rather than boxed. */
-export function sitsOnPage(theme: AppThemeValues): boolean {
-  return theme.look.surface === "editorial";
-}
-
 /** The container around a group of settings or details. */
 export function groupBox(theme: AppThemeValues): ViewStyle {
   const { colors, shapes, surfaces } = theme;
-  if (sitsOnPage(theme)) {
-    return { borderBottomWidth: 1, borderColor: colors.surfaceBorder };
-  }
   return {
     ...surfaces.card,
     // The red edge marks the group's heading in Sharp, not everything inside it.
@@ -111,6 +102,13 @@ export function choiceBox(theme: AppThemeValues, active: boolean): ViewStyle {
   const { colors, shapes, surfaces } = theme;
   const borderColor = active ? colors.accent : colors.surfaceBorder;
   switch (theme.look.surface) {
+    case "editorial":
+      return {
+        borderRadius: shapes.radiusMd,
+        borderWidth: 1.5,
+        borderColor: active ? colors.textPrimary : colors.surfaceBorder,
+        backgroundColor: active ? colors.textPrimary : colors.surface,
+      };
     case "flat":
     case "paper":
       return {
@@ -158,7 +156,9 @@ export function choiceBox(theme: AppThemeValues, active: boolean): ViewStyle {
 
 /** Text and icons on a choiceBox that's been chosen; `tone` in most themes. */
 export function choiceInk(theme: AppThemeValues, tone: string = theme.colors.accent): string {
-  return theme.look.surface === "keys" ? KEY_INK : tone;
+  if (theme.look.surface === "keys") return KEY_INK;
+  if (theme.look.surface === "editorial") return theme.colors.background;
+  return tone;
 }
 
 /** The box around a text field. */

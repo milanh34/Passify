@@ -31,6 +31,7 @@ import AccountField, {
   type FieldAction,
 } from "../src/components/ui/AccountField";
 import ActionButton, { ActionRow } from "../src/components/ui/ActionButton";
+import { useHeaderTheme } from "../src/components/ui/HeaderTone";
 import ScreenHeader from "../src/components/ui/ScreenHeader";
 import { TourTarget } from "../src/tour/TourContext";
 import FormModal from "../src/components/FormModal";
@@ -105,6 +106,7 @@ export default function AccountsScreen() {
 
   const nav = useNavigation();
   const theme = useAppTheme();
+  const bar = useHeaderTheme();
   const {
     database,
     schemas,
@@ -638,7 +640,7 @@ export default function AccountsScreen() {
             platformName={platform || "Accounts"}
             iconKey={platformIcon}
             iconColor={platformIconColor}
-            size={theme.look.surface === "editorial" ? 44 : 30}
+            size={30}
           />
         }
         actions={
@@ -646,26 +648,26 @@ export default function AccountsScreen() {
             <Pressable
               onPress={allSelected ? deselectAllAccounts : selectAllAccounts}
               accessibilityRole="button"
-              android_ripple={{ color: theme.colors.accentMuted }}
+              android_ripple={{ color: bar.colors.accentMuted }}
               style={[
                 styles.selectAllButton,
-                theme.surfaces.control,
+                bar.surfaces.control,
                 {
-                  borderRadius: theme.shapes.radiusMd,
-                  borderColor: theme.colors.surfaceBorder,
+                  borderRadius: bar.shapes.radiusMd,
+                  borderColor: bar.colors.surfaceBorder,
                 },
               ]}
             >
               <Ionicons
                 name={allSelected ? "close-circle-outline" : "checkmark-done-outline"}
                 size={18}
-                color={theme.colors.accent}
+                color={bar.colors.accent}
               />
               <Text
                 style={{
-                  color: theme.colors.accent,
-                  fontFamily: theme.typography.fontBold,
-                  fontSize: theme.typography.sizeSm,
+                  color: bar.colors.accent,
+                  fontFamily: bar.typography.fontBold,
+                  fontSize: bar.typography.sizeSm,
                 }}
               >
                 {allSelected ? "Deselect" : "Select all"}

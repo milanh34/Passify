@@ -9,7 +9,7 @@ import React from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useAppTheme } from "../../themes/hooks/useAppTheme";
-import { groupBox, sitsOnPage } from "../../themes/layouts";
+import { groupBox } from "../../themes/layouts";
 import IconTile from "../ui/IconTile";
 import SectionLabel from "../ui/SectionLabel";
 import Toggle from "../ui/Toggle";
@@ -94,7 +94,7 @@ export function SettingRow({
 }: SettingRowProps) {
   const theme = useAppTheme();
   const { colors, typography } = theme;
-  const inset = sitsOnPage(theme) ? 2 : 14;
+  const inset = 14;
   // Midnight draws no lines at all.
   const line = !last && theme.look.surface !== "flat";
 

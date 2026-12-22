@@ -158,6 +158,19 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   return <ThemeCtx.Provider value={value}>{children}</ThemeCtx.Provider>;
 }
 
+/** Draws what's inside it with `theme` in place of the chosen one. */
+export function ThemeOverride({
+  theme,
+  children,
+}: {
+  theme: AppThemeValues;
+  children: React.ReactNode;
+}) {
+  const outer = useTheme();
+  const value = useMemo(() => ({ ...outer, theme }), [outer, theme]);
+  return <ThemeCtx.Provider value={value}>{children}</ThemeCtx.Provider>;
+}
+
 export function useTheme() {
   const ctx = useContext(ThemeCtx);
   if (!ctx) throw new Error("useTheme must be used within ThemeProvider");

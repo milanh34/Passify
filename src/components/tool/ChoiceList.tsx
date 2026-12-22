@@ -79,8 +79,7 @@ function Rows<T extends string>({ options, value, onChange, theme }: PartProps<T
           accessibilityRole: "radio" as const,
           accessibilityState: { selected: active },
         };
-        // Harbor explains every option; the others only the chosen one.
-        const hint = (active || variant === "editorial") && option.hint;
+        const hint = active && option.hint;
 
         if (variant === "sticker") {
           return (
@@ -143,7 +142,7 @@ function Rows<T extends string>({ options, value, onChange, theme }: PartProps<T
             style={[
               styles.lineRow,
               {
-                borderTopWidth: 1,
+                borderTopWidth: index === 0 ? 0 : 1,
                 borderTopColor: colors.surfaceBorder,
               },
             ]}
@@ -160,7 +159,7 @@ function Rows<T extends string>({ options, value, onChange, theme }: PartProps<T
               </Text>
               {hint && <Text style={[hintStyle(theme), styles.lineHint]}>{hint}</Text>}
             </View>
-            {variant === "editorial" && <CheckMark checked={active} />}
+            <CheckMark checked={active} />
           </Pressable>
         );
       })}
@@ -225,7 +224,7 @@ function Columns<T extends string>({ options, value, onChange, theme }: PartProp
 function ShortRow<T extends string>({ options, value, onChange, theme }: PartProps<T>) {
   const { typography } = theme;
   const gaps = {
-    editorial: 18,
+    editorial: 8,
     flat: 22,
     sticker: 8,
     solid: 8,
@@ -279,11 +278,11 @@ function shortLook(
     case "editorial":
       return {
         box: {
-          paddingHorizontal: 0,
-          borderBottomWidth: 2,
-          borderBottomColor: active ? colors.accent : "transparent",
+          flexGrow: 1,
+          borderRadius: 999,
+          backgroundColor: active ? colors.textPrimary : colors.background,
         },
-        color: active ? colors.accent : colors.textSecondary,
+        color: active ? colors.background : colors.textPrimary,
       };
     case "flat":
       return {

@@ -66,11 +66,16 @@ function getActionLook(theme: AppThemeValues, tone: Tone): { box: ViewStyle; col
     tone === "danger" ? colors.error : tone === "accent" ? colors.accent : colors.textPrimary;
 
   switch (theme.look.surface) {
-    case "editorial":
+    case "editorial": {
+      const filled = tone === "accent";
       return {
-        box: { backgroundColor: withAlpha(toned, 0.12), borderRadius: components.button.radius },
-        color: toned,
+        box: {
+          backgroundColor: filled ? colors.textPrimary : withAlpha(toned, 0.1),
+          borderRadius: components.button.radius,
+        },
+        color: filled ? colors.background : toned,
       };
+    }
     case "flat":
       return {
         box: { backgroundColor: colors.buttonSecondary, borderRadius: components.button.radius },

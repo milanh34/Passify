@@ -6,7 +6,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { MotiView, AnimatePresence } from "../../lib/moti";
 import { useDb } from "../../context/DbContext";
 import { useAppTheme } from "../../themes/hooks/useAppTheme";
-import { groupBox, sitsOnPage } from "../../themes/layouts";
+import { groupBox } from "../../themes/layouts";
 import {
   getHiddenAccounts,
   setHiddenAccounts,
@@ -148,7 +148,7 @@ export default function HiddenAccountsSection({ showToast }: HiddenAccountsSecti
                 style={[
                   styles.platformCard,
                   {
-                    marginBottom: sitsOnPage(theme) ? 0 : 10,
+                    marginBottom: 10,
                   },
                   groupBox(theme),
                 ]}

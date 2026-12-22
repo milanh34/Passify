@@ -32,7 +32,9 @@ import GroupBar from "../../src/components/GroupBar";
 import { TickRule } from "../../src/components/art/duel/DuelKit";
 import DisplayTitle from "../../src/components/ui/DisplayTitle";
 import { SHEETS_HANG } from "../../src/components/art/paper/PaperKit";
+import HeaderTone, { useHeaderTheme } from "../../src/components/ui/HeaderTone";
 import PageTop from "../../src/components/ui/PageTop";
+import { SHORE_HANG } from "../../src/components/art/harbor/HarborKit";
 import { requestGroup } from "../../src/utils/pendingGroup";
 import SortModal from "../../src/components/SortModal";
 import PlatformIcon from "../../src/components/PlatformIcon";
@@ -107,6 +109,7 @@ function toTileRows(rows: PlatformRow[], withWide: boolean): PlatformRow[] {
 export default function ManageScreen() {
   const { fontsLoaded } = useTheme();
   const theme = useAppTheme();
+  const bar = useHeaderTheme();
   const tabBarSpace = useTabBarSpace();
   const list = getListLayout(theme);
   const router = useRouter();
@@ -588,93 +591,98 @@ export default function ManageScreen() {
             { marginTop: theme.spacing.lg, marginBottom: theme.spacing.lg },
             // Room for the sheets of paper that hang below the title.
             theme.look.surface === "paper" && { marginBottom: SHEETS_HANG + 12 },
+            theme.look.surface === "editorial" && { marginBottom: SHORE_HANG + 6 },
           ]}
         >
-          <DisplayTitle size={theme.typography.sizeXxl} style={styles.title}>
-            {isSelectionMode ? `${selectedPlatforms.size} Selected` : "Manage"}
-          </DisplayTitle>
-          {isSelectionMode ? (
-            selectedPlatforms.size === sortedPlatforms.length ? (
-              <Pressable
-                onPress={deselectAllPlatforms}
-                style={[
-                  styles.selectAllBtn,
-                  {
-                    borderColor: theme.colors.surfaceBorder,
-                    ...theme.surfaces.control,
-                    borderRadius: theme.shapes.radiusMd,
-                  },
-                ]}
-                android_ripple={{ color: theme.colors.accentMuted }}
-              >
-                <Ionicons name="close-circle-outline" size={18} color={theme.colors.accent} />
-                <Text
-                  style={{
-                    color: theme.colors.accent,
-                    fontFamily: theme.typography.fontBold,
-                    fontSize: theme.typography.sizeMd,
-                  }}
+          <HeaderTone>
+            <DisplayTitle size={bar.typography.sizeXxl} style={styles.title}>
+              {isSelectionMode ? `${selectedPlatforms.size} Selected` : "Manage"}
+            </DisplayTitle>
+            {isSelectionMode ? (
+              selectedPlatforms.size === sortedPlatforms.length ? (
+                <Pressable
+                  onPress={deselectAllPlatforms}
+                  style={[
+                    styles.selectAllBtn,
+                    {
+                      borderColor: bar.colors.surfaceBorder,
+                      ...bar.surfaces.control,
+                      borderRadius: bar.shapes.radiusMd,
+                    },
+                  ]}
+                  android_ripple={{ color: bar.colors.accentMuted }}
                 >
-                  Deselect All
-                </Text>
-              </Pressable>
+                  <Ionicons name="close-circle-outline" size={18} color={bar.colors.accent} />
+                  <Text
+                    style={{
+                      color: bar.colors.accent,
+                      fontFamily: bar.typography.fontBold,
+                      fontSize: bar.typography.sizeMd,
+                    }}
+                  >
+                    Deselect All
+                  </Text>
+                </Pressable>
+              ) : (
+                <Pressable
+                  onPress={selectAllPlatforms}
+                  style={[
+                    styles.selectAllBtn,
+                    {
+                      borderColor: bar.colors.surfaceBorder,
+                      ...bar.surfaces.control,
+                      borderRadius: bar.shapes.radiusMd,
+                    },
+                  ]}
+                  android_ripple={{ color: bar.colors.accentMuted }}
+                >
+                  <Ionicons name="checkmark-done-outline" size={18} color={bar.colors.accent} />
+                  <Text
+                    style={{
+                      color: bar.colors.accent,
+                      fontFamily: bar.typography.fontBold,
+                      fontSize: bar.typography.sizeMd,
+                    }}
+                  >
+                    Select All
+                  </Text>
+                </Pressable>
+              )
             ) : (
-              <Pressable
-                onPress={selectAllPlatforms}
-                style={[
-                  styles.selectAllBtn,
-                  {
-                    borderColor: theme.colors.surfaceBorder,
-                    ...theme.surfaces.control,
-                    borderRadius: theme.shapes.radiusMd,
-                  },
-                ]}
-                android_ripple={{ color: theme.colors.accentMuted }}
-              >
-                <Ionicons name="checkmark-done-outline" size={18} color={theme.colors.accent} />
-                <Text
-                  style={{
-                    color: theme.colors.accent,
-                    fontFamily: theme.typography.fontBold,
-                    fontSize: theme.typography.sizeMd,
-                  }}
-                >
-                  Select All
-                </Text>
-              </Pressable>
-            )
-          ) : (
-            <View style={styles.headerActions}>
-              <TourTarget id="manage-add">
-                <IconButton
-                  icon="add"
-                  label="Add platform"
-                  filled
-                  onPress={() => {
-                    setPlatformModal({ visible: true });
-                    if (isAuthEnabled) {
-                      updateActivity();
+              <View style={styles.headerActions}>
+                <TourTarget id="manage-add">
+                  <IconButton
+                    icon="add"
+                    label="Add platform"
+                    filled
+                    onPress={() => {
+                      setPlatformModal({ visible: true });
+                      if (isAuthEnabled) {
+                        updateActivity();
+                      }
+                    }}
+                  />
+                </TourTarget>
+                <TourTarget id="manage-privacy">
+                  <IconButton
+                    icon={
+                      privacySettings?.publicModeEnabled ? "shield-checkmark" : "shield-outline"
                     }
-                  }}
-                />
-              </TourTarget>
-              <TourTarget id="manage-privacy">
-                <IconButton
-                  icon={privacySettings?.publicModeEnabled ? "shield-checkmark" : "shield-outline"}
-                  label="Privacy mode"
-                  active={privacySettings?.publicModeEnabled}
-                  onPress={togglePrivacyMode}
-                />
-              </TourTarget>
-              <TourTarget id="manage-settings" onActivate={() => router.push("/settings")}>
-                <IconButton
-                  icon="settings-outline"
-                  label="Settings"
-                  onPress={() => router.push("/settings")}
-                />
-              </TourTarget>
-            </View>
-          )}
+                    label="Privacy mode"
+                    active={privacySettings?.publicModeEnabled}
+                    onPress={togglePrivacyMode}
+                  />
+                </TourTarget>
+                <TourTarget id="manage-settings" onActivate={() => router.push("/settings")}>
+                  <IconButton
+                    icon="settings-outline"
+                    label="Settings"
+                    onPress={() => router.push("/settings")}
+                  />
+                </TourTarget>
+              </View>
+            )}
+          </HeaderTone>
         </View>
 
         {theme.look.surface === "cut" && (

@@ -21,6 +21,7 @@ import Animated, {
 import { useTheme } from "../../context/ThemeContext";
 import { useAnimation } from "../../context/AnimationContext";
 import { THEME_LIST, type AppearancePreference, type ThemeDefinition } from "../../themes";
+import { HARBOR_CREAM, HARBOR_NAVY } from "../../themes/harbor";
 import { useAppTheme } from "../../themes/hooks/useAppTheme";
 import OptionSheet from "../ui/OptionSheet";
 import { loadSoundSettings, type SoundSettings } from "../../sound/sfx";
@@ -217,11 +218,19 @@ function ThemeCard({
 function PreviewHalf({ def, mode }: { def: ThemeDefinition; mode: "light" | "dark" }) {
   const p = def[mode];
   const radius = Math.min(def.shape.card, 8);
+  const harbor = def.id === "harbor";
   return (
-    <View
-      style={[styles.previewHalf, { backgroundColor: p.background, backgroundImage: p.backdrop }]}
-    >
-      <Text style={{ color: p.textPrimary, fontFamily: def.fonts.display, fontSize: 13 }}>Aa</Text>
+    <View style={[styles.previewHalf, { backgroundColor: p.background }]}>
+      {harbor && <View style={styles.previewWater} />}
+      <Text
+        style={{
+          color: harbor ? HARBOR_CREAM : p.textPrimary,
+          fontFamily: def.fonts.display,
+          fontSize: 13,
+        }}
+      >
+        Aa
+      </Text>
       <View
         style={[
           styles.previewCard,
@@ -556,6 +565,14 @@ const styles = StyleSheet.create({
     padding: 10,
     gap: 6,
     justifyContent: "space-between",
+  },
+  previewWater: {
+    position: "absolute",
+    top: 0,
+    left: 0,
+    right: 0,
+    height: 34,
+    backgroundColor: HARBOR_NAVY,
   },
   previewCard: {
     height: 26,

@@ -12,9 +12,11 @@ import { useReducedMotion } from "react-native-reanimated";
 import { MotiView } from "../src/lib/moti";
 import { completeOnboarding } from "../src/utils/onboardingState";
 import { useAppTheme } from "../src/themes/hooks/useAppTheme";
-import { groupBox, sitsOnPage } from "../src/themes/layouts";
+import { groupBox } from "../src/themes/layouts";
 import DisplayTitle from "../src/components/ui/DisplayTitle";
 import BrandMark from "../src/components/ui/BrandMark";
+import HeaderTone from "../src/components/ui/HeaderTone";
+import { PageWater } from "../src/components/ui/PageTop";
 import IconTile from "../src/components/ui/IconTile";
 import { useTour, endTourDemoMode } from "../src/tour/TourContext";
 import { useDemoMode } from "../src/context/DemoModeContext";
@@ -28,6 +30,14 @@ const POINTS: { icon: keyof typeof Ionicons.glyphMap; text: string }[] = [
 ];
 
 export default function OnboardingScreen() {
+  return (
+    <HeaderTone>
+      <Welcome />
+    </HeaderTone>
+  );
+}
+
+function Welcome() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const theme = useAppTheme();
@@ -65,8 +75,7 @@ export default function OnboardingScreen() {
   };
 
   const variant = theme.look.surface;
-  const centered =
-    variant !== "editorial" && variant !== "flat" && variant !== "notched" && variant !== "cut";
+  const centered = variant !== "flat" && variant !== "notched" && variant !== "cut";
 
   const enter = (delay: number) => ({
     from: { opacity: 0, translateY: reduceMotion ? 0 : 16 },
@@ -82,6 +91,7 @@ export default function OnboardingScreen() {
         { paddingTop: insets.top + 48, paddingBottom: insets.bottom + 24 },
       ]}
     >
+      <PageWater />
       <View style={styles.hero}>
         <MotiView {...enter(0)}>
           <View style={centered && styles.centered}>
@@ -113,22 +123,10 @@ export default function OnboardingScreen() {
 
         <MotiView
           {...enter(180)}
-          style={[
-            variant !== "flat" && groupBox(theme),
-            !sitsOnPage(theme) && variant !== "flat" && styles.pointsBoxed,
-          ]}
+          style={[variant !== "flat" && groupBox(theme), variant !== "flat" && styles.pointsBoxed]}
         >
           {POINTS.map((point) => (
-            <View
-              key={point.text}
-              style={[
-                styles.point,
-                sitsOnPage(theme) && {
-                  borderTopWidth: 1,
-                  borderTopColor: theme.colors.surfaceBorder,
-                },
-              ]}
-            >
+            <View key={point.text} style={styles.point}>
               <IconTile icon={point.icon} />
               <Text
                 style={{

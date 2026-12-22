@@ -1,7 +1,7 @@
 // src/components/ui/OptionSheet.tsx
 //
-// Pick one of a list. Rises from the bottom edge in Midnight, Pop and Dusk; opens as a
-// dialog in the middle of the screen in Harbor and Sharp.
+// Pick one of a list. Rises from the bottom edge in Harbor, Midnight, Pop and Dusk; opens as a
+// dialog in the middle of the screen in the others.
 
 import React from "react";
 import { Modal, Pressable, ScrollView, StyleSheet, Text, View, type ViewStyle } from "react-native";
@@ -42,8 +42,8 @@ export default function OptionSheet<T extends string>({
   const insets = useSafeAreaInsets();
   const { colors, components, shapes, surfaces, typography } = theme;
   const variant = theme.look.surface;
-  const fromBottom = variant === "flat" || variant === "sticker" || variant === "solid";
-  const lined = variant === "editorial";
+  const fromBottom =
+    variant === "editorial" || variant === "flat" || variant === "sticker" || variant === "solid";
 
   const placement: ViewStyle = fromBottom
     ? {
@@ -110,15 +110,10 @@ export default function OptionSheet<T extends string>({
                   android_ripple={{ color: colors.accentMuted }}
                   style={[
                     styles.option,
-                    lined
-                      ? {
-                          borderTopWidth: index === 0 ? 0 : 1,
-                          borderTopColor: colors.surfaceBorder,
-                        }
-                      : {
-                          borderRadius: shapes.radiusMd,
-                          backgroundColor: active ? colors.accentMuted : "transparent",
-                        },
+                    {
+                      borderRadius: shapes.radiusMd,
+                      backgroundColor: active ? colors.accentMuted : "transparent",
+                    },
                     active &&
                       variant === "notched" && {
                         borderLeftWidth: 3,

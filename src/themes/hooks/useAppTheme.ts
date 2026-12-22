@@ -108,7 +108,7 @@ export interface AppThemeValues {
 
   shadows: { sm: Shadow; md: Shadow; lg: Shadow };
 
-  /** Which tab bar and surface style the theme uses, and its backdrop. */
+  /** Which tab bar and surface style the theme uses. */
   look: ThemeLook;
   /** Ready-made styles for cards, controls, sheets, primary buttons and screens. */
   surfaces: ThemeSurfaces;
@@ -140,7 +140,7 @@ export function buildAppTheme(def: ThemeDefinition, mode: ColorMode): AppThemeVa
   const p = def[mode];
   const isDark = mode === "dark";
   const onAccent = textColorOn(p.accent, [isDark ? p.background : "#FFFFFF", "#FFFFFF", "#0B0F14"]);
-  const look: ThemeLook = { ...def.look, backdrop: p.backdrop };
+  const { look } = def;
   const { type, shape, spacing, motion } = def;
 
   return {

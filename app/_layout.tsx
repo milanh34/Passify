@@ -191,11 +191,15 @@ function RootStack() {
 /** Status and navigation bar icons that stay readable on the current theme. */
 function SystemBars() {
   const theme = useAppTheme();
+  const [section] = useSegments();
   const style = theme.isDark ? "light" : "dark";
+  // Harbor is navy at the top everywhere, and at the bottom under the tabs and the welcome.
+  const harbor = theme.look.surface === "editorial";
+  const navyBelow = harbor && (section === "(tabs)" || section === "onboarding");
   return (
     <>
-      <StatusBar style={style} />
-      <NavigationBar style={style} />
+      <StatusBar style={harbor ? "light" : style} />
+      <NavigationBar style={navyBelow ? "light" : style} />
     </>
   );
 }

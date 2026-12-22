@@ -17,6 +17,7 @@ import FileDrop from "../../src/components/tool/FileDrop";
 import PasswordField from "../../src/components/tool/PasswordField";
 import { Ionicons } from "@expo/vector-icons";
 import { MotiView } from "../../src/lib/moti";
+import { WaterStrip } from "../../src/components/ui/PageTop";
 import ScreenFade from "../../src/components/ui/ScreenFade";
 import Toast from "../../src/components/Toast";
 import { useTabBarSpace } from "../../src/components/tabBarLayout";
@@ -894,6 +895,8 @@ export default function DecoderScreen() {
           )}
         </ScrollView>
       </ScreenFade>
+      {/* Keeps the clock readable once the page has scrolled. */}
+      <WaterStrip height={insets.top + 8} fade />
 
       <ConflictModal
         visible={conflictModalVisible}

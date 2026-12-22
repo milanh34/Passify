@@ -1,18 +1,18 @@
 // src/components/ui/ScreenHeader.tsx
 //
 // Header of the screens opened on top of the tabs: back button, title and actions.
-// Harbor sets a headline under the buttons, Midnight and Sharp
-// start the title beside the arrow, and Dusk centres it.
+// Midnight and Sharp start the title beside the arrow, and Dusk centres it.
 
 import React from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { useAppTheme } from "../../themes/hooks/useAppTheme";
 import { TourTarget } from "../../tour/TourContext";
 import IconButton from "../IconButton";
 import { TickRule } from "../art/duel/DuelKit";
 import DisplayTitle from "./DisplayTitle";
 import { SHEETS_HANG } from "../art/paper/PaperKit";
+import { SHORE_HANG } from "../art/harbor/HarborKit";
+import HeaderTone, { useHeaderTheme } from "./HeaderTone";
 import PageTop from "./PageTop";
 
 type ScreenHeaderProps = {
@@ -36,12 +36,11 @@ export default function ScreenHeader({
   icon,
   actions,
 }: ScreenHeaderProps) {
-  const theme = useAppTheme();
+  const theme = useHeaderTheme();
   const insets = useSafeAreaInsets();
   const { colors, spacing, typography } = theme;
   const variant = theme.look.surface;
   const centered = variant === "solid";
-  const headline = variant === "editorial";
 
   const backButton = (
     <IconButton
@@ -64,8 +63,8 @@ export default function ScreenHeader({
       {icon}
       <View style={styles.headingText}>
         <DisplayTitle
-          numberOfLines={headline ? 2 : 1}
-          size={headline ? typography.sizeXxl : typography.sizeXl}
+          numberOfLines={1}
+          size={typography.sizeXl}
           style={[
             centered && styles.textCentered,
             variant === "notched" && { fontSize: typography.sizeLg + 1, letterSpacing: 1.2 },
@@ -99,6 +98,7 @@ export default function ScreenHeader({
         { paddingTop: insets.top + 10, paddingHorizontal: spacing.screenPadding },
         // Room for the sheets of paper that hang below the title.
         variant === "paper" && { paddingBottom: SHEETS_HANG + 14 },
+        variant === "editorial" && { paddingBottom: SHORE_HANG },
         variant === "notched" && {
           backgroundColor: colors.surface,
           borderBottomWidth: 2,
@@ -107,17 +107,18 @@ export default function ScreenHeader({
       ]}
     >
       <PageTop height={insets.top + (subtitle ? 61 : 56)} />
-      <View style={[styles.row, headline && styles.pullBack]}>
-        {back}
-        {headline ? <View style={styles.spacer} /> : heading}
-        {actions ? (
-          <View style={styles.actions}>{actions}</View>
-        ) : (
-          // Balances the back button, so a centred title sits in the middle.
-          centered && <View style={styles.balance} />
-        )}
-      </View>
-      {headline && <View style={styles.headline}>{heading}</View>}
+      <HeaderTone>
+        <View style={[styles.row, variant === "editorial" && styles.pullBack]}>
+          {back}
+          {heading}
+          {actions ? (
+            <View style={styles.actions}>{actions}</View>
+          ) : (
+            // Balances the back button, so a centred title sits in the middle.
+            centered && <View style={styles.balance} />
+          )}
+        </View>
+      </HeaderTone>
       {variant === "cut" && (
         <View style={styles.rule}>
           <TickRule color={colors.textPrimary} />
@@ -141,12 +142,9 @@ const styles = StyleSheet.create({
     gap: 10,
     minHeight: 44,
   },
-  // A bare arrow's own padding would leave it indented from the headline below.
+  // A bare arrow's own padding would leave it indented from the page below.
   pullBack: {
     marginLeft: -11,
-  },
-  spacer: {
-    flex: 1,
   },
   balance: {
     width: 44,
@@ -170,9 +168,5 @@ const styles = StyleSheet.create({
   },
   textCentered: {
     textAlign: "center",
-  },
-  headline: {
-    flexDirection: "row",
-    marginTop: 2,
   },
 });

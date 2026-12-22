@@ -27,7 +27,10 @@ export default function Avatar({ name, index, size = 38 }: AvatarProps) {
   const initial = ([...name.trim()][0] ?? "?").toUpperCase();
   let letterColor = colors.accent;
   let box: ViewStyle = { borderRadius: size / 2, backgroundColor: colors.accentMuted };
-  if (variant === "sticker") {
+  if (variant === "editorial") {
+    box = { borderRadius: size / 2, backgroundColor: colors.background };
+    letterColor = colors.textPrimary;
+  } else if (variant === "sticker") {
     box = {
       borderRadius: size * 0.3,
       borderWidth: 2,

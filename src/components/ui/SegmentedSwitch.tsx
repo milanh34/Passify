@@ -1,6 +1,6 @@
 // src/components/ui/SegmentedSwitch.tsx
 //
-// Switches between a few views or values: underlined tabs in Harbor, plain words
+// Switches between a few views or values: a navy pill in Harbor, plain words
 // in Midnight, an outlined block in Pop, a solid pill in Dusk, joined blocks in Sharp.
 
 import React from "react";
@@ -75,10 +75,10 @@ function getSwitchLook(theme: AppThemeValues): SwitchLook {
   switch (theme.look.surface) {
     case "editorial":
       return {
-        track: { borderBottomWidth: 1, borderBottomColor: colors.surfaceBorder },
-        segment: { borderBottomWidth: 3, borderBottomColor: "transparent", marginBottom: -1 },
-        active: { borderBottomColor: colors.accent },
-        activeColor: colors.accent,
+        track: { backgroundColor: colors.surface, borderRadius: 999, padding: 4 },
+        segment: { borderRadius: 999 },
+        active: { backgroundColor: colors.textPrimary },
+        activeColor: colors.background,
       };
     case "flat":
       return {

@@ -1,7 +1,7 @@
 // src/components/tool/ToolStep.tsx
 //
 // One thing to fill in on a tool screen. Dusk numbers the steps on cards; Sharp heads a panel; Pop pins a label to
-// the corner of a sticker; Harbor and Midnight let the type do the work.
+// the corner of a sticker; Harbor uses a plain card; Midnight lets the type do the work.
 
 import React from "react";
 import { StyleSheet, Text, View } from "react-native";
@@ -28,7 +28,7 @@ export default function ToolStep({ step, title, aside, dense = false, children }
   switch (theme.look.surface) {
     case "editorial":
       return (
-        <View style={[styles.editorial, dense && { marginTop: 22 }]}>
+        <View style={[styles.editorial, surfaces.card, dense && { marginTop: 10 }]}>
           <View style={styles.head}>
             <Text
               style={[
@@ -36,7 +36,7 @@ export default function ToolStep({ step, title, aside, dense = false, children }
                 {
                   color: colors.textPrimary,
                   fontFamily: typography.fontDisplay,
-                  fontSize: typography.sizeXl,
+                  fontSize: typography.sizeLg + 1,
                 },
               ]}
             >
@@ -190,7 +190,9 @@ const styles = StyleSheet.create({
   },
   editorial: {
     gap: 12,
-    marginTop: 32,
+    marginTop: 14,
+    padding: 18,
+    borderRadius: 22,
   },
   flat: {
     gap: 10,
