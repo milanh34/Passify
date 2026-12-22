@@ -96,6 +96,13 @@ export function nestedRow(theme: AppThemeValues): ViewStyle {
       };
     case "solid":
       return { backgroundColor: colors.background, borderRadius: shapes.radiusMd };
+    case "ink":
+      return {
+        backgroundColor: colors.backgroundSecondary,
+        borderWidth: 2,
+        borderColor: colors.surfaceBorder,
+        borderRadius: shapes.radiusMd,
+      };
     case "cut":
       return { backgroundImage: cutCorner(colors.buttonSecondary, 10) };
     case "dex":
@@ -148,6 +155,13 @@ export function choiceBox(theme: AppThemeValues, active: boolean): ViewStyle {
         borderRadius: shapes.radiusMd,
         borderColor: colors.surfaceBorder,
         ...(active && { backgroundColor: colors.accentMuted, boxShadow: "none" }),
+      };
+    case "ink":
+      return {
+        borderRadius: shapes.radiusMd,
+        borderWidth: 2,
+        borderColor,
+        backgroundColor: active ? colors.accentMuted : colors.surface,
       };
     case "cut":
       return {
@@ -202,6 +216,7 @@ export function inputStyle(
     case "flat":
       return { ...boxed, borderColor: line ?? "transparent" };
     case "sticker":
+    case "ink":
       return { ...boxed, borderWidth: 2 };
     case "cut":
       return {
@@ -237,9 +252,9 @@ export function inputStyle(
   }
 }
 
-/** Sharp and Duelist set their headings in capitals; the others leave them as written. */
+/** Sharp, Trainer, Duelist and Halftone set their headings in capitals; the others leave them as written. */
 export function headingText(theme: AppThemeValues, text: string): string {
-  const capitals = ["notched", "cut", "dex"].includes(theme.look.surface);
+  const capitals = ["notched", "cut", "dex", "ink"].includes(theme.look.surface);
   return capitals ? text.toUpperCase() : text;
 }
 

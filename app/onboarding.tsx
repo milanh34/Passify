@@ -13,6 +13,7 @@ import { MotiView } from "../src/lib/moti";
 import { completeOnboarding } from "../src/utils/onboardingState";
 import { useAppTheme } from "../src/themes/hooks/useAppTheme";
 import { headingText, groupBox, sitsOnPage } from "../src/themes/layouts";
+import { SlipText } from "../src/components/art/ink/InkKit";
 import BrandMark from "../src/components/ui/BrandMark";
 import IconTile from "../src/components/ui/IconTile";
 import { useTour, endTourDemoMode } from "../src/tour/TourContext";
@@ -89,20 +90,37 @@ export default function OnboardingScreen() {
         </MotiView>
 
         <MotiView {...enter(90)}>
-          <Text
-            style={[
-              styles.title,
-              {
-                color: theme.colors.textPrimary,
-                fontFamily: theme.typography.fontDisplay,
-                fontSize: theme.typography.sizeHero + (variant === "flat" ? 12 : 4),
-              },
-              centered && styles.textCentered,
-            ]}
-            accessibilityRole="header"
-          >
-            {headingText(theme, "Welcome to Passify")}
-          </Text>
+          {variant === "ink" ? (
+            <SlipText
+              text={headingText(theme, "Welcome to Passify")}
+              gap={3}
+              style={[
+                styles.title,
+                styles.textCentered,
+                {
+                  color: theme.colors.textPrimary,
+                  fontFamily: theme.typography.fontDisplay,
+                  fontSize: theme.typography.sizeHero,
+                  lineHeight: theme.typography.sizeHero + 6,
+                },
+              ]}
+            />
+          ) : (
+            <Text
+              style={[
+                styles.title,
+                {
+                  color: theme.colors.textPrimary,
+                  fontFamily: theme.typography.fontDisplay,
+                  fontSize: theme.typography.sizeHero + (variant === "flat" ? 12 : 4),
+                },
+                centered && styles.textCentered,
+              ]}
+              accessibilityRole="header"
+            >
+              {headingText(theme, "Welcome to Passify")}
+            </Text>
+          )}
           <Text
             style={[
               styles.subtitle,

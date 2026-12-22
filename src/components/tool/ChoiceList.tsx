@@ -31,7 +31,7 @@ type ChoiceListProps<T extends string> = {
 };
 
 /** Themes whose larger choices are drawn by ChoiceCards. */
-const THEMED = new Set<SurfaceVariant>(["dex", "cut"]);
+const THEMED = new Set<SurfaceVariant>(["dex", "cut", "ink"]);
 
 export default function ChoiceList<T extends string>(props: ChoiceListProps<T>) {
   const theme = useAppTheme();
@@ -235,6 +235,7 @@ function ShortRow<T extends string>({ options, value, onChange, theme }: PartPro
     notched: 0,
     dex: 8,
     cut: 6,
+    ink: 8,
   };
   const variant = theme.look.surface;
 
@@ -322,6 +323,17 @@ function shortLook(
           backgroundColor: active ? colors.accent : colors.surface,
         },
         color: active ? colors.onAccent : colors.textSecondary,
+      };
+    case "ink":
+      return {
+        box: {
+          flexGrow: 1,
+          borderWidth: 2,
+          borderRadius: 3,
+          borderColor: colors.surfaceBorder,
+          backgroundColor: active ? colors.accent : colors.backgroundSecondary,
+        },
+        color: active ? colors.onAccent : colors.textPrimary,
       };
     case "cut":
       return {

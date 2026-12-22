@@ -11,6 +11,7 @@ import type { ViewStyle } from "react-native";
 import type { SurfaceVariant, ThemeLook } from "./types";
 import { cutCorner } from "./duelist";
 import { DEX_LINE } from "./trainer";
+import { INK, slip } from "./halftone";
 
 export interface ThemeSurfaces {
   /** Containers of content: platform and account cards, setting groups, results. */
@@ -125,6 +126,15 @@ function surfacesFor(variant: SurfaceVariant, c: SurfaceColors) {
         primary: { borderWidth: 2, boxShadow: "inset 0 -3px 0 rgba(0, 0, 0, 0.25)" },
       };
     }
+
+    case "ink":
+      // Halftone: inked outlines with the colour plates showing at the sides.
+      return {
+        card: { ...card, borderWidth: 2, boxShadow: slip(3) },
+        control: { ...control, borderWidth: 2 },
+        sheet: { ...sheet, borderWidth: 3, boxShadow: slip(5) },
+        primary: { borderWidth: 2, borderColor: INK, boxShadow: slip(3) },
+      };
 
     case "cut": {
       // Duelist: the fill is painted as a gradient that leaves one corner out.

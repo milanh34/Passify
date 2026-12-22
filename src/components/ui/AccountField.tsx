@@ -111,6 +111,7 @@ function getRowLook(theme: AppThemeValues, last: boolean): ViewStyle {
         paddingVertical: theme.look.surface === "ruled" ? 4 : 8,
       };
     case "sticker":
+    case "ink":
       return {
         paddingLeft: 12,
         paddingRight: 6,
@@ -158,13 +159,13 @@ function getRowLook(theme: AppThemeValues, last: boolean): ViewStyle {
   }
 }
 
-/** Wraps an account's fields; Pop boxes them in. */
+/** Wraps an account's fields; Pop and Halftone box them in. */
 export function AccountFieldGroup({ children }: { children: React.ReactNode }) {
   const theme = useAppTheme();
   return (
     <View
       style={
-        theme.look.surface === "sticker" && {
+        (theme.look.surface === "sticker" || theme.look.surface === "ink") && {
           backgroundColor: theme.colors.well,
           borderWidth: 2,
           borderColor: theme.colors.surfaceBorder,

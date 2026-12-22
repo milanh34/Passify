@@ -205,6 +205,15 @@ function rowLook(theme: AppThemeValues, first: boolean): ViewStyle {
       };
     case "flat":
       return { paddingVertical: 9 };
+    case "ink":
+      return {
+        padding: 10,
+        marginBottom: 8,
+        borderWidth: 2,
+        borderRadius: 3,
+        borderColor: colors.surfaceBorder,
+        backgroundColor: colors.backgroundSecondary,
+      };
     case "cut":
       return {
         padding: 10,

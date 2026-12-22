@@ -12,6 +12,7 @@ import { headingText, headingShadow } from "../../themes/layouts";
 import { TourTarget } from "../../tour/TourContext";
 import IconButton from "../IconButton";
 import { ScrambleText, TickRule } from "../art/duel/DuelKit";
+import { Halftone, SlipText } from "../art/ink/InkKit";
 
 type ScreenHeaderProps = {
   title: string;
@@ -71,6 +72,18 @@ export default function ScreenHeader({
               fontSize: typography.sizeXl,
             }}
           />
+        ) : variant === "ink" ? (
+          <SlipText
+            text={headingText(theme, title)}
+            numberOfLines={1}
+            gap={1.5}
+            style={{
+              color: colors.textPrimary,
+              fontFamily: typography.fontDisplay,
+              fontSize: typography.sizeXl,
+              lineHeight: typography.sizeXl + 7,
+            }}
+          />
         ) : (
           <Text
             accessibilityRole="header"
@@ -121,6 +134,7 @@ export default function ScreenHeader({
         },
       ]}
     >
+      {variant === "ink" && <Halftone color={colors.accent} />}
       <View style={[styles.row, headline && styles.pullBack]}>
         {back}
         {headline ? <View style={styles.spacer} /> : heading}

@@ -23,6 +23,7 @@ import { TourTarget } from "../tour/TourContext";
 import { POP_INK, popColor } from "../themes/pop";
 import { DEX_LINE } from "../themes/trainer";
 import { DUEL_INK } from "../themes/duelist";
+import { INK, INK_CYAN } from "../themes/halftone";
 import TabFlourish from "./TabFlourish";
 import { FLOATING_BAR_HEIGHT, TAB_HOP, floatingBarBottom, isFloatingBar } from "./tabBarLayout";
 import { playSound } from "../sound/sfx";
@@ -68,7 +69,8 @@ export default function AppTabBar({
   const isFloating = isFloatingBar(variant);
   const rowHeight = isFloating ? FLOATING_BAR_HEIGHT - 2 : variant === "minimal" ? 52 : 58;
   const showLabels = variant !== "minimal";
-  const capitals = variant === "angular" || variant === "slash" || variant === "ball";
+  const capitals =
+    variant === "angular" || variant === "slash" || variant === "ball" || variant === "burst";
 
   const row = (
     <View style={[styles.row, { height: rowHeight }]} onLayout={onLayout}>
@@ -182,6 +184,7 @@ function idleColor(variant: TabBarVariant, theme: AppThemeValues): string {
 function activeIconColor(variant: TabBarVariant, theme: AppThemeValues): string {
   if (variant === "blocks") return POP_INK;
   if (variant === "slash") return DUEL_INK;
+  if (variant === "burst") return INK;
   return activeColor(variant, theme);
 }
 
@@ -225,6 +228,14 @@ function barStyle(variant: TabBarVariant, theme: AppThemeValues): ViewStyle {
       };
     case "slash":
       return { backgroundColor: DUEL_INK, paddingTop: 4 };
+    case "burst":
+      return {
+        backgroundColor: colors.surface,
+        borderTopWidth: 3,
+        borderTopColor: colors.surfaceBorder,
+        boxShadow: `0 -3px 0 ${INK_CYAN}`,
+        paddingTop: 3,
+      };
     case "dock":
     default:
       return {

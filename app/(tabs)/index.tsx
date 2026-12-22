@@ -30,6 +30,7 @@ import Toast from "../../src/components/Toast";
 import SearchBar from "../../src/components/SearchBar";
 import GroupBar from "../../src/components/GroupBar";
 import { ScrambleText, TickRule } from "../../src/components/art/duel/DuelKit";
+import { Halftone, SlipText } from "../../src/components/art/ink/InkKit";
 import { requestGroup } from "../../src/utils/pendingGroup";
 import SortModal from "../../src/components/SortModal";
 import PlatformIcon from "../../src/components/PlatformIcon";
@@ -573,6 +574,7 @@ export default function ManageScreen() {
         },
       ]}
     >
+      {theme.look.surface === "ink" && <Halftone color={theme.colors.accent} />}
       <ScreenFade>
         <View
           style={[
@@ -592,6 +594,22 @@ export default function ManageScreen() {
                   color: theme.colors.textPrimary,
                   fontFamily: theme.typography.fontDisplay,
                   fontSize: theme.typography.sizeXxl,
+                },
+              ]}
+            />
+          ) : theme.look.surface === "ink" ? (
+            <SlipText
+              text={headingText(
+                theme,
+                isSelectionMode ? `${selectedPlatforms.size} Selected` : "Manage"
+              )}
+              style={[
+                styles.title,
+                {
+                  color: theme.colors.textPrimary,
+                  fontFamily: theme.typography.fontDisplay,
+                  fontSize: theme.typography.sizeXxl,
+                  lineHeight: theme.typography.sizeXxl + 8,
                 },
               ]}
             />

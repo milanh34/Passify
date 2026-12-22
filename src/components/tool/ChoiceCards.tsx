@@ -1,6 +1,6 @@
 // src/components/tool/ChoiceCards.tsx
 //
-// The larger choices in Trainer and Duelist: one under another,
+// The larger choices in Trainer, Duelist and Halftone: one under another,
 // with the chosen one filled in and explained.
 
 import React from "react";
@@ -82,6 +82,16 @@ function cardLook(theme: AppThemeValues, active: boolean): { box: ViewStyle; col
           backgroundColor: active ? colors.accentMuted : "transparent",
         },
         color: colors.textPrimary,
+      };
+    case "ink":
+      return {
+        box: {
+          borderWidth: 2,
+          borderRadius: 3,
+          borderColor: colors.surfaceBorder,
+          backgroundColor: active ? colors.accent : colors.backgroundSecondary,
+        },
+        color: active ? colors.onAccent : colors.textPrimary,
       };
     case "cut":
       return {

@@ -8,6 +8,7 @@ import { StyleSheet, Text, View, type ViewStyle } from "react-native";
 import { useAppTheme } from "../../themes/hooks/useAppTheme";
 import { POP_INK, popColor } from "../../themes/pop";
 import { TRAINER_INK, typeColor } from "../../themes/trainer";
+import { INK, panelColor } from "../../themes/halftone";
 
 type AvatarProps = {
   /** The account's title; its first letter is shown. */
@@ -57,6 +58,14 @@ export default function Avatar({ name, index, size = 38 }: AvatarProps) {
   } else if (variant === "dex") {
     box = { borderRadius: 14, backgroundColor: typeColor(name) };
     letterColor = TRAINER_INK;
+  } else if (variant === "ink") {
+    box = {
+      borderWidth: 2,
+      borderColor: INK,
+      backgroundColor: panelColor(index),
+      transform: [{ skewX: index % 2 === 0 ? "-8deg" : "8deg" }],
+    };
+    letterColor = INK;
   } else if (variant === "cut") {
     box = { backgroundColor: colors.accent };
     letterColor = colors.onAccent;

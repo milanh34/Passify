@@ -117,6 +117,18 @@ function getSwitchLook(theme: AppThemeValues): SwitchLook {
         active: { backgroundColor: colors.accent, ...surfaces.primary },
         activeColor: colors.onAccent,
       };
+    case "ink":
+      return {
+        track: { gap: 8 },
+        segment: {
+          backgroundColor: colors.surface,
+          borderWidth: 2,
+          borderColor: colors.surfaceBorder,
+          borderRadius: theme.shapes.radiusMd,
+        },
+        active: { backgroundColor: colors.accent },
+        activeColor: colors.onAccent,
+      };
     case "cut":
       return {
         track: { gap: 6 },

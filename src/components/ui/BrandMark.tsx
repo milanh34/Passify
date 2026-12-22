@@ -11,6 +11,8 @@ import Starburst from "./Starburst";
 import VaultBall from "../art/VaultBall";
 import Wobble from "../art/Wobble";
 import { cutCorner } from "../../themes/duelist";
+import { INK, INK_YELLOW } from "../../themes/halftone";
+import { InkBurst } from "../art/ink/InkKit";
 
 type BrandMarkProps = { icon: keyof typeof Ionicons.glyphMap; size?: number };
 
@@ -51,6 +53,12 @@ export default function BrandMark({ icon, size = 88 }: BrandMarkProps) {
         <Wobble>
           <VaultBall size={size * 1.25} />
         </Wobble>
+      );
+    case "ink":
+      return (
+        <InkBurst width={size * 1.5} color={INK_YELLOW}>
+          <Ionicons name={icon} size={iconSize} color={INK} />
+        </InkBurst>
       );
     case "cut":
       box = { backgroundImage: cutCorner(colors.accent, 16) };

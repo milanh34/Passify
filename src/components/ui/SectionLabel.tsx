@@ -6,6 +6,7 @@ import React from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { useAppTheme } from "../../themes/hooks/useAppTheme";
 import { headingText } from "../../themes/layouts";
+import { Caption } from "../art/ink/InkKit";
 
 type SectionLabelProps = { children: string; first?: boolean };
 
@@ -13,6 +14,14 @@ export default function SectionLabel({ children, first = false }: SectionLabelPr
   const theme = useAppTheme();
   const { colors, typography } = theme;
   const variant = theme.look.surface;
+
+  if (variant === "ink") {
+    return (
+      <Caption style={[styles.caption, { marginTop: first ? 4 : 24 }]}>
+        {headingText(theme, children)}
+      </Caption>
+    );
+  }
 
   return (
     <View
@@ -67,6 +76,10 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 8,
+    marginBottom: 10,
+  },
+  caption: {
+    marginLeft: 4,
     marginBottom: 10,
   },
   chip: {

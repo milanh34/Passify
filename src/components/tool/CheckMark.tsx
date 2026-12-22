@@ -16,6 +16,7 @@ const RADIUS = {
   notched: 0,
   dex: 12,
   cut: 0,
+  ink: 3,
 };
 
 export default function CheckMark({ checked }: { checked: boolean }) {

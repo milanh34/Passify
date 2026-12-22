@@ -10,6 +10,7 @@ import { textColorOn } from "../../themes/contrast";
 import { headingText } from "../../themes/layouts";
 import { POP_INK } from "../../themes/pop";
 import { cutCorner } from "../../themes/duelist";
+import { INK } from "../../themes/halftone";
 import PressSlab from "./PressSlab";
 import { withAlpha } from "../../themes/surfaces";
 import { withSound } from "../../sound/sfx";
@@ -91,6 +92,19 @@ function getActionLook(theme: AppThemeValues, tone: Tone): { box: ViewStyle; col
           borderRadius: shapes.radiusMd,
         },
         color: tone === "neutral" ? colors.textPrimary : textColorOn(fill, ["#FFFFFF", POP_INK]),
+      };
+    }
+    case "ink": {
+      const fill =
+        tone === "danger" ? colors.error : tone === "accent" ? colors.accent : colors.surface;
+      return {
+        box: {
+          backgroundColor: fill,
+          borderWidth: 2,
+          borderColor: colors.surfaceBorder,
+          borderRadius: shapes.radiusMd,
+        },
+        color: tone === "neutral" ? colors.textPrimary : textColorOn(fill, ["#FFFFFF", INK]),
       };
     }
     case "cut":

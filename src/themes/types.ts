@@ -5,7 +5,7 @@
 // the system or stays light or dark.
 
 export type ThemeId =
-  "harbor" | "ledger" | "midnight" | "dusk" | "sharp" | "pop" | "trainer" | "duelist";
+  "harbor" | "ledger" | "midnight" | "dusk" | "sharp" | "pop" | "trainer" | "duelist" | "halftone";
 
 export type ColorMode = "light" | "dark";
 
@@ -22,9 +22,10 @@ export type AppearancePreference = "system" | ColorMode;
  * - angular: square segments, the active one filled and underlined
  * - ball: a red bar with a capture ball that rolls to the active tab
  * - slash: a dark bar, a slanted block of red behind the active icon
+ * - burst: an inked bar, a comic impact behind the active icon
  */
 export type TabBarVariant =
-  "dock" | "ledger" | "minimal" | "blocks" | "pill" | "angular" | "ball" | "slash";
+  "dock" | "ledger" | "minimal" | "blocks" | "pill" | "angular" | "ball" | "slash" | "burst";
 
 /**
  * How cards, controls and sheets are drawn.
@@ -36,9 +37,10 @@ export type TabBarVariant =
  * - notched: square corners, accent rule down the left edge
  * - dex: white guide cards, colour-coded tags (Trainer)
  * - cut: no outline, the bottom right corner sliced off (Duelist)
+ * - ink: a black outline with cyan and red slipping out on either side (Halftone)
  */
 export type SurfaceVariant =
-  "editorial" | "ruled" | "flat" | "sticker" | "solid" | "notched" | "dex" | "cut";
+  "editorial" | "ruled" | "flat" | "sticker" | "solid" | "notched" | "dex" | "cut" | "ink";
 
 /**
  * How the platform list on Manage is laid out.
@@ -47,10 +49,11 @@ export type SurfaceVariant =
  * - plain: rows straight on the background, no lines
  * - tiles: big blocks of colour, two to a row
  * - ledger: ruled rows with the account counts in a column of their own
- * - dex, roster: drawn by the components in
+ * - dex, roster, panels: drawn by the components in
  *   src/components/platforms
  */
-export type ListVariant = "cards" | "compact" | "plain" | "tiles" | "ledger" | "dex" | "roster";
+export type ListVariant =
+  "cards" | "compact" | "plain" | "tiles" | "ledger" | "dex" | "roster" | "panels";
 
 export interface ThemePalette {
   background: string;

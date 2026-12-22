@@ -11,7 +11,7 @@ import { useIsFocused } from "expo-router";
 import { useAppTheme } from "../../themes/hooks/useAppTheme";
 import { POP_INK, popColor } from "../../themes/pop";
 import Starburst from "../ui/Starburst";
-import { DuelHero, GuideHero } from "./themedHeroes";
+import { DuelHero, GuideHero, InkHero } from "./themedHeroes";
 
 type ToolHeroProps = {
   title: string;
@@ -133,6 +133,8 @@ export default function ToolHero({ title, subtitle, icon, hue }: ToolHeroProps) 
 
     case "dex":
       return <GuideHero title={title} subtitle={subtitle} icon={icon} hue={hue} />;
+    case "ink":
+      return <InkHero title={title} subtitle={subtitle} icon={icon} hue={hue} />;
     case "cut":
       return <DuelHero title={title} subtitle={subtitle} icon={icon} hue={hue} />;
     case "sticker":

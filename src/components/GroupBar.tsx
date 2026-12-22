@@ -136,6 +136,8 @@ function Chip({
         styles.chip,
         choiceBox(theme, active),
         quiet && styles.quiet,
+        // Halftone's black outline would vanish against its night page.
+        quiet && theme.look.surface === "ink" && { borderColor: colors.textMuted },
         pressed && styles.pressed,
       ]}
     >
