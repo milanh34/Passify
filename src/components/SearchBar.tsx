@@ -75,7 +75,7 @@ export default function SearchBar({
 
   return (
     <View style={styles.container}>
-      <View style={[styles.searchBar, inputStyle(theme, { focused: isFocused })]}>
+      <View style={[styles.searchBar, inputStyle(theme, { focused: isFocused, search: true })]}>
         <Pressable
           onPress={toggleSuggestions}
           style={styles.searchIconButton}

@@ -7,7 +7,7 @@ import React from "react";
 import { Pressable, StyleSheet, Text, View, type ViewStyle } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useAppTheme, type AppThemeValues } from "../../themes/hooks/useAppTheme";
-import { headingText } from "../../themes/layouts";
+import { choiceInk, headingText } from "../../themes/layouts";
 import { KEY, KEY_INK } from "../../themes/cobalt";
 import { cutCorner } from "../../themes/duelist";
 import type { Choice } from "./ChoiceList";
@@ -64,6 +64,13 @@ export default function ChoiceCards<T extends string>({
                 </Text>
               )}
             </View>
+            {theme.look.surface === "tonal" && (
+              <Ionicons
+                name={active ? "radio-button-on" : "radio-button-off"}
+                size={22}
+                color={active ? theme.colors.accent : theme.colors.textSecondary}
+              />
+            )}
           </Pressable>
         );
       })}
@@ -91,6 +98,11 @@ function cardLook(theme: AppThemeValues, active: boolean): { box: ViewStyle; col
           backgroundColor: active ? colors.accent : colors.buttonSecondary,
         },
         color: active ? colors.onAccent : colors.textPrimary,
+      };
+    case "tonal":
+      return {
+        box: { borderRadius: 16, backgroundColor: active ? colors.accentMuted : colors.well },
+        color: active ? choiceInk(theme) : colors.textPrimary,
       };
     case "keys":
       return {

@@ -229,6 +229,9 @@ export default function PlatformFormModal({
     styles.currentIconBox,
     choiceBox(theme, selectedIconType === kind),
     { backgroundColor: theme.colors.well },
+    // Material marks its choices with a fill, which the icon's own backing hides.
+    theme.look.surface === "tonal" &&
+      selectedIconType === kind && { borderColor: theme.colors.accent, borderWidth: 2 },
   ];
 
   const chip = (selected: boolean) => [styles.groupChip, choiceBox(theme, selected)];
@@ -236,6 +239,11 @@ export default function PlatformFormModal({
     color: selected ? choiceInk(theme) : theme.colors.textPrimary,
     fontFamily: selected ? theme.typography.fontBold : theme.typography.fontRegular,
     fontSize: 13,
+  });
+  // Under the picture, on the page itself.
+  const iconCaption = (selected: boolean) => ({
+    ...chipText(selected),
+    color: selected ? theme.colors.accent : theme.colors.textPrimary,
   });
   const hint = [
     styles.groupHint,
@@ -343,7 +351,7 @@ export default function PlatformFormModal({
                       </Text>
                     )}
                   </View>
-                  <Text style={[styles.iconHalfLabel, chipText(selectedIconType === "default")]}>
+                  <Text style={[styles.iconHalfLabel, iconCaption(selectedIconType === "default")]}>
                     Standard
                   </Text>
                 </Pressable>
@@ -374,7 +382,7 @@ export default function PlatformFormModal({
                       />
                     )}
                   </View>
-                  <Text style={[styles.iconHalfLabel, chipText(selectedIconType === "custom")]}>
+                  <Text style={[styles.iconHalfLabel, iconCaption(selectedIconType === "custom")]}>
                     Your picture
                   </Text>
                 </Pressable>

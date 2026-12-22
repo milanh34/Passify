@@ -58,6 +58,7 @@ export default function SectionLabel({ children, first = false }: SectionLabelPr
             fontFamily: typography.fontDisplay,
             fontSize: typography.sizeXl - 2,
           },
+          variant === "tonal" && { color: colors.accent, fontSize: typography.sizeSm + 1 },
           variant === "keys" && { fontSize: typography.sizeMd },
           variant === "notched" && { letterSpacing: 1.4, color: colors.textPrimary },
         ]}

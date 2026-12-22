@@ -18,6 +18,7 @@ const RADIUS = {
   cut: 0,
   paper: 11,
   keys: 6,
+  tonal: 4,
 };
 
 export default function CheckMark({ checked }: { checked: boolean }) {

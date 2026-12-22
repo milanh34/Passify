@@ -136,10 +136,14 @@ function Chip({
         styles.chip,
         choiceBox(theme, active),
         quiet && styles.quiet,
+        quiet && theme.look.surface === "tonal" && styles.solid,
         pressed && styles.pressed,
       ]}
     >
       {active && theme.look.surface === "cut" && <CornerBrackets inset={2} size={8} />}
+      {active && !icon && theme.look.surface === "tonal" && (
+        <Ionicons name="checkmark" size={16} color={color} />
+      )}
       {icon && <Ionicons name={icon} size={15} color={color} />}
       <Text style={{ color, fontFamily: typography.fontBold, fontSize: typography.sizeSm }}>
         {headingText(theme, label)}
@@ -210,6 +214,9 @@ const styles = StyleSheet.create({
   quiet: {
     backgroundColor: "transparent",
     borderStyle: "dashed",
+  },
+  solid: {
+    borderStyle: "solid",
   },
   pressed: {
     opacity: 0.7,

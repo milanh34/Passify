@@ -30,6 +30,7 @@ export default function IconTile({ icon, size = 34 }: IconTileProps) {
     case "ruled":
     case "flat":
     case "keys":
+    case "tonal":
       color = colors.textSecondary;
       break;
     case "sticker":

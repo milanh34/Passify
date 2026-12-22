@@ -1,6 +1,6 @@
 // src/components/ui/OptionSheet.tsx
 //
-// Pick one of a list. Rises from the bottom edge in Midnight, Pop and Dusk; opens as a
+// Pick one of a list. Rises from the bottom edge in Midnight, Pop, Dusk and Material; opens as a
 // dialog in the middle of the screen in Harbor, Ledger and Sharp.
 
 import React from "react";
@@ -43,7 +43,11 @@ export default function OptionSheet<T extends string>({
   const { colors, components, shapes, surfaces, typography } = theme;
   const variant = theme.look.surface;
   const fromBottom =
-    variant === "flat" || variant === "sticker" || variant === "solid" || variant === "dex";
+    variant === "flat" ||
+    variant === "sticker" ||
+    variant === "solid" ||
+    variant === "dex" ||
+    variant === "tonal";
   const lined = variant === "ruled" || variant === "editorial";
 
   const placement: ViewStyle = fromBottom

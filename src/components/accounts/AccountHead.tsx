@@ -44,6 +44,7 @@ export default function AccountHead(props: AccountHeadProps) {
     case "plain":
     case "cutouts":
     case "keys":
+    case "rows":
       return <PlainHead {...props} theme={theme} />;
   }
 }

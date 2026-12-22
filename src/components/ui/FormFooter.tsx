@@ -39,7 +39,9 @@ export default function FormFooter({ onCancel, onSave, saveLabel }: FormFooterPr
           styles.cancel,
           {
             ...surfaces.control,
-            ...((theme.look.surface === "flat" || theme.look.surface === "paper") && {
+            ...((theme.look.surface === "flat" ||
+              theme.look.surface === "paper" ||
+              theme.look.surface === "tonal") && {
               backgroundColor: colors.buttonSecondary,
             }),
             borderColor: colors.surfaceBorder,

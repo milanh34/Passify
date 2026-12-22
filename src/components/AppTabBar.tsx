@@ -2,7 +2,7 @@
 //
 // Bottom tab bar drawn in the theme's own style (see TabBarVariant): Harbor's dock,
 // Ledger's ruled bar, Midnight's bare icons, Pop's hopping blocks, Dusk's solid pill,
-// Sharp's square segments, Cobalt's sliding key, and the marks in
+// Sharp's square segments, Cobalt's sliding key, Material's tinted pill, and the marks in
 // TabFlourish for the rest. The indicator slides to the active tab with a spring.
 //
 // The floating bars lie over the screen so content scrolls beneath them; screens keep
@@ -25,6 +25,7 @@ import { POP_INK, popColor } from "../themes/pop";
 import { DEX_LINE } from "../themes/trainer";
 import { DUEL_INK } from "../themes/duelist";
 import { PAPER_INK } from "../themes/papercut";
+import { tones } from "../themes/material";
 import { KEY, KEY_INK, KEY_SIDE } from "../themes/cobalt";
 import { PaperEdge } from "./art/paper/PaperKit";
 import TabFlourish from "./TabFlourish";
@@ -70,7 +71,13 @@ export default function AppTabBar({
   const onLayout = (event: LayoutChangeEvent) => setRowWidth(event.nativeEvent.layout.width);
 
   const isFloating = isFloatingBar(variant);
-  const rowHeight = isFloating ? FLOATING_BAR_HEIGHT - 2 : variant === "minimal" ? 52 : 58;
+  const rowHeight = isFloating
+    ? FLOATING_BAR_HEIGHT - 2
+    : variant === "minimal"
+      ? 52
+      : variant === "tonal"
+        ? 64
+        : 58;
   const showLabels = variant !== "minimal";
   const capitals = variant === "angular" || variant === "slash" || variant === "ball";
 
@@ -151,7 +158,11 @@ export default function AppTabBar({
               accessibilityRole="tab"
               accessibilityState={{ selected: focused }}
               accessibilityLabel={options.tabBarAccessibilityLabel ?? label}
-              style={[styles.tab, variant === "ledger" && styles.ledgerTab]}
+              style={[
+                styles.tab,
+                variant === "ledger" && styles.ledgerTab,
+                variant === "tonal" && styles.tonalTab,
+              ]}
             >
               {face}
             </Pressable>
@@ -192,6 +203,7 @@ function idleColor(variant: TabBarVariant, theme: AppThemeValues): string {
 /** The chosen tab's icon, where it sits on a colour of its own. */
 function activeIconColor(variant: TabBarVariant, theme: AppThemeValues): string {
   if (variant === "blocks") return POP_INK;
+  if (variant === "tonal") return tones(theme.isDark).onChosen;
   if (variant === "slash") return DUEL_INK;
   if (variant === "paper") return PAPER_INK;
   return activeColor(variant, theme);
@@ -201,7 +213,7 @@ function activeColor(variant: TabBarVariant, theme: AppThemeValues): string {
   if (variant === "ball") return theme.colors.textPrimary;
   if (variant === "slash") return "#FFFFFF";
   if (variant === "keys") return KEY_INK;
-  if (variant === "minimal") return theme.colors.textPrimary;
+  if (variant === "minimal" || variant === "tonal") return theme.colors.textPrimary;
   if (variant === "blocks") return theme.colors.textPrimary;
   if (variant === "pill") return theme.colors.onAccent;
   return theme.colors.accent;
@@ -240,6 +252,8 @@ function barStyle(variant: TabBarVariant, theme: AppThemeValues): ViewStyle {
       return { backgroundColor: DUEL_INK, paddingTop: 4 };
     case "paper":
       return { backgroundColor: colors.surface, paddingTop: 2 };
+    case "tonal":
+      return { backgroundColor: colors.surface, paddingTop: 4 };
     case "keys":
       return { backgroundColor: colors.surface, paddingTop: 8, paddingHorizontal: 10 };
     case "dock":
@@ -416,6 +430,21 @@ function Indicator({
         />
       );
       break;
+    case "tonal":
+      mark = (
+        <View
+          style={{
+            position: "absolute",
+            // Centred on the icon.
+            top: 4,
+            width: 62,
+            height: 32,
+            borderRadius: 16,
+            backgroundColor: colors.accentMuted,
+          }}
+        />
+      );
+      break;
     case "keys":
       mark = (
         <View
@@ -465,6 +494,9 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     gap: 3,
+  },
+  tonalTab: {
+    gap: 8,
   },
   ledgerTab: {
     gap: 2,

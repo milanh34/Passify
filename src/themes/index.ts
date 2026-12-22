@@ -11,6 +11,7 @@ import { trainer } from "./trainer";
 import { duelist } from "./duelist";
 import { papercut } from "./papercut";
 import { cobalt } from "./cobalt";
+import { material } from "./material";
 
 export * from "./types";
 export { useAppTheme } from "./hooks/useAppTheme";
@@ -28,6 +29,7 @@ export const THEME_LIST: ThemeDefinition[] = [
   duelist,
   papercut,
   cobalt,
+  material,
   dusk,
   sharp,
 ];

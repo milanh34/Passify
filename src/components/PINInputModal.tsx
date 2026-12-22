@@ -647,6 +647,7 @@ function keyGap(theme: AppThemeValues): number {
     cut: 8,
     paper: 14,
     keys: 16,
+    tonal: 14,
   };
   return gaps[theme.look.surface];
 }
@@ -687,6 +688,8 @@ function keyLook(theme: AppThemeValues): ViewStyle {
       };
     case "paper":
       return { ...surfaces.control, borderRadius: round };
+    case "tonal":
+      return { borderRadius: round, backgroundColor: colors.buttonSecondary };
     case "keys":
       return {
         width: 88,

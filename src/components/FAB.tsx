@@ -5,6 +5,7 @@ import { Pressable, StyleSheet, ViewStyle } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { cutCorner } from "../themes/duelist";
 import { useAppTheme } from "../themes/hooks/useAppTheme";
+import { tones } from "../themes/material";
 import { textColorOn } from "../themes/contrast";
 import { withSound } from "../sound/sfx";
 
@@ -26,6 +27,11 @@ export default function FAB({
   const backgroundColor = color || theme.colors.buttonPrimary;
   const ownColor = backgroundColor !== theme.colors.buttonPrimary;
 
+  const tonal = theme.look.surface === "tonal";
+  const tone = tones(theme.isDark);
+  const ink =
+    tonal && !ownColor ? tone.onHero : textColorOn(backgroundColor, ["#FFFFFF", "#0B0F14"]);
+
   return (
     <Pressable
       style={({ pressed }) => [
@@ -46,17 +52,14 @@ export default function FAB({
             boxShadow: "none",
             elevation: 0,
           }),
+          ...(tonal && { borderRadius: 16, ...(!ownColor && { backgroundColor: tone.hero }) }),
         },
         style,
       ]}
       onPress={withSound("tap", onPress)}
       android_ripple={{ color: theme.colors.accentMuted }}
     >
-      <Ionicons
-        name={icon as any}
-        size={theme.components.fab.iconSize}
-        color={iconColor ?? textColorOn(backgroundColor, ["#FFFFFF", "#0B0F14"])}
-      />
+      <Ionicons name={icon as any} size={theme.components.fab.iconSize} color={iconColor ?? ink} />
     </Pressable>
   );
 }

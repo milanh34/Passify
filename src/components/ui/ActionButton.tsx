@@ -10,6 +10,7 @@ import { textColorOn } from "../../themes/contrast";
 import { headingText } from "../../themes/layouts";
 import { POP_INK } from "../../themes/pop";
 import { cutCorner } from "../../themes/duelist";
+import { tones } from "../../themes/material";
 import { KEY, KEY_INK } from "../../themes/cobalt";
 import PressSlab from "./PressSlab";
 import { withAlpha } from "../../themes/surfaces";
@@ -101,6 +102,13 @@ function getActionLook(theme: AppThemeValues, tone: Tone): { box: ViewStyle; col
             color: colors.onAccent,
           }
         : { box: { backgroundColor: colors.buttonSecondary, borderRadius: 22 }, color: toned };
+    case "tonal":
+      return tone === "accent"
+        ? { box: { backgroundColor: colors.accent, borderRadius: 22 }, color: colors.onAccent }
+        : {
+            box: { borderWidth: 1, borderColor: tones(theme.isDark).outline, borderRadius: 22 },
+            color: toned,
+          };
     case "keys":
       return tone === "accent"
         ? { box: { backgroundColor: KEY, borderRadius: shapes.radiusMd }, color: KEY_INK }

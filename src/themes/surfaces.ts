@@ -146,6 +146,15 @@ function surfacesFor(variant: SurfaceVariant, c: SurfaceColors) {
         sheet: { ...sheet, borderWidth: 0 },
         primary: { backgroundColor: KEY_HOT, boxShadow: `0 4px 0 ${keySide(KEY_HOT)}` },
       };
+    case "tonal":
+      // Material: tone alone, with the ripple of a press on top.
+      return {
+        card: { ...card, borderWidth: 0 },
+        control: { ...control, borderWidth: 0 },
+        sheet: { ...sheet, borderWidth: 0 },
+        primary: {},
+      };
+
     case "cut": {
       // Duelist: the fill is painted as a gradient that leaves one corner out.
       const cut = (color: string, size?: number) => ({
