@@ -1,314 +1,212 @@
 // src/constants/legalContent.ts
+//
+// The legal pages, in the small set of markdown that app/legal.tsx can draw. Keep them true
+// to the code: storage, wrong-PIN limits, permissions and the list of dependencies.
+
+const UPDATED = "2026-12-23";
 
 export const PRIVACY_POLICY = {
-  lastUpdated: "2026-01-31",
-  version: "1.0",
+  lastUpdated: UPDATED,
+  version: "2.0",
   content: `
 # Privacy Policy
 
-**Last Updated: January 31, 2026**
+**Last updated: December 23, 2026**
 
-## Introduction
+## The short version
 
-Passify ("we," "our," or "us") is committed to protecting your privacy. This Privacy Policy explains how we handle your information when you use our mobile application.
+Passify keeps your passwords on your phone. There is no Passify account, no Passify server and no tracking of any kind. We never receive your data, so we can't read it, sell it, share it or lose it.
 
-## Summary
+"We" and "us" in this policy mean Milan Haria, the developer of Passify.
 
-**We do not collect, store, or transmit any of your personal data to external servers.** Passify is designed as a completely offline, privacy-first password manager.
+## What we collect
 
-## Information We Do NOT Collect
+Nothing. Passify has no analytics, no advertising, no crash reporting and no sign-up. Its code makes no network requests.
 
-- ❌ We do NOT collect personal information
-- ❌ We do NOT collect usage analytics
-- ❌ We do NOT use tracking cookies
-- ❌ We do NOT share data with third parties
-- ❌ We do NOT have access to your passwords
-- ❌ We do NOT transmit any data over the internet
+On Android the app lists the internet permission, because the framework it is built with adds it to every app. Passify does not use it.
 
-## How Your Data is Stored
+If you get Passify from an app store, the store may collect its own information, such as download counts, under its own privacy policy.
 
-### Local Storage Only
-All your data is stored **exclusively on your device** using:
-- **Encrypted Database**: Your accounts and passwords are encrypted using AES-256 encryption with a device-specific key stored in secure hardware
-- **Secure Enclave**: Your PIN, encryption keys, and sensitive preferences are stored in your device's secure hardware (iOS Keychain / Android Keystore)
+## What is kept on your phone
 
-### Encryption Details
-- **Algorithm**: AES-256-CTR with HMAC-SHA256 authentication
-- **Key Derivation**: PBKDF2-HMAC-SHA256 with 600,000 iterations
-- **PIN Storage**: Hashed with PBKDF2-HMAC-SHA256 (210,000 iterations), never stored in plaintext
-- **Database Encryption Key**: Stored in device's secure hardware, never exposed
+### Encrypted
 
-## Connected Accounts Feature
+- Your platforms and accounts, with every text field you save in them
+- The list of fields each platform uses
 
-Passify includes a Connected Accounts feature that helps you:
-- Identify accounts using the same email across platforms
-- View security relationships between your accounts
-- Navigate between related accounts easily
+These are encrypted with AES-256 and checked for tampering with HMAC-SHA256. The key is made at random on your phone and kept in the iOS Keychain or in storage protected by the Android Keystore.
 
-**Important**: This analysis happens entirely on your device. No data is sent to any server.
+Your PIN is never saved. Passify keeps a salted hash of it (PBKDF2-HMAC-SHA256, 210,000 rounds), the number of digits it has and the count of wrong attempts in that same protected storage.
 
-## Backup Images
+### Not encrypted by Passify
 
-When you create a backup using the Encoder feature:
-- The backup is encrypted with your chosen password using AES-256
-- The encrypted data is encoded into a PNG image
-- This image is saved to your device or shared via your chosen method
-- **We never see or have access to these backups**
+- Photos you attach to an account. They sit in Passify's private folder, which other apps can't open, but they are not encrypted the way your passwords are.
+- The names of your groups, and which platforms and accounts are in a group or hidden
+- Your settings: theme, sounds, animation, date and phone formats, sorting, privacy mode, auto-lock and export formats you made
 
-## Biometric Data
+These stay on your phone too. Your phone's own encryption protects them while it is locked.
 
-If you enable biometric authentication:
-- Biometric data (fingerprint, face) is handled entirely by your device's operating system
-- We never access, store, or process your biometric data
-- We only receive a success/failure response from the system
+## PIN, fingerprint and face unlock
 
-## Display Preferences
+Your phone checks your fingerprint or face. Passify only learns whether it matched, and never sees or stores the fingerprint or face itself.
 
-Passify stores your display preferences locally:
-- Date format preferences (DD/MM/YYYY, MM/DD/YYYY, YYYY-MM-DD)
-- Phone number format preferences
-- Theme and font selections
-- Animation preferences
+After 5 wrong PINs in a row Passify makes you wait, and the wait grows with more wrong tries. After 30 wrong PINs in a row it erases the vault, its key, attached photos, groups and hidden account lists. You see a warning from the 25th try. Unlocking correctly starts the count again.
 
-These preferences are stored locally and never transmitted.
+## Backups
 
-## Password Generator
+A backup holds your accounts and their photos. It is encrypted with the password you choose, using AES-256, HMAC-SHA256 and a key made with 600,000 rounds of PBKDF2-HMAC-SHA256. You can save it as a colour image, hidden inside a photo, or as a .passify file.
 
-The password generator feature:
-- Generates passwords entirely on your device
-- Uses cryptographically secure random number generation
-- Does not store or transmit generated passwords unless you save them
+You decide where a backup goes. If you share it or put it in a cloud drive, that service's own privacy policy applies to it. A copy of the encrypted backup can stay in the app's temporary storage until your phone clears it.
 
-## Children's Privacy
+## Text exports are not encrypted
 
-Passify does not knowingly collect information from children under 13. The app is intended for general audiences who need to manage passwords.
+Exporting in Transfer gives you readable text, with your passwords in it. Anyone who gets that text can read it. Delete it once you have used it, and use the Encoder for backups.
 
-## Data Deletion
+## Clipboard, screenshots and keyboard
 
-Since all data is stored locally on your device:
-- Uninstalling the app removes all data
-- You can manually clear data through your device settings
-- No data remains on any external servers (because none exists)
+- A field you copy is cleared from the clipboard after 30 seconds, and a full export after 60 seconds. If Passify is in the background when the time is up, it clears when you next open the app. Keyboards and other apps with clipboard history may keep their own copy.
+- Screenshots and screen recording are blocked unless you allow them in Settings.
+- Your keyboard is a separate app with its own privacy policy.
 
-## Changes to This Policy
+## Permissions
 
-We may update this Privacy Policy from time to time. We will notify you of any changes by updating the "Last Updated" date.
+- Fingerprint or face: only if you turn on that kind of unlock
+- Photos and files: only the ones you pick, for account photos, platform pictures, imports and backups
 
-## Contact Us
+Passify does not use your camera, microphone, location or contacts.
 
-If you have questions about this Privacy Policy, please contact us at:
-- GitHub: https://github.com/milanh34
+## Features that look at your data
 
-## Your Rights
+Search, connected platforms, password strength and the password generator all work on your phone. Generated passwords are saved only if you save them.
 
-Since we don't collect any data, traditional data rights (access, deletion, portability) are automatically fulfilled—you have complete control over your data on your device.
+## Phone backups and deleting your data
+
+- On Android, Passify keeps itself out of Google's app backups.
+- On an iPhone, a phone backup can include Passify's files. The vault in it can't be opened on another phone, because the key does not leave yours, but attached photos can be read from it.
+- You can delete any account, platform or photo inside the app. Uninstalling Passify deletes its data. An iPhone may keep the old key after that, which is of no use without the vault.
+- Backups and exports you saved elsewhere are yours to delete.
+
+## Your rights
+
+Privacy laws may give you the right to see, correct, move or delete personal data a company holds about you. We hold none. Everything is on your phone, where you can do all of those things yourself.
+
+## Children
+
+Passify is made for a general audience and collects no information from anyone, children included.
+
+## Changes to this policy
+
+If this policy changes, the new version comes with an app update and the date at the top changes.
+
+## Contact
+
+Questions? Open an issue at https://github.com/milanh34/Passify/issues. Issues there are public, so never include a password or a backup.
 `,
 };
 
 export const TERMS_OF_SERVICE = {
-  lastUpdated: "2026-01-31",
-  version: "1.0",
+  lastUpdated: UPDATED,
+  version: "2.0",
   content: `
 # Terms of Service
 
-**Last Updated: January 31, 2026**
+**Last updated: December 23, 2026**
 
-## Agreement to Terms
+## Agreement
 
-By downloading, installing, or using Passify ("the App"), you agree to be bound by these Terms of Service ("Terms"). If you do not agree to these Terms, do not use the App.
+These terms are between you and Milan Haria, the developer of Passify ("we" and "us"). By using the app you agree to them. If you don't agree, please don't use it.
 
-## Description of Service
+## What Passify is
 
-Passify is a local, offline password manager application that allows you to:
-- Store and manage account credentials securely
-- Encrypt your data using industry-standard AES-256 encryption
-- Create encrypted backup images for disaster recovery
-- Protect access with PIN and biometric authentication
-- Discover connected accounts sharing the same email
-- Generate strong, secure passwords
-- Customize display formats for dates and phone numbers
-- Personalize the app with themes, fonts, and animations
+Passify is a free password manager that works offline. It lets you:
 
-## User Responsibilities
+- Save accounts in an encrypted vault on your phone
+- Lock the app with a PIN, fingerprint or face
+- Make encrypted backups and restore them
+- Import and export accounts as text
+- Generate passwords and passphrases
+- Sort platforms into groups, hide accounts and find accounts that share an email or phone number
+- Change the theme, sounds, animation and formats
 
-### You Are Responsible For:
-1. **Remembering Your PIN/Password**: We cannot recover your data if you forget your PIN or backup password
-2. **Creating Backups**: Regularly backing up your data using the Encoder feature
-3. **Keeping Backups Secure**: Storing your backup images in a safe location with a strong password
-4. **Device Security**: Maintaining the security of your device
-5. **Strong Passwords**: Using the password generator to create secure, unique passwords
+There is no account with us, no subscription and no online service behind the app.
 
-### You Agree NOT To:
-- Reverse engineer, decompile, or disassemble the App
-- Use the App for any illegal purposes
-- Attempt to circumvent security features
-- Distribute modified versions of the App
+## Your data is in your hands
 
-## Security Features
+We never have your data, so we can't restore it, reset your PIN or open a backup for you. You are responsible for:
 
-Passify provides multiple layers of security:
-- **AES-256 Encryption**: All data is encrypted at rest
-- **Biometric Authentication**: Face ID, Touch ID, or Fingerprint support
-- **PIN Protection**: Secure PIN with progressive lockout
-- **Auto-Lock**: Configurable inactivity timeout (1, 5, 10, 30 minutes, or never)
-- **Screenshot Blocking**: Optional prevention of screenshots
-- **Secure Storage**: Encryption keys stored in device's secure hardware
+- Making backups and keeping them somewhere safe
+- Remembering your PIN and your backup passwords
+- Keeping your phone secure and up to date
+- Looking after text exports, which are not encrypted
 
-## Disclaimer of Warranties
+You will lose your saved data for good if you have no backup and you:
 
-THE APP IS PROVIDED "AS IS" AND "AS AVAILABLE" WITHOUT WARRANTIES OF ANY KIND, EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO:
-- MERCHANTABILITY
-- FITNESS FOR A PARTICULAR PURPOSE
-- NON-INFRINGEMENT
+- Uninstall the app, clear its data, or lose or reset your phone
+- Forget your PIN and have no other way to unlock the app
+- Enter 30 wrong PINs in a row, which erases the vault to protect it
 
-We do not warrant that:
-- The App will be uninterrupted or error-free
-- Defects will be corrected
-- The App is free of viruses or harmful components
+A backup can't be opened without its password. A hidden photo backup is destroyed if the photo is edited, or sent through an app that compresses photos. A backup split into parts needs every part.
 
-## Limitation of Liability
+## Using the app fairly
 
-TO THE MAXIMUM EXTENT PERMITTED BY LAW, WE SHALL NOT BE LIABLE FOR:
-- Any indirect, incidental, special, consequential, or punitive damages
-- Loss of data, profits, or business opportunities
-- Any damages arising from your use or inability to use the App
+Use Passify only for accounts and information you have the right to keep, and don't use it to break the law.
 
-**IMPORTANT**: Since all data is stored locally on your device and encrypted with your password, **we cannot recover lost data**. You acknowledge this risk and agree to maintain regular backups.
+## Security
 
-## Data Loss Acknowledgment
+Passify uses well-known encryption, described in the Privacy Policy. No app can promise perfect security. It can't protect you on a phone that is infected, rooted or jailbroken, or from someone who knows your PIN. The app has not been through an independent security audit.
 
-By using this App, you acknowledge and agree that:
-1. You are solely responsible for maintaining backups of your data
-2. If you forget your PIN and have no backup, your data is permanently lost
-3. If you uninstall the App without backing up, your data is permanently lost
-4. We have no ability to recover your passwords or data under any circumstances
+## Licence and copyright
 
-## Security Best Practices
+Passify is copyright (c) 2026 Milan Haria. Its source code is open source under the MIT License, which lets you use, copy, change and share it as long as you keep the copyright and licence notice. Nothing in these terms takes away what the MIT License gives you.
 
-While we implement strong encryption (AES-256), you acknowledge that:
-- You use the App at your own risk
-- You should use strong, unique PINs and backup passwords
-- You should not share your PIN or backup passwords with others
-- You should create regular encrypted backups
-- You should store backup images securely
+Please don't present a changed version as the official Passify.
 
-## Intellectual Property
+Libraries, fonts, sounds and icons made by others stay under their own licences, listed in Settings under Open source licenses.
 
-The App, including its code, design, and content, is protected by copyright and other intellectual property laws. You may not:
-- Copy or modify the App
-- Create derivative works
-- Use our trademarks without permission
+## Names and logos of other companies
 
-## Open Source Components
+Platform names and logos are there only so you can recognise your accounts. They belong to their owners. Passify is not connected to or endorsed by any of them.
 
-Passify includes open-source software components, each subject to their respective licenses. These licenses can be found in the App's source code repository and within the App under Settings > Legal > Open Source Licenses.
+## No warranty
 
-## Updates and Modifications
+The app is provided "as is" and "as available", without warranties of any kind, express or implied, including merchantability, fitness for a particular purpose and non-infringement. We don't promise that it will be free of errors, always available or suited to your needs.
 
-We may:
-- Update the App to fix bugs or add features
-- Modify these Terms at any time
-- Discontinue the App at any time
+## Limit of liability
 
-Continued use after changes constitutes acceptance of new Terms.
+As far as the law allows, we are not liable for any indirect, incidental, special or consequential damage, or for lost data, passwords, profits or access to accounts, that comes from using the app or not being able to use it.
 
-## Termination
+Some places don't allow limits like these. Where that is so, they apply only as far as your local law permits, and your rights as a consumer are not affected.
 
-You may stop using the App at any time by uninstalling it. We reserve the right to:
-- Terminate or suspend access for Terms violations
-- Discontinue the App without notice
+## Changes
 
-## Governing Law
+We may update the app, change these terms or stop working on Passify. New terms come with an app update and a new date at the top. If you keep using the app after that, the new terms apply. The app works offline, so a version you have installed is not switched off if we stop.
 
-These Terms shall be governed by and construed in accordance with applicable laws, without regard to conflict of law principles.
+## Ending
 
-## Severability
+You can stop at any time by uninstalling the app. Make a backup first if you want to keep your data.
 
-If any provision of these Terms is found unenforceable, the remaining provisions will continue in effect.
+## Other rules
 
-## Entire Agreement
-
-These Terms constitute the entire agreement between you and us regarding the App and supersede all prior agreements.
+If you got Passify from an app store, the store's own terms apply as well. If part of these terms can't be enforced, the rest still applies.
 
 ## Contact
 
-For questions about these Terms, contact us at:
-- GitHub: https://github.com/milanh34
-
-## Acknowledgment
-
-BY USING PASSIFY, YOU ACKNOWLEDGE THAT YOU HAVE READ, UNDERSTOOD, AND AGREE TO BE BOUND BY THESE TERMS OF SERVICE.
+Questions? Open an issue at https://github.com/milanh34/Passify/issues. Issues there are public, so never include a password or a backup.
 `,
 };
 
 export const OPEN_SOURCE_LICENSES = {
-  lastUpdated: "2026-01-31",
+  lastUpdated: UPDATED,
   content: `
 # Open Source Licenses
 
-Passify is built with the following open-source libraries:
+**Last updated: December 23, 2026**
 
-## Core Framework
-- **React Native** - MIT License
-- **Expo** - MIT License
-- **React** - MIT License
-- **TypeScript** - Apache 2.0 License
+Passify is built on the work of many people. Thank you to all of them.
 
-## Navigation & Routing
-- **Expo Router** - MIT License
-- **@react-navigation/native** - MIT License
-- **@react-navigation/bottom-tabs** - MIT License
+## Passify
 
-## UI & Animation
-- **Moti** - MIT License
-- **React Native Reanimated** - MIT License
-- **React Native Gesture Handler** - MIT License
-- **Expo Linear Gradient** - MIT License
-- **React Native SVG** - MIT License
-- **React Native QRCode SVG** - MIT License
-
-## Security & Encryption
-- **react-native-quick-crypto** - MIT License
-- **@noble/hashes** - MIT License
-- **aes-js** - MIT License
-- **expo-crypto** - MIT License
-- **expo-secure-store** - MIT License
-- **expo-local-authentication** - MIT License
-
-## Storage
-- **@react-native-async-storage/async-storage** - MIT License
-
-## File System & Sharing
-- **expo-file-system** - MIT License
-- **expo-document-picker** - MIT License
-- **expo-sharing** - MIT License
-
-## Utilities
-- **expo-clipboard** - MIT License
-- **expo-constants** - MIT License
-- **expo-screen-capture** - MIT License
-- **expo-web-browser** - MIT License
-
-## Icons & Fonts
-- **@expo/vector-icons** (Ionicons) - MIT License
-- **Google Fonts** (Inter, Lexend, Poppins, etc.) - Open Font License
-
-## UI Components
-- **@react-native-community/slider** - MIT License
-- **expo-blur** - MIT License
-- **expo-symbols** - MIT License
-
----
-
-## Full License Texts
-
-For complete license texts, please visit the respective project repositories on GitHub or npm.
-
-## Passify License
-
-Passify is open source software released under the MIT License.
-
-MIT License
+Passify itself is open source under the MIT License.
 
 Copyright (c) 2026 Milan Haria
 
@@ -317,5 +215,125 @@ Permission is hereby granted, free of charge, to any person obtaining a copy of 
 The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
 
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+## App framework (MIT)
+
+- React and React Native, with the Hermes engine
+- Expo and Expo Router
+- React Navigation (native, bottom-tabs, elements)
+- React Native for Web
+
+## Screens and motion (MIT)
+
+- React Native Reanimated and Worklets
+- React Native Gesture Handler
+- React Native Screens
+- React Native Safe Area Context
+- React Native SVG
+- React Native Skia
+- React Native QRCode SVG
+- Moti
+- @react-native-community/slider
+
+## Security and storage (MIT)
+
+- react-native-quick-crypto, react-native-quick-base64 and react-native-nitro-modules
+- @noble/hashes
+- aes-js
+- @react-native-async-storage/async-storage
+- fflate
+
+## Expo modules (MIT)
+
+- asset, audio, blur, clipboard, constants, crypto, dev-client, document-picker
+- file-system, font, image-manipulator, image-picker, linear-gradient, linking
+- local-authentication, navigation-bar, screen-capture, secure-store, sharing
+- splash-screen, status-bar, symbols, system-ui, web-browser
+
+## Other licences
+
+- lottie-react-native: Apache License 2.0
+- OpenSSL, used by react-native-quick-crypto: Apache License 2.0
+- Skia graphics library, used by React Native Skia: BSD 3-Clause License
+
+The Apache License 2.0 is at https://www.apache.org/licenses/LICENSE-2.0
+
+## Icons
+
+- @expo/vector-icons: MIT License
+- Ionicons, Feather and Ant Design: MIT License
+- Entypo by Daniel Bruce: CC BY-SA 4.0
+- Material Icons and Material Community Icons: Apache License 2.0
+- Font Awesome Free: icons under CC BY 4.0, fonts under the SIL Open Font License 1.1
+
+Company logos in these sets are trademarks of their owners.
+
+## Word list
+
+Passphrases use the EFF Large Wordlist by the Electronic Frontier Foundation, under CC BY 3.0 US. See https://www.eff.org/dice
+
+## Sounds
+
+The sounds are in the public domain (CC0). They were trimmed and softened from:
+
+- Interface Sounds by Kenney
+- Pop sounds by cogitollc
+
+## Fonts
+
+These fonts are under the SIL Open Font License 1.1, which is printed below.
+
+- Aleo: Copyright 2018 The Aleo Project Authors
+- Barlow Semi Condensed: Copyright 2017 The Barlow Project Authors
+- Bricolage Grotesque: Copyright 2022 The Bricolage Grotesque Project Authors
+- Chakra Petch: Copyright 2018 The Chakra Petch Project Authors
+- Figtree: Copyright 2022 The Figtree Project Authors
+- Geist: Copyright 2024 The Geist Project Authors
+- Karla: Copyright 2019 The Karla Project Authors
+- Londrina Solid: Copyright 2011 The Londrina Solid Authors, with Reserved Font Name "Londrina Solid"
+- Nunito: Copyright 2014 The Nunito Project Authors
+- Rubik: Copyright 2015 The Rubik Project Authors
+
+## SIL Open Font License 1.1
+
+### Preamble
+
+The goals of the Open Font License (OFL) are to stimulate worldwide development of collaborative font projects, to support the font creation efforts of academic and linguistic communities, and to provide a free and open framework in which fonts may be shared and improved in partnership with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and redistributed freely as long as they are not sold by themselves. The fonts, including any derivative works, can be bundled, embedded, redistributed and/or sold with any software provided that any reserved names are not used by derivative works. The fonts and derivatives, however, cannot be released under any other type of license. The requirement for fonts to remain under this license does not apply to any document created using the fonts or their derivatives.
+
+### Definitions
+
+"Font Software" refers to the set of files released by the Copyright Holder(s) under this license and clearly marked as such. This may include source files, build scripts and documentation.
+
+"Reserved Font Name" refers to any names specified as such after the copyright statement(s).
+
+"Original Version" refers to the collection of Font Software components as distributed by the Copyright Holder(s).
+
+"Modified Version" refers to any derivative made by adding to, deleting, or substituting -- in part or in whole -- any of the components of the Original Version, by changing formats or by porting the Font Software to a new environment.
+
+"Author" refers to any designer, engineer, programmer, technical writer or other person who contributed to the Font Software.
+
+### Permission & conditions
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of the Font Software, to use, study, copy, merge, embed, modify, redistribute, and sell modified and unmodified copies of the Font Software, subject to the following conditions:
+
+1. Neither the Font Software nor any of its individual components, in Original or Modified Versions, may be sold by itself.
+
+2. Original or Modified Versions of the Font Software may be bundled, redistributed and/or sold with any software, provided that each copy contains the above copyright notice and this license. These can be included either as stand-alone text files, human-readable headers or in the appropriate machine-readable metadata fields within text or binary files as long as those fields can be easily viewed by the user.
+
+3. No Modified Version of the Font Software may use the Reserved Font Name(s) unless explicit written permission is granted by the corresponding Copyright Holder. This restriction only applies to the primary font name as presented to the users.
+
+4. The name(s) of the Copyright Holder(s) or the Author(s) of the Font Software shall not be used to promote, endorse or advertise any Modified Version, except to acknowledge the contribution(s) of the Copyright Holder(s) and the Author(s) or with their explicit written permission.
+
+5. The Font Software, modified or unmodified, in part or in whole, must be distributed entirely under this license, and must not be distributed under any other license. The requirement for fonts to remain under this license does not apply to any document created using the Font Software.
+
+### Termination
+
+This license becomes null and void if any of the above conditions are not met.
+
+### Disclaimer
+
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM OTHER DEALINGS IN THE FONT SOFTWARE.
 `,
 };
