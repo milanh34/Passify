@@ -6,7 +6,7 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { useColorScheme } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { useFonts } from "expo-font";
+import { loadAsync } from "expo-font";
 import * as SystemUI from "expo-system-ui";
 import {
   ALL_THEME_FONTS,
@@ -94,16 +94,31 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const [themeId, setThemeIdState] = useState<ThemeId>(DEFAULT_THEME_ID);
   const [appearance, setAppearanceState] = useState<AppearancePreference>("system");
   const [loaded, setLoaded] = useState(false);
-  const [fontsLoaded] = useFonts(ALL_THEME_FONTS);
+  const [fontsLoaded, setFontsLoaded] = useState(false);
 
   useEffect(() => {
-    loadSavedChoice()
-      .then((choice) => {
+    const start = async () => {
+      let current: ThemeId = DEFAULT_THEME_ID;
+      try {
+        const choice = await loadSavedChoice();
+        current = choice.themeId;
         setThemeIdState(choice.themeId);
         setAppearanceState(choice.appearance);
-      })
-      .catch((error) => log.error("Failed to load theme:", error))
-      .finally(() => setLoaded(true));
+      } catch (error) {
+        log.error("Failed to load theme:", error);
+      }
+      setLoaded(true);
+
+      // The theme in use first, so the app opens without waiting for the others' fonts.
+      try {
+        await loadAsync(THEMES[current].fontFiles);
+      } catch (error) {
+        log.error("Failed to load fonts:", error);
+      }
+      setFontsLoaded(true);
+      loadAsync(ALL_THEME_FONTS).catch((error) => log.error("Failed to load fonts:", error));
+    };
+    start();
   }, []);
 
   useEffect(() => {
