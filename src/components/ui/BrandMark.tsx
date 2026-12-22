@@ -14,7 +14,6 @@ import { cutCorner } from "../../themes/duelist";
 import { paperStack } from "../../themes/papercut";
 import { KEY_HOT, KEY_INK, keySide } from "../../themes/soundboard";
 import { ScallopDisc } from "../art/paper/PaperKit";
-import { WebDisc } from "../art/web/WebKit";
 
 type BrandMarkProps = { icon: keyof typeof Ionicons.glyphMap; size?: number };
 
@@ -56,15 +55,6 @@ export default function BrandMark({ icon, size = 88 }: BrandMarkProps) {
           <VaultBall size={size * 1.25} />
         </Wobble>
       );
-    case "web":
-      return (
-        <WebDisc size={size * 1.3}>
-          <Ionicons name={icon} size={iconSize} color="#FFFFFF" />
-        </WebDisc>
-      );
-    case "neon":
-      box = { borderWidth: 3, borderColor: colors.accentSecondary, borderRadius: size / 2 };
-      break;
     case "paper":
       return (
         <ScallopDisc size={size * 1.4} colors={paperStack(0).slice(1)}>

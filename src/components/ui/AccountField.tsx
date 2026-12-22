@@ -112,8 +112,6 @@ function getRowLook(theme: AppThemeValues, last: boolean): ViewStyle {
         paddingVertical: theme.look.surface === "ruled" ? 4 : 8,
       };
     case "sticker":
-    case "web":
-    case "neon":
       return {
         paddingLeft: 12,
         paddingRight: 6,
@@ -171,9 +169,9 @@ function getRowLook(theme: AppThemeValues, last: boolean): ViewStyle {
   }
 }
 
-const BOXED = new Set<SurfaceVariant>(["sticker", "web", "neon"]);
+const BOXED = new Set<SurfaceVariant>(["sticker"]);
 
-/** Wraps an account's fields; Pop, Webline and Arcade box them in. */
+/** Wraps an account's fields; Pop boxes them in. */
 export function AccountFieldGroup({ children }: { children: React.ReactNode }) {
   const theme = useAppTheme();
   return (

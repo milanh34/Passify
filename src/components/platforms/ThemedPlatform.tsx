@@ -8,15 +8,11 @@ import type { ListVariant } from "../../themes/types";
 import type { PlatformEntryProps } from "./types";
 import DexEntry from "./DexEntry";
 import RosterEntry from "./RosterEntry";
-import StrandEntry from "./StrandEntry";
-import ScoreEntry from "./ScoreEntry";
 import CutoutEntry from "./CutoutEntry";
 
 const ENTRIES: Partial<Record<ListVariant, React.ComponentType<PlatformEntryProps>>> = {
   dex: DexEntry,
   roster: RosterEntry,
-  strands: StrandEntry,
-  scores: ScoreEntry,
   cutouts: CutoutEntry,
 };
 

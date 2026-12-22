@@ -9,8 +9,6 @@ import { Ionicons } from "@expo/vector-icons";
 import { useAppTheme } from "../../themes/hooks/useAppTheme";
 import { POP_INK, popColor } from "../../themes/pop";
 import { TRAINER_INK, typeColor } from "../../themes/trainer";
-import { WEB_SILK, webColor } from "../../themes/webline";
-import { neonColor } from "../../themes/arcade";
 import { PAPER_INK, paperStack } from "../../themes/papercut";
 import { KEY, KEY_INK, KEY_SIDE } from "../../themes/soundboard";
 import { ScallopDisc } from "../art/paper/PaperKit";
@@ -25,7 +23,7 @@ function tileNumber(icon: string): number {
 }
 
 export default function IconTile({ icon, size = 34 }: IconTileProps) {
-  const { colors, isDark, look } = useAppTheme();
+  const { colors, look } = useAppTheme();
 
   let box: ViewStyle = { width: size * 0.75 };
   let color = colors.accent;
@@ -51,14 +49,6 @@ export default function IconTile({ icon, size = 34 }: IconTileProps) {
     case "dex":
       box = { width: size, borderRadius: size * 0.32, backgroundColor: typeColor(icon) };
       color = TRAINER_INK;
-      break;
-    case "web":
-      box = { width: size, borderRadius: size / 2, backgroundColor: webColor(tileNumber(icon)) };
-      color = WEB_SILK;
-      break;
-    case "neon":
-      color = neonColor(tileNumber(icon), isDark);
-      box = { width: size, borderRadius: size / 2, borderWidth: 1.5, borderColor: color };
       break;
     case "paper":
       return (

@@ -1,8 +1,8 @@
 // src/components/TabFlourish.tsx
 //
-// What marks the chosen tab in Trainer, Duelist, Webline and Papercut. It slides along the
+// What marks the chosen tab in Trainer, Duelist and Papercut. It slides along the
 // bar with the indicator: a start menu's band and ▶ cursor in Trainer, a red slash in
-// Duelist, a web that swings on its thread in Webline, a paper disc that rolls in Papercut.
+// Duelist, a paper disc that rolls in Papercut.
 
 import React from "react";
 import { StyleSheet, View } from "react-native";
@@ -11,7 +11,6 @@ import Svg, { Path } from "react-native-svg";
 import { DUEL_RED } from "../themes/duelist";
 import { paperStack } from "../themes/papercut";
 import { ScallopDisc } from "./art/paper/PaperKit";
-import { WebDisc } from "./art/web/WebKit";
 import type { TabBarVariant } from "../themes/types";
 import { useAppTheme } from "../themes/hooks/useAppTheme";
 import { Cursor } from "./art/dex/DexKit";
@@ -42,8 +41,6 @@ export default function TabFlourish({ variant, position, width }: TabFlourishPro
           </Svg>
         </View>
       );
-    case "thread":
-      return <HangingWeb position={position} width={width} />;
     case "paper":
       return <RollingDisc position={position} width={width} />;
     default:
@@ -52,20 +49,6 @@ export default function TabFlourish({ variant, position, width }: TabFlourishPro
 }
 
 type MovingProps = Omit<TabFlourishProps, "variant">;
-
-/** Straight down on a tab, swung to one side between two. */
-function HangingWeb({ position, width }: MovingProps) {
-  const swing = useAnimatedStyle(() => {
-    const between = width > 0 ? Math.sin((2 * Math.PI * position.get()) / width) : 0;
-    return { transform: [{ rotate: `${between * 26}deg` }] };
-  });
-  return (
-    <Animated.View style={[styles.hanging, swing]}>
-      <View style={styles.thread} />
-      <WebDisc size={32} />
-    </Animated.View>
-  );
-}
 
 /** One full turn for each tab it passes. */
 function RollingDisc({ position, width }: MovingProps) {
@@ -91,17 +74,6 @@ const styles = StyleSheet.create({
   cursor: {
     position: "absolute",
     left: 5,
-  },
-  hanging: {
-    position: "absolute",
-    top: -3,
-    alignItems: "center",
-    transformOrigin: "top",
-  },
-  thread: {
-    width: 1.5,
-    height: 5,
-    backgroundColor: "#FFFFFF",
   },
   disc: {
     position: "absolute",

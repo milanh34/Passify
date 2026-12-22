@@ -19,7 +19,6 @@ import { ensureVisibleOn } from "../themes/contrast";
 
 /** Themes that keep logos on a pale disc, where their pages or panels are strongly coloured. */
 const BACKINGS: Partial<Record<SurfaceVariant, string>> = {
-  web: "#FFFFFF",
   paper: "#FFFFFF",
   keys: "#E3E9FF",
 };

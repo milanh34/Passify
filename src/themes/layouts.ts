@@ -96,14 +96,6 @@ export function nestedRow(theme: AppThemeValues): ViewStyle {
       };
     case "solid":
       return { backgroundColor: colors.background, borderRadius: shapes.radiusMd };
-    case "web":
-    case "neon":
-      return {
-        backgroundColor: colors.backgroundSecondary,
-        borderWidth: 1.5,
-        borderColor: colors.surfaceBorder,
-        borderRadius: shapes.radiusMd,
-      };
     case "paper":
       return { backgroundColor: colors.buttonSecondary, borderRadius: shapes.radiusMd };
     case "keys":
@@ -217,9 +209,6 @@ export function inputStyle(
       return { ...boxed, borderColor: line ?? "transparent" };
     case "sticker":
       return { ...boxed, borderWidth: 2 };
-    case "web":
-    case "neon":
-      return { ...boxed, borderWidth: 1.5, backgroundColor: colors.backgroundSecondary };
     case "paper":
     case "keys":
       // Cut into the sheet, or sunk into the desk.
@@ -265,7 +254,7 @@ export function inputStyle(
 
 /** Some themes set their headings in capitals; the others leave them as written. */
 export function headingText(theme: AppThemeValues, text: string): string {
-  const capitals = ["notched", "cut", "dex", "web"].includes(theme.look.surface);
+  const capitals = ["notched", "cut", "dex"].includes(theme.look.surface);
   return capitals ? text.toUpperCase() : text;
 }
 

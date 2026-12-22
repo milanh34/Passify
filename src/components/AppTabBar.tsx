@@ -2,7 +2,7 @@
 //
 // Bottom tab bar drawn in the theme's own style (see TabBarVariant): Harbor's dock,
 // Ledger's ruled bar, Midnight's bare icons, Pop's hopping blocks, Dusk's solid pill,
-// Sharp's square segments, Arcade's push buttons, Soundboard's keys, and the marks in
+// Sharp's square segments, Soundboard's keys, and the marks in
 // TabFlourish for the rest. The indicator slides to the active tab with a spring.
 //
 // The floating bars lie over the screen so content scrolls beneath them; screens keep
@@ -24,11 +24,8 @@ import { TourTarget } from "../tour/TourContext";
 import { POP_INK, popColor } from "../themes/pop";
 import { DEX_LINE } from "../themes/trainer";
 import { DUEL_INK } from "../themes/duelist";
-import { WEB_NIGHT, WEB_RED } from "../themes/webline";
-import { ARCADE_INK, ARCADE_PANEL } from "../themes/arcade";
 import { PAPER_INK } from "../themes/papercut";
 import { KEY_INK } from "../themes/soundboard";
-import { PushButton } from "./art/neon/NeonKit";
 import { PaperEdge } from "./art/paper/PaperKit";
 import TabKey from "./art/keys/TabKey";
 import TabFlourish from "./TabFlourish";
@@ -76,8 +73,7 @@ export default function AppTabBar({
   const isFloating = isFloatingBar(variant);
   const rowHeight = isFloating ? FLOATING_BAR_HEIGHT - 2 : variant === "minimal" ? 52 : 58;
   const showLabels = variant !== "minimal";
-  const capitals =
-    variant === "angular" || variant === "slash" || variant === "ball" || variant === "thread";
+  const capitals = variant === "angular" || variant === "slash" || variant === "ball";
 
   const row = (
     <View style={[styles.row, { height: rowHeight }]} onLayout={onLayout}>
@@ -122,10 +118,6 @@ export default function AppTabBar({
               <HopBlock active={focused} color={popColor(index)}>
                 {icon}
               </HopBlock>
-            ) : variant === "buttons" ? (
-              <PushButton index={index} active={focused}>
-                {icon}
-              </PushButton>
             ) : (
               icon
             )}
@@ -195,8 +187,6 @@ export default function AppTabBar({
 function idleColor(variant: TabBarVariant, theme: AppThemeValues): string {
   if (variant === "ball") return theme.colors.textSecondary;
   if (variant === "slash") return "#A9B5BE";
-  if (variant === "thread") return "#B4C1EE";
-  if (variant === "buttons") return "#CFC1F5";
   if (variant === "keys") return KEY_INK;
   return theme.colors.textMuted;
 }
@@ -205,15 +195,13 @@ function idleColor(variant: TabBarVariant, theme: AppThemeValues): string {
 function activeIconColor(variant: TabBarVariant, theme: AppThemeValues): string {
   if (variant === "blocks") return POP_INK;
   if (variant === "slash") return DUEL_INK;
-  if (variant === "thread") return "#FFFFFF";
-  if (variant === "buttons") return ARCADE_INK;
   if (variant === "paper") return PAPER_INK;
   return activeColor(variant, theme);
 }
 
 function activeColor(variant: TabBarVariant, theme: AppThemeValues): string {
   if (variant === "ball") return theme.colors.textPrimary;
-  if (variant === "slash" || variant === "thread" || variant === "buttons") return "#FFFFFF";
+  if (variant === "slash") return "#FFFFFF";
   if (variant === "keys") return KEY_INK;
   if (variant === "minimal") return theme.colors.textPrimary;
   if (variant === "blocks") return theme.colors.textPrimary;
@@ -252,20 +240,6 @@ function barStyle(variant: TabBarVariant, theme: AppThemeValues): ViewStyle {
       };
     case "slash":
       return { backgroundColor: DUEL_INK, paddingTop: 4 };
-    case "thread":
-      return {
-        backgroundColor: WEB_NIGHT,
-        borderTopWidth: 3,
-        borderTopColor: WEB_RED,
-      };
-    case "buttons":
-      // The control panel stays dark by day, so its buttons can look lit.
-      return {
-        backgroundColor: ARCADE_PANEL,
-        borderTopWidth: 2,
-        borderTopColor: colors.surfaceBorder,
-        paddingTop: 7,
-      };
     case "paper":
       return { backgroundColor: colors.surface, paddingTop: 2 };
     case "keys":

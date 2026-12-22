@@ -36,7 +36,7 @@ export default function Toggle({
   const variant = look.surface;
   const outlined = variant === "editorial" || variant === "ruled";
   const square = variant === "notched" || variant === "cut";
-  const sticker = variant === "sticker" || variant === "neon";
+  const sticker = variant === "sticker";
   const border = outlined || sticker ? 2 : 0;
   const thumb = outlined ? 16 : sticker ? 20 : square ? 22 : 24;
   const gap = (HEIGHT - thumb) / 2 - border;

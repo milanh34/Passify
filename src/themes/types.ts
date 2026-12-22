@@ -13,8 +13,6 @@ export type ThemeId =
   | "pop"
   | "trainer"
   | "duelist"
-  | "webline"
-  | "arcade"
   | "papercut"
   | "soundboard";
 
@@ -33,8 +31,6 @@ export type AppearancePreference = "system" | ColorMode;
  * - angular: square segments, the active one filled and underlined
  * - ball: a red bar with a capture ball that rolls to the active tab
  * - slash: a dark bar, a slanted block of red behind the active icon
- * - thread: a night-blue bar, a round red web hanging behind the active icon
- * - buttons: a control panel with a push button for each tab, the active one lit and down
  * - paper: a sheet with a wavy edge, a scalloped disc that rolls to the active tab
  * - keys: a thick key for each tab, the active one pressed down
  */
@@ -47,8 +43,6 @@ export type TabBarVariant =
   | "angular"
   | "ball"
   | "slash"
-  | "thread"
-  | "buttons"
   | "paper"
   | "keys";
 
@@ -62,8 +56,6 @@ export type TabBarVariant =
  * - notched: square corners, accent rule down the left edge
  * - dex: white guide cards, colour-coded tags (Trainer)
  * - cut: no outline, the bottom right corner sliced off (Duelist)
- * - web: rounded cards with a dark outline (Webline)
- * - neon: glass panels edged with a thin tube of light (Arcade)
  * - paper: sheets with no outline and more sheets stacked beneath (Papercut)
  * - keys: panels of a desk, with raised keys on them (Soundboard)
  */
@@ -76,8 +68,6 @@ export type SurfaceVariant =
   | "notched"
   | "dex"
   | "cut"
-  | "web"
-  | "neon"
   | "paper"
   | "keys";
 
@@ -89,21 +79,11 @@ export type SurfaceVariant =
  * - tiles: big blocks of colour, two to a row
  * - ledger: ruled rows with the account counts in a column of their own
  * - keys: thick keys on one board, laid out like tiles
- * - dex, roster, strands, scores, cutouts: drawn by the components in
+ * - dex, roster, cutouts: drawn by the components in
  *   src/components/platforms
  */
 export type ListVariant =
-  | "cards"
-  | "compact"
-  | "plain"
-  | "tiles"
-  | "ledger"
-  | "dex"
-  | "roster"
-  | "strands"
-  | "scores"
-  | "cutouts"
-  | "keys";
+  "cards" | "compact" | "plain" | "tiles" | "ledger" | "dex" | "roster" | "cutouts" | "keys";
 
 export interface ThemePalette {
   background: string;

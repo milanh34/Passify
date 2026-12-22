@@ -9,8 +9,6 @@ import { StyleSheet, Text, View } from "react-native";
 import { useAppTheme } from "../../themes/hooks/useAppTheme";
 import { POP_INK, popColor } from "../../themes/pop";
 import { DuelStep, GuideStep } from "./themedSteps";
-import { WebStep } from "./looks/WebTool";
-import { NeonStep } from "./looks/NeonTool";
 import { PaperStep } from "./looks/PaperTool";
 import { KeysStep } from "./looks/KeysTool";
 
@@ -181,18 +179,6 @@ export default function ToolStep({
         <GuideStep step={step} title={title} aside={aside}>
           {children}
         </GuideStep>
-      );
-    case "web":
-      return (
-        <WebStep step={step} title={title} aside={aside}>
-          {children}
-        </WebStep>
-      );
-    case "neon":
-      return (
-        <NeonStep step={step} title={title} aside={aside}>
-          {children}
-        </NeonStep>
       );
     case "paper":
       return (

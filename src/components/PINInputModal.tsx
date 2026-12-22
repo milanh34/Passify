@@ -645,8 +645,6 @@ function keyGap(theme: AppThemeValues): number {
     notched: 6,
     dex: 12,
     cut: 8,
-    web: 14,
-    neon: 14,
     paper: 14,
     keys: 12,
   };
@@ -687,9 +685,6 @@ function keyLook(theme: AppThemeValues): ViewStyle {
         borderRadius: 8,
         borderColor: colors.surfaceBorder,
       };
-    case "web":
-    case "neon":
-      return { ...surfaces.control, borderRadius: round, borderColor: colors.surfaceBorder };
     case "paper":
       return { ...surfaces.control, borderRadius: round };
     case "keys":

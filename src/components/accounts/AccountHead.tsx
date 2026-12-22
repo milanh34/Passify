@@ -42,8 +42,6 @@ export default function AccountHead(props: AccountHeadProps) {
     case "cards":
     case "compact":
     case "plain":
-    case "strands":
-    case "scores":
     case "cutouts":
     case "keys":
       return <PlainHead {...props} theme={theme} />;

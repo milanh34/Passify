@@ -84,17 +84,6 @@ function cardLook(theme: AppThemeValues, active: boolean): { box: ViewStyle; col
         },
         color: colors.textPrimary,
       };
-    case "web":
-    case "neon":
-      return {
-        box: {
-          borderWidth: 1.5,
-          borderRadius: 10,
-          borderColor: active ? colors.accent : colors.surfaceBorder,
-          backgroundColor: active ? colors.accentMuted : colors.backgroundSecondary,
-        },
-        color: active && theme.look.surface === "neon" ? colors.accent : colors.textPrimary,
-      };
     case "paper":
       return {
         box: {

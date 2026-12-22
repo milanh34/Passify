@@ -6,7 +6,6 @@ import React from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { useAppTheme } from "../../themes/hooks/useAppTheme";
 import { headingText } from "../../themes/layouts";
-import { WebTag } from "../art/web/WebKit";
 
 type SectionLabelProps = { children: string; first?: boolean };
 
@@ -14,14 +13,6 @@ export default function SectionLabel({ children, first = false }: SectionLabelPr
   const theme = useAppTheme();
   const { colors, typography } = theme;
   const variant = theme.look.surface;
-
-  if (variant === "web") {
-    return (
-      <WebTag style={[styles.caption, { marginTop: first ? 4 : 24 }]}>
-        {headingText(theme, children)}
-      </WebTag>
-    );
-  }
 
   return (
     <View
@@ -62,11 +53,6 @@ export default function SectionLabel({ children, first = false }: SectionLabelPr
             fontFamily: typography.fontDisplay,
             fontSize: typography.sizeXl,
           },
-          variant === "neon" && {
-            color: colors.accentSecondary,
-            fontFamily: typography.fontDisplay,
-            fontSize: typography.sizeLg + 2,
-          },
           variant === "paper" && {
             color: colors.textPrimary,
             fontFamily: typography.fontDisplay,
@@ -91,10 +77,6 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 8,
-    marginBottom: 10,
-  },
-  caption: {
-    marginLeft: 4,
     marginBottom: 10,
   },
   chip: {

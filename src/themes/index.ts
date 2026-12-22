@@ -9,8 +9,6 @@ import { sharp } from "./sharp";
 import { pop } from "./pop";
 import { trainer } from "./trainer";
 import { duelist } from "./duelist";
-import { webline } from "./webline";
-import { arcade } from "./arcade";
 import { papercut } from "./papercut";
 import { soundboard } from "./soundboard";
 
@@ -28,8 +26,6 @@ export const THEME_LIST: ThemeDefinition[] = [
   pop,
   trainer,
   duelist,
-  webline,
-  arcade,
   papercut,
   soundboard,
   dusk,

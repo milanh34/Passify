@@ -94,19 +94,6 @@ function getActionLook(theme: AppThemeValues, tone: Tone): { box: ViewStyle; col
         color: tone === "neutral" ? colors.textPrimary : textColorOn(fill, ["#FFFFFF", POP_INK]),
       };
     }
-    case "web":
-    case "neon": {
-      if (tone === "accent") {
-        return {
-          box: { backgroundColor: colors.accent, borderRadius: shapes.radiusMd },
-          color: colors.onAccent,
-        };
-      }
-      return {
-        box: { borderWidth: 1.5, borderColor: toned, borderRadius: shapes.radiusMd },
-        color: toned,
-      };
-    }
     case "paper":
       return tone === "accent"
         ? {

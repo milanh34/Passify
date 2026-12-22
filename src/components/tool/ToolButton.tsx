@@ -124,15 +124,6 @@ function buttonLook(theme: AppThemeValues, primary: boolean): ViewStyle {
     }
     case "notched":
       return { ...fill, height: 56 };
-    case "web":
-    case "neon":
-      return {
-        height: 56,
-        borderRadius: components.button.radius,
-        ...(primary
-          ? { backgroundColor: colors.accent, ...surfaces.primary }
-          : { ...surfaces.control, borderColor: colors.accent }),
-      };
     case "paper":
       return {
         height: 56,

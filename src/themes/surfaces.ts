@@ -127,23 +127,6 @@ function surfacesFor(variant: SurfaceVariant, c: SurfaceColors) {
       };
     }
 
-    case "web":
-      return {
-        card: { ...card, borderWidth: 1.5 },
-        control: { ...control, borderWidth: 1.5 },
-        sheet: { ...sheet, borderWidth: 1.5, borderTopWidth: 5, borderTopColor: c.accent },
-        primary: {},
-      };
-
-    case "neon":
-      // Arcade: a lit edge with a faint line of its reflection just inside.
-      return {
-        card: { ...card, borderWidth: 1.5, boxShadow: "inset 0 0 0 3px rgba(130, 90, 255, 0.12)" },
-        control: { ...control, borderWidth: 1.5 },
-        sheet: { ...sheet, borderWidth: 2, borderColor: c.accent },
-        primary: c.isDark ? { boxShadow: `0 0 12px ${withAlpha(c.accent, 0.5)}` } : {},
-      };
-
     case "paper": {
       // Papercut: two narrower sheets show below; no outlines, no blur.
       const under = c.isDark ? ["#23265A", "#15173B"] : ["#D9E7EC", "#8FC3D0"];

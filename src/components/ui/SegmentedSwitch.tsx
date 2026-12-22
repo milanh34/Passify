@@ -120,19 +120,6 @@ function getSwitchLook(theme: AppThemeValues): SwitchLook {
         active: { backgroundColor: colors.accent, ...surfaces.primary },
         activeColor: colors.onAccent,
       };
-    case "web":
-    case "neon":
-      return {
-        track: { gap: 8 },
-        segment: {
-          backgroundColor: colors.surface,
-          borderWidth: 1.5,
-          borderColor: colors.surfaceBorder,
-          borderRadius: theme.shapes.radiusMd,
-        },
-        active: { backgroundColor: colors.accent, borderColor: colors.accent },
-        activeColor: colors.onAccent,
-      };
     case "paper":
       return {
         track: { backgroundColor: colors.surface, borderRadius: 26, padding: 4 },
