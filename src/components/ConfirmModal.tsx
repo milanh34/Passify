@@ -61,7 +61,7 @@ export default function ConfirmModal({
       />
     );
   }
-  const centered = variant === "solid" || variant === "ruled" || variant === "tonal";
+  const centered = variant === "solid" || variant === "ruled";
 
   return (
     <Modal

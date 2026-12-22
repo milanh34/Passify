@@ -9,7 +9,7 @@ import { Pressable, StyleSheet, Text, View, type TextStyle, type ViewStyle } fro
 import { Ionicons } from "@expo/vector-icons";
 import { useAppTheme, type AppThemeValues } from "../../themes/hooks/useAppTheme";
 import { KEY, KEY_INK } from "../../themes/cobalt";
-import { choiceBox, choiceInk, headingText } from "../../themes/layouts";
+import { headingText } from "../../themes/layouts";
 import type { SurfaceVariant } from "../../themes/types";
 import { POP_INK, popColor } from "../../themes/pop";
 import PressSlab from "../ui/PressSlab";
@@ -32,7 +32,7 @@ type ChoiceListProps<T extends string> = {
 };
 
 /** Themes whose larger choices are drawn by ChoiceCards. */
-const THEMED = new Set<SurfaceVariant>(["dex", "cut", "paper", "tonal", "keys"]);
+const THEMED = new Set<SurfaceVariant>(["dex", "cut", "paper", "keys"]);
 
 export default function ChoiceList<T extends string>(props: ChoiceListProps<T>) {
   const theme = useAppTheme();
@@ -236,7 +236,8 @@ function ShortRow<T extends string>({ options, value, onChange, theme }: PartPro
     notched: 0,
     dex: 8,
     cut: 6,
-    tonal: 8,
+    web: 8,
+    neon: 8,
     paper: 8,
     keys: 8,
   };
@@ -335,11 +336,6 @@ function shortLook(
           backgroundColor: active ? colors.accent : colors.buttonSecondary,
         },
         color: active ? colors.onAccent : colors.textPrimary,
-      };
-    case "tonal":
-      return {
-        box: { flexGrow: 1, ...choiceBox(theme, active) },
-        color: active ? choiceInk(theme) : colors.textSecondary,
       };
     case "keys":
       return {

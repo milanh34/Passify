@@ -132,12 +132,6 @@ function buttonLook(theme: AppThemeValues, primary: boolean): ViewStyle {
           ? { backgroundColor: colors.accent, ...surfaces.primary }
           : { ...surfaces.control }),
       };
-    case "tonal":
-      return {
-        height: 56,
-        borderRadius: 28,
-        backgroundColor: primary ? colors.accent : colors.accentMuted,
-      };
     case "keys":
       return { height: 58, borderRadius: 16, backgroundColor: primary ? KEY_HOT : KEY };
     case "sticker":

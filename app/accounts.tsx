@@ -23,7 +23,7 @@ import { useDb } from "../src/context/DbContext";
 import { useAuth } from "../src/context/AuthContext";
 import { useInactivityTracker } from "../src/utils/inactivityTracker";
 import { useAppTheme } from "../src/themes/hooks/useAppTheme";
-import { getListLayout, itemCorners, nestedRow } from "../src/themes/layouts";
+import { getListLayout, nestedRow } from "../src/themes/layouts";
 import FAB from "../src/components/FAB";
 import IconButton from "../src/components/IconButton";
 import AccountField, {
@@ -831,7 +831,6 @@ export default function AccountsScreen() {
                       style={[
                         styles.card,
                         list.item,
-                        itemCorners(theme, index === 0, index === sortedAccounts.length - 1),
                         isExpanded && !isSelectionMode && list.expandedItem,
                         (isHighlighted || selectedAccounts.has(item.id)) && list.selectedItem,
                       ]}

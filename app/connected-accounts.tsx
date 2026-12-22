@@ -10,7 +10,7 @@ import { useDb } from "../src/context/DbContext";
 import { useAuth } from "../src/context/AuthContext";
 import { useInactivityTracker } from "../src/utils/inactivityTracker";
 import { useAppTheme } from "../src/themes/hooks/useAppTheme";
-import { getListLayout, itemCorners, nestedRow, groupBox, sitsOnPage } from "../src/themes/layouts";
+import { getListLayout, nestedRow, groupBox, sitsOnPage } from "../src/themes/layouts";
 import ScreenHeader from "../src/components/ui/ScreenHeader";
 import Avatar from "../src/components/ui/Avatar";
 import IconTile from "../src/components/ui/IconTile";
@@ -132,7 +132,6 @@ export default function ConnectedAccountsScreen() {
           style={[
             styles.platformCard,
             list.item,
-            itemCorners(theme, index === 0, index === (connectedData?.platforms.length ?? 0) - 1),
             isExpanded && list.expandedItem,
             isSourcePlatform && { borderColor: theme.colors.accent },
           ]}

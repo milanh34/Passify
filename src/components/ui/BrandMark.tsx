@@ -13,7 +13,6 @@ import Wobble from "../art/Wobble";
 import { cutCorner } from "../../themes/duelist";
 import { paperStack } from "../../themes/papercut";
 import { KEY_HOT, KEY_INK, keySide } from "../../themes/cobalt";
-import { tones } from "../../themes/material";
 import { ScallopDisc } from "../art/paper/PaperKit";
 
 type BrandMarkProps = { icon: keyof typeof Ionicons.glyphMap; size?: number };
@@ -62,10 +61,6 @@ export default function BrandMark({ icon, size = 88 }: BrandMarkProps) {
           <Ionicons name={icon} size={iconSize * 0.8} color="#FFFFFF" />
         </ScallopDisc>
       );
-    case "tonal":
-      box = { backgroundColor: tones(theme.isDark).hero, borderRadius: size * 0.32 };
-      iconColor = tones(theme.isDark).onHero;
-      break;
     case "keys":
       box = {
         backgroundColor: KEY_HOT,

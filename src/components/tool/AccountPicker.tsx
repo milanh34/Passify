@@ -213,8 +213,6 @@ function rowLook(theme: AppThemeValues, first: boolean): ViewStyle {
         borderRadius: 12,
         backgroundColor: colors.buttonSecondary,
       };
-    case "tonal":
-      return { padding: 12, marginBottom: 2, borderRadius: 8, backgroundColor: colors.well };
     case "cut":
       return {
         padding: 10,

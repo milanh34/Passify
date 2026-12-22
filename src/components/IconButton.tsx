@@ -1,8 +1,7 @@
 // src/components/IconButton.tsx
 //
-// An icon-only button for screen headers and toolbars: round in Dusk and Material,
-// square-cut in Sharp, a cut corner in Duelist, flat in Cobalt but for the main one, a
-// rounded square elsewhere.
+// An icon-only button for screen headers and toolbars: round in Dusk, square-cut in Sharp,
+// a cut corner in Duelist, flat in Cobalt but for the main one, rounded square elsewhere.
 
 import React from "react";
 import { Pressable, StyleSheet, type ViewStyle } from "react-native";
@@ -36,7 +35,7 @@ export default function IconButton({
   bare = false,
 }: IconButtonProps) {
   const { colors, look, surfaces, shapes } = useAppTheme();
-  const round = look.surface === "solid" || look.surface === "tonal";
+  const round = look.surface === "solid";
   const keys = look.surface === "keys" && !bare;
   const isKey = keys && filled;
   const iconColor =
@@ -63,8 +62,6 @@ export default function IconButton({
       ...surfaces.control,
       borderColor: active || filled ? colors.accent : colors.surfaceBorder,
     }),
-    // Material's are just the icon until switched on.
-    ...(look.surface === "tonal" && { backgroundColor: "transparent" }),
     ...(active && { backgroundColor: colors.accentMuted }),
     ...(filled && { backgroundColor: colors.accent }),
     ...(keys && active && { backgroundColor: KEY }),
@@ -72,13 +69,7 @@ export default function IconButton({
     // Duelist paints its fill as a gradient that cuts a corner off.
     ...(filled && look.surface === "cut" && surfaces.primary),
   };
-  const content = (
-    <Ionicons
-      name={icon}
-      size={filled || bare || look.surface === "tonal" ? 24 : 20}
-      color={iconColor}
-    />
-  );
+  const content = <Ionicons name={icon} size={filled || bare ? 24 : 20} color={iconColor} />;
 
   if (bare) {
     return (

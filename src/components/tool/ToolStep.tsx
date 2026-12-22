@@ -10,7 +10,6 @@ import { useAppTheme } from "../../themes/hooks/useAppTheme";
 import { POP_INK, popColor } from "../../themes/pop";
 import { DuelStep, GuideStep } from "./themedSteps";
 import { PaperStep } from "./looks/PaperTool";
-import { TonalStep } from "./looks/TonalTool";
 import { KeysStep } from "./looks/KeysTool";
 
 type ToolStepProps = {
@@ -186,12 +185,6 @@ export default function ToolStep({
         <PaperStep step={step} title={title} aside={aside}>
           {children}
         </PaperStep>
-      );
-    case "tonal":
-      return (
-        <TonalStep step={step} title={title} aside={aside}>
-          {children}
-        </TonalStep>
       );
     case "keys":
       return (

@@ -9,7 +9,6 @@ import React from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useAppTheme } from "../../themes/hooks/useAppTheme";
-import { ROW_GAP } from "../../themes/material";
 import { groupBox, sitsOnPage } from "../../themes/layouts";
 import IconTile from "../ui/IconTile";
 import SectionLabel from "../ui/SectionLabel";
@@ -44,7 +43,7 @@ export function SettingsGroup({
   return (
     <View style={styles.group}>
       <SectionLabel first={first}>{title}</SectionLabel>
-      <View style={[styles.box, groupBox(theme), theme.look.surface === "tonal" && styles.apart]}>
+      <View style={[styles.box, groupBox(theme)]}>
         {rows.map((row, index) => React.cloneElement(row, { last: index === rows.length - 1 }))}
       </View>
       {others}
@@ -96,11 +95,8 @@ export function SettingRow({
   const theme = useAppTheme();
   const { colors, typography } = theme;
   const inset = sitsOnPage(theme) ? 2 : 14;
-  const tonal = theme.look.surface === "tonal";
   // Midnight draws no lines at all.
-  const line = !last && theme.look.surface !== "flat" && !tonal;
-  // Material gives every row a panel of its own, with a gap in place of the line.
-  const panel = tonal && { backgroundColor: colors.surface, borderRadius: 4 };
+  const line = !last && theme.look.surface !== "flat";
 
   const body = (
     <>
@@ -166,7 +162,7 @@ export function SettingRow({
   );
 
   if (!onPress) {
-    return <View style={[styles.row, { paddingLeft: inset }, panel]}>{body}</View>;
+    return <View style={[styles.row, { paddingLeft: inset }]}>{body}</View>;
   }
   return (
     <Pressable
@@ -178,7 +174,6 @@ export function SettingRow({
       style={({ pressed }) => [
         styles.row,
         { paddingLeft: inset },
-        panel,
         pressed && { backgroundColor: colors.accentMuted },
       ]}
     >
@@ -193,11 +188,6 @@ const styles = StyleSheet.create({
   },
   box: {
     overflow: "hidden",
-  },
-  // Rows with panels of their own.
-  apart: {
-    backgroundColor: "transparent",
-    gap: ROW_GAP,
   },
   row: {
     flexDirection: "row",

@@ -78,18 +78,18 @@
 
 <div align="center">
 
-|     | Feature                 | Description                                             |
-| :-: | :---------------------- | :------------------------------------------------------ |
-| 🔐  | **Military Encryption** | AES-256-CTR, PBKDF2 600K iterations, HMAC-SHA256        |
-| 🔗  | **Connected Accounts**  | Auto-detect accounts sharing emails for security audits |
-| 📸  | **Image Backups**       | Export encrypted database to PNG, store anywhere        |
-| 🔑  | **Password Generator**  | 8-64 chars, passphrases, entropy calculation            |
-| 🎨  | **11 Themes**           | Each with its own type, shapes and layout, light and dark |
-| 🔍  | **Fuzzy Search**        | Typo-tolerant instant search with highlighting          |
-| 👆  | **Biometric Auth**      | Face ID, Touch ID, Fingerprint + PIN lockout            |
-| 📱  | **200+ Icons**          | Auto-detected platform icons                            |
-| 🔄  | **Import/Export**       | Bulk operations with conflict resolution                |
-| ⚙️  | **Customization**       | Date/phone formats, 11 fonts, 12 animations             |
+|     | Feature                 | Description                                               |
+| :-: | :---------------------- | :-------------------------------------------------------- |
+| 🔐  | **Military Encryption** | AES-256-CTR, PBKDF2 600K iterations, HMAC-SHA256          |
+| 🔗  | **Connected Accounts**  | Auto-detect accounts sharing emails for security audits   |
+| 📸  | **Image Backups**       | Export encrypted database to PNG, store anywhere          |
+| 🔑  | **Password Generator**  | 8-64 chars, passphrases, entropy calculation              |
+| 🎨  | **10 Themes**           | Each with its own type, shapes and layout, light and dark |
+| 🔍  | **Fuzzy Search**        | Typo-tolerant instant search with highlighting            |
+| 👆  | **Biometric Auth**      | Face ID, Touch ID, Fingerprint + PIN lockout              |
+| 📱  | **200+ Icons**          | Auto-detected platform icons                              |
+| 🔄  | **Import/Export**       | Bulk operations with conflict resolution                  |
+| ⚙️  | **Customization**       | Date/phone formats, 11 fonts, 12 animations               |
 
 </div>
 
@@ -301,7 +301,7 @@ graph TB
     subgraph STATE["🧩 State Management"]
         AUTH["AuthContext<br/>(Biometric/PIN)"]
         DB["DbContext<br/>(CRUD Ops)"]
-        THEME["ThemeContext<br/>(11 Themes)"]
+        THEME["ThemeContext<br/>(10 Themes)"]
         ANIM["AnimationContext<br/>(12 Presets)"]
     end
 

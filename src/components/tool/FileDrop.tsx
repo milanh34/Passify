@@ -107,8 +107,6 @@ function boxLook(theme: AppThemeValues, picked: boolean): ViewStyle {
     case "paper":
     case "keys":
       return { borderRadius: 16, backgroundColor: colors.buttonSecondary };
-    case "tonal":
-      return { borderRadius: 16, backgroundColor: colors.well };
     case "cut":
       return { backgroundImage: cutCorner(colors.buttonSecondary, 14) };
     case "notched":

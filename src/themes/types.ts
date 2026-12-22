@@ -14,8 +14,7 @@ export type ThemeId =
   | "trainer"
   | "duelist"
   | "papercut"
-  | "cobalt"
-  | "material";
+  | "cobalt";
 
 export type ColorMode = "light" | "dark";
 
@@ -33,7 +32,6 @@ export type AppearancePreference = "system" | ColorMode;
  * - ball: a red bar with a capture ball that rolls to the active tab
  * - slash: a dark bar, a slanted block of red behind the active icon
  * - paper: a sheet with a wavy edge, a scalloped disc that rolls to the active tab
- * - tonal: a flat bar, a tinted pill behind the active icon (Material)
  * - keys: a flat bar, a white key that slides to the active tab
  */
 export type TabBarVariant =
@@ -46,7 +44,6 @@ export type TabBarVariant =
   | "ball"
   | "slash"
   | "paper"
-  | "tonal"
   | "keys";
 
 /**
@@ -60,7 +57,6 @@ export type TabBarVariant =
  * - dex: white guide cards, colour-coded tags (Trainer)
  * - cut: no outline, the bottom right corner sliced off (Duelist)
  * - paper: sheets with no outline and more sheets stacked beneath (Papercut)
- * - tonal: panels set apart by tone alone, no outlines or shadows (Material)
  * - keys: flat panels, with raised keys for the main things to press (Cobalt)
  */
 export type SurfaceVariant =
@@ -73,7 +69,6 @@ export type SurfaceVariant =
   | "dex"
   | "cut"
   | "paper"
-  | "tonal"
   | "keys";
 
 /**
@@ -83,22 +78,12 @@ export type SurfaceVariant =
  * - plain: rows straight on the background, no lines
  * - tiles: big blocks of colour, two to a row
  * - ledger: ruled rows with the account counts in a column of their own
- * - rows: one list with small gaps between its rows, rounded at both ends
  * - keys: thick keys, two to a row
  * - dex, roster, cutouts: drawn by the components in
  *   src/components/platforms
  */
 export type ListVariant =
-  | "cards"
-  | "compact"
-  | "plain"
-  | "tiles"
-  | "ledger"
-  | "dex"
-  | "roster"
-  | "cutouts"
-  | "rows"
-  | "keys";
+  "cards" | "compact" | "plain" | "tiles" | "ledger" | "dex" | "roster" | "cutouts" | "keys";
 
 export interface ThemePalette {
   background: string;

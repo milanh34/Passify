@@ -1,7 +1,7 @@
 // src/components/ui/PressSlab.tsx
 //
 // A pressable block. In Pop it stands on a hard shadow and slams down onto it when
-// pressed, and Cobalt's white and coral keys go down; Material ripples, and in the others it shrinks
+// pressed, and Cobalt's white and coral keys go down; in the other themes it shrinks
 // slightly, by the theme's own amount.
 
 import React from "react";
@@ -13,7 +13,6 @@ import Animated, {
   withTiming,
 } from "react-native-reanimated";
 import { keySide } from "../../themes/cobalt";
-import { withAlpha } from "../../themes/surfaces";
 import { useAppTheme } from "../../themes/hooks/useAppTheme";
 
 type PressSlabProps = Omit<PressableProps, "style" | "children"> & {
@@ -42,7 +41,6 @@ export default function PressSlab({
   const keyEdge = look.surface === "keys" ? keySide(style.backgroundColor) : undefined;
   const isKey = keyEdge !== undefined;
   const raised = isSticker || isKey;
-  const ripples = look.surface === "tonal";
   const pressed = useSharedValue(0);
   const flat = down || Boolean(disabled);
 
@@ -57,9 +55,6 @@ export default function PressSlab({
     <Pressable
       {...pressable}
       disabled={disabled}
-      android_ripple={
-        ripples ? { color: withAlpha(colors.textPrimary, 0.12), foreground: true } : undefined
-      }
       onPressIn={(event) => {
         pressed.set(withTiming(1, { duration: 60 }));
         pressable.onPressIn?.(event);
@@ -68,11 +63,7 @@ export default function PressSlab({
         pressed.set(withSpring(0, { damping: 11, stiffness: 420 }));
         pressable.onPressOut?.(event);
       }}
-      style={[
-        ripples && { borderRadius: style.borderRadius, overflow: "hidden" },
-        raised && { paddingRight: isKey ? 0 : depth, paddingBottom: depth },
-        containerStyle,
-      ]}
+      style={[raised && { paddingRight: isKey ? 0 : depth, paddingBottom: depth }, containerStyle]}
     >
       {raised && !flat && (
         <View

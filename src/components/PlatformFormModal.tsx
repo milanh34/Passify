@@ -229,9 +229,6 @@ export default function PlatformFormModal({
     styles.currentIconBox,
     choiceBox(theme, selectedIconType === kind),
     { backgroundColor: theme.colors.well },
-    // Material marks its choices with a fill, which the icon's own backing hides.
-    theme.look.surface === "tonal" &&
-      selectedIconType === kind && { borderColor: theme.colors.accent, borderWidth: 2 },
   ];
 
   const chip = (selected: boolean) => [styles.groupChip, choiceBox(theme, selected)];

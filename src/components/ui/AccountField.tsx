@@ -9,6 +9,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { useAppTheme, type AppThemeValues } from "../../themes/hooks/useAppTheme";
 import { cutCorner } from "../../themes/duelist";
 import { headingText } from "../../themes/layouts";
+import type { SurfaceVariant } from "../../themes/types";
 
 export type FieldAction = {
   icon: keyof typeof Ionicons.glyphMap;
@@ -115,7 +116,7 @@ function getRowLook(theme: AppThemeValues, last: boolean): ViewStyle {
         paddingLeft: 12,
         paddingRight: 6,
         paddingVertical: 8,
-        borderBottomWidth: last ? 0 : 2,
+        borderBottomWidth: last ? 0 : theme.look.surface === "sticker" ? 2 : 1,
         borderBottomColor: colors.surfaceBorder,
       };
     case "cut":
@@ -140,15 +141,6 @@ function getRowLook(theme: AppThemeValues, last: boolean): ViewStyle {
         borderBottomWidth: last ? 0 : 1,
         borderBottomColor: colors.surfaceBorder,
         paddingVertical: 9,
-      };
-    case "tonal":
-      return {
-        backgroundColor: colors.well,
-        borderRadius: 4,
-        paddingVertical: 9,
-        paddingLeft: 16,
-        paddingRight: 8,
-        marginBottom: last ? 0 : 2,
       };
     case "paper":
       return {
@@ -182,17 +174,17 @@ function getRowLook(theme: AppThemeValues, last: boolean): ViewStyle {
   }
 }
 
-/** Wraps an account's fields; Pop boxes them in and Material rounds off the two ends. */
+const BOXED = new Set<SurfaceVariant>(["sticker"]);
+
+/** Wraps an account's fields; Pop boxes them in. */
 export function AccountFieldGroup({ children }: { children: React.ReactNode }) {
   const theme = useAppTheme();
-  const variant = theme.look.surface;
-  if (variant === "tonal") return <View style={styles.rounded}>{children}</View>;
   return (
     <View
       style={
-        variant === "sticker" && {
+        BOXED.has(theme.look.surface) && {
           backgroundColor: theme.colors.well,
-          borderWidth: 2,
+          borderWidth: theme.look.surface === "sticker" ? 2 : 1.5,
           borderColor: theme.colors.surfaceBorder,
           borderRadius: theme.shapes.radiusMd,
           overflow: "hidden",
@@ -205,10 +197,6 @@ export function AccountFieldGroup({ children }: { children: React.ReactNode }) {
 }
 
 const styles = StyleSheet.create({
-  rounded: {
-    borderRadius: 16,
-    overflow: "hidden",
-  },
   row: {
     flexDirection: "row",
     alignItems: "center",

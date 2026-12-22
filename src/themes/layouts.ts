@@ -7,7 +7,6 @@ import type { TextStyle, ViewStyle } from "react-native";
 import type { AppThemeValues } from "./hooks/useAppTheme";
 import { KEY, KEY_INK } from "./cobalt";
 import { cutCorner } from "./duelist";
-import { ROW_GAP, rowCorners, tones } from "./material";
 import { DEX_TEXT_SHADOW } from "./trainer";
 
 export interface ListLayout {
@@ -62,22 +61,6 @@ export function getListLayout(theme: AppThemeValues): ListLayout {
     };
   }
 
-  if (theme.look.list === "rows") {
-    return {
-      item: {
-        backgroundColor: colors.surface,
-        paddingVertical: 12,
-        paddingHorizontal: 16,
-        marginBottom: ROW_GAP,
-      },
-      selectedItem: { backgroundColor: colors.accentMuted },
-      expandedItem: { paddingBottom: 16 },
-      iconSize: 40,
-      nameSize: typography.sizeLg,
-      countColumn: false,
-    };
-  }
-
   const roomy = theme.look.list !== "compact";
   return {
     item: {
@@ -94,11 +77,6 @@ export function getListLayout(theme: AppThemeValues): ListLayout {
     nameSize: roomy ? typography.sizeLg + 1 : typography.sizeLg,
     countColumn: false,
   };
-}
-
-/** Corners of one list item, for themes whose items join up into a single list. */
-export function itemCorners(theme: AppThemeValues, first: boolean, last: boolean): ViewStyle {
-  return theme.look.list === "rows" ? rowCorners(first, last) : {};
 }
 
 /** A row or button inside a card: ruled off, tinted or boxed, as the theme has it. */
@@ -123,8 +101,6 @@ export function nestedRow(theme: AppThemeValues): ViewStyle {
       return { backgroundColor: colors.buttonSecondary, borderRadius: shapes.radiusMd };
     case "keys":
       return { backgroundColor: colors.well, borderRadius: shapes.radiusMd };
-    case "tonal":
-      return { backgroundColor: colors.well, borderRadius: shapes.radiusLg };
     case "cut":
       return { backgroundImage: cutCorner(colors.buttonSecondary, 10) };
     case "dex":
@@ -155,7 +131,7 @@ export function groupBox(theme: AppThemeValues): ViewStyle {
     ...(theme.look.surface === "notched" && { borderLeftWidth: 1 }),
     borderColor: colors.surfaceBorder,
     borderLeftColor: colors.surfaceBorder,
-    borderRadius: theme.look.surface === "tonal" ? shapes.cardRadius : shapes.radiusMd,
+    borderRadius: shapes.radiusMd,
   };
 }
 
@@ -178,13 +154,6 @@ export function choiceBox(theme: AppThemeValues, active: boolean): ViewStyle {
         borderWidth: 2,
         borderColor: active ? KEY : "transparent",
         backgroundColor: active ? KEY : colors.buttonSecondary,
-      };
-    case "tonal":
-      return {
-        borderRadius: shapes.radiusSm,
-        borderWidth: 1,
-        borderColor: active ? colors.accentMuted : tones(theme.isDark).outline,
-        backgroundColor: active ? colors.accentMuted : "transparent",
       };
     case "sticker":
       return {
@@ -218,15 +187,13 @@ export function choiceBox(theme: AppThemeValues, active: boolean): ViewStyle {
 
 /** Text and icons on a choiceBox that's been chosen; `tone` in most themes. */
 export function choiceInk(theme: AppThemeValues, tone: string = theme.colors.accent): string {
-  if (theme.look.surface === "keys") return KEY_INK;
-  if (theme.look.surface === "tonal") return tones(theme.isDark).onChosen;
-  return tone;
+  return theme.look.surface === "keys" ? KEY_INK : tone;
 }
 
 /** The box around a text field. */
 export function inputStyle(
   theme: AppThemeValues,
-  state: { focused?: boolean; error?: boolean; multiline?: boolean; search?: boolean } = {}
+  state: { focused?: boolean; error?: boolean; multiline?: boolean } = {}
 ): ViewStyle {
   const { colors, components, shapes } = theme;
   const line = state.error ? colors.error : state.focused ? colors.accent : undefined;
@@ -263,15 +230,6 @@ export function inputStyle(
         borderColor: line ?? "transparent",
         backgroundColor: colors.buttonSecondary,
       };
-    case "tonal":
-      // Search is a filled pill; everything else is an outlined box.
-      return state.search
-        ? { ...boxed, borderRadius: 26, borderWidth: 0, backgroundColor: colors.buttonSecondary }
-        : {
-            ...boxed,
-            borderColor: line ?? tones(theme.isDark).outline,
-            backgroundColor: "transparent",
-          };
     case "cut":
       return {
         ...boxed,
