@@ -2,7 +2,7 @@
 //
 // Trainer: a handheld creature-collecting adventure from the early 2000s. Pixel type with a
 // drop shadow, white message windows with a dark frame and a pale inner line, a ▶ cursor
-// on whatever is chosen, an HP bar for password strength and square-wave blips. Daytime is
+// on whatever is chosen, and an HP bar for password strength. Daytime is
 // the route outside; night turns the windows deep blue. Platforms are numbered guide
 // entries, coloured by category the way creatures are by type.
 

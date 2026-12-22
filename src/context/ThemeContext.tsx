@@ -19,7 +19,7 @@ import {
 } from "../themes";
 import { buildAppTheme, type AppThemeValues } from "../themes/hooks/useAppTheme";
 import { log } from "../utils/logger";
-import { loadSoundSettings, setSoundTheme } from "../sound/sfx";
+import { loadSoundSettings } from "../sound/sfx";
 
 const THEME_KEY = "@Passify:theme";
 const APPEARANCE_KEY = "@Passify:appearance";
@@ -103,11 +103,6 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
       .catch((error) => log.error("Failed to load theme:", error))
       .finally(() => setLoaded(true));
   }, []);
-
-  // Each theme brings its own interface sounds, or none.
-  useEffect(() => {
-    setSoundTheme(themeId);
-  }, [themeId]);
 
   useEffect(() => {
     loadSoundSettings();

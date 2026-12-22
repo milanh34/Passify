@@ -99,7 +99,7 @@ export default function SoundPage({
     <SheetPage
       visible={visible}
       title="Sounds"
-      subtitle="Each theme has its own set"
+      subtitle="The same in every theme"
       onClose={onClose}
     >
       <SettingsGroup title="All sounds" first>

@@ -1,13 +1,12 @@
 // src/sound/sfx.ts
 //
-// Plays the current theme's interface sounds. The audio library is loaded only when the
+// Plays the interface sounds. The audio library is loaded only when the
 // installed app was built with it; in a build without it every call does nothing, so the
 // app never crashes for want of sound.
 
 import { requireOptionalNativeModule } from "expo";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import type { ThemeId } from "../themes";
-import { SOUND_PACKS, type SoundName, type SoundPack } from "./packs";
+import { SOUNDS, type SoundName } from "./packs";
 import { log } from "../utils/logger";
 
 type Audio = typeof import("expo-audio");
@@ -38,7 +37,6 @@ export type SoundSettings = {
 };
 
 let audio: Audio | null | undefined;
-let pack: SoundPack = {};
 let settings: SoundSettings = { enabled: true, volume: 0.7, muted: [] };
 const players = new Map<SoundName, Player>();
 let warmUp: ReturnType<typeof setTimeout> | undefined;
@@ -80,23 +78,22 @@ function loadAudio(): Audio | null {
 function playerFor(name: SoundName): Player | undefined {
   const ready = players.get(name);
   if (ready) return ready;
-  const source = pack[name];
-  const lib = source === undefined ? null : loadAudio();
+  const lib = loadAudio();
   if (!lib) return undefined;
-  const player = lib.createAudioPlayer(source);
+  const player = lib.createAudioPlayer(SOUNDS[name]);
   player.volume = settings.volume;
   players.set(name, player);
   return player;
 }
 
 /**
- * Loads the theme's sounds ahead of time, one by one, so that the first press of a button
+ * Loads the sounds ahead of time, one by one, so that the first press of a button
  * is heard at once. Creating a player holds up the app briefly, which is why they are
  * spread out and not left to the moment someone presses.
  */
 function warmUpPlayers() {
   clearTimeout(warmUp);
-  const waiting = (Object.keys(pack) as SoundName[]).filter(isAudible);
+  const waiting = (Object.keys(SOUNDS) as SoundName[]).filter(isAudible);
   const next = () => {
     const name = waiting.shift();
     if (!name || !settings.enabled) return;
@@ -120,15 +117,6 @@ function releasePlayers() {
     }
   });
   players.clear();
-}
-
-/** Switches to a theme's sounds, or to silence for a theme without any. */
-export function setSoundTheme(themeId: ThemeId) {
-  const next = SOUND_PACKS[themeId] ?? {};
-  if (next === pack) return;
-  releasePlayers();
-  pack = next;
-  warmUpPlayers();
 }
 
 export function playSound(name: SoundName) {
