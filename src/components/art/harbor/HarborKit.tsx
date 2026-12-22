@@ -11,12 +11,12 @@ import { useAppTheme } from "../../../themes/hooks/useAppTheme";
 import { HARBOR_CORAL, HARBOR_CREAM, HARBOR_NAVY } from "../../../themes/harbor";
 
 /** How round the shore's corners are, and how far it stands clear of what's above it. */
-const SHORE_RADIUS = 28;
-const SHORE_GAP = 14;
+const SHORE_RADIUS = 24;
+const SHORE_GAP = 12;
 /** The shore carries on past the water, or a sliver of navy shows under it on some phones. */
-const OVERLAP = 8;
-/** Space a header leaves under itself for the shore's edge. */
-export const SHORE_HANG = SHORE_GAP + 18;
+const OVERLAP = 4;
+/** Space a header leaves under itself, so the shore's edge never covers the page. */
+export const SHORE_HANG = SHORE_GAP + SHORE_RADIUS + OVERLAP + 2;
 
 const FADE = `linear-gradient(180deg, ${HARBOR_NAVY} 70%, ${HARBOR_NAVY}00 100%)`;
 

@@ -591,7 +591,7 @@ export default function ManageScreen() {
             { marginTop: theme.spacing.lg, marginBottom: theme.spacing.lg },
             // Room for the sheets of paper that hang below the title.
             theme.look.surface === "paper" && { marginBottom: SHEETS_HANG + 12 },
-            theme.look.surface === "editorial" && { marginBottom: SHORE_HANG + 6 },
+            theme.look.surface === "editorial" && { marginBottom: SHORE_HANG - 6 },
           ]}
         >
           <HeaderTone>
