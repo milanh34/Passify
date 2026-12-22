@@ -8,8 +8,6 @@ import { Ionicons } from "@expo/vector-icons";
 import { useAppTheme } from "../../themes/hooks/useAppTheme";
 import { popColor } from "../../themes/pop";
 import Starburst from "./Starburst";
-import VaultBall from "../art/VaultBall";
-import Wobble from "../art/Wobble";
 import { cutCorner } from "../../themes/duelist";
 import { paperStack } from "../../themes/papercut";
 import { KEY_HOT, KEY_INK, keySide } from "../../themes/cobalt";
@@ -36,12 +34,6 @@ export default function BrandMark({ icon, size = 88 }: BrandMarkProps) {
       break;
     case "sticker":
       return <Starburst icon={icon} size={size * 1.3} color={popColor(0)} />;
-    case "dex":
-      return (
-        <Wobble>
-          <VaultBall size={size * 1.25} />
-        </Wobble>
-      );
     case "paper":
       return (
         <ScallopDisc size={size * 1.4} colors={paperStack(0).slice(1)}>

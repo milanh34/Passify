@@ -97,16 +97,6 @@ function buttonLook(theme: AppThemeValues, primary: boolean): ViewStyle {
         : { backgroundColor: colors.buttonSecondary, height: 52, borderRadius: 16 };
     case "cut":
       return primary ? { ...surfaces.primary, height: 60 } : { ...surfaces.control, height: 54 };
-    case "dex": {
-      const height = 56;
-      return {
-        height,
-        borderRadius: Math.min(components.button.radius, height / 2),
-        ...(primary
-          ? { backgroundColor: colors.accent, ...surfaces.primary }
-          : { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.surfaceBorder }),
-      };
-    }
     case "notched":
       return { ...fill, height: 56 };
     case "paper":

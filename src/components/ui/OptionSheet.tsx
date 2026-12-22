@@ -42,8 +42,7 @@ export default function OptionSheet<T extends string>({
   const insets = useSafeAreaInsets();
   const { colors, components, shapes, surfaces, typography } = theme;
   const variant = theme.look.surface;
-  const fromBottom =
-    variant === "flat" || variant === "sticker" || variant === "solid" || variant === "dex";
+  const fromBottom = variant === "flat" || variant === "sticker" || variant === "solid";
   const lined = variant === "editorial";
 
   const placement: ViewStyle = fromBottom

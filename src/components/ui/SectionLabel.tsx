@@ -39,10 +39,6 @@ export default function SectionLabel({ children, first = false }: SectionLabelPr
           variant === "flat" && { color: colors.textPrimary, fontSize: typography.sizeMd },
           variant === "sticker" && { color: colors.background, fontSize: typography.sizeMd },
           variant === "solid" && { color: colors.accent, fontSize: typography.sizeMd },
-          variant === "dex" && {
-            color: colors.textPrimary,
-            fontSize: typography.sizeLg,
-          },
           variant === "cut" && {
             color: colors.textPrimary,
             fontFamily: typography.fontDisplay,

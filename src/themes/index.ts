@@ -6,7 +6,6 @@ import { midnight } from "./midnight";
 import { dusk } from "./dusk";
 import { sharp } from "./sharp";
 import { pop } from "./pop";
-import { trainer } from "./trainer";
 import { duelist } from "./duelist";
 import { papercut } from "./papercut";
 import { cobalt } from "./cobalt";
@@ -22,7 +21,6 @@ export const THEME_LIST: ThemeDefinition[] = [
   harbor,
   midnight,
   pop,
-  trainer,
   duelist,
   papercut,
   cobalt,

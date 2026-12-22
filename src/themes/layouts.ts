@@ -3,11 +3,10 @@
 // Layout choices that belong to a theme rather than to one screen: how list items are
 // drawn, how inputs look, how headings are cased.
 
-import type { TextStyle, ViewStyle } from "react-native";
+import type { ViewStyle } from "react-native";
 import type { AppThemeValues } from "./hooks/useAppTheme";
 import { KEY, KEY_INK } from "./cobalt";
 import { cutCorner } from "./duelist";
-import { DEX_TEXT_SHADOW } from "./trainer";
 
 export interface ListLayout {
   item: ViewStyle;
@@ -77,8 +76,6 @@ export function nestedRow(theme: AppThemeValues): ViewStyle {
       return { backgroundColor: colors.well, borderRadius: shapes.radiusMd };
     case "cut":
       return { backgroundImage: cutCorner(colors.buttonSecondary, 10) };
-    case "dex":
-      return { backgroundColor: colors.buttonSecondary, borderRadius: shapes.radiusMd };
     case "notched":
       return {
         backgroundColor: colors.background,
@@ -201,12 +198,6 @@ export function inputStyle(
         borderColor: line ?? colors.textMuted,
         backgroundColor: colors.backgroundSecondary,
       };
-    case "dex":
-      return {
-        ...boxed,
-        borderWidth: 2,
-        backgroundColor: colors.backgroundSecondary,
-      };
     case "solid":
       return {
         ...boxed,
@@ -229,16 +220,6 @@ export function inputStyle(
 
 /** Some themes set their headings in capitals; the others leave them as written. */
 export function headingText(theme: AppThemeValues, text: string): string {
-  const capitals = ["notched", "cut", "dex"].includes(theme.look.surface);
+  const capitals = ["notched", "cut"].includes(theme.look.surface);
   return capitals ? text.toUpperCase() : text;
-}
-
-/** The soft drop shadow Trainer's pixel headings cast; nothing in other themes. */
-export function headingShadow(theme: AppThemeValues): TextStyle {
-  if (theme.look.surface !== "dex") return {};
-  return {
-    textShadowColor: theme.isDark ? DEX_TEXT_SHADOW.dark : DEX_TEXT_SHADOW.light,
-    textShadowOffset: { width: 2, height: 2 },
-    textShadowRadius: 0.01,
-  };
 }

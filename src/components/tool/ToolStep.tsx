@@ -7,7 +7,7 @@ import React from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { useAppTheme } from "../../themes/hooks/useAppTheme";
 import { POP_INK, popColor } from "../../themes/pop";
-import { DuelStep, GuideStep } from "./themedSteps";
+import { DuelStep } from "./themedSteps";
 import { PaperStep } from "./looks/PaperTool";
 import { KeysStep } from "./looks/KeysTool";
 
@@ -129,12 +129,6 @@ export default function ToolStep({ step, title, aside, dense = false, children }
         </View>
       );
 
-    case "dex":
-      return (
-        <GuideStep step={step} title={title} aside={aside}>
-          {children}
-        </GuideStep>
-      );
     case "paper":
       return (
         <PaperStep step={step} title={title} aside={aside}>

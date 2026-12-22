@@ -22,7 +22,6 @@ import { useAppTheme, AppThemeValues } from "../themes/hooks/useAppTheme";
 import type { TabBarVariant } from "../themes/types";
 import { TourTarget } from "../tour/TourContext";
 import { POP_INK, popColor } from "../themes/pop";
-import { DEX_LINE } from "../themes/trainer";
 import { DUEL_INK } from "../themes/duelist";
 import { PAPER_INK } from "../themes/papercut";
 import { KEY, KEY_INK, KEY_SIDE } from "../themes/cobalt";
@@ -72,7 +71,7 @@ export default function AppTabBar({
   const isFloating = isFloatingBar(variant);
   const rowHeight = isFloating ? FLOATING_BAR_HEIGHT - 2 : variant === "minimal" ? 52 : 58;
   const showLabels = variant !== "minimal";
-  const capitals = variant === "angular" || variant === "slash" || variant === "ball";
+  const capitals = variant === "angular" || variant === "slash";
 
   const row = (
     <View style={[styles.row, { height: rowHeight }]} onLayout={onLayout}>
@@ -182,9 +181,8 @@ export default function AppTabBar({
   );
 }
 
-/** Tabs that aren't chosen. Two of the bars keep one colour in light and dark. */
+/** Tabs that aren't chosen. Duelist's bar keeps one colour in light and dark. */
 function idleColor(variant: TabBarVariant, theme: AppThemeValues): string {
-  if (variant === "ball") return theme.colors.textSecondary;
   if (variant === "slash") return "#A9B5BE";
   return theme.colors.textMuted;
 }
@@ -198,7 +196,6 @@ function activeIconColor(variant: TabBarVariant, theme: AppThemeValues): string 
 }
 
 function activeColor(variant: TabBarVariant, theme: AppThemeValues): string {
-  if (variant === "ball") return theme.colors.textPrimary;
   if (variant === "slash") return "#FFFFFF";
   if (variant === "keys") return KEY_INK;
   if (variant === "minimal") return theme.colors.textPrimary;
@@ -218,16 +215,6 @@ function barStyle(variant: TabBarVariant, theme: AppThemeValues): ViewStyle {
         backgroundColor: colors.surface,
         borderTopWidth: 2,
         borderTopColor: colors.accent,
-      };
-    case "ball":
-      // A handheld's start menu: a framed window along the bottom.
-      return {
-        ...theme.surfaces.card,
-        borderColor: colors.surfaceBorder,
-        borderWidth: 0,
-        borderTopWidth: 3,
-        boxShadow: `inset 0 2px 0 ${theme.isDark ? DEX_LINE.dark : DEX_LINE.light}`,
-        paddingHorizontal: 4,
       };
     case "slash":
       return { backgroundColor: DUEL_INK, paddingTop: 4 };

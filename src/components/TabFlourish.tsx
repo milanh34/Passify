@@ -1,8 +1,7 @@
 // src/components/TabFlourish.tsx
 //
-// What marks the chosen tab in Trainer, Duelist and Papercut. It slides along the
-// bar with the indicator: a start menu's band and ▶ cursor in Trainer, a red slash in
-// Duelist, a paper disc that rolls in Papercut.
+// What marks the chosen tab in Duelist and Papercut. It slides along the bar with
+// the indicator: a red slash in Duelist, a paper disc that rolls in Papercut.
 
 import React from "react";
 import { StyleSheet, View } from "react-native";
@@ -12,8 +11,6 @@ import { DUEL_RED } from "../themes/duelist";
 import { paperStack } from "../themes/papercut";
 import { ScallopDisc } from "./art/paper/PaperKit";
 import type { TabBarVariant } from "../themes/types";
-import { useAppTheme } from "../themes/hooks/useAppTheme";
-import { Cursor } from "./art/dex/DexKit";
 
 type TabFlourishProps = {
   variant: TabBarVariant;
@@ -23,16 +20,7 @@ type TabFlourishProps = {
 };
 
 export default function TabFlourish({ variant, position, width }: TabFlourishProps) {
-  const { colors } = useAppTheme();
   switch (variant) {
-    case "ball":
-      return (
-        <View style={[styles.menu, { width: width - 8, backgroundColor: colors.accentMuted }]}>
-          <View style={styles.cursor}>
-            <Cursor color={colors.textPrimary} size={11} />
-          </View>
-        </View>
-      );
     case "slash":
       return (
         <View style={styles.slash}>
@@ -63,18 +51,6 @@ function RollingDisc({ position, width }: MovingProps) {
 }
 
 const styles = StyleSheet.create({
-  menu: {
-    position: "absolute",
-    left: 4,
-    top: 5,
-    bottom: 5,
-    borderRadius: 4,
-    justifyContent: "center",
-  },
-  cursor: {
-    position: "absolute",
-    left: 5,
-  },
   disc: {
     position: "absolute",
     top: 3,

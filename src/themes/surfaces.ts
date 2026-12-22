@@ -10,7 +10,6 @@
 import type { ViewStyle } from "react-native";
 import type { SurfaceVariant, ThemeLook } from "./types";
 import { cutCorner } from "./duelist";
-import { DEX_LINE } from "./trainer";
 import { KEY_HOT, keySide } from "./cobalt";
 
 export interface ThemeSurfaces {
@@ -105,18 +104,6 @@ function surfacesFor(variant: SurfaceVariant, c: SurfaceColors) {
         sheet: { ...sheet, borderWidth: 1, borderTopWidth: 3, borderTopColor: c.accent },
         primary: { boxShadow: "inset 0 -3px 0 rgba(0, 0, 0, 0.35)" },
       };
-
-    case "dex": {
-      // Trainer: a handheld's message window, a dark frame with a pale line just inside.
-      const line = c.isDark ? DEX_LINE.dark : DEX_LINE.light;
-      const window = { borderWidth: 2, boxShadow: `inset 0 0 0 2px ${line}` };
-      return {
-        card: { ...card, ...window },
-        control: { ...control, ...window },
-        sheet: { ...sheet, ...window },
-        primary: { borderWidth: 2, boxShadow: "inset 0 -3px 0 rgba(0, 0, 0, 0.25)" },
-      };
-    }
 
     case "paper": {
       // Papercut: the sheet's own shadow, crisp and straight down; no outlines, no blur.

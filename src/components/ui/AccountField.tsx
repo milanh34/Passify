@@ -123,15 +123,6 @@ function getRowLook(theme: AppThemeValues, last: boolean): ViewStyle {
         paddingRight: 8,
         marginBottom: last ? 0 : 6,
       };
-    case "dex":
-      return {
-        backgroundColor: colors.backgroundSecondary,
-        borderRadius: shapes.radiusMd,
-        paddingVertical: 9,
-        paddingLeft: 14,
-        paddingRight: 6,
-        marginBottom: last ? 0 : 8,
-      };
     case "keys":
       return {
         borderBottomWidth: last ? 0 : 1,

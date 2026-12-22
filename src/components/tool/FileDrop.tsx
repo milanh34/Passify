@@ -9,7 +9,6 @@ import { useAppTheme, type AppThemeValues } from "../../themes/hooks/useAppTheme
 import { headingText } from "../../themes/layouts";
 import { POP_INK, popColor } from "../../themes/pop";
 import { cutCorner } from "../../themes/duelist";
-import VaultBall from "../art/VaultBall";
 
 type FileDropProps = {
   title: string;
@@ -41,19 +40,13 @@ export default function FileDrop({ title, note, files, disabled, onPress }: File
         (pressed || disabled) && styles.dimmed,
       ]}
     >
-      {variant === "dex" ? (
-        <VaultBall size={64} />
-      ) : (
-        <View
-          style={variant === "solid" && [styles.circle, { backgroundColor: colors.accentMuted }]}
-        >
-          <Ionicons
-            name={picked ? "document-attach-outline" : "add"}
-            size={inline ? 26 : 34}
-            color={ink ? POP_INK : variant === "flat" ? colors.textPrimary : colors.accent}
-          />
-        </View>
-      )}
+      <View style={variant === "solid" && [styles.circle, { backgroundColor: colors.accentMuted }]}>
+        <Ionicons
+          name={picked ? "document-attach-outline" : "add"}
+          size={inline ? 26 : 34}
+          color={ink ? POP_INK : variant === "flat" ? colors.textPrimary : colors.accent}
+        />
+      </View>
       <View style={[styles.text, inline && styles.grow]}>
         <Text
           style={[
@@ -100,8 +93,6 @@ function boxLook(theme: AppThemeValues, picked: boolean): ViewStyle {
       return { paddingHorizontal: 0, paddingVertical: 4 };
     case "solid":
       return { borderRadius: 20, backgroundColor: colors.background };
-    case "dex":
-      return { borderRadius: 18, backgroundColor: colors.backgroundSecondary };
     case "paper":
     case "keys":
       return { borderRadius: 16, backgroundColor: colors.buttonSecondary };

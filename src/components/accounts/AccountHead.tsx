@@ -2,7 +2,7 @@
 //
 // The top of an account card: what shows before it's opened. Each theme sets it its own
 // way, like Manage's platforms: a coloured band on Pop's
-// sticker, a field-guide entry in Trainer, a name plate in Duelist. The others keep the
+// sticker, a name plate in Duelist. The others keep the
 // initial and name, with the theme's own type.
 
 import React from "react";
@@ -13,8 +13,6 @@ import { useAppTheme, type AppThemeValues } from "../../themes/hooks/useAppTheme
 import { POP_INK, popColor } from "../../themes/pop";
 import { DUEL_INK, DUEL_RED } from "../../themes/duelist";
 import Avatar from "../ui/Avatar";
-import { DEX_LINE } from "../../themes/trainer";
-import { headingShadow } from "../../themes/layouts";
 
 type AccountHeadProps = {
   index: number;
@@ -33,8 +31,6 @@ export default function AccountHead(props: AccountHeadProps) {
   switch (theme.look.list) {
     case "tiles":
       return <TileHead {...props} theme={theme} />;
-    case "dex":
-      return <DexHead {...props} theme={theme} />;
     case "roster":
       return <RosterHead {...props} theme={theme} />;
     case "cards":
@@ -71,7 +67,6 @@ function Name({
           fontFamily: display ? typography.fontDisplay : typography.fontBold,
           fontSize: display ? typography.sizeXl : typography.sizeLg,
         },
-        headingShadow(theme),
       ]}
     >
       {upper ? name.toUpperCase() : name}
@@ -177,55 +172,6 @@ function TileHead({ index, name, detail, expanded, selecting, matched, theme }: 
   );
 }
 
-/** Trainer: a field-guide entry, numbered, with the initial on a ball. */
-function DexHead({ index, name, detail, expanded, selecting, matched, theme }: HeadProps) {
-  const { colors, typography, isDark } = theme;
-  return (
-    <View style={styles.row}>
-      <View
-        style={[
-          styles.dexSprite,
-          {
-            backgroundColor: colors.well,
-            borderColor: colors.surfaceBorder,
-            boxShadow: `inset 0 0 0 2px ${isDark ? DEX_LINE.dark : DEX_LINE.light}`,
-          },
-        ]}
-      >
-        <Text
-          style={[
-            { color: colors.textPrimary, fontFamily: typography.fontDisplay, fontSize: 30 },
-            headingShadow(theme),
-          ]}
-        >
-          {name.trim().charAt(0).toUpperCase() || "?"}
-        </Text>
-      </View>
-      <View style={styles.text}>
-        <Text
-          style={{
-            color: colors.textMuted,
-            fontFamily: typography.fontBold,
-            fontSize: typography.sizeSm,
-          }}
-        >
-          No.{String(index + 1).padStart(3, "0")}
-        </Text>
-        <Name name={name} theme={theme} display upper />
-        <Detail text={detail} theme={theme} />
-        <Matched matched={matched} theme={theme} />
-      </View>
-      {!selecting && (
-        <Ionicons
-          name={expanded ? "caret-up" : "caret-down"}
-          size={16}
-          color={colors.textPrimary}
-        />
-      )}
-    </View>
-  );
-}
-
 const PLATE = 58;
 const CUT = 12;
 
@@ -283,14 +229,6 @@ const styles = StyleSheet.create({
     borderRadius: 18,
     borderWidth: 2,
     backgroundColor: "#FFFFFF",
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  dexSprite: {
-    width: 50,
-    height: 50,
-    borderRadius: 6,
-    borderWidth: 2,
     alignItems: "center",
     justifyContent: "center",
   },

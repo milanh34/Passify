@@ -107,13 +107,6 @@ function getActionLook(theme: AppThemeValues, tone: Tone): { box: ViewStyle; col
       return tone === "accent"
         ? { box: theme.surfaces.primary, color: colors.onAccent }
         : { box: { backgroundImage: cutCorner(colors.buttonSecondary, 10) }, color: toned };
-    case "dex":
-      return tone === "accent"
-        ? {
-            box: { backgroundColor: colors.accent, ...theme.surfaces.primary, borderRadius: 16 },
-            color: colors.onAccent,
-          }
-        : { box: { backgroundColor: withAlpha(toned, 0.12), borderRadius: 16 }, color: toned };
     case "solid":
       return tone === "accent"
         ? { box: { backgroundColor: colors.accent, borderRadius: 999 }, color: colors.onAccent }

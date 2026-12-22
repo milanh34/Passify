@@ -8,7 +8,6 @@ import { StyleSheet, View, type ViewStyle } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useAppTheme } from "../../themes/hooks/useAppTheme";
 import { POP_INK, popColor } from "../../themes/pop";
-import { TRAINER_INK, typeColor } from "../../themes/trainer";
 import { PAPER_INK, paperStack } from "../../themes/papercut";
 import { ScallopDisc } from "../art/paper/PaperKit";
 
@@ -44,10 +43,6 @@ export default function IconTile({ icon, size = 34 }: IconTileProps) {
     case "solid":
       box = { width: size, borderRadius: size / 2, backgroundColor: colors.accent };
       color = colors.onAccent;
-      break;
-    case "dex":
-      box = { width: size, borderRadius: size * 0.32, backgroundColor: typeColor(icon) };
-      color = TRAINER_INK;
       break;
     case "paper":
       return (

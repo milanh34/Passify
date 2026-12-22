@@ -110,13 +110,6 @@ function getSwitchLook(theme: AppThemeValues): SwitchLook {
         active: { backgroundColor: colors.accent },
         activeColor: colors.onAccent,
       };
-    case "dex":
-      return {
-        track: { backgroundColor: colors.surface, borderRadius: 20, padding: 5 },
-        segment: { borderRadius: 16 },
-        active: { backgroundColor: colors.accent, ...surfaces.primary },
-        activeColor: colors.onAccent,
-      };
     case "paper":
       return {
         track: { backgroundColor: colors.surface, borderRadius: 26, padding: 4 },

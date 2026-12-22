@@ -4,7 +4,6 @@ import React, { useEffect, useMemo } from "react";
 import { View, Text, StyleSheet } from "react-native";
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
 import { useAppTheme } from "../themes/hooks/useAppTheme";
-import { HpBar } from "./art/dex/DexKit";
 import { evaluatePasswordStrength, PasswordStrength } from "../utils/passwordGenerator";
 
 interface PasswordStrengthIndicatorProps {
@@ -30,32 +29,27 @@ export default function PasswordStrengthIndicator({
 
   return (
     <View style={styles.container}>
-      {theme.look.surface === "dex" ? (
-        // Trainer: an HP bar that drains for weak passwords.
-        <HpBar value={filledBars / 5} theme={theme} />
-      ) : (
-        <View style={styles.barsContainer}>
-          {[0, 1, 2, 3, 4].map((index) => (
-            <View
-              key={index}
-              style={[
-                styles.barBackground,
-                {
-                  backgroundColor: theme.colors.buttonSecondary,
-                  borderRadius: theme.shapes.radiusSm,
-                },
-              ]}
-            >
-              <AnimatedBar
-                filled={index < filledBars}
-                color={strength.color}
-                borderRadius={theme.shapes.radiusSm}
-                duration={theme.animations.durationNormal}
-              />
-            </View>
-          ))}
-        </View>
-      )}
+      <View style={styles.barsContainer}>
+        {[0, 1, 2, 3, 4].map((index) => (
+          <View
+            key={index}
+            style={[
+              styles.barBackground,
+              {
+                backgroundColor: theme.colors.buttonSecondary,
+                borderRadius: theme.shapes.radiusSm,
+              },
+            ]}
+          >
+            <AnimatedBar
+              filled={index < filledBars}
+              color={strength.color}
+              borderRadius={theme.shapes.radiusSm}
+              duration={theme.animations.durationNormal}
+            />
+          </View>
+        ))}
+      </View>
 
       <View style={styles.labelContainer}>
         <Text

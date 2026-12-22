@@ -13,7 +13,6 @@ const RADIUS = {
   sticker: 7,
   solid: 12,
   notched: 0,
-  dex: 12,
   cut: 0,
   paper: 11,
   keys: 6,

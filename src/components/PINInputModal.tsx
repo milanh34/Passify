@@ -642,7 +642,6 @@ function keyGap(theme: AppThemeValues): number {
     sticker: 12,
     solid: 14,
     notched: 6,
-    dex: 12,
     cut: 8,
     paper: 14,
     keys: 16,
@@ -666,15 +665,6 @@ function keyLook(theme: AppThemeValues): ViewStyle {
       return { borderRadius: round };
     case "sticker":
       return { ...surfaces.control, borderRadius: 20, borderColor: colors.surfaceBorder };
-    case "dex":
-      // A window per key, as on a handheld's number entry screen.
-      return {
-        ...surfaces.control,
-        width: 86,
-        height: 64,
-        borderRadius: 8,
-        borderColor: colors.surfaceBorder,
-      };
     case "paper":
       return { ...surfaces.control, borderRadius: round };
     case "keys":

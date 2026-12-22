@@ -1,13 +1,12 @@
 // src/components/tool/themedSteps.tsx
 //
-// One thing to fill in, as Trainer and Duelist set it out.
+// One thing to fill in, as Duelist sets it out.
 
 import React from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { useAppTheme } from "../../themes/hooks/useAppTheme";
 import { cutCorner } from "../../themes/duelist";
 import { WipeIn } from "../art/duel/DuelKit";
-import { dexShadow } from "../art/dex/DexKit";
 
 export type StepProps = {
   step: number;
@@ -15,38 +14,6 @@ export type StepProps = {
   aside?: React.ReactNode;
   children: React.ReactNode;
 };
-
-/** Trainer: a handheld's window, its name over a dotted line. */
-export function GuideStep({ title, aside, children }: StepProps) {
-  const theme = useAppTheme();
-  const { colors, surfaces, typography } = theme;
-  return (
-    <View style={[styles.guide, surfaces.card, { borderColor: colors.surfaceBorder }]}>
-      <View style={styles.head}>
-        <Text
-          style={[
-            styles.grow,
-            {
-              color: colors.textPrimary,
-              fontFamily: typography.fontDisplay,
-              fontSize: typography.sizeLg + 1,
-            },
-            dexShadow(theme),
-          ]}
-        >
-          {title.toUpperCase()}
-        </Text>
-        {aside}
-      </View>
-      <View style={styles.dots}>
-        {Array.from({ length: 40 }, (_, i) => (
-          <View key={i} style={[styles.dot, { backgroundColor: colors.textMuted }]} />
-        ))}
-      </View>
-      {children}
-    </View>
-  );
-}
 
 /** Duelist: a cut panel under a large numbered heading. */
 export function DuelStep({ step, title, aside, children }: StepProps) {
@@ -76,23 +43,6 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 10,
-  },
-  guide: {
-    marginTop: 12,
-    padding: 14,
-    gap: 10,
-    borderRadius: 8,
-  },
-  dots: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    overflow: "hidden",
-    marginTop: -4,
-  },
-  dot: {
-    width: 3,
-    height: 2,
-    opacity: 0.5,
   },
   duelWipe: {
     marginTop: 12,

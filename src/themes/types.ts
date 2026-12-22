@@ -5,7 +5,7 @@
 // the system or stays light or dark.
 
 export type ThemeId =
-  "harbor" | "midnight" | "dusk" | "sharp" | "pop" | "trainer" | "duelist" | "papercut" | "cobalt";
+  "harbor" | "midnight" | "dusk" | "sharp" | "pop" | "duelist" | "papercut" | "cobalt";
 
 export type ColorMode = "light" | "dark";
 
@@ -19,13 +19,12 @@ export type AppearancePreference = "system" | ColorMode;
  * - blocks: a floating outlined bar whose active tab is a colour block that hops up
  * - pill: a solid floating pill whose active tab is filled with the accent
  * - angular: square segments, the active one filled and underlined
- * - ball: a red bar with a capture ball that rolls to the active tab
  * - slash: a dark bar, a slanted block of red behind the active icon
  * - paper: a sheet with a wavy edge, a scalloped disc that rolls to the active tab
  * - keys: a flat bar, a white key that slides to the active tab
  */
 export type TabBarVariant =
-  "dock" | "minimal" | "blocks" | "pill" | "angular" | "ball" | "slash" | "paper" | "keys";
+  "dock" | "minimal" | "blocks" | "pill" | "angular" | "slash" | "paper" | "keys";
 
 /**
  * How cards, controls and sheets are drawn.
@@ -34,13 +33,12 @@ export type TabBarVariant =
  * - sticker: thick outline and a hard shadow with no blur
  * - solid: flat, opaque colour blocks with a crisp border
  * - notched: square corners, accent rule down the left edge
- * - dex: white guide cards, colour-coded tags (Trainer)
  * - cut: no outline, the bottom right corner sliced off (Duelist)
  * - paper: sheets with no outline and more sheets stacked beneath (Papercut)
  * - keys: flat panels, with raised keys for the main things to press (Cobalt)
  */
 export type SurfaceVariant =
-  "editorial" | "flat" | "sticker" | "solid" | "notched" | "dex" | "cut" | "paper" | "keys";
+  "editorial" | "flat" | "sticker" | "solid" | "notched" | "cut" | "paper" | "keys";
 
 /**
  * How the platform list on Manage is laid out.
@@ -49,11 +47,10 @@ export type SurfaceVariant =
  * - plain: rows straight on the background, no lines
  * - tiles: big blocks of colour, two to a row
  * - keys: thick keys, two to a row
- * - dex, roster, cutouts: drawn by the components in
+ * - roster, cutouts: drawn by the components in
  *   src/components/platforms
  */
-export type ListVariant =
-  "cards" | "compact" | "plain" | "tiles" | "dex" | "roster" | "cutouts" | "keys";
+export type ListVariant = "cards" | "compact" | "plain" | "tiles" | "roster" | "cutouts" | "keys";
 
 export interface ThemePalette {
   background: string;

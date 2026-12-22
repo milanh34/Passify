@@ -218,13 +218,6 @@ function rowLook(theme: AppThemeValues, first: boolean): ViewStyle {
         marginBottom: 6,
         backgroundImage: cutCorner(colors.buttonSecondary, 10),
       };
-    case "dex":
-      return {
-        padding: 12,
-        marginBottom: 8,
-        borderRadius: 16,
-        backgroundColor: colors.backgroundSecondary,
-      };
     case "solid":
       return {
         padding: 12,
