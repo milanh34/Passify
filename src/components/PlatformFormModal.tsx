@@ -23,7 +23,7 @@ import {
 } from "@expo/vector-icons";
 import * as ImagePicker from "expo-image-picker";
 import { useAppTheme } from "../themes/hooks/useAppTheme";
-import { choiceBox, inputStyle } from "../themes/layouts";
+import { choiceBox, choiceInk, inputStyle } from "../themes/layouts";
 import ScreenHeader from "./ui/ScreenHeader";
 import FormFooter from "./ui/FormFooter";
 import ToolStep from "./tool/ToolStep";
@@ -233,7 +233,7 @@ export default function PlatformFormModal({
 
   const chip = (selected: boolean) => [styles.groupChip, choiceBox(theme, selected)];
   const chipText = (selected: boolean) => ({
-    color: selected ? theme.colors.accent : theme.colors.textPrimary,
+    color: selected ? choiceInk(theme) : theme.colors.textPrimary,
     fontFamily: selected ? theme.typography.fontBold : theme.typography.fontRegular,
     fontSize: 13,
   });
@@ -409,7 +409,7 @@ export default function PlatformFormModal({
                           <Ionicons
                             name={selected ? "checkmark-circle" : "ellipse-outline"}
                             size={16}
-                            color={selected ? theme.colors.accent : theme.colors.textMuted}
+                            color={selected ? choiceInk(theme) : theme.colors.textMuted}
                           />
                           <Text style={chipText(selected)}>{g.name}</Text>
                         </Pressable>

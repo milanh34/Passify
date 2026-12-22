@@ -8,7 +8,7 @@ import { Pressable, StyleSheet, Text, View, type ViewStyle } from "react-native"
 import { Ionicons } from "@expo/vector-icons";
 import { useAppTheme, type AppThemeValues } from "../../themes/hooks/useAppTheme";
 import { headingText } from "../../themes/layouts";
-import { KEY_INK, keyCap } from "../../themes/soundboard";
+import { KEY, KEY_INK } from "../../themes/cobalt";
 import { cutCorner } from "../../themes/duelist";
 import type { Choice } from "./ChoiceList";
 import { withSound } from "../../sound/sfx";
@@ -93,7 +93,10 @@ function cardLook(theme: AppThemeValues, active: boolean): { box: ViewStyle; col
         color: active ? colors.onAccent : colors.textPrimary,
       };
     case "keys":
-      return { box: { borderRadius: 14, ...keyCap(active) }, color: KEY_INK };
+      return {
+        box: { borderRadius: 14, backgroundColor: active ? KEY : colors.buttonSecondary },
+        color: active ? KEY_INK : colors.textPrimary,
+      };
     case "cut":
       return {
         box: { backgroundImage: cutCorner(active ? colors.accent : colors.buttonSecondary, 10) },

@@ -1,7 +1,7 @@
 // src/components/ui/PressSlab.tsx
 //
 // A pressable block. In Pop it stands on a hard shadow and slams down onto it when
-// pressed, and in Soundboard it is a key that goes down; in the other themes it shrinks
+// pressed, and Cobalt's white and coral keys go down; in the other themes it shrinks
 // slightly, by the theme's own amount.
 
 import React from "react";
@@ -12,7 +12,7 @@ import Animated, {
   withSpring,
   withTiming,
 } from "react-native-reanimated";
-import { keySide } from "../../themes/soundboard";
+import { keySide } from "../../themes/cobalt";
 import { useAppTheme } from "../../themes/hooks/useAppTheme";
 
 type PressSlabProps = Omit<PressableProps, "style" | "children"> & {
@@ -21,9 +21,9 @@ type PressSlabProps = Omit<PressableProps, "style" | "children"> & {
   style: ViewStyle;
   /** Size and position of the whole thing, shadow included. */
   containerStyle?: ViewStyle;
-  /** How far Pop's shadow or Soundboard's edge sticks out. */
+  /** How far Pop's shadow or Cobalt's edge sticks out. */
   depth?: number;
-  /** Pop and Soundboard: keep it down, as a chosen option is. */
+  /** Pop and Cobalt: keep it down, as a chosen option is. */
   down?: boolean;
 };
 
@@ -38,7 +38,8 @@ export default function PressSlab({
 }: PressSlabProps) {
   const { animations, colors, look } = useAppTheme();
   const isSticker = look.surface === "sticker";
-  const isKey = look.surface === "keys";
+  const keyEdge = look.surface === "keys" ? keySide(style.backgroundColor) : undefined;
+  const isKey = keyEdge !== undefined;
   const raised = isSticker || isKey;
   const pressed = useSharedValue(0);
   const flat = down || Boolean(disabled);
@@ -72,7 +73,7 @@ export default function PressSlab({
               top: depth,
               left: isKey ? 0 : depth,
               borderRadius: style.borderRadius,
-              backgroundColor: isKey ? keySide(style.backgroundColor) : colors.surfaceBorder,
+              backgroundColor: keyEdge ?? colors.surfaceBorder,
             },
           ]}
         />

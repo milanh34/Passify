@@ -8,7 +8,7 @@ import { Pressable, StyleSheet, Text, View, type ViewStyle } from "react-native"
 import { Ionicons } from "@expo/vector-icons";
 import { useAppTheme, type AppThemeValues } from "../../themes/hooks/useAppTheme";
 import { cutCorner } from "../../themes/duelist";
-import { KEY_INK, keyCap } from "../../themes/soundboard";
+import { KEY, KEY_INK } from "../../themes/cobalt";
 import { headingText } from "../../themes/layouts";
 import { withSound } from "../../sound/sfx";
 
@@ -36,7 +36,7 @@ export default function SegmentedSwitch<T extends string>({
     <View accessibilityRole="radiogroup" style={[styles.track, look.track]}>
       {segments.map((segment) => {
         const active = segment.value === value;
-        const color = active ? look.activeColor : (look.idleColor ?? theme.colors.textSecondary);
+        const color = active ? look.activeColor : theme.colors.textSecondary;
         return (
           <Pressable
             key={segment.value}
@@ -68,8 +68,6 @@ type SwitchLook = {
   segment: ViewStyle;
   active: ViewStyle;
   activeColor: string;
-  /** Left out, the theme's secondary text colour. */
-  idleColor?: string;
 };
 
 function getSwitchLook(theme: AppThemeValues): SwitchLook {
@@ -129,11 +127,10 @@ function getSwitchLook(theme: AppThemeValues): SwitchLook {
       };
     case "keys":
       return {
-        track: { backgroundColor: colors.surface, borderRadius: 18, padding: 8, gap: 8 },
-        segment: { ...keyCap(false), borderRadius: 12 },
-        active: { ...keyCap(true), boxShadow: "none" },
+        track: { backgroundColor: colors.buttonSecondary, borderRadius: 16, padding: 4 },
+        segment: { borderRadius: 12 },
+        active: { backgroundColor: KEY },
         activeColor: KEY_INK,
-        idleColor: KEY_INK,
       };
     case "cut":
       return {

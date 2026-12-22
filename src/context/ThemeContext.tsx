@@ -44,7 +44,7 @@ const OLD_THEME_MAP: Record<string, { theme: ThemeId; appearance?: ColorMode }> 
 };
 
 /** Themes that were replaced by another. */
-const RENAMED: Record<string, ThemeId> = { frost: "pop" };
+const RENAMED: Record<string, ThemeId> = { frost: "pop", soundboard: "cobalt" };
 
 type ThemeContextValue = {
   themeId: ThemeId;

@@ -136,8 +136,13 @@ function getRowLook(theme: AppThemeValues, last: boolean): ViewStyle {
         paddingRight: 6,
         marginBottom: last ? 0 : 8,
       };
-    case "paper":
     case "keys":
+      return {
+        borderBottomWidth: last ? 0 : 1,
+        borderBottomColor: colors.surfaceBorder,
+        paddingVertical: 9,
+      };
+    case "paper":
       return {
         backgroundColor: colors.buttonSecondary,
         borderRadius: shapes.radiusMd,

@@ -16,8 +16,6 @@ const RADIUS = {
   notched: 0,
   dex: 12,
   cut: 0,
-  web: 6,
-  neon: 11,
   paper: 11,
   keys: 6,
 };

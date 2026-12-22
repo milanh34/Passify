@@ -5,6 +5,7 @@
 
 import type { TextStyle, ViewStyle } from "react-native";
 import type { AppThemeValues } from "./hooks/useAppTheme";
+import { KEY, KEY_INK } from "./cobalt";
 import { cutCorner } from "./duelist";
 import { DEX_TEXT_SHADOW } from "./trainer";
 
@@ -141,12 +142,18 @@ export function choiceBox(theme: AppThemeValues, active: boolean): ViewStyle {
   switch (theme.look.surface) {
     case "flat":
     case "paper":
-    case "keys":
       return {
         borderRadius: shapes.radiusMd,
         borderWidth: 2,
         borderColor: active ? colors.accent : "transparent",
         backgroundColor: colors.surface,
+      };
+    case "keys":
+      return {
+        borderRadius: shapes.radiusMd,
+        borderWidth: 2,
+        borderColor: active ? KEY : "transparent",
+        backgroundColor: active ? KEY : colors.buttonSecondary,
       };
     case "sticker":
       return {
@@ -176,6 +183,11 @@ export function choiceBox(theme: AppThemeValues, active: boolean): ViewStyle {
         backgroundColor: active ? colors.accentMuted : colors.surface,
       };
   }
+}
+
+/** Text and icons on a choiceBox that's been chosen; `tone` in most themes. */
+export function choiceInk(theme: AppThemeValues, tone: string = theme.colors.accent): string {
+  return theme.look.surface === "keys" ? KEY_INK : tone;
 }
 
 /** The box around a text field. */

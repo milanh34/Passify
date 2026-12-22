@@ -2,7 +2,7 @@
 //
 // Bottom tab bar drawn in the theme's own style (see TabBarVariant): Harbor's dock,
 // Ledger's ruled bar, Midnight's bare icons, Pop's hopping blocks, Dusk's solid pill,
-// Sharp's square segments, Soundboard's keys, and the marks in
+// Sharp's square segments, Cobalt's sliding key, and the marks in
 // TabFlourish for the rest. The indicator slides to the active tab with a spring.
 //
 // The floating bars lie over the screen so content scrolls beneath them; screens keep
@@ -25,9 +25,8 @@ import { POP_INK, popColor } from "../themes/pop";
 import { DEX_LINE } from "../themes/trainer";
 import { DUEL_INK } from "../themes/duelist";
 import { PAPER_INK } from "../themes/papercut";
-import { KEY_INK } from "../themes/soundboard";
+import { KEY, KEY_INK, KEY_SIDE } from "../themes/cobalt";
 import { PaperEdge } from "./art/paper/PaperKit";
-import TabKey from "./art/keys/TabKey";
 import TabFlourish from "./TabFlourish";
 import { FLOATING_BAR_HEIGHT, TAB_HOP, floatingBarBottom, isFloatingBar } from "./tabBarLayout";
 import { playSound } from "../sound/sfx";
@@ -154,7 +153,7 @@ export default function AppTabBar({
               accessibilityLabel={options.tabBarAccessibilityLabel ?? label}
               style={[styles.tab, variant === "ledger" && styles.ledgerTab]}
             >
-              {variant === "keys" ? <TabKey active={focused}>{face}</TabKey> : face}
+              {face}
             </Pressable>
           </TourTarget>
         );
@@ -187,7 +186,6 @@ export default function AppTabBar({
 function idleColor(variant: TabBarVariant, theme: AppThemeValues): string {
   if (variant === "ball") return theme.colors.textSecondary;
   if (variant === "slash") return "#A9B5BE";
-  if (variant === "keys") return KEY_INK;
   return theme.colors.textMuted;
 }
 
@@ -243,7 +241,7 @@ function barStyle(variant: TabBarVariant, theme: AppThemeValues): ViewStyle {
     case "paper":
       return { backgroundColor: colors.surface, paddingTop: 2 };
     case "keys":
-      return { backgroundColor: colors.surface, paddingTop: 9, paddingHorizontal: 8 };
+      return { backgroundColor: colors.surface, paddingTop: 8, paddingHorizontal: 10 };
     case "dock":
     default:
       return {
@@ -413,6 +411,22 @@ function Indicator({
               backgroundColor: colors.accentMuted,
               borderBottomWidth: 3,
               borderBottomColor: colors.accent,
+            },
+          ]}
+        />
+      );
+      break;
+    case "keys":
+      mark = (
+        <View
+          style={[
+            styles.fill,
+            {
+              margin: 3,
+              marginBottom: 6,
+              borderRadius: 16,
+              backgroundColor: KEY,
+              boxShadow: `0 4px 0 ${KEY_SIDE}`,
             },
           ]}
         />

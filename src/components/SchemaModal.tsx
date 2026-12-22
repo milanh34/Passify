@@ -16,7 +16,7 @@ import { MotiView } from "../lib/moti";
 import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useAppTheme } from "../themes/hooks/useAppTheme";
-import { groupBox, choiceBox } from "../themes/layouts";
+import { groupBox, choiceBox, choiceInk } from "../themes/layouts";
 import ToolStep from "./tool/ToolStep";
 import FormFooter from "./ui/FormFooter";
 import ScreenHeader from "./ui/ScreenHeader";
@@ -513,13 +513,13 @@ export default function SchemaModal({
                         <Ionicons
                           name={getFieldIcon(field.value) as any}
                           size={16}
-                          color={isSelected ? theme.colors.accent : theme.colors.textMuted}
+                          color={isSelected ? choiceInk(theme) : theme.colors.textMuted}
                         />
                         <Text
                           style={[
                             styles.displayFieldOptionText,
                             {
-                              color: isSelected ? theme.colors.accent : theme.colors.textPrimary,
+                              color: isSelected ? choiceInk(theme) : theme.colors.textPrimary,
                               fontFamily: isSelected
                                 ? theme.typography.fontBold
                                 : theme.typography.fontRegular,
@@ -530,7 +530,7 @@ export default function SchemaModal({
                             field.value.slice(1).replace(/_/g, " ")}
                         </Text>
                         {isSelected && (
-                          <Ionicons name="checkmark-circle" size={16} color={theme.colors.accent} />
+                          <Ionicons name="checkmark-circle" size={16} color={choiceInk(theme)} />
                         )}
                       </Pressable>
                     );
@@ -559,13 +559,17 @@ export default function SchemaModal({
                         <Ionicons
                           name={isHidden ? "eye-off-outline" : "eye-outline"}
                           size={16}
-                          color={isHidden ? theme.colors.error : theme.colors.textMuted}
+                          color={
+                            isHidden ? choiceInk(theme, theme.colors.error) : theme.colors.textMuted
+                          }
                         />
                         <Text
                           style={[
                             styles.displayFieldOptionText,
                             {
-                              color: isHidden ? theme.colors.error : theme.colors.textPrimary,
+                              color: isHidden
+                                ? choiceInk(theme, theme.colors.error)
+                                : theme.colors.textPrimary,
                               fontFamily: isHidden
                                 ? theme.typography.fontBold
                                 : theme.typography.fontRegular,

@@ -10,7 +10,6 @@ import { useAppTheme } from "../../themes/hooks/useAppTheme";
 import { POP_INK, popColor } from "../../themes/pop";
 import { TRAINER_INK, typeColor } from "../../themes/trainer";
 import { PAPER_INK, paperStack } from "../../themes/papercut";
-import { KEY, KEY_INK, KEY_SIDE } from "../../themes/soundboard";
 import { ScallopDisc } from "../art/paper/PaperKit";
 
 type IconTileProps = { icon: keyof typeof Ionicons.glyphMap; size?: number };
@@ -30,6 +29,7 @@ export default function IconTile({ icon, size = 34 }: IconTileProps) {
   switch (look.surface) {
     case "ruled":
     case "flat":
+    case "keys":
       color = colors.textSecondary;
       break;
     case "sticker":
@@ -56,15 +56,6 @@ export default function IconTile({ icon, size = 34 }: IconTileProps) {
           <Ionicons name={icon} size={Math.round(size * 0.5)} color={PAPER_INK} />
         </ScallopDisc>
       );
-    case "keys":
-      box = {
-        width: size,
-        borderRadius: size * 0.28,
-        backgroundColor: KEY,
-        boxShadow: `0 3px 0 ${KEY_SIDE}`,
-      };
-      color = KEY_INK;
-      break;
     case "cut":
       box = { width: size, backgroundColor: colors.accent };
       color = colors.onAccent;

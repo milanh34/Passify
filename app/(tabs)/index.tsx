@@ -36,7 +36,7 @@ import { requestGroup } from "../../src/utils/pendingGroup";
 import SortModal from "../../src/components/SortModal";
 import PlatformIcon from "../../src/components/PlatformIcon";
 import PlatformTile from "../../src/components/PlatformTile";
-import KeyTile, { deskRow } from "../../src/components/platforms/KeyTile";
+import KeyTile from "../../src/components/platforms/KeyTile";
 import ThemedPlatform, { hasThemedPlatform } from "../../src/components/platforms/ThemedPlatform";
 import { popColor } from "../../src/themes/pop";
 import PlatformFormModal, { PlatformFormResult } from "../../src/components/PlatformFormModal";
@@ -73,7 +73,7 @@ type PlatformRow =
   | { type: "tiles"; platforms: SortablePlatform[]; group?: string; start: number };
 
 /** Lays platforms out as tiles: one across the full width, then two rows of two, and so on. */
-function toTileRows(rows: PlatformRow[]): PlatformRow[] {
+function toTileRows(rows: PlatformRow[], withWide: boolean): PlatformRow[] {
   const result: PlatformRow[] = [];
   let run: SortablePlatform[] = [];
   let group: string | undefined;
@@ -82,7 +82,7 @@ function toTileRows(rows: PlatformRow[]): PlatformRow[] {
   const flush = () => {
     let taken = 0;
     for (let row = 0; taken < run.length; row++) {
-      const platforms = run.slice(taken, taken + (row % 3 === 0 ? 1 : 2));
+      const platforms = run.slice(taken, taken + (withWide && row % 3 === 0 ? 1 : 2));
       result.push({ type: "tiles", platforms, group, start: start + taken });
       taken += platforms.length;
     }
@@ -551,9 +551,10 @@ export default function ManageScreen() {
     );
   }
 
-  const onDesk = theme.look.list === "keys";
-  const Tile = onDesk ? KeyTile : PlatformTile;
-  const listRows = onDesk || theme.look.list === "tiles" ? toTileRows(platformRows) : platformRows;
+  const keys = theme.look.list === "keys";
+  const Tile = keys ? KeyTile : PlatformTile;
+  const listRows =
+    keys || theme.look.list === "tiles" ? toTileRows(platformRows, !keys) : platformRows;
   const platformOrder = new Map(
     platformRows
       .filter((row) => row.type === "platform")
@@ -833,9 +834,9 @@ export default function ManageScreen() {
                   index={index}
                   from={{
                     opacity: 0,
-                    // The desk stays level; stickers are slapped on.
-                    scale: onDesk ? 1 : 0.7,
-                    rotate: onDesk ? "0deg" : item.start % 2 === 0 ? "-5deg" : "5deg",
+                    // Keys stay level; stickers are slapped on.
+                    scale: keys ? 1 : 0.7,
+                    rotate: keys ? "0deg" : item.start % 2 === 0 ? "-5deg" : "5deg",
                   }}
                   animate={{ opacity: 1, scale: 1, rotate: "0deg" }}
                   transition={{
@@ -844,16 +845,7 @@ export default function ManageScreen() {
                     stiffness: 190,
                     delay: Math.min(index, 8) * theme.animations.listItemStagger,
                   }}
-                  style={[
-                    styles.tileRow,
-                    onDesk && {
-                      backgroundColor: theme.colors.surface,
-                      ...deskRow(
-                        listRows[index - 1]?.type !== "tiles",
-                        listRows[index + 1]?.type !== "tiles"
-                      ),
-                    },
-                  ]}
+                  style={[styles.tileRow, keys && styles.keyRow]}
                 >
                   {item.platforms.map((platform, i) => (
                     <TourTarget
@@ -891,6 +883,7 @@ export default function ManageScreen() {
                       />
                     </TourTarget>
                   ))}
+                  {keys && item.platforms.length === 1 && <View style={styles.tileSlot} />}
                 </RowEntrance>
               );
             }
@@ -1275,6 +1268,10 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     gap: 12,
     marginBottom: 12,
+  },
+  keyRow: {
+    gap: 14,
+    marginBottom: 14,
   },
   tileSlot: {
     flex: 1,

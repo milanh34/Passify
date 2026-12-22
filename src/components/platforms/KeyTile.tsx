@@ -1,26 +1,30 @@
 // src/components/platforms/KeyTile.tsx
 //
-// A platform on Soundboard: a thick key on the desk, its name along the top like the label
-// on a sampler's pad.
+// A platform in Cobalt: a thick white key with its logo, name and one button that opens
+// Edit and Delete, so the key itself stays uncluttered.
 
-import React from "react";
+import React, { useState } from "react";
 import { Pressable, StyleSheet, Text, View, useWindowDimensions } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { withSound } from "../../sound/sfx";
 import { useAppTheme } from "../../themes/hooks/useAppTheme";
-import { KEY, KEY_HOT, KEY_INK } from "../../themes/soundboard";
+import { KEY, KEY_HOT, KEY_INK } from "../../themes/cobalt";
 import { fitFontSize } from "../../utils/fitText";
 import PlatformIcon from "../PlatformIcon";
 import type { PlatformTileProps } from "../PlatformTile";
+import OptionSheet from "../ui/OptionSheet";
 import PressSlab from "../ui/PressSlab";
-import type { IconName } from "./types";
 
-/** The desk's padding, the gap between two keys and a key's own padding. */
-const DESK = 12;
-const GAP = 12;
-const PADDING = 14;
+/** The gap between two keys (the same as Manage's keyRow) and a key's own padding. */
+const GAP = 14;
+const PADDING = 16;
 /** The display font's average letter, as a share of its size. */
 const LETTER_WIDTH = 0.6;
+
+const ACTIONS = [
+  { id: "edit", label: "Edit", icon: "create-outline" },
+  { id: "delete", label: "Delete", icon: "trash-outline" },
+] as const;
 
 export default function KeyTile({
   name,
@@ -28,7 +32,6 @@ export default function KeyTile({
   iconKey,
   iconColor,
   detail,
-  wide,
   selecting,
   selected,
   onPress,
@@ -37,127 +40,106 @@ export default function KeyTile({
   onDelete,
 }: PlatformTileProps) {
   const { spacing, typography } = useAppTheme();
-  const desk = useWindowDimensions().width - spacing.screenPadding * 2 - DESK * 2;
-  const nameWidth = (wide ? desk : (desk - GAP) / 2) - PADDING * 2;
-  const nameSize = fitFontSize(name, wide ? 24 : 20, nameWidth, LETTER_WIDTH, 0.65);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const rowWidth = useWindowDimensions().width - spacing.screenPadding * 2;
+  const nameWidth = (rowWidth - GAP) / 2 - PADDING * 2;
+  const nameSize = fitFontSize(name, 19, nameWidth, LETTER_WIDTH, 0.7);
 
   return (
-    <PressSlab
-      onPress={withSound("tap", onPress)}
-      onLongPress={onLongPress}
-      delayLongPress={500}
-      accessibilityRole="button"
-      accessibilityLabel={detail ? `${name}, ${detail}` : name}
-      accessibilityState={{ selected }}
-      depth={7}
-      down={selected}
-      style={{ ...styles.key, backgroundColor: selected ? KEY_HOT : KEY }}
-    >
-      <View>
-        <Text
-          numberOfLines={1}
-          style={{ color: KEY_INK, fontFamily: typography.fontDisplay, fontSize: nameSize }}
-        >
-          {name}
-        </Text>
-        {detail && (
+    <>
+      <PressSlab
+        onPress={withSound("tap", onPress)}
+        onLongPress={onLongPress}
+        delayLongPress={500}
+        accessibilityRole="button"
+        accessibilityLabel={detail ? `${name}, ${detail}` : name}
+        accessibilityState={{ selected }}
+        depth={5}
+        down={selected}
+        style={{ ...styles.key, backgroundColor: selected ? KEY_HOT : KEY }}
+      >
+        <View style={styles.top}>
+          <PlatformIcon
+            platformName={platformName}
+            iconKey={iconKey}
+            iconColor={iconColor}
+            size={40}
+          />
+          {selecting ? (
+            <Ionicons
+              name={selected ? "checkmark-circle" : "ellipse-outline"}
+              size={24}
+              color={KEY_INK}
+            />
+          ) : (
+            <Pressable
+              onPress={withSound("open", () => setMenuOpen(true))}
+              accessibilityRole="button"
+              accessibilityLabel={`Edit or delete ${name}`}
+              hitSlop={8}
+              style={({ pressed }) => [styles.more, pressed && styles.morePressed]}
+            >
+              <Ionicons name="ellipsis-vertical" size={18} color={QUIET_INK} />
+            </Pressable>
+          )}
+        </View>
+        <View>
           <Text
             numberOfLines={1}
-            style={{
-              color: KEY_INK,
-              fontFamily: typography.fontRegular,
-              fontSize: typography.sizeSm,
-            }}
+            style={{ color: KEY_INK, fontFamily: typography.fontDisplay, fontSize: nameSize }}
           >
-            {detail}
+            {name}
           </Text>
-        )}
-      </View>
-      <View style={styles.foot}>
-        <PlatformIcon
-          platformName={platformName}
-          iconKey={iconKey}
-          iconColor={iconColor}
-          size={36}
+          {detail && (
+            <Text
+              numberOfLines={1}
+              style={{
+                color: selected ? KEY_INK : QUIET_INK,
+                fontFamily: typography.fontRegular,
+                fontSize: typography.sizeSm,
+              }}
+            >
+              {detail}
+            </Text>
+          )}
+        </View>
+      </PressSlab>
+      {menuOpen && (
+        <OptionSheet
+          visible
+          title={name}
+          options={ACTIONS}
+          onSelect={(action) => (action === "edit" ? onEdit() : onDelete())}
+          onClose={() => setMenuOpen(false)}
         />
-        {selecting ? (
-          <Ionicons
-            name={selected ? "checkmark-circle" : "ellipse-outline"}
-            size={26}
-            color={KEY_INK}
-          />
-        ) : (
-          <View style={styles.actions}>
-            <KeyAction icon="pencil" label={`Edit ${name}`} onPress={onEdit} />
-            <KeyAction icon="trash" label={`Delete ${name}`} onPress={onDelete} />
-          </View>
-        )}
-      </View>
-    </PressSlab>
+      )}
+    </>
   );
 }
 
-function KeyAction({
-  icon,
-  label,
-  onPress,
-}: {
-  icon: IconName;
-  label: string;
-  onPress: () => void;
-}) {
-  return (
-    <Pressable
-      onPress={onPress}
-      accessibilityRole="button"
-      accessibilityLabel={label}
-      hitSlop={6}
-      style={({ pressed }) => [styles.action, pressed && styles.actionPressed]}
-    >
-      <Ionicons name={icon} size={17} color="#4A568F" />
-    </Pressable>
-  );
-}
-
-/** The stretch of desk behind one row of keys; rows join up into a single board. */
-export function deskRow(first: boolean, last: boolean) {
-  return {
-    paddingHorizontal: DESK,
-    paddingTop: first ? DESK + 2 : 0,
-    paddingBottom: last ? DESK + 2 : GAP,
-    marginBottom: last ? 12 : 0,
-    borderTopLeftRadius: first ? 22 : 0,
-    borderTopRightRadius: first ? 22 : 0,
-    borderBottomLeftRadius: last ? 22 : 0,
-    borderBottomRightRadius: last ? 22 : 0,
-  };
-}
+const QUIET_INK = "#4A568F";
 
 const styles = StyleSheet.create({
   key: {
-    height: 112,
-    borderRadius: 16,
+    height: 128,
+    borderRadius: 20,
     padding: PADDING,
-    paddingBottom: 10,
     justifyContent: "space-between",
   },
-  foot: {
+  top: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
   },
-  actions: {
-    flexDirection: "row",
-    marginRight: -8,
-  },
-  action: {
-    width: 34,
-    height: 34,
-    borderRadius: 10,
+  more: {
+    width: 32,
+    height: 32,
+    borderRadius: 16,
     alignItems: "center",
     justifyContent: "center",
+    marginRight: -8,
   },
-  actionPressed: {
-    backgroundColor: "rgba(16, 29, 99, 0.12)",
+  morePressed: {
+    backgroundColor: "rgba(16, 29, 99, 0.1)",
   },
 });

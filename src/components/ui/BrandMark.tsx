@@ -12,7 +12,7 @@ import VaultBall from "../art/VaultBall";
 import Wobble from "../art/Wobble";
 import { cutCorner } from "../../themes/duelist";
 import { paperStack } from "../../themes/papercut";
-import { KEY_HOT, KEY_INK, keySide } from "../../themes/soundboard";
+import { KEY_HOT, KEY_INK, keySide } from "../../themes/cobalt";
 import { ScallopDisc } from "../art/paper/PaperKit";
 
 type BrandMarkProps = { icon: keyof typeof Ionicons.glyphMap; size?: number };
@@ -65,8 +65,8 @@ export default function BrandMark({ icon, size = 88 }: BrandMarkProps) {
       box = {
         backgroundColor: KEY_HOT,
         borderRadius: size * 0.26,
-        boxShadow: `0 8px 0 ${keySide(KEY_HOT)}`,
-        marginBottom: 8,
+        boxShadow: `0 6px 0 ${keySide(KEY_HOT)}`,
+        marginBottom: 6,
       };
       iconColor = KEY_INK;
       break;

@@ -9,7 +9,6 @@ import { useAppTheme } from "../../themes/hooks/useAppTheme";
 import { POP_INK, popColor } from "../../themes/pop";
 import { TRAINER_INK, typeColor } from "../../themes/trainer";
 import { PAPER_INK, paperStack } from "../../themes/papercut";
-import { KEY, KEY_INK, KEY_SIDE } from "../../themes/soundboard";
 import { ScallopDisc } from "../art/paper/PaperKit";
 
 type AvatarProps = {
@@ -72,8 +71,8 @@ export default function Avatar({ name, index, size = 38 }: AvatarProps) {
       </ScallopDisc>
     );
   } else if (variant === "keys") {
-    box = { borderRadius: size * 0.28, backgroundColor: KEY, boxShadow: `0 3px 0 ${KEY_SIDE}` };
-    letterColor = KEY_INK;
+    box = { borderRadius: size / 2, backgroundColor: colors.well };
+    letterColor = colors.textPrimary;
   } else if (variant === "cut") {
     box = { backgroundColor: colors.accent };
     letterColor = colors.onAccent;

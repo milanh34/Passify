@@ -14,7 +14,7 @@ export type ThemeId =
   | "trainer"
   | "duelist"
   | "papercut"
-  | "soundboard";
+  | "cobalt";
 
 export type ColorMode = "light" | "dark";
 
@@ -32,7 +32,7 @@ export type AppearancePreference = "system" | ColorMode;
  * - ball: a red bar with a capture ball that rolls to the active tab
  * - slash: a dark bar, a slanted block of red behind the active icon
  * - paper: a sheet with a wavy edge, a scalloped disc that rolls to the active tab
- * - keys: a thick key for each tab, the active one pressed down
+ * - keys: a flat bar, a white key that slides to the active tab
  */
 export type TabBarVariant =
   | "dock"
@@ -57,7 +57,7 @@ export type TabBarVariant =
  * - dex: white guide cards, colour-coded tags (Trainer)
  * - cut: no outline, the bottom right corner sliced off (Duelist)
  * - paper: sheets with no outline and more sheets stacked beneath (Papercut)
- * - keys: panels of a desk, with raised keys on them (Soundboard)
+ * - keys: flat panels, with raised keys for the main things to press (Cobalt)
  */
 export type SurfaceVariant =
   | "editorial"
@@ -78,7 +78,7 @@ export type SurfaceVariant =
  * - plain: rows straight on the background, no lines
  * - tiles: big blocks of colour, two to a row
  * - ledger: ruled rows with the account counts in a column of their own
- * - keys: thick keys on one board, laid out like tiles
+ * - keys: thick keys, two to a row
  * - dex, roster, cutouts: drawn by the components in
  *   src/components/platforms
  */

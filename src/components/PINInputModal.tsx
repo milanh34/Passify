@@ -12,7 +12,7 @@ import {
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { MotiView, AnimatePresence } from "../lib/moti";
-import { KEY_INK, keyCap } from "../themes/soundboard";
+import { KEY, KEY_INK, KEY_SIDE } from "../themes/cobalt";
 import { useAppTheme, type AppThemeValues } from "../themes/hooks/useAppTheme";
 import { headingText } from "../themes/layouts";
 import BrandMark from "./ui/BrandMark";
@@ -646,7 +646,7 @@ function keyGap(theme: AppThemeValues): number {
     dex: 12,
     cut: 8,
     paper: 14,
-    keys: 12,
+    keys: 16,
   };
   return gaps[theme.look.surface];
 }
@@ -688,7 +688,13 @@ function keyLook(theme: AppThemeValues): ViewStyle {
     case "paper":
       return { ...surfaces.control, borderRadius: round };
     case "keys":
-      return { width: 88, height: 62, borderRadius: 14, ...keyCap(false) };
+      return {
+        width: 88,
+        height: 62,
+        borderRadius: 16,
+        backgroundColor: KEY,
+        boxShadow: `0 4px 0 ${KEY_SIDE}`,
+      };
     case "cut":
       return { width: 88, height: 64, ...surfaces.control };
     case "solid":

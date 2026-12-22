@@ -10,7 +10,7 @@ import { pop } from "./pop";
 import { trainer } from "./trainer";
 import { duelist } from "./duelist";
 import { papercut } from "./papercut";
-import { soundboard } from "./soundboard";
+import { cobalt } from "./cobalt";
 
 export * from "./types";
 export { useAppTheme } from "./hooks/useAppTheme";
@@ -27,7 +27,7 @@ export const THEME_LIST: ThemeDefinition[] = [
   trainer,
   duelist,
   papercut,
-  soundboard,
+  cobalt,
   dusk,
   sharp,
 ];

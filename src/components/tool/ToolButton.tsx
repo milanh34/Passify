@@ -6,7 +6,7 @@ import React from "react";
 import { ActivityIndicator, StyleSheet, Text, View, type ViewStyle } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useAppTheme, type AppThemeValues } from "../../themes/hooks/useAppTheme";
-import { KEY, KEY_HOT, KEY_INK } from "../../themes/soundboard";
+import { KEY, KEY_HOT, KEY_INK } from "../../themes/cobalt";
 import { headingText } from "../../themes/layouts";
 import PressSlab from "../ui/PressSlab";
 import { withSound } from "../../sound/sfx";

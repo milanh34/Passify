@@ -11,7 +11,7 @@ import type { ViewStyle } from "react-native";
 import type { SurfaceVariant, ThemeLook } from "./types";
 import { cutCorner } from "./duelist";
 import { DEX_LINE } from "./trainer";
-import { KEY_HOT, keySide } from "./soundboard";
+import { KEY_HOT, keySide } from "./cobalt";
 
 export interface ThemeSurfaces {
   /** Containers of content: platform and account cards, setting groups, results. */
@@ -140,7 +140,7 @@ function surfacesFor(variant: SurfaceVariant, c: SurfaceColors) {
     }
 
     case "keys":
-      // Soundboard: slots sunk into the desk; the main button is the coral key.
+      // Cobalt: flat panels and slots; the main button is the coral key.
       return {
         card: { ...card, borderWidth: 0 },
         control: { backgroundColor: c.buttonSecondary, borderWidth: 0 },

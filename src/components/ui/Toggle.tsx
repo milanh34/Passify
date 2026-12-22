@@ -12,7 +12,7 @@ import Animated, {
   withTiming,
 } from "react-native-reanimated";
 import { useAppTheme } from "../../themes/hooks/useAppTheme";
-import { KEY_HOT, KEY_INK } from "../../themes/soundboard";
+import { KEY, KEY_INK } from "../../themes/cobalt";
 import { withSound } from "../../sound/sfx";
 
 type ToggleProps = {
@@ -50,7 +50,7 @@ export default function Toggle({
     transform: [{ translateX: progress.get() * travel }],
   }));
 
-  const on = variant === "keys" ? KEY_HOT : colors.accent;
+  const on = variant === "keys" ? KEY : colors.accent;
 
   const track: ViewStyle = outlined
     ? {

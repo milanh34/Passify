@@ -8,7 +8,7 @@ import React from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useAppTheme } from "../themes/hooks/useAppTheme";
-import { choiceBox, headingText } from "../themes/layouts";
+import { choiceBox, choiceInk, headingText } from "../themes/layouts";
 import type { CustomGroup } from "../utils/platformGroups";
 import { withSound } from "../sound/sfx";
 import { CornerBrackets } from "./art/duel/DuelKit";
@@ -125,7 +125,7 @@ function Chip({
 }) {
   const theme = useAppTheme();
   const { colors, typography } = theme;
-  const color = active ? colors.accent : quiet ? colors.textSecondary : colors.textPrimary;
+  const color = active ? choiceInk(theme) : quiet ? colors.textSecondary : colors.textPrimary;
   return (
     <Pressable
       onPress={onPress}
@@ -147,7 +147,7 @@ function Chip({
       {count !== undefined && (
         <Text
           style={{
-            color: active ? colors.accent : colors.textMuted,
+            color: active ? choiceInk(theme) : colors.textMuted,
             fontFamily: typography.fontRegular,
             fontSize: typography.sizeXs,
           }}

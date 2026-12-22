@@ -1,13 +1,13 @@
 // src/components/IconButton.tsx
 //
 // An icon-only button for screen headers and toolbars: round in Dusk, square-cut in Sharp,
-// a cut corner in Duelist, a raised key in Soundboard, rounded square elsewhere.
+// a cut corner in Duelist, flat in Cobalt but for the main one, rounded square elsewhere.
 
 import React from "react";
 import { Pressable, StyleSheet, type ViewStyle } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useAppTheme } from "../themes/hooks/useAppTheme";
-import { KEY, KEY_HOT, KEY_INK } from "../themes/soundboard";
+import { KEY, KEY_HOT, KEY_INK } from "../themes/cobalt";
 import PressSlab from "./ui/PressSlab";
 import { withSound } from "../sound/sfx";
 
@@ -36,18 +36,20 @@ export default function IconButton({
 }: IconButtonProps) {
   const { colors, look, surfaces, shapes } = useAppTheme();
   const round = look.surface === "solid";
-  const isKey = look.surface === "keys" && !bare;
-  const iconColor = isKey
-    ? KEY_INK
-    : filled
-      ? colors.onAccent
-      : active
-        ? colors.accent
-        : bare
-          ? colors.textPrimary
-          : colors.textSecondary;
+  const keys = look.surface === "keys" && !bare;
+  const isKey = keys && filled;
+  const iconColor =
+    isKey || (keys && active)
+      ? KEY_INK
+      : filled
+        ? colors.onAccent
+        : active
+          ? colors.accent
+          : bare
+            ? colors.textPrimary
+            : colors.textSecondary;
 
-  // Pop's shadow and Soundboard's edge have to fit inside the button's own size.
+  // Pop's shadow and Cobalt's edge have to fit inside the button's own size.
   const depth = 3;
   const boxSize = look.surface === "sticker" && !bare ? size - depth : size;
   const box: ViewStyle = {
@@ -62,7 +64,8 @@ export default function IconButton({
     }),
     ...(active && { backgroundColor: colors.accentMuted }),
     ...(filled && { backgroundColor: colors.accent }),
-    ...(isKey && { backgroundColor: filled || active ? KEY_HOT : KEY, borderWidth: 0 }),
+    ...(keys && active && { backgroundColor: KEY }),
+    ...(isKey && { backgroundColor: KEY_HOT, borderWidth: 0 }),
     // Duelist paints its fill as a gradient that cuts a corner off.
     ...(filled && look.surface === "cut" && surfaces.primary),
   };
