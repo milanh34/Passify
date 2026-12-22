@@ -16,34 +16,11 @@ export interface ListLayout {
   expandedItem: ViewStyle;
   iconSize: number;
   nameSize: number;
-  /** Ledger only: counts sit in a column of their own, under headings. */
-  countColumn: boolean;
 }
 
 /** How each platform, account or connected platform is drawn (see ListVariant). */
 export function getListLayout(theme: AppThemeValues): ListLayout {
   const { colors, shapes, spacing, surfaces, typography } = theme;
-
-  if (theme.look.list === "ledger") {
-    return {
-      item: {
-        paddingVertical: 10,
-        paddingHorizontal: 4,
-        borderBottomWidth: 1,
-        borderBottomColor: colors.surfaceBorder,
-      },
-      selectedItem: { backgroundColor: colors.accentMuted },
-      expandedItem: {
-        backgroundColor: colors.surface,
-        paddingHorizontal: 12,
-        borderBottomWidth: 2,
-        borderBottomColor: colors.textMuted,
-      },
-      iconSize: 38,
-      nameSize: typography.sizeLg,
-      countColumn: true,
-    };
-  }
 
   if (theme.look.list === "plain") {
     return {
@@ -57,7 +34,6 @@ export function getListLayout(theme: AppThemeValues): ListLayout {
       },
       iconSize: 38,
       nameSize: typography.sizeLg,
-      countColumn: false,
     };
   }
 
@@ -75,7 +51,6 @@ export function getListLayout(theme: AppThemeValues): ListLayout {
     expandedItem: { paddingVertical: 14 },
     iconSize: roomy ? 46 : 40,
     nameSize: roomy ? typography.sizeLg + 1 : typography.sizeLg,
-    countColumn: false,
   };
 }
 
@@ -84,7 +59,6 @@ export function nestedRow(theme: AppThemeValues): ViewStyle {
   const { colors, shapes } = theme;
   switch (theme.look.surface) {
     case "editorial":
-    case "ruled":
       return { borderTopWidth: 1, borderTopColor: colors.surfaceBorder };
     case "flat":
       return { backgroundColor: colors.buttonSecondary, borderRadius: shapes.radiusMd };
@@ -116,7 +90,7 @@ export function nestedRow(theme: AppThemeValues): ViewStyle {
 
 /** Themes that print their groups straight on the page, ruled off rather than boxed. */
 export function sitsOnPage(theme: AppThemeValues): boolean {
-  return theme.look.surface === "editorial" || theme.look.surface === "ruled";
+  return theme.look.surface === "editorial";
 }
 
 /** The container around a group of settings or details. */
@@ -206,17 +180,6 @@ export function inputStyle(
   };
 
   switch (theme.look.surface) {
-    case "ruled":
-      if (state.multiline) return boxed;
-      // A line to write on.
-      return {
-        ...boxed,
-        backgroundColor: "transparent",
-        borderWidth: 0,
-        borderBottomWidth: line ? 2 : 1,
-        borderColor: line ?? colors.textMuted,
-        borderRadius: 0,
-      };
     case "flat":
       return { ...boxed, borderColor: line ?? "transparent" };
     case "sticker":

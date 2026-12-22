@@ -20,11 +20,6 @@ export default function SectionLabel({ children, first = false }: SectionLabelPr
         styles.row,
         { marginTop: first ? 4 : 22 },
         variant === "sticker" && [styles.chip, { backgroundColor: colors.textPrimary }],
-        variant === "ruled" && {
-          borderBottomWidth: 1,
-          borderBottomColor: colors.textMuted,
-          paddingBottom: 6,
-        },
       ]}
     >
       {variant === "notched" && <View style={[styles.block, { backgroundColor: colors.accent }]} />}

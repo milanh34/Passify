@@ -1,7 +1,7 @@
 // src/components/ui/AccountField.tsx
 //
 // One saved detail of an account (email, password, …) with its buttons. Every theme lays
-// these out its own way: columns in Ledger, an outlined box in Pop, tiles in Dusk.
+// these out its own way: an outlined box in Pop, tiles in Dusk.
 
 import React from "react";
 import { Pressable, StyleSheet, Text, View, type TextStyle, type ViewStyle } from "react-native";
@@ -41,8 +41,6 @@ export default function AccountField({
   const theme = useAppTheme();
   const { colors, typography } = theme;
   const variant = theme.look.surface;
-  // Pictures need the full width, so they never sit in Ledger's value column.
-  const inColumns = variant === "ruled" && !children;
 
   const labelStyle: TextStyle = {
     color: colors.textMuted,
@@ -52,7 +50,7 @@ export default function AccountField({
   const valueStyle: TextStyle = {
     color: colors.textPrimary,
     fontFamily: typography.fontRegular,
-    fontSize: variant === "ruled" ? typography.sizeSm + 1 : typography.sizeMd + 1,
+    fontSize: typography.sizeMd + 1,
   };
 
   return (
@@ -62,17 +60,16 @@ export default function AccountField({
           <Ionicons name={icon} size={17} color={colors.accent} />
         </View>
       )}
-      <View style={[styles.body, inColumns && styles.columns]}>
+      <View style={styles.body}>
         <Text
           style={[
             labelStyle,
-            inColumns && styles.labelColumn,
             variant === "notched" && { letterSpacing: 1, fontSize: typography.sizeXs },
           ]}
         >
           {headingText(theme, label)}
         </Text>
-        <View style={inColumns && styles.valueColumn}>
+        <View>
           {children ?? (
             <Text selectable={selectable} style={valueStyle}>
               {text}
@@ -105,11 +102,10 @@ function getRowLook(theme: AppThemeValues, last: boolean): ViewStyle {
   const { colors, shapes } = theme;
   switch (theme.look.surface) {
     case "editorial":
-    case "ruled":
       return {
         borderBottomWidth: last ? 0 : 1,
         borderBottomColor: colors.surfaceBorder,
-        paddingVertical: theme.look.surface === "ruled" ? 4 : 8,
+        paddingVertical: 8,
       };
     case "sticker":
       return {
@@ -205,17 +201,6 @@ const styles = StyleSheet.create({
   body: {
     flex: 1,
     gap: 2,
-  },
-  columns: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 10,
-  },
-  labelColumn: {
-    width: 96,
-  },
-  valueColumn: {
-    flex: 1,
   },
   iconCircle: {
     width: 34,

@@ -667,7 +667,6 @@ export default function EncoderScreen() {
           <ToolStep
             step={format === "image" ? 4 : 3}
             title="Accounts"
-            wide={isChoosingAccounts}
             aside={
               <ToolLink
                 label={isChoosingAccounts ? "Done" : "Change"}

@@ -66,15 +66,6 @@ function surfacesFor(variant: SurfaceVariant, c: SurfaceColors) {
         primary: { boxShadow: `0 10px 22px -12px ${withAlpha(c.accent, 0.7)}` },
       };
 
-    case "ruled":
-      // Ledger: flat paper with a heavier rule underneath, like a ledger line.
-      return {
-        card: { ...card, borderWidth: 1, borderBottomWidth: 2 },
-        control: { ...control, borderWidth: 1 },
-        sheet: { ...sheet, borderWidth: 1, borderTopWidth: 3, borderTopColor: c.accent },
-        primary: { boxShadow: "inset 0 -2px 0 rgba(0, 0, 0, 0.22)" },
-      };
-
     case "flat":
       // Midnight: no lines, no shadows; the fill alone sets content apart.
       return {

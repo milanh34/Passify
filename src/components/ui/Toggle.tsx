@@ -1,7 +1,7 @@
 // src/components/ui/Toggle.tsx
 //
 // An on/off switch in the theme's own shape: chunky in Pop, square in Sharp, a thin
-// outline in Ledger and Harbor.
+// outline in Harbor.
 
 import React, { useEffect } from "react";
 import { Pressable, StyleSheet, type ViewStyle } from "react-native";
@@ -34,7 +34,7 @@ export default function Toggle({
   const { colors, look } = useAppTheme();
   const reduceMotion = useReducedMotion();
   const variant = look.surface;
-  const outlined = variant === "editorial" || variant === "ruled";
+  const outlined = variant === "editorial";
   const square = variant === "notched" || variant === "cut";
   const sticker = variant === "sticker";
   const border = outlined || sticker ? 2 : 0;

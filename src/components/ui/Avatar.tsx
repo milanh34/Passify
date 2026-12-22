@@ -1,7 +1,6 @@
 // src/components/ui/Avatar.tsx
 //
-// Marks an account in a list. Each theme has its own: a serif initial, a line number in
-// Ledger, nothing at all in Midnight.
+// Marks an account in a list. Each theme has its own: an initial in most, nothing at all in Midnight.
 
 import React from "react";
 import { StyleSheet, Text, View, type ViewStyle } from "react-native";
@@ -24,23 +23,6 @@ export default function Avatar({ name, index, size = 38 }: AvatarProps) {
   const { colors, typography } = theme;
   const variant = theme.look.surface;
   if (variant === "flat") return null;
-
-  if (variant === "ruled") {
-    return (
-      <Text
-        style={[
-          styles.number,
-          {
-            color: colors.textMuted,
-            fontFamily: typography.fontRegular,
-            fontSize: typography.sizeSm,
-          },
-        ]}
-      >
-        {String(index + 1).padStart(2, "0")}
-      </Text>
-    );
-  }
 
   const initial = ([...name.trim()][0] ?? "?").toUpperCase();
   let letterColor = colors.accent;
@@ -95,8 +77,5 @@ const styles = StyleSheet.create({
   box: {
     alignItems: "center",
     justifyContent: "center",
-  },
-  number: {
-    minWidth: 22,
   },
 });

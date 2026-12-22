@@ -2,7 +2,6 @@
 
 import type { ThemeDefinition, ThemeId } from "./types";
 import { harbor } from "./harbor";
-import { ledger } from "./ledger";
 import { midnight } from "./midnight";
 import { dusk } from "./dusk";
 import { sharp } from "./sharp";
@@ -21,7 +20,6 @@ export const DEFAULT_THEME_ID: ThemeId = "harbor";
 /** In the order Settings lists them. */
 export const THEME_LIST: ThemeDefinition[] = [
   harbor,
-  ledger,
   midnight,
   pop,
   trainer,

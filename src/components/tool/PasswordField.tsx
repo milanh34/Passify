@@ -29,7 +29,6 @@ export default function PasswordField({
       style={[
         styles.box,
         inputStyle(theme),
-        theme.look.surface === "ruled" && styles.ruled,
         large && {
           backgroundColor: "transparent",
           borderWidth: 0,
@@ -76,10 +75,6 @@ const styles = StyleSheet.create({
     alignItems: "center",
     paddingHorizontal: 16,
     gap: 12,
-  },
-  ruled: {
-    paddingHorizontal: 2,
-    minHeight: 44,
   },
   input: {
     flex: 1,

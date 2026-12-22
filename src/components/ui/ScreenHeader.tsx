@@ -1,7 +1,7 @@
 // src/components/ui/ScreenHeader.tsx
 //
 // Header of the screens opened on top of the tabs: back button, title and actions.
-// Harbor sets a headline under the buttons, Ledger rules a line across, Midnight and Sharp
+// Harbor sets a headline under the buttons, Midnight and Sharp
 // start the title beside the arrow, and Dusk centres it.
 
 import React from "react";
@@ -40,7 +40,7 @@ export default function ScreenHeader({
   const insets = useSafeAreaInsets();
   const { colors, spacing, typography } = theme;
   const variant = theme.look.surface;
-  const centered = variant === "ruled" || variant === "solid";
+  const centered = variant === "solid";
   const headline = variant === "editorial";
 
   const backButton = (
@@ -48,7 +48,7 @@ export default function ScreenHeader({
       icon={backIcon}
       label={backIcon === "close" ? "Close" : "Back"}
       onPress={onBack}
-      bare={variant === "editorial" || variant === "ruled" || variant === "flat"}
+      bare={variant === "editorial" || variant === "flat"}
     />
   );
   const back = backTourId ? (
@@ -99,7 +99,6 @@ export default function ScreenHeader({
         { paddingTop: insets.top + 10, paddingHorizontal: spacing.screenPadding },
         // Room for the sheets of paper that hang below the title.
         variant === "paper" && { paddingBottom: SHEETS_HANG + 14 },
-        variant === "ruled" && { borderBottomWidth: 1, borderBottomColor: colors.textMuted },
         variant === "notched" && {
           backgroundColor: colors.surface,
           borderBottomWidth: 2,

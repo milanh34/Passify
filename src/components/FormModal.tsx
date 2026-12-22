@@ -303,7 +303,6 @@ export default function FormModal({
         <ToolStep
           step={index + 1}
           title={isRequired ? `${field.label} *` : field.label}
-          wide={imageField}
           dense
           aside={
             isPassword ? (

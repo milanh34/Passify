@@ -1,7 +1,7 @@
 // src/components/tool/ChoiceList.tsx
 //
 // Pick one of a few. Options with a hint are drawn large, each theme in its own way: lines
-// to tick in Harbor and Ledger, big words in Midnight, tiles in Dusk, a joined bar in
+// to tick in Harbor, big words in Midnight, tiles in Dusk, a joined bar in
 // Sharp, stacked stickers in Pop. Options without one are short, and sit in a row.
 
 import React from "react";
@@ -65,7 +65,7 @@ function hintStyle({ colors, typography }: AppThemeValues): TextStyle {
   };
 }
 
-/** One option under another: Harbor, Ledger, Midnight and Pop. */
+/** One option under another: Harbor, Midnight and Pop. */
 function Rows<T extends string>({ options, value, onChange, theme }: PartProps<T>) {
   const { colors, typography } = theme;
   const variant = theme.look.surface;
@@ -136,7 +136,6 @@ function Rows<T extends string>({ options, value, onChange, theme }: PartProps<T
           );
         }
 
-        const first = index === 0;
         return (
           <Pressable
             key={option.key}
@@ -144,19 +143,17 @@ function Rows<T extends string>({ options, value, onChange, theme }: PartProps<T
             style={[
               styles.lineRow,
               {
-                borderTopWidth: first && variant === "ruled" ? 0 : 1,
+                borderTopWidth: 1,
                 borderTopColor: colors.surfaceBorder,
               },
-              variant === "ruled" && styles.ledgerRow,
             ]}
           >
-            {variant === "ruled" && <CheckMark checked={active} />}
             <View style={styles.grow}>
               <Text
                 style={{
                   color: colors.textPrimary,
                   fontFamily: active ? typography.fontBold : typography.fontRegular,
-                  fontSize: variant === "ruled" ? typography.sizeMd : typography.sizeLg,
+                  fontSize: typography.sizeLg,
                 }}
               >
                 {option.label}
@@ -229,7 +226,6 @@ function ShortRow<T extends string>({ options, value, onChange, theme }: PartPro
   const { typography } = theme;
   const gaps = {
     editorial: 18,
-    ruled: 0,
     flat: 22,
     sticker: 8,
     solid: 8,
@@ -287,19 +283,6 @@ function shortLook(
           paddingHorizontal: 0,
           borderBottomWidth: 2,
           borderBottomColor: active ? colors.accent : "transparent",
-        },
-        color: active ? colors.accent : colors.textSecondary,
-      };
-    case "ruled":
-      return {
-        box: {
-          flexGrow: 1,
-          flexBasis: "25%",
-          paddingHorizontal: 2,
-          borderWidth: 1,
-          marginLeft: index === 0 ? 0 : -1,
-          borderColor: colors.surfaceBorder,
-          backgroundColor: active ? colors.accentMuted : colors.surface,
         },
         color: active ? colors.accent : colors.textSecondary,
       };
@@ -405,11 +388,6 @@ const styles = StyleSheet.create({
     alignItems: "center",
     gap: 14,
     paddingVertical: 14,
-  },
-  ledgerRow: {
-    alignItems: "flex-start",
-    paddingVertical: 10,
-    gap: 10,
   },
   lineHint: {
     marginTop: 3,

@@ -9,7 +9,6 @@ import { useAppTheme } from "../../themes/hooks/useAppTheme";
 
 const RADIUS = {
   editorial: 12,
-  ruled: 2,
   flat: 12,
   sticker: 7,
   solid: 12,
@@ -31,7 +30,7 @@ export default function CheckMark({ checked }: { checked: boolean }) {
         styles.box,
         {
           borderRadius: RADIUS[variant],
-          borderWidth: variant === "ruled" ? 1 : 2,
+          borderWidth: 2,
           borderColor: checked && variant !== "sticker" ? colors.accent : outline,
           backgroundColor: checked ? colors.accent : "transparent",
         },

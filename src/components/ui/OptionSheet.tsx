@@ -1,7 +1,7 @@
 // src/components/ui/OptionSheet.tsx
 //
 // Pick one of a list. Rises from the bottom edge in Midnight, Pop and Dusk; opens as a
-// dialog in the middle of the screen in Harbor, Ledger and Sharp.
+// dialog in the middle of the screen in Harbor and Sharp.
 
 import React from "react";
 import { Modal, Pressable, ScrollView, StyleSheet, Text, View, type ViewStyle } from "react-native";
@@ -44,7 +44,7 @@ export default function OptionSheet<T extends string>({
   const variant = theme.look.surface;
   const fromBottom =
     variant === "flat" || variant === "sticker" || variant === "solid" || variant === "dex";
-  const lined = variant === "ruled" || variant === "editorial";
+  const lined = variant === "editorial";
 
   const placement: ViewStyle = fromBottom
     ? {

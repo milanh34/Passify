@@ -25,8 +25,8 @@ export default function FileDrop({ title, note, files, disabled, onPress }: File
   const { colors, typography } = theme;
   const variant = theme.look.surface;
   const picked = files.length > 0;
-  // Midnight and Ledger keep it to a line; the rest give it a tall box to aim for.
-  const inline = variant === "flat" || variant === "ruled";
+  // Midnight keeps it to a line; the rest give it a tall box to aim for.
+  const inline = variant === "flat";
   const ink = variant === "sticker";
 
   return (
@@ -96,8 +96,6 @@ function boxLook(theme: AppThemeValues, picked: boolean): ViewStyle {
   switch (theme.look.surface) {
     case "editorial":
       return { borderWidth: 1, borderStyle: "dashed", borderColor: line, borderRadius: 16 };
-    case "ruled":
-      return { padding: 10, borderWidth: 1, borderColor: line, backgroundColor: colors.surface };
     case "flat":
       return { paddingHorizontal: 0, paddingVertical: 4 };
     case "solid":

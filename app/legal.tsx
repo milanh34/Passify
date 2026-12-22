@@ -225,8 +225,6 @@ export default function LegalScreen() {
 /** How a document's section headings are set apart in each theme. */
 function subheadingLook(theme: AppThemeValues): TextStyle {
   switch (theme.look.surface) {
-    case "ruled":
-      return { borderBottomWidth: 1, borderBottomColor: theme.colors.textMuted, paddingBottom: 6 };
     case "notched":
       return { borderLeftWidth: 4, borderLeftColor: theme.colors.accent, paddingLeft: 12 };
     case "solid":

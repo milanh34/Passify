@@ -71,11 +71,6 @@ function getActionLook(theme: AppThemeValues, tone: Tone): { box: ViewStyle; col
         box: { backgroundColor: withAlpha(toned, 0.12), borderRadius: components.button.radius },
         color: toned,
       };
-    case "ruled":
-      return {
-        box: { borderWidth: 1, borderColor: colors.surfaceBorder, borderRadius: shapes.radiusMd },
-        color: toned,
-      };
     case "flat":
       return {
         box: { backgroundColor: colors.buttonSecondary, borderRadius: components.button.radius },

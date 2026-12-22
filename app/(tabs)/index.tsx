@@ -20,7 +20,7 @@ import { useTheme } from "../../src/context/ThemeContext";
 import { useDb } from "../../src/context/DbContext";
 import { useAuth } from "../../src/context/AuthContext";
 import { useInactivityTracker } from "../../src/utils/inactivityTracker";
-import { useAppTheme, type AppThemeValues } from "../../src/themes/hooks/useAppTheme";
+import { useAppTheme } from "../../src/themes/hooks/useAppTheme";
 import { getListLayout, headingText } from "../../src/themes/layouts";
 import FAB from "../../src/components/FAB";
 import IconButton from "../../src/components/IconButton";
@@ -771,11 +771,6 @@ export default function ManageScreen() {
             // Room for the stacked buttons shown while selecting.
             paddingBottom: tabBarSpace + (isSelectionMode ? 160 : theme.spacing.xl),
           }}
-          ListHeaderComponent={
-            isSelectionMode ? undefined : (
-              <>{list.countColumn && platformRows.length > 0 && <LedgerColumns theme={theme} />}</>
-            )
-          }
           showsVerticalScrollIndicator={false}
           /* CRITICAL FLATLIST PERFORMANCE OPTIMIZATIONS */
           initialNumToRender={10}
@@ -1029,7 +1024,7 @@ export default function ManageScreen() {
                               ? "Hidden Platform"
                               : platformItem.name}
                           </Text>
-                          {!list.countColumn && showCount && (
+                          {showCount && (
                             <Text
                               style={{
                                 color: theme.colors.textSecondary,
@@ -1058,20 +1053,6 @@ export default function ManageScreen() {
                           )}
                         </View>
                       </View>
-
-                      {list.countColumn && showCount && (
-                        <Text
-                          accessibilityLabel={`${platformItem.count} accounts`}
-                          style={{
-                            color: theme.colors.textSecondary,
-                            fontFamily: theme.typography.fontRegular,
-                            fontSize: theme.typography.sizeMd,
-                            marginRight: isSelectionMode ? 40 : theme.spacing.sm,
-                          }}
-                        >
-                          {platformItem.count}
-                        </Text>
-                      )}
 
                       {!isSelectionMode && (
                         <View style={styles.actions}>
@@ -1187,24 +1168,6 @@ export default function ManageScreen() {
   );
 }
 
-/** Column headings above Ledger's ruled rows. */
-function LedgerColumns({ theme }: { theme: AppThemeValues }) {
-  const text = {
-    color: theme.colors.textMuted,
-    fontFamily: theme.typography.fontRegular,
-    fontSize: theme.typography.sizeSm,
-  };
-  return (
-    <View style={[styles.ledgerColumns, { borderBottomColor: theme.colors.textMuted }]}>
-      <Text style={text}>Platform</Text>
-      <Text style={[text, { marginRight: ROW_ACTIONS_WIDTH + theme.spacing.sm }]}>Accounts</Text>
-    </View>
-  );
-}
-
-// Two 36-point icon buttons and the gap between them.
-const ROW_ACTIONS_WIDTH = 78;
-
 const styles = StyleSheet.create({
   root: { flex: 1 },
   headerRow: {
@@ -1223,13 +1186,6 @@ const styles = StyleSheet.create({
     gap: 8,
     paddingVertical: 10,
     paddingHorizontal: 4,
-  },
-  ledgerColumns: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    paddingHorizontal: 4,
-    paddingBottom: 6,
-    borderBottomWidth: 1,
   },
   title: {
     letterSpacing: -0.5,

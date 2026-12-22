@@ -1,7 +1,7 @@
 // src/components/tool/AccountPicker.tsx
 //
 // Choose which accounts go into a backup or an export: whole platforms, or single accounts
-// inside them. Ruled off in Harbor and Ledger, bare in Midnight, separate blocks elsewhere.
+// inside them. Ruled off in Harbor, bare in Midnight, separate blocks elsewhere.
 
 import React, { useState } from "react";
 import { Pressable, StyleSheet, Text, View, type ViewStyle } from "react-native";
@@ -197,9 +197,8 @@ function rowLook(theme: AppThemeValues, first: boolean): ViewStyle {
   const { colors } = theme;
   switch (theme.look.surface) {
     case "editorial":
-    case "ruled":
       return {
-        paddingVertical: theme.look.surface === "ruled" ? 8 : 12,
+        paddingVertical: 12,
         borderTopWidth: first ? 0 : 1,
         borderTopColor: colors.surfaceBorder,
       };

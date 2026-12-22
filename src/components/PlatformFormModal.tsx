@@ -316,7 +316,7 @@ export default function PlatformFormModal({
               )}
             </ToolStep>
 
-            <ToolStep step={2} title="Icon" wide dense>
+            <ToolStep step={2} title="Icon" dense>
               <View style={styles.iconRow}>
                 <Pressable
                   onPress={() => {
@@ -386,7 +386,7 @@ export default function PlatformFormModal({
               </View>
             </ToolStep>
 
-            <ToolStep step={3} title="Groups" wide dense>
+            <ToolStep step={3} title="Groups" dense>
               {customGroups.length === 0 ? (
                 <Text style={hint}>
                   No groups yet. Make one with New group at the top of Manage.
@@ -425,7 +425,7 @@ export default function PlatformFormModal({
               )}
             </ToolStep>
 
-            <ToolStep step={4} title="Category" wide dense>
+            <ToolStep step={4} title="Category" dense>
               <Text style={hint}>Used when the platform is in no group.</Text>
               <View style={styles.chipGrid}>
                 {[

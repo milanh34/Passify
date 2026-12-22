@@ -1,7 +1,7 @@
 // src/components/tool/ToolHero.tsx
 //
 // The top of the encoder, decoder, import and export screens. Harbor opens like an
-// article, Ledger like a printed form, Midnight with nothing but large type, Dusk with a
+// article, Midnight with nothing but large type, Dusk with a
 // centred card, Sharp with a red banner, and Pop with a sticker and a spinning badge.
 
 import React from "react";
@@ -52,26 +52,6 @@ export default function ToolHero({ title, subtitle, icon, hue }: ToolHeroProps) 
             {title}
           </Text>
           <Text style={[subtitleStyle, { fontSize: typography.sizeLg, lineHeight: 25 }]}>
-            {subtitle}
-          </Text>
-        </View>
-      );
-
-    case "ruled":
-      return (
-        <View style={{ borderWidth: 1, borderBottomWidth: 3, borderColor: colors.textMuted }}>
-          <View style={[styles.formHead, { borderBottomColor: colors.textMuted }]}>
-            <Text
-              accessibilityRole="header"
-              style={[titleStyle, styles.grow, { fontSize: typography.sizeXl }]}
-            >
-              {title}
-            </Text>
-            <View style={[styles.formStamp, { borderLeftColor: colors.textMuted }]}>
-              <Ionicons name={icon} size={22} color={colors.accent} />
-            </View>
-          </View>
-          <Text style={[subtitleStyle, styles.formNote, { fontSize: typography.sizeSm }]}>
             {subtitle}
           </Text>
         </View>
@@ -181,22 +161,6 @@ const styles = StyleSheet.create({
     gap: 12,
     paddingTop: 8,
     paddingBottom: 4,
-  },
-  formHead: {
-    flexDirection: "row",
-    alignItems: "center",
-    borderBottomWidth: 1,
-    paddingLeft: 12,
-  },
-  formStamp: {
-    borderLeftWidth: 1,
-    width: 52,
-    minHeight: 52,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  formNote: {
-    padding: 12,
   },
   flat: {
     gap: 14,

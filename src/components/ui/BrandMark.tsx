@@ -29,19 +29,6 @@ export default function BrandMark({ icon, size = 88 }: BrandMarkProps) {
       box = { backgroundColor: colors.accent, borderRadius: size / 2 };
       iconColor = colors.onAccent;
       break;
-    case "ruled":
-      // A double frame, like a seal on a passbook.
-      box = {
-        borderWidth: 1,
-        borderColor: colors.accent,
-        borderRadius: 6,
-        outlineWidth: 1,
-        outlineColor: colors.accent,
-        outlineOffset: 4,
-        outlineStyle: "solid",
-        margin: 5,
-      };
-      break;
     case "flat":
       // The icon alone, large.
       iconColor = colors.textPrimary;

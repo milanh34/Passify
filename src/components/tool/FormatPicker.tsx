@@ -98,12 +98,7 @@ export default function FormatPicker({
         onPress={() => setOpen(true)}
         accessibilityRole="button"
         accessibilityLabel={`Format: ${current?.name ?? selectedId}`}
-        style={[
-          styles.field,
-          inputStyle(theme),
-          theme.look.surface === "ruled" && styles.ruled,
-          large && styles.bare,
-        ]}
+        style={[styles.field, inputStyle(theme), large && styles.bare]}
       >
         <Text
           numberOfLines={1}
@@ -182,10 +177,6 @@ const styles = StyleSheet.create({
     alignItems: "center",
     paddingHorizontal: 16,
     gap: 10,
-  },
-  ruled: {
-    paddingHorizontal: 2,
-    minHeight: 44,
   },
   bare: {
     paddingHorizontal: 0,

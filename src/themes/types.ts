@@ -5,16 +5,7 @@
 // the system or stays light or dark.
 
 export type ThemeId =
-  | "harbor"
-  | "ledger"
-  | "midnight"
-  | "dusk"
-  | "sharp"
-  | "pop"
-  | "trainer"
-  | "duelist"
-  | "papercut"
-  | "cobalt";
+  "harbor" | "midnight" | "dusk" | "sharp" | "pop" | "trainer" | "duelist" | "papercut" | "cobalt";
 
 export type ColorMode = "light" | "dark";
 
@@ -24,7 +15,6 @@ export type AppearancePreference = "system" | ColorMode;
 /**
  * How the bottom tab bar is drawn.
  * - dock: a sheet with rounded top corners rising from the bottom edge, sliding underline
- * - ledger: a flat bar under a single rule, labelled tabs with an underline
  * - minimal: no chrome, icons only, a dot under the active one
  * - blocks: a floating outlined bar whose active tab is a colour block that hops up
  * - pill: a solid floating pill whose active tab is filled with the accent
@@ -35,21 +25,11 @@ export type AppearancePreference = "system" | ColorMode;
  * - keys: a flat bar, a white key that slides to the active tab
  */
 export type TabBarVariant =
-  | "dock"
-  | "ledger"
-  | "minimal"
-  | "blocks"
-  | "pill"
-  | "angular"
-  | "ball"
-  | "slash"
-  | "paper"
-  | "keys";
+  "dock" | "minimal" | "blocks" | "pill" | "angular" | "ball" | "slash" | "paper" | "keys";
 
 /**
  * How cards, controls and sheets are drawn.
  * - editorial: a plain printed card, thin border and a soft shadow
- * - ruled: flat paper, hairline border, a heavier rule along the bottom
  * - flat: no border or shadow, set apart by a tonal fill
  * - sticker: thick outline and a hard shadow with no blur
  * - solid: flat, opaque colour blocks with a crisp border
@@ -60,16 +40,7 @@ export type TabBarVariant =
  * - keys: flat panels, with raised keys for the main things to press (Cobalt)
  */
 export type SurfaceVariant =
-  | "editorial"
-  | "ruled"
-  | "flat"
-  | "sticker"
-  | "solid"
-  | "notched"
-  | "dex"
-  | "cut"
-  | "paper"
-  | "keys";
+  "editorial" | "flat" | "sticker" | "solid" | "notched" | "dex" | "cut" | "paper" | "keys";
 
 /**
  * How the platform list on Manage is laid out.
@@ -77,13 +48,12 @@ export type SurfaceVariant =
  * - compact: smaller cards, closer together
  * - plain: rows straight on the background, no lines
  * - tiles: big blocks of colour, two to a row
- * - ledger: ruled rows with the account counts in a column of their own
  * - keys: thick keys, two to a row
  * - dex, roster, cutouts: drawn by the components in
  *   src/components/platforms
  */
 export type ListVariant =
-  "cards" | "compact" | "plain" | "tiles" | "ledger" | "dex" | "roster" | "cutouts" | "keys";
+  "cards" | "compact" | "plain" | "tiles" | "dex" | "roster" | "cutouts" | "keys";
 
 export interface ThemePalette {
   background: string;

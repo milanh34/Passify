@@ -3,7 +3,7 @@
 // The button that does the work on a tool screen, and its quieter partner.
 
 import React from "react";
-import { ActivityIndicator, StyleSheet, Text, View, type ViewStyle } from "react-native";
+import { ActivityIndicator, StyleSheet, Text, type ViewStyle } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useAppTheme, type AppThemeValues } from "../../themes/hooks/useAppTheme";
 import { KEY, KEY_HOT, KEY_INK } from "../../themes/cobalt";
@@ -42,9 +42,7 @@ export default function ToolButton({
         ? colors.onAccent
         : colors.accent;
   // Set like a line of text with the icon at the far end.
-  const spread =
-    primary &&
-    (variant === "flat" || variant === "notched" || variant === "ruled" || variant === "cut");
+  const spread = primary && (variant === "flat" || variant === "notched" || variant === "cut");
 
   const glyph = loading ? (
     <ActivityIndicator color={color} />
@@ -78,24 +76,13 @@ export default function ToolButton({
       >
         {headingText(theme, label)}
       </Text>
-      {spread && (
-        <View
-          style={
-            variant === "ruled" && [
-              styles.ruledIcon,
-              { borderLeftColor: disabled ? colors.surfaceBorder : colors.onAccent },
-            ]
-          }
-        >
-          {glyph}
-        </View>
-      )}
+      {spread && glyph}
     </PressSlab>
   );
 }
 
 function buttonLook(theme: AppThemeValues, primary: boolean): ViewStyle {
-  const { colors, components, shapes, surfaces } = theme;
+  const { colors, components, surfaces } = theme;
   const fill: ViewStyle = primary
     ? { backgroundColor: colors.accent, ...surfaces.primary }
     : { backgroundColor: "transparent", borderWidth: 1, borderColor: colors.accent };
@@ -104,8 +91,6 @@ function buttonLook(theme: AppThemeValues, primary: boolean): ViewStyle {
     case "editorial":
     case "solid":
       return { ...fill, height: 54, borderRadius: 27, borderWidth: primary ? 0 : 2 };
-    case "ruled":
-      return { ...fill, height: 50, borderRadius: shapes.radiusSm };
     case "flat":
       return primary
         ? { ...fill, height: 68, borderRadius: 20 }
@@ -154,11 +139,5 @@ const styles = StyleSheet.create({
   spread: {
     justifyContent: "space-between",
     paddingHorizontal: 20,
-  },
-  ruledIcon: {
-    borderLeftWidth: 1,
-    paddingLeft: 18,
-    height: 30,
-    justifyContent: "center",
   },
 });

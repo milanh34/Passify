@@ -1,7 +1,6 @@
 // src/components/tool/ToolStep.tsx
 //
-// One thing to fill in on a tool screen. Ledger puts the name in a column beside it, like
-// a paper form; Dusk numbers the steps on cards; Sharp heads a panel; Pop pins a label to
+// One thing to fill in on a tool screen. Dusk numbers the steps on cards; Sharp heads a panel; Pop pins a label to
 // the corner of a sticker; Harbor and Midnight let the type do the work.
 
 import React from "react";
@@ -17,21 +16,12 @@ type ToolStepProps = {
   title: string;
   /** A small control beside the title. */
   aside?: React.ReactNode;
-  /** The content needs the full width, so Ledger puts the name above it. */
-  wide?: boolean;
   /** Closer together, for forms with many fields. */
   dense?: boolean;
   children: React.ReactNode;
 };
 
-export default function ToolStep({
-  step,
-  title,
-  aside,
-  wide = false,
-  dense = false,
-  children,
-}: ToolStepProps) {
+export default function ToolStep({ step, title, aside, dense = false, children }: ToolStepProps) {
   const theme = useAppTheme();
   const { colors, surfaces, typography } = theme;
 
@@ -57,41 +47,6 @@ export default function ToolStep({
           {children}
         </View>
       );
-
-    case "ruled": {
-      const label = (
-        <Text
-          style={{
-            color: colors.textSecondary,
-            fontFamily: typography.fontBold,
-            fontSize: typography.sizeSm,
-          }}
-        >
-          {title}
-        </Text>
-      );
-      return (
-        <View style={[styles.form, { borderBottomColor: colors.surfaceBorder }]}>
-          {wide ? (
-            <View style={styles.stack}>
-              <View style={styles.head}>
-                <View style={styles.grow}>{label}</View>
-                {aside}
-              </View>
-              {children}
-            </View>
-          ) : (
-            <View style={styles.formRow}>
-              <View style={styles.formLabel}>{label}</View>
-              <View style={styles.grow}>
-                {children}
-                {aside}
-              </View>
-            </View>
-          )}
-        </View>
-      );
-    }
 
     case "flat":
       return (
@@ -242,18 +197,6 @@ const styles = StyleSheet.create({
   editorial: {
     gap: 12,
     marginTop: 32,
-  },
-  form: {
-    paddingVertical: 14,
-    borderBottomWidth: 1,
-  },
-  formRow: {
-    flexDirection: "row",
-    gap: 12,
-  },
-  formLabel: {
-    width: 84,
-    paddingTop: 12,
   },
   flat: {
     gap: 10,

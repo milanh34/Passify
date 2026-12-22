@@ -1,7 +1,7 @@
 // src/components/accounts/AccountHead.tsx
 //
 // The top of an account card: what shows before it's opened. Each theme sets it its own
-// way, like Manage's platforms: a numbered line in Ledger's book, a coloured band on Pop's
+// way, like Manage's platforms: a coloured band on Pop's
 // sticker, a field-guide entry in Trainer, a name plate in Duelist. The others keep the
 // initial and name, with the theme's own type.
 
@@ -31,8 +31,6 @@ type AccountHeadProps = {
 export default function AccountHead(props: AccountHeadProps) {
   const theme = useAppTheme();
   switch (theme.look.list) {
-    case "ledger":
-      return <LedgerHead {...props} theme={theme} />;
     case "tiles":
       return <TileHead {...props} theme={theme} />;
     case "dex":
@@ -145,35 +143,6 @@ function PlainHead({ index, name, detail, expanded, selecting, matched, theme }:
         <Matched matched={matched} theme={theme} />
       </View>
       {!selecting && <Chevron expanded={expanded} theme={theme} />}
-    </View>
-  );
-}
-
-/** Ledger: a numbered line in the book, with a plus or minus to open it. */
-function LedgerHead({ index, name, detail, expanded, selecting, matched, theme }: HeadProps) {
-  const { colors, typography } = theme;
-  return (
-    <View style={styles.row}>
-      <Text
-        style={[
-          styles.ledgerNumber,
-          {
-            color: colors.textMuted,
-            fontFamily: typography.fontRegular,
-            fontSize: typography.sizeSm,
-          },
-        ]}
-      >
-        {String(index + 1).padStart(3, "0")}
-      </Text>
-      <View style={[styles.text, styles.ledgerText, { borderLeftColor: colors.surfaceBorder }]}>
-        <Name name={name} theme={theme} />
-        <Detail text={detail} theme={theme} />
-        <Matched matched={matched} theme={theme} />
-      </View>
-      {!selecting && (
-        <Ionicons name={expanded ? "remove" : "add"} size={20} color={colors.textSecondary} />
-      )}
     </View>
   );
 }
@@ -302,14 +271,6 @@ const styles = StyleSheet.create({
     alignItems: "center",
     gap: 4,
     marginTop: 2,
-  },
-  ledgerNumber: {
-    width: 34,
-    fontVariant: ["tabular-nums"],
-  },
-  ledgerText: {
-    borderLeftWidth: 1,
-    paddingLeft: 12,
   },
   band: {
     borderWidth: 2,

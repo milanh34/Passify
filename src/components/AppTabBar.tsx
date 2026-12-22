@@ -1,7 +1,7 @@
 // src/components/AppTabBar.tsx
 //
 // Bottom tab bar drawn in the theme's own style (see TabBarVariant): Harbor's dock,
-// Ledger's ruled bar, Midnight's bare icons, Pop's hopping blocks, Dusk's solid pill,
+// Midnight's bare icons, Pop's hopping blocks, Dusk's solid pill,
 // Sharp's square segments, Cobalt's sliding key, and the marks in
 // TabFlourish for the rest. The indicator slides to the active tab with a spring.
 //
@@ -96,7 +96,7 @@ export default function AppTabBar({
         const icon = options.tabBarIcon?.({
           focused,
           color: focused ? activeIconColor(variant, theme) : color,
-          size: variant === "minimal" ? 26 : variant === "ledger" ? 20 : 22,
+          size: variant === "minimal" ? 26 : 22,
         });
 
         const onPress = () => {
@@ -126,7 +126,7 @@ export default function AppTabBar({
                 style={{
                   color,
                   fontFamily: focused ? theme.typography.fontBold : theme.typography.fontRegular,
-                  fontSize: variant === "ledger" ? 12 : theme.components.tabBar.labelSize,
+                  fontSize: theme.components.tabBar.labelSize,
                   lineHeight: 15,
                   includeFontPadding: false,
                   letterSpacing: capitals ? 0.8 : 0.2,
@@ -151,7 +151,7 @@ export default function AppTabBar({
               accessibilityRole="tab"
               accessibilityState={{ selected: focused }}
               accessibilityLabel={options.tabBarAccessibilityLabel ?? label}
-              style={[styles.tab, variant === "ledger" && styles.ledgerTab]}
+              style={styles.tab}
             >
               {face}
             </Pressable>
@@ -211,13 +211,6 @@ function activeColor(variant: TabBarVariant, theme: AppThemeValues): string {
 function barStyle(variant: TabBarVariant, theme: AppThemeValues): ViewStyle {
   const { colors } = theme;
   switch (variant) {
-    case "ledger":
-      return {
-        backgroundColor: colors.background,
-        borderTopWidth: 1,
-        borderTopColor: colors.surfaceBorder,
-        paddingHorizontal: 4,
-      };
     case "minimal":
       return { backgroundColor: colors.background, paddingTop: 2 };
     case "angular":
@@ -364,16 +357,6 @@ function Indicator({
         />
       );
       break;
-    case "ledger":
-      mark = (
-        <View
-          style={[
-            styles.underline,
-            { bottom: 6, width: "52%", height: 2, backgroundColor: colors.accent },
-          ]}
-        />
-      );
-      break;
     case "minimal":
       mark = (
         <View
@@ -465,10 +448,6 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     gap: 3,
-  },
-  ledgerTab: {
-    gap: 2,
-    paddingBottom: 6,
   },
   hop: {
     width: 44,

@@ -97,13 +97,6 @@ function promptLook(theme: AppThemeValues): ViewStyle {
   switch (theme.look.surface) {
     case "flat":
       return { paddingVertical };
-    case "ruled":
-      return {
-        paddingVertical,
-        borderTopWidth: 1,
-        borderBottomWidth: 1,
-        borderColor: colors.textMuted,
-      };
     case "solid":
       return {
         paddingVertical,

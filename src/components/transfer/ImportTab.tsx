@@ -475,7 +475,6 @@ export default function ImportTab() {
         <ToolStep
           step={2}
           title="Your data"
-          wide
           aside={<ToolLink label="Full screen" onPress={handleOpenExpandModal} />}
         >
           <TextInput

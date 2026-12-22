@@ -249,7 +249,7 @@ export default function SchemaModal({
             showsVerticalScrollIndicator={false}
             keyboardShouldPersistTaps="handled"
           >
-            <ToolStep step={1} title="Fields" wide dense>
+            <ToolStep step={1} title="Fields" dense>
               <Text style={hint}>
                 Shown in this order on every account. Use the arrows to move one.
               </Text>
@@ -496,7 +496,7 @@ export default function SchemaModal({
               </View>
             </ToolStep>
 
-            <ToolStep step={2} title="Name on closed cards" wide dense>
+            <ToolStep step={2} title="Name on closed cards" dense>
               <Text style={hint}>Which field names an account before it&apos;s opened.</Text>
               <View style={[styles.displayFieldContainer]}>
                 {fields
@@ -538,7 +538,7 @@ export default function SchemaModal({
               </View>
             </ToolStep>
 
-            <ToolStep step={3} title="Hidden with dots" wide dense>
+            <ToolStep step={3} title="Hidden with dots" dense>
               <Text style={hint}>These show as •••• until you tap the eye.</Text>
               <View style={[styles.displayFieldContainer]}>
                 {fields

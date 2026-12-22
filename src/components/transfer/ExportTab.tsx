@@ -306,7 +306,6 @@ export default function ExportTab({ groupRequest }: ExportTabProps) {
           <ToolStep
             step={2}
             title="Your text"
-            wide
             aside={<ToolLink label="Copy" onPress={handleCopyExport} />}
           >
             <ScrollView style={styles.previewScroll} nestedScrollEnabled>
@@ -325,7 +324,7 @@ export default function ExportTab({ groupRequest }: ExportTabProps) {
           </ToolStep>
         ) : null}
 
-        <ToolStep step={exportedText ? 3 : 2} title="Accounts" wide>
+        <ToolStep step={exportedText ? 3 : 2} title="Accounts">
           <AccountPicker
             platformIds={platformIds}
             selection={selection}
