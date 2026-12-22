@@ -2,7 +2,7 @@
 
 <img src="https://capsule-render.vercel.app/api?type=waving&color=gradient&customColorList=6,11,20&height=180&section=header&text=PASSIFY&fontSize=80&fontColor=fff&fontAlignY=33&desc=The%20Password%20Manager%20That%20Actually%20Respects%20Your%20Privacy&descAlignY=55&descSize=18" width="100%"/>
 
-<img src="https://raw.githubusercontent.com/milanh34/Passify/refs/heads/main/assets/images/icon.png" width="256"/>
+<img src="assets/images/icon.png" width="256"/>
 
 <br/><br/>
 
@@ -12,9 +12,9 @@
 
 <p align="center">
 <img src="https://img.shields.io/badge/dynamic/json?color=6366F1&label=Version&query=version&url=https://raw.githubusercontent.com/milanh34/Passify/main/package.json&style=for-the-badge&logo=semver&logoColor=white"/>
-<img src="https://img.shields.io/badge/React_Native-0.81.5-61DAFB?style=for-the-badge&logo=react&logoColor=white"/>
-<img src="https://img.shields.io/badge/Expo-SDK_54-000020?style=for-the-badge&logo=expo&logoColor=white"/>
-<img src="https://img.shields.io/badge/TypeScript-5.9-3178C6?style=for-the-badge&logo=typescript&logoColor=white"/>
+<img src="https://img.shields.io/badge/React_Native-0.88-61DAFB?style=for-the-badge&logo=react&logoColor=white"/>
+<img src="https://img.shields.io/badge/Expo-SDK_58-000020?style=for-the-badge&logo=expo&logoColor=white"/>
+<img src="https://img.shields.io/badge/TypeScript-6.0-3178C6?style=for-the-badge&logo=typescript&logoColor=white"/>
 </p>
 
 <p align="center">
@@ -78,18 +78,20 @@
 
 <div align="center">
 
-|     | Feature                 | Description                                               |
-| :-: | :---------------------- | :-------------------------------------------------------- |
-| 🔐  | **Military Encryption** | AES-256-CTR, PBKDF2 600K iterations, HMAC-SHA256          |
-| 🔗  | **Connected Accounts**  | Auto-detect accounts sharing emails for security audits   |
-| 📸  | **Image Backups**       | Export encrypted database to PNG, store anywhere          |
-| 🔑  | **Password Generator**  | 8-64 chars, passphrases, entropy calculation              |
-| 🎨  | **8 Themes**            | Each with its own type, shapes and layout, light and dark |
-| 🔍  | **Fuzzy Search**        | Typo-tolerant instant search with highlighting            |
-| 👆  | **Biometric Auth**      | Face ID, Touch ID, Fingerprint + PIN lockout              |
-| 📱  | **200+ Icons**          | Auto-detected platform icons                              |
-| 🔄  | **Import/Export**       | Bulk operations with conflict resolution                  |
-| ⚙️  | **Customization**       | Date/phone formats, 11 fonts, 12 animations               |
+|     | Feature                | Description                                                                  |
+| :-: | :--------------------- | :--------------------------------------------------------------------------- |
+| 🔐  | **Encrypted vault**    | AES-256-CTR with HMAC-SHA256, under a random key kept in Keychain/Keystore   |
+| 👆  | **App lock**           | Face, fingerprint or a 4-6 digit PIN, with growing waits after wrong tries   |
+| 📸  | **Encrypted backups**  | A colour image, hidden inside an ordinary photo, or a `.passify` file        |
+| 🗂️  | **Groups**             | Put platforms in as many groups as you like, and back up one group at a time |
+| 🔗  | **Connected accounts** | See which accounts share an email or phone number                            |
+| 🔑  | **Password generator** | 8-64 characters, or passphrases of 3-8 words from the EFF word list          |
+| 🔍  | **Forgiving search**   | Finds platforms and accounts even with a typo                                |
+| 🙈  | **Privacy mode**       | Hides names and counts on demand; chosen accounts can be hidden completely   |
+| 🔄  | **Import and export**  | Passify format, JSON, CSV, YAML, or a format you make yourself               |
+| 🎨  | **8 themes**           | Each with its own type, shapes and layout, in light and dark                 |
+| 🔊  | **Sounds**             | Soft taps, with a volume slider and a switch for each kind                   |
+| 📱  | **270+ icons**         | Picked automatically from the platform's name, or use your own picture       |
 
 </div>
 
@@ -99,194 +101,163 @@
 
 <div align="center">
 
-### Core Screens
+### Your vault
 
 <p>
-<img src="https://raw.githubusercontent.com/milanh34/Passify/refs/heads/main/assets/images/platforms.png" width="180"/>
+<img src="docs/screenshots/manage.png" width="180" alt="The Manage screen, listing platforms"/>
 &nbsp;&nbsp;
-<img src="https://raw.githubusercontent.com/milanh34/Passify/refs/heads/main/assets/images/accounts.png" width="180"/>
+<img src="docs/screenshots/accounts.png" width="180" alt="An account opened, with its fields"/>
 &nbsp;&nbsp;
-<img src="https://raw.githubusercontent.com/milanh34/Passify/refs/heads/main/assets/images/connected.png" width="180"/>
+<img src="docs/screenshots/connected.png" width="180" alt="Platforms that share an email"/>
 &nbsp;&nbsp;
-<img src="https://raw.githubusercontent.com/milanh34/Passify/refs/heads/main/assets/images/settings.png" width="180"/>
+<img src="docs/screenshots/settings.png" width="180" alt="The Settings screen"/>
 </p>
 
-### Backup & Security
+### Backup and moving accounts
 
 <p>
-<img src="https://raw.githubusercontent.com/milanh34/Passify/refs/heads/main/assets/images/encoder.png" width="180"/>
+<img src="docs/screenshots/encoder.png" width="180" alt="The Encoder, which makes backups"/>
 &nbsp;&nbsp;
-<img src="https://raw.githubusercontent.com/milanh34/Passify/refs/heads/main/assets/images/decoder.png" width="180"/>
+<img src="docs/screenshots/decoder.png" width="180" alt="The Decoder, which restores them"/>
 &nbsp;&nbsp;
-<img src="https://raw.githubusercontent.com/milanh34/Passify/refs/heads/main/assets/images/generator.png" width="180"/>
-&nbsp;&nbsp;
-<img src="https://raw.githubusercontent.com/milanh34/Passify/refs/heads/main/assets/images/biometric.png" width="180"/>
+<img src="docs/screenshots/transfer.png" width="180" alt="Importing accounts from text"/>
 </p>
 
-### Customization
+### Getting in
 
 <p>
-<img src="https://raw.githubusercontent.com/milanh34/Passify/refs/heads/main/assets/images/themes.png" width="180"/>
+<img src="docs/screenshots/welcome.png" width="180" alt="The welcome screen"/>
 &nbsp;&nbsp;
-<img src="https://raw.githubusercontent.com/milanh34/Passify/refs/heads/main/assets/images/fonts.png" width="180"/>
+<img src="docs/screenshots/tour.png" width="180" alt="A step of the guided tour"/>
 &nbsp;&nbsp;
-<img src="https://raw.githubusercontent.com/milanh34/Passify/refs/heads/main/assets/images/animations.png" width="180"/>
-&nbsp;&nbsp;
-<img src="https://raw.githubusercontent.com/milanh34/Passify/refs/heads/main/assets/images/display.png" width="180"/>
+<img src="docs/screenshots/unlock.png" width="180" alt="The PIN screen"/>
 </p>
+
+### Eight themes
+
+<p>
+<img src="docs/screenshots/theme-harbor.png" width="180" alt="The Harbor theme in dark"/>
+&nbsp;&nbsp;
+<img src="docs/screenshots/theme-midnight.png" width="180" alt="The Midnight theme"/>
+&nbsp;&nbsp;
+<img src="docs/screenshots/theme-pop.png" width="180" alt="The Pop theme"/>
+&nbsp;&nbsp;
+<img src="docs/screenshots/theme-duelist.png" width="180" alt="The Duelist theme"/>
+</p>
+
+<p>
+<img src="docs/screenshots/theme-papercut.png" width="180" alt="The Papercut theme"/>
+&nbsp;&nbsp;
+<img src="docs/screenshots/theme-cobalt.png" width="180" alt="The Cobalt theme"/>
+&nbsp;&nbsp;
+<img src="docs/screenshots/theme-dusk.png" width="180" alt="The Dusk theme"/>
+&nbsp;&nbsp;
+<img src="docs/screenshots/theme-sharp.png" width="180" alt="The Sharp theme"/>
+</p>
+
+<sub>Drawn from the app's own code on a computer, with made-up accounts. A phone may look slightly different.</sub>
 
 </div>
 
+| Theme        | What it's like                                              |
+| :----------- | :---------------------------------------------------------- |
+| **Harbor**   | Navy water, a cream shore and a coral light. The default    |
+| **Midnight** | Black and white, no borders, true black at night            |
+| **Pop**      | Chunky stickers that slam when you press them               |
+| **Duelist**  | Bold red with sharp cut corners                             |
+| **Papercut** | Layers of coloured paper, cut and stacked                   |
+| **Cobalt**   | Thick white keys on deep blue, with coral for what's chosen |
+| **Dusk**     | Violet and peach in solid, crisp blocks                     |
+| **Sharp**    | Slate, red and bone, all hard edges                         |
+
 <img src="https://user-images.githubusercontent.com/73097560/115834477-dbab4500-a447-11eb-908a-139a6edaec5c.gif">
 
-## 🛡️ Security Breakdown
+## 🛡️ Security
 
-### Complete Encryption Pipeline
+### What is protected, and what isn't
+
+| Data                                          | How it is kept                                                                                 |
+| :-------------------------------------------- | :--------------------------------------------------------------------------------------------- |
+| Platforms, accounts and their text fields     | AES-256-CTR with HMAC-SHA256. The random key lives in iOS Keychain or Android Keystore storage |
+| PIN                                           | Never saved. Only a salted PBKDF2-HMAC-SHA256 hash (210,000 rounds)                            |
+| Backups                                       | AES-256-CTR with HMAC-SHA256, keyed from your password (PBKDF2, 600,000 rounds)                |
+| Photos attached to accounts                   | In the app's private folder, **not encrypted by Passify**. Encrypted inside backups            |
+| Group names, hidden-account list and settings | In the app's private storage, not encrypted by Passify                                         |
+| Text exports                                  | **Plain text.** Use the Encoder for backups                                                    |
+
+The PIN and fingerprint lock the app; the vault's key does not depend on them. Passify has not had an independent security audit.
+
+### How a backup is made
 
 ```mermaid
 flowchart LR
-    subgraph INPUT["📥 Input"]
-        DATA["📝 Your Data"]
-    end
-
-    subgraph ENCRYPT["🔐 Encryption"]
-        JSON["JSON Serialize"] --> AES["AES-256-CTR"]
-        AES --> HMAC["HMAC-SHA256"]
-        HMAC --> CRC["CRC32 Checksum"]
-    end
-
-    subgraph OUTPUT["📤 Output"]
-        CRC --> PNG["🎨 PNG Encode"]
-        PNG --> FILE["💾 Backup.png"]
-    end
-
-    DATA --> JSON
+    DATA["📝 Accounts, photos<br/>and groups"] --> PACK["Pack into<br/>one block"]
+    PACK --> AES["🔐 AES-256-CTR"]
+    AES --> HMAC["🛡️ HMAC-SHA256<br/>tag"]
+    HMAC --> A["🎨 Colour image<br/>(split if it's big)"]
+    HMAC --> B["🖼️ Hidden in<br/>a photo"]
+    HMAC --> C["📄 .passify file"]
 
     style DATA fill:#10B981,stroke:#059669,color:#fff
     style AES fill:#6366F1,stroke:#4F46E5,color:#fff
     style HMAC fill:#F59E0B,stroke:#D97706,color:#fff
-    style CRC fill:#EF4444,stroke:#DC2626,color:#fff
-    style PNG fill:#8B5CF6,stroke:#7C3AED,color:#fff
-    style FILE fill:#EC4899,stroke:#DB2777,color:#fff
+    style A fill:#EC4899,stroke:#DB2777,color:#fff
+    style B fill:#EC4899,stroke:#DB2777,color:#fff
+    style C fill:#EC4899,stroke:#DB2777,color:#fff
 ```
 
-### Key Derivation Process
+A photo with a hidden backup must stay a PNG. Editing it, or sending it through an app that compresses photos, destroys the backup.
+
+### Where a backup's keys come from
 
 ```mermaid
 flowchart TD
-    subgraph INPUTS["Inputs"]
-        PW["🔑 Your Password"]
-        SALT["🧂 Random 32-byte Salt"]
-    end
-
-    subgraph KDF["Key Derivation"]
-        PBKDF["⚡ PBKDF2-SHA256<br/>600,000 iterations"]
-    end
-
-    subgraph OUTPUTS["Derived Keys"]
-        AES_KEY["🔐 AES-256 Key<br/>(32 bytes)"]
-        HMAC_KEY["🛡️ HMAC Key<br/>(32 bytes)"]
-    end
-
-    PW --> PBKDF
-    SALT --> PBKDF
-    PBKDF --> AES_KEY
-    PBKDF --> HMAC_KEY
+    PW["🔑 Your password"] --> KDF["⚡ PBKDF2-HMAC-SHA256<br/>600,000 rounds"]
+    SALT["🧂 Random 32-byte salt"] --> KDF
+    KDF --> MASTER["Master key"]
+    MASTER --> AES_KEY["🔐 AES-256 key"]
+    MASTER --> MAC_KEY["🛡️ HMAC key"]
 
     style PW fill:#6366F1,color:#fff
     style SALT fill:#8B5CF6,color:#fff
-    style PBKDF fill:#F59E0B,color:#fff
+    style KDF fill:#F59E0B,color:#fff
     style AES_KEY fill:#10B981,color:#fff
-    style HMAC_KEY fill:#EC4899,color:#fff
+    style MAC_KEY fill:#EC4899,color:#fff
 ```
 
-### Secure Storage Model
+### Wrong PINs
 
-```mermaid
-flowchart TB
-    subgraph HARDWARE["🔒 Hardware-Backed (Keychain/Keystore)"]
-        DEK["Database Encryption Key"]
-        IV["Initialization Vector"]
-    end
+| Wrong tries in a row | What happens                                                  |
+| :------------------- | :------------------------------------------------------------ |
+| 5                    | Wait 30 seconds                                               |
+| 8                    | Wait 2 minutes                                                |
+| 10                   | Wait 5 minutes                                                |
+| 12                   | Wait 15 minutes                                               |
+| 15                   | Wait 1 hour                                                   |
+| 20                   | Wait 24 hours                                                 |
+| 25                   | A warning that the vault will be erased                       |
+| 30                   | The vault, its key, photos, groups and hidden list are erased |
 
-    subgraph STORAGE["📦 AsyncStorage (Encrypted)"]
-        EDB["Encrypted Database"]
-        ESCH["Encrypted Schemas"]
-        EMETA["Encrypted Metadata"]
-    end
+Unlocking correctly starts the count again.
 
-    subgraph NOWHERE["🚫 Not Stored Anywhere"]
-        SERVERS["No Servers"]
-        CLOUD["No Cloud"]
-        NETWORK["Zero Network Requests"]
-    end
+### Also on by default, or a tap away
 
-    DEK --> EDB
-    IV --> EDB
-
-    style DEK fill:#EF4444,color:#fff
-    style IV fill:#EF4444,color:#fff
-    style EDB fill:#6366F1,color:#fff
-    style ESCH fill:#6366F1,color:#fff
-    style EMETA fill:#6366F1,color:#fff
-    style SERVERS fill:#374151,color:#9CA3AF
-    style CLOUD fill:#374151,color:#9CA3AF
-    style NETWORK fill:#374151,color:#9CA3AF
-```
-
-### Multi-Layer Authentication
-
-```mermaid
-flowchart TD
-    APP["🚀 App Launch"] --> CHECK{"Authentication<br/>Required?"}
-
-    CHECK -->|Yes| L1["<b>Layer 1: Biometric</b><br/>👆 Touch ID<br/>👤 Face ID<br/>🖐️ Fingerprint"]
-    CHECK -->|No| OPEN["🔓 Open"]
-
-    L1 -->|Success| UNLOCK["🔓 Unlocked"]
-    L1 -->|Fail/Skip| L2["<b>Layer 2: PIN</b><br/>●●●●<br/>4-6 digits"]
-
-    L2 -->|Success| UNLOCK
-    L2 -->|3 Fails| LOCKOUT["🔒 Progressive Lockout<br/>15s → 30s → 60s → 5m"]
-
-    LOCKOUT --> L2
-
-    UNLOCK --> L3["<b>Layer 3: Auto-Lock</b><br/>1 min | 5 min | 10 min | 30 min"]
-    L3 -->|Timeout| APP
-
-    style APP fill:#6366F1,color:#fff
-    style L1 fill:#8B5CF6,color:#fff
-    style L2 fill:#F59E0B,color:#fff
-    style UNLOCK fill:#10B981,color:#fff
-    style LOCKOUT fill:#EF4444,color:#fff
-    style L3 fill:#06B6D4,color:#fff
-```
+- Screenshots and screen recording are blocked unless you allow them
+- Copied fields leave the clipboard after 30 seconds, full exports after 60
+- Auto-lock when you leave the app, or after 1, 5, 10 or 30 minutes
+- No network requests in the app's code, no analytics, no crash reporting
 
 <img src="https://user-images.githubusercontent.com/73097560/115834477-dbab4500-a447-11eb-908a-139a6edaec5c.gif">
 
 ## 🏗️ Tech Stack
 
-<div align="center">
-
-```
-╔════════════════════════════════════════════════════════════════════════╗
-║                                                                        ║
-║   ┌─────────────┐  ┌─────────────┐  ┌─────────────┐  ┌─────────────┐   ║
-║   │   REACT     │  │    EXPO     │  │ TYPESCRIPT  │  │    MOTI     │   ║
-║   │   NATIVE    │  │   SDK 54    │  │    5.9      │  │  + REANI-   │   ║
-║   │   0.81      │  │             │  │             │  │   MATED     │   ║
-║   └─────────────┘  └─────────────┘  └─────────────┘  └─────────────┘   ║
-║                                                                        ║
-║   ┌─────────────┐  ┌─────────────┐  ┌─────────────┐  ┌─────────────┐   ║
-║   │   AES-JS    │  │   EXPO      │  │   ASYNC     │  │   EXPO      │   ║
-║   │   AES-256   │  │   CRYPTO    │  │   STORAGE   │  │   ROUTER    │   ║
-║   │             │  │   PBKDF2    │  │   (Encrypt) │  │   (Files)   │   ║
-║   └─────────────┘  └─────────────┘  └─────────────┘  └─────────────┘   ║
-║                                                                        ║
-╚════════════════════════════════════════════════════════════════════════╝
-```
-
-</div>
+| Part       | Built with                                                                |
+| :--------- | :------------------------------------------------------------------------ |
+| App        | React Native 0.88, Expo SDK 58, Expo Router, React 19 with React Compiler |
+| Language   | TypeScript 6                                                              |
+| Motion     | Reanimated 4, Moti                                                        |
+| Encryption | react-native-quick-crypto, with @noble/hashes and aes-js as a fallback    |
+| Storage    | expo-secure-store for keys, AsyncStorage for the encrypted vault          |
 
 ### Architecture Overview
 
@@ -295,25 +266,25 @@ graph TB
     subgraph PRESENTATION["📱 Presentation Layer"]
         TABS["Tab Navigator"]
         SCREENS["Screens"]
-        COMPONENTS["30+ Components"]
+        COMPONENTS["Components<br/>(drawn by each theme)"]
     end
 
     subgraph STATE["🧩 State Management"]
         AUTH["AuthContext<br/>(Biometric/PIN)"]
         DB["DbContext<br/>(CRUD Ops)"]
         THEME["ThemeContext<br/>(8 Themes)"]
-        ANIM["AnimationContext<br/>(12 Presets)"]
+        ANIM["AnimationContext<br/>(Screen animations)"]
     end
 
     subgraph SERVICES["🔧 Service Layer"]
-        CRYPTO["Crypto Utils<br/>(AES/PBKDF2/HMAC)"]
+        CRYPTO["Crypto<br/>(AES/PBKDF2/HMAC)"]
         STORAGE["Encrypted Storage"]
         SEARCH["Fuzzy Search<br/>(Levenshtein)"]
         CONN["Connected Accounts"]
     end
 
     subgraph PERSIST["💾 Persistence"]
-        SECURE["Secure Store<br/>(Keys)"]
+        SECURE["Secure Store<br/>(Keys, PIN hash)"]
         ASYNC["AsyncStorage<br/>(Encrypted DB)"]
     end
 
@@ -336,20 +307,35 @@ graph TB
 
 ### Development
 
+Passify uses native code that Expo Go doesn't include, so it needs a development build on your phone.
+
 ```bash
 git clone https://github.com/milanh34/Passify.git
 cd Passify
 npm install
+
+# Once, and again whenever a native library changes
+npm install -g eas-cli
+eas login
+eas build --platform android --profile development
+
+# Then, every time
 npx expo start
 ```
 
 ### Production
 
 ```bash
-npm install -g eas-cli
-eas login
 eas build --platform android --profile production
 eas build --platform ios --profile production
+```
+
+### Before you commit
+
+```bash
+npx tsc --noEmit
+npm run lint
+npm run format
 ```
 
 <img src="https://user-images.githubusercontent.com/73097560/115834477-dbab4500-a447-11eb-908a-139a6edaec5c.gif">
@@ -365,18 +351,24 @@ eas build --platform ios --profile production
 ```bash
 git clone https://github.com/YOUR_USERNAME/Passify.git
 git checkout -b feature/awesome-feature
-git commit -m "feat: add awesome feature"
+git commit -m "Added an awesome feature"
 git push origin feature/awesome-feature
 ```
 
 <img src="https://user-images.githubusercontent.com/73097560/115834477-dbab4500-a447-11eb-908a-139a6edaec5c.gif">
 
-## 📜 License
+## 📜 License and legal
 
 ```
 MIT License • Copyright (c) 2026 Milan Haria
 Do whatever you want. Just don't sue me if you forget your password.
 ```
+
+- [LICENSE](LICENSE) has the full text of the MIT License
+- [The legal pages](src/constants/legalContent.ts) are the privacy policy, terms of service and third-party licences, last updated December 23, 2026. In the app they are under Settings, About
+- [SOURCES.md](assets/sounds/SOURCES.md) says where each sound comes from. All are CC0
+
+Company names and logos belong to their owners. Passify isn't connected to any of them.
 
 <img src="https://user-images.githubusercontent.com/73097560/115834477-dbab4500-a447-11eb-908a-139a6edaec5c.gif">
 
