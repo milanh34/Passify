@@ -3,19 +3,10 @@
 // How dates and phone numbers are written. Each row opens a picker with an example of
 // every format.
 
-import React, { useState, useEffect } from "react";
-import {
-  getDateFormat,
-  setDateFormat,
-  DateFormatOption,
-  DATE_FORMAT_OPTIONS,
-} from "../../utils/dateFormat";
-import {
-  getPhoneFormat,
-  setPhoneFormat,
-  PhoneFormatOption,
-  PHONE_FORMAT_OPTIONS,
-} from "../../utils/phoneFormat";
+import React, { useState } from "react";
+import { DATE_FORMAT_OPTIONS, type DateFormatOption } from "../../utils/dateFormat";
+import { PHONE_FORMAT_OPTIONS, type PhoneFormatOption } from "../../utils/phoneFormat";
+import * as preferences from "../../utils/preferences";
 import OptionSheet from "../ui/OptionSheet";
 import { SettingsGroup, SettingRow } from "./SettingRows";
 
@@ -38,24 +29,17 @@ const PHONE_CHOICES = PHONE_FORMAT_OPTIONS.map((option) => ({
 }));
 
 export default function DisplaySection({ showToast }: DisplaySectionProps) {
-  const [dateFormat, setDateFormatState] = useState<DateFormatOption>("DD/MM/YYYY");
-  const [phoneFormat, setPhoneFormatState] = useState<PhoneFormatOption>("PLAIN");
+  const dateFormat = preferences.usePreference(preferences.dateFormat);
+  const phoneFormat = preferences.usePreference(preferences.phoneFormat);
   const [picker, setPicker] = useState<"date" | "phone" | null>(null);
 
-  useEffect(() => {
-    getDateFormat().then(setDateFormatState);
-    getPhoneFormat().then(setPhoneFormatState);
-  }, []);
-
-  const handleDateFormatChange = async (format: DateFormatOption) => {
-    await setDateFormat(format);
-    setDateFormatState(format);
+  const handleDateFormatChange = (format: DateFormatOption) => {
+    preferences.dateFormat.set(format);
     showToast("Date format updated", "success");
   };
 
-  const handlePhoneFormatChange = async (format: PhoneFormatOption) => {
-    await setPhoneFormat(format);
-    setPhoneFormatState(format);
+  const handlePhoneFormatChange = (format: PhoneFormatOption) => {
+    preferences.phoneFormat.set(format);
     showToast("Phone format updated", "success");
   };
 

@@ -4,6 +4,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import * as FileSystem from "expo-file-system/legacy";
 import { clearAllEncryptedData } from "./encryptedStorage";
 import { log } from "./logger";
+import { loadPreferences } from "./preferences";
 
 // User data outside the encrypted vault. App preferences (theme, fonts, onboarding,
 // export templates) are kept: they are not personal data.
@@ -39,6 +40,7 @@ export async function wipeAllUserData(): Promise<void> {
     ["vault", () => clearAllEncryptedData()],
     ["attachments", () => deleteAttachmentFiles()],
     ["metadata", () => AsyncStorage.multiRemove(USER_DATA_KEYS)],
+    ["preferences", () => loadPreferences()],
   ];
 
   for (const [name, step] of steps) {

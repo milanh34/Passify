@@ -1,10 +1,5 @@
 // src/utils/dateFormat.ts
 
-import AsyncStorage from "@react-native-async-storage/async-storage";
-import { log } from "./logger";
-
-const DATE_FORMAT_KEY = "@PM:date_format";
-
 export type DateFormatOption =
   | "DD/MM/YYYY"
   | "DD-MM-YYYY"
@@ -68,27 +63,6 @@ const MONTHS_FULL = [
   "November",
   "December",
 ];
-
-export async function getDateFormat(): Promise<DateFormatOption> {
-  try {
-    const stored = await AsyncStorage.getItem(DATE_FORMAT_KEY);
-    if (stored && DATE_FORMAT_OPTIONS.some((o) => o.id === stored)) {
-      return stored as DateFormatOption;
-    }
-    return "DD/MM/YYYY";
-  } catch (error) {
-    log.error("Failed to get date format:", error);
-    return "DD/MM/YYYY";
-  }
-}
-
-export async function setDateFormat(format: DateFormatOption): Promise<void> {
-  try {
-    await AsyncStorage.setItem(DATE_FORMAT_KEY, format);
-  } catch (error) {
-    log.error("Failed to set date format:", error);
-  }
-}
 
 function getOrdinalSuffix(day: number): string {
   if (day > 3 && day < 21) return "th";

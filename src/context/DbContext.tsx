@@ -20,7 +20,7 @@ import { CustomGroup } from "../utils/platformGroups";
 import { cleanupOrphanedAttachments } from "../utils/imageFields";
 import { findBestMatchingIcon } from "../utils/iconLibrary";
 import { toTitleCase } from "../utils/transferParser";
-import { renameHiddenAccountsPlatform } from "../utils/hiddenAccounts";
+import { renameHiddenAccountsPlatform } from "../utils/preferences";
 import { renameDisplayFieldPreference } from "../utils/displayFieldPreference";
 
 const CUSTOM_GROUPS_KEY = "@PM:custom_groups";

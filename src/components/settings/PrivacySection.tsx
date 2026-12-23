@@ -6,15 +6,11 @@
 import React, { useState, useEffect } from "react";
 import { getScreenshotAllowed, setScreenshotAllowed } from "../../utils/screenSecurity";
 import {
-  getHiddenAccounts,
-  setHiddenAccounts,
-  type HiddenAccountsMap,
-} from "../../utils/hiddenAccounts";
-import {
-  getPrivacyModeSettings,
-  PrivacyModeSettings,
-  updatePrivacyModeSettings,
-} from "../../utils/privacyMode";
+  hiddenAccounts,
+  privacyMode as privacyPreference,
+  usePreference,
+  type PrivacyModeSettings,
+} from "../../utils/preferences";
 import SheetPage from "../ui/SheetPage";
 import { SettingsGroup, SettingRow } from "./SettingRows";
 import HiddenAccountsPage from "./HiddenAccountsPage";
@@ -53,14 +49,12 @@ const HIDES = [
 
 export default function PrivacySection({ showToast }: PrivacySectionProps) {
   const [screenshotAllowed, setScreenshotAllowedState] = useState(false);
-  const [privacyMode, setPrivacyMode] = useState<PrivacyModeSettings | null>(null);
-  const [hidden, setHidden] = useState<HiddenAccountsMap>({});
+  const privacyMode = usePreference(privacyPreference);
+  const hidden = usePreference(hiddenAccounts);
   const [page, setPage] = useState<"hides" | "hidden" | null>(null);
 
   useEffect(() => {
     getScreenshotAllowed().then(setScreenshotAllowedState);
-    getPrivacyModeSettings().then(setPrivacyMode);
-    getHiddenAccounts().then(setHidden);
   }, []);
 
   const handleScreenshotToggle = async (block: boolean) => {
@@ -69,17 +63,11 @@ export default function PrivacySection({ showToast }: PrivacySectionProps) {
     showToast(block ? "Screenshots blocked" : "Screenshots allowed", block ? "success" : "warning");
   };
 
-  const updatePrivacy = async (patch: Partial<PrivacyModeSettings>) => {
-    setPrivacyMode(await updatePrivacyModeSettings(patch));
-  };
-
-  const changeHidden = (next: HiddenAccountsMap) => {
-    setHidden(next);
-    setHiddenAccounts(next);
-  };
+  const updatePrivacy = (patch: Partial<PrivacyModeSettings>) =>
+    privacyPreference.set({ ...privacyMode, ...patch });
 
   const hiddenCount = Object.values(hidden).reduce((sum, ids) => sum + ids.length, 0);
-  const hiddenWhileOn = HIDES.filter(({ key }) => privacyMode?.[key]).length;
+  const hiddenWhileOn = HIDES.filter(({ key }) => privacyMode[key]).length;
 
   return (
     <SettingsGroup
@@ -95,7 +83,7 @@ export default function PrivacySection({ showToast }: PrivacySectionProps) {
         icon="eye-off-outline"
         title="Privacy mode"
         toggle={{
-          value: privacyMode?.publicModeEnabled || false,
+          value: privacyMode.publicModeEnabled,
           onChange: (value) => {
             updatePrivacy({ publicModeEnabled: value });
             showToast(value ? "Privacy mode on" : "Privacy mode off", "success");
@@ -129,7 +117,7 @@ export default function PrivacySection({ showToast }: PrivacySectionProps) {
               title={title}
               subtitle={subtitle}
               toggle={{
-                value: privacyMode?.[key] || false,
+                value: privacyMode[key],
                 onChange: (value) => updatePrivacy({ [key]: value }),
               }}
             />
@@ -140,7 +128,7 @@ export default function PrivacySection({ showToast }: PrivacySectionProps) {
       <HiddenAccountsPage
         visible={page === "hidden"}
         hidden={hidden}
-        onChange={changeHidden}
+        onChange={hiddenAccounts.set}
         onClose={() => setPage(null)}
       />
     </SettingsGroup>

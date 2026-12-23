@@ -17,7 +17,6 @@ import { Ionicons } from "@expo/vector-icons";
 import { MotiView, AnimatePresence, ScrollView } from "../src/lib/moti";
 import { copySensitive } from "../src/utils/secureClipboard";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import AsyncStorage from "@react-native-async-storage/async-storage";
 import * as FileSystem from "expo-file-system/legacy";
 import { useDb } from "../src/context/DbContext";
 import { useAuth } from "../src/context/AuthContext";
@@ -52,26 +51,26 @@ import {
   countConnectedPlatforms,
 } from "../src/utils/connectedAccounts";
 import { sortFieldsByOrder, isPasswordField } from "../src/utils/fieldOrder";
-import { formatDate, getDateFormat, DateFormatOption } from "../src/utils/dateFormat";
-import { formatPhone, getPhoneFormat, PhoneFormatOption } from "../src/utils/phoneFormat";
+import { formatDate } from "../src/utils/dateFormat";
+import { formatPhone } from "../src/utils/phoneFormat";
 import { getFieldType } from "../src/utils/formValidation";
 import { log } from "@/src/utils/logger";
-import {
-  getPrivacyModeSettings,
-  PrivacyModeSettings,
-  updatePrivacyModeSettings,
-} from "../src/utils/privacyMode";
 import {
   getImageDataUri,
   resolveImageUri,
   isImageField,
   normalizeImageArray,
 } from "../src/utils/imageFields";
-import { getHiddenAccounts, HiddenAccountsMap } from "../src/utils/hiddenAccounts";
+import {
+  accountSort,
+  dateFormat as dateFormatPreference,
+  hiddenAccounts,
+  phoneFormat as phoneFormatPreference,
+  privacyMode,
+  usePreference,
+} from "../src/utils/preferences";
 import { playSound } from "../src/sound/sfx";
 import { animatesIn } from "../src/utils/entrance";
-
-const ACCOUNT_SORT_PREFERENCE_KEY = "@PM:account_sort_preference";
 
 // Shared so the add-account form keeps what was typed when this screen re-renders.
 const EMPTY_ACCOUNT = {};
@@ -126,8 +125,8 @@ export default function AccountsScreen() {
   const navigatedToConnectedRef = useRef(false);
   const isInitialMountRef = useRef(true);
 
-  const [dateFormat, setDateFormatState] = useState<DateFormatOption>("DD/MM/YYYY");
-  const [phoneFormat, setPhoneFormatState] = useState<PhoneFormatOption>("PLAIN");
+  const dateFormat = usePreference(dateFormatPreference);
+  const phoneFormat = usePreference(phoneFormatPreference);
 
   const accounts: Account[] = useMemo(
     () => (platformKey ? database[String(platformKey)] || [] : []),
@@ -141,6 +140,14 @@ export default function AccountsScreen() {
       ? platformSchema
       : ["name", "password"];
   }, [schemas, platformKey]);
+
+  const sortedFields = useMemo(
+    () =>
+      sortFieldsByOrder(
+        schema.filter((f) => !["id", "name", "createdAt", "updatedAt"].includes(f))
+      ),
+    [schema]
+  );
 
   const displayField = useMemo(() => {
     if (!platformKey) return "name";
@@ -166,8 +173,6 @@ export default function AccountsScreen() {
     visible: boolean;
     item?: any;
   }>({ visible: false });
-  const [animationKey, setAnimationKey] = useState(0);
-  const openedRef = useRef(false);
   const [expandedCards, setExpandedCards] = useState<Set<string>>(new Set());
   const [viewingImages, setViewingImages] = useState<any[] | null>(null);
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
@@ -178,33 +183,22 @@ export default function AccountsScreen() {
   const [isSelectionMode, setIsSelectionMode] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [debouncedQuery, setDebouncedQuery] = useState("");
-  const [sortOption, setSortOption] = useState<AccountSortOption>("recent_added");
+  const sortOption = usePreference(accountSort);
   const [sortModalVisible, setSortModalVisible] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
   const [highlightedAccountIds, setHighlightedAccountIds] = useState<Set<string>>(new Set());
   const [showHighlightBanner, setShowHighlightBanner] = useState(false);
 
-  const [hiddenMap, setHiddenMap] = useState<HiddenAccountsMap>({});
+  const hiddenMap = usePreference(hiddenAccounts);
+  const hasHidden = (hiddenMap[String(platformKey)] ?? []).length > 0;
   const [revealHidden, setRevealHidden] = useState(false);
-  const [hasHidden, setHasHidden] = useState(false);
-  const [privacySettings, setPrivacySettings] = useState<PrivacyModeSettings | null>(null);
+  const privacySettings = usePreference(privacyMode);
 
   useEffect(() => {
     nav.setOptions({
       headerShown: false,
     });
   }, [nav]);
-
-  useEffect(() => {
-    const loadHidden = async () => {
-      if (!platformKey) return;
-      const map = await getHiddenAccounts();
-      setHiddenMap(map);
-      const count = (map[String(platformKey)] || []).length;
-      setHasHidden(count > 0);
-    };
-    loadHidden();
-  }, [platformKey]);
 
   const filteredAccounts = useMemo(() => {
     const base = searchAccounts(accounts as any, debouncedQuery);
@@ -243,29 +237,10 @@ export default function AccountsScreen() {
         return;
       }
 
-      // Plays the entrance again on coming back; the first time it plays by itself.
-      if (openedRef.current) setAnimationKey((prev) => prev + 1);
-      openedRef.current = true;
       setVisiblePw({});
       setIsSelectionMode(false);
       setSelectedAccounts(new Set());
       setRevealHidden(false);
-
-      const loadSortPreference = async () => {
-        try {
-          const saved = await AsyncStorage.getItem(ACCOUNT_SORT_PREFERENCE_KEY);
-          if (saved) {
-            setSortOption(saved as AccountSortOption);
-          }
-        } catch (error) {
-          log.error("Failed to load account sort preference:", error);
-        }
-      };
-      loadSortPreference();
-
-      getDateFormat().then(setDateFormatState);
-      getPhoneFormat().then(setPhoneFormatState);
-      getPrivacyModeSettings().then(setPrivacySettings);
 
       if (expandAccountId) {
         setExpandedCards(new Set([expandAccountId]));
@@ -345,13 +320,8 @@ export default function AccountsScreen() {
     }
   };
 
-  const handleSortSelect = async (option: AccountSortOption) => {
-    setSortOption(option);
-    try {
-      await AsyncStorage.setItem(ACCOUNT_SORT_PREFERENCE_KEY, option);
-    } catch (error) {
-      log.error("Failed to save account sort preference:", error);
-    }
+  const handleSortSelect = (option: AccountSortOption) => {
+    accountSort.set(option);
     if (isAuthEnabled) {
       updateActivity();
     }
@@ -575,11 +545,8 @@ export default function AccountsScreen() {
     }
   };
 
-  const togglePrivacyMode = async () => {
-    const next = await updatePrivacyModeSettings({
-      publicModeEnabled: !(privacySettings?.publicModeEnabled ?? false),
-    });
-    setPrivacySettings(next);
+  const togglePrivacyMode = () => {
+    privacyMode.set({ ...privacySettings, publicModeEnabled: !privacySettings.publicModeEnabled });
     if (isAuthEnabled) {
       updateActivity();
     }
@@ -626,7 +593,7 @@ export default function AccountsScreen() {
   const allSelected = selectedAccounts.size === sortedAccounts.length;
   const list = getListLayout(theme);
   const duel = theme.look.surface === "cut";
-  const privacyOn = privacySettings?.publicModeEnabled ?? false;
+  const privacyOn = privacySettings.publicModeEnabled;
   const maskedText = "••••••••";
 
   return (
@@ -774,7 +741,6 @@ export default function AccountsScreen() {
 
         <FlatList
           ref={flatListRef}
-          key={animationKey}
           data={sortedAccounts}
           keyExtractor={(item) => item.id}
           contentContainerStyle={{
@@ -782,6 +748,8 @@ export default function AccountsScreen() {
             paddingBottom: insets.bottom + 120,
           }}
           showsVerticalScrollIndicator={false}
+          keyboardShouldPersistTaps="handled"
+          keyboardDismissMode="on-drag"
           onScroll={(event) => {
             scrollPositionRef.current = event.nativeEvent.contentOffset.y;
           }}
@@ -798,17 +766,11 @@ export default function AccountsScreen() {
             const isExpanded = expandedCards.has(item.id);
             const isHighlighted = highlightedAccountIds.has(item.id);
 
-            const shouldHideCardIdentity = privacyOn && privacySettings?.hideAccountCardIdentity;
+            const shouldHideCardIdentity = privacyOn && privacySettings.hideAccountCardIdentity;
 
             const cardTitleText = shouldHideCardIdentity
               ? "Hidden Account"
               : item[displayField] || item.name || "Unnamed Account";
-
-            const sortedFields = sortFieldsByOrder(
-              schema.filter(
-                (f) => f !== "id" && f !== "name" && f !== "createdAt" && f !== "updatedAt"
-              )
-            );
 
             return (
               <MotiView
@@ -891,7 +853,7 @@ export default function AccountsScreen() {
                                   const fieldType = getFieldType(fieldName);
                                   const imageField = isImageField(fieldName);
                                   const fieldPrivacyMasked =
-                                    privacyOn && !!privacySettings?.maskExpandedDetails;
+                                    privacyOn && !!privacySettings.maskExpandedDetails;
                                   const shouldMaskField = fieldPrivacyMasked && !isPwVisible;
 
                                   let displayValue = value || "—";

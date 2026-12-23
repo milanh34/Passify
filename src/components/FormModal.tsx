@@ -1,6 +1,6 @@
 // src/components/FormModal.tsx
 
-import React, { useEffect, useState, useMemo } from "react";
+import React, { useState, useMemo } from "react";
 import {
   Modal,
   View,
@@ -28,7 +28,7 @@ import PasswordGeneratorModal from "./PasswordGeneratorModal";
 import PasswordStrengthIndicator from "./PasswordStrengthIndicator";
 import DatePickerModal from "./DatePickerModal";
 import { getFieldType, validateField } from "../utils/formValidation";
-import { getDateFormat, DateFormatOption } from "../utils/dateFormat";
+import { dateFormat, usePreference } from "../utils/preferences";
 import {
   getImageDataUri,
   isImageField,
@@ -67,7 +67,7 @@ export default function FormModal({
   const [touched, setTouched] = useState<Record<string, boolean>>({});
   const [showDatePicker, setShowDatePicker] = useState(false);
   const [activeDateField, setActiveDateField] = useState<string | null>(null);
-  const [currentDateFormat, setCurrentDateFormat] = useState<DateFormatOption>("DD/MM/YYYY");
+  const currentDateFormat = usePreference(dateFormat);
 
   const [resizePrompt, setResizePrompt] = useState<{
     visible: boolean;
@@ -115,12 +115,6 @@ export default function FormModal({
       setTouched({});
     }
   }
-
-  useEffect(() => {
-    if (visible) {
-      getDateFormat().then(setCurrentDateFormat);
-    }
-  }, [visible]);
 
   const handleFieldChange = (fieldName: string, value: string) => {
     setData((d) => ({ ...d, [fieldName]: value }));

@@ -47,27 +47,23 @@ import ManageGroupsModal from "../../src/components/ManageGroupsModal";
 import { TourTarget } from "../../src/tour/TourContext";
 import { toTitleCase } from "@/src/utils/transferParser";
 import { searchPlatforms, debounce } from "../../src/utils/searchFilter";
+import { compareNames } from "../../src/utils/sortByName";
 import {
   sortPlatforms,
   SortOption,
   type Platform as SortablePlatform,
 } from "../../src/utils/sortPlatforms";
 import {
-  getPrivacyModeSettings,
-  PrivacyModeSettings,
-  updatePrivacyModeSettings,
-} from "../../src/utils/privacyMode";
+  platformSort,
+  platformView,
+  privacyMode,
+  usePreference,
+} from "../../src/utils/preferences";
 import {
   getGroupSortOrder,
   getPlatformGroupLabel,
   getPlatformGroupLabels,
-  PLATFORM_VIEW_MODE_KEY,
-  PlatformViewMode,
 } from "../../src/utils/platformGroups";
-import AsyncStorage from "@react-native-async-storage/async-storage";
-import { log } from "@/src/utils/logger";
-
-const SORT_PREFERENCE_KEY = "@PM:sort_preference";
 
 type PlatformRow =
   | { type: "group"; group: string; count: number }
@@ -153,35 +149,16 @@ export default function ManageScreen() {
   const [searchQuery, setSearchQuery] = useState("");
   const [debouncedQuery, setDebouncedQuery] = useState("");
 
-  const [sortOption, setSortOption] = useState<SortOption>("recent");
+  const sortOption = usePreference(platformSort);
   const [sortModalVisible, setSortModalVisible] = useState(false);
-  const [privacySettings, setPrivacySettings] = useState<PrivacyModeSettings | null>(null);
-  const [viewMode, setViewMode] = useState<PlatformViewMode>("ungrouped");
+  const privacySettings = usePreference(privacyMode);
+  const viewMode = usePreference(platformView);
   const [refreshing, setRefreshing] = useState(false);
 
   const [collapsedGroups, setCollapsedGroups] = useState<Set<string>>(new Set());
 
   useFocusEffect(
     useCallback(() => {
-      const loadSortPreference = async () => {
-        try {
-          const saved = await AsyncStorage.getItem(SORT_PREFERENCE_KEY);
-          if (saved) {
-            setSortOption(saved as SortOption);
-          }
-        } catch (error) {
-          log.error("Failed to load sort preference:", error);
-        }
-      };
-      loadSortPreference();
-
-      getPrivacyModeSettings().then(setPrivacySettings);
-      AsyncStorage.getItem(PLATFORM_VIEW_MODE_KEY).then((saved) => {
-        if (saved === "grouped" || saved === "ungrouped") {
-          setViewMode(saved);
-        }
-      });
-
       setIsSelectionMode(false);
       setSelectedPlatforms(new Set());
 
@@ -215,13 +192,8 @@ export default function ManageScreen() {
     }
   };
 
-  const handleSortSelect = async (option: SortOption) => {
-    setSortOption(option);
-    try {
-      await AsyncStorage.setItem(SORT_PREFERENCE_KEY, option);
-    } catch (error) {
-      log.error("Failed to save sort preference:", error);
-    }
+  const handleSortSelect = (option: SortOption) => {
+    platformSort.set(option);
     if (isAuthEnabled) {
       updateActivity();
     }
@@ -309,7 +281,7 @@ export default function ManageScreen() {
       .sort(
         ([a], [b]) =>
           getGroupSortOrder(a, customGroups) - getGroupSortOrder(b, customGroups) ||
-          a.localeCompare(b)
+          compareNames(a, b)
       )
       .flatMap(([group, platforms]) => {
         const isCollapsed = collapsedGroups.has(group);
@@ -368,18 +340,10 @@ export default function ManageScreen() {
     }
   };
 
-  const togglePrivacyMode = async () => {
-    const next = await updatePrivacyModeSettings({
-      publicModeEnabled: !(privacySettings?.publicModeEnabled ?? false),
-    });
-    setPrivacySettings(next);
-  };
+  const togglePrivacyMode = () =>
+    privacyMode.set({ ...privacySettings, publicModeEnabled: !privacySettings.publicModeEnabled });
 
-  const toggleViewMode = async () => {
-    const nextMode: PlatformViewMode = viewMode === "grouped" ? "ungrouped" : "grouped";
-    setViewMode(nextMode);
-    await AsyncStorage.setItem(PLATFORM_VIEW_MODE_KEY, nextMode);
-  };
+  const toggleViewMode = () => platformView.set(viewMode === "grouped" ? "ungrouped" : "grouped");
 
   const savePlatform = (data: PlatformFormResult) => {
     const name = data.name?.trim();
@@ -665,11 +629,9 @@ export default function ManageScreen() {
                 </TourTarget>
                 <TourTarget id="manage-privacy">
                   <IconButton
-                    icon={
-                      privacySettings?.publicModeEnabled ? "shield-checkmark" : "shield-outline"
-                    }
+                    icon={privacySettings.publicModeEnabled ? "shield-checkmark" : "shield-outline"}
                     label="Privacy mode"
-                    active={privacySettings?.publicModeEnabled}
+                    active={privacySettings.publicModeEnabled}
                     onPress={togglePrivacyMode}
                   />
                 </TourTarget>
@@ -831,8 +793,8 @@ export default function ManageScreen() {
               );
             }
 
-            const privacyOn = privacySettings?.publicModeEnabled ?? false;
-            const showCount = !(privacyOn && privacySettings?.hidePlatformAccountCounts);
+            const privacyOn = privacySettings.publicModeEnabled;
+            const showCount = !(privacyOn && privacySettings.hidePlatformAccountCounts);
 
             if (item.type === "tiles") {
               return (
@@ -866,7 +828,7 @@ export default function ManageScreen() {
                     >
                       <Tile
                         name={
-                          privacyOn && privacySettings?.hidePlatformNames
+                          privacyOn && privacySettings.hidePlatformNames
                             ? "Hidden Platform"
                             : platform.name
                         }
@@ -930,7 +892,7 @@ export default function ManageScreen() {
                       list={theme.look.list}
                       index={platformOrder.get(platformItem.key) ?? 0}
                       name={
-                        privacyOn && privacySettings?.hidePlatformNames
+                        privacyOn && privacySettings.hidePlatformNames
                           ? "Hidden Platform"
                           : platformItem.name
                       }
@@ -1028,7 +990,7 @@ export default function ManageScreen() {
                             }}
                             numberOfLines={1}
                           >
-                            {privacyOn && privacySettings?.hidePlatformNames
+                            {privacyOn && privacySettings.hidePlatformNames
                               ? "Hidden Platform"
                               : platformItem.name}
                           </Text>

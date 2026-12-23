@@ -19,6 +19,7 @@ import {
 } from "../themes";
 import { buildAppTheme, type AppThemeValues } from "../themes/hooks/useAppTheme";
 import { log } from "../utils/logger";
+import { loadPreferences } from "../utils/preferences";
 import { loadSoundSettings } from "../sound/sfx";
 
 const THEME_KEY = "@Passify:theme";
@@ -100,7 +101,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     const start = async () => {
       let current: ThemeId = DEFAULT_THEME_ID;
       try {
-        const choice = await loadSavedChoice();
+        const [choice] = await Promise.all([loadSavedChoice(), loadPreferences()]);
         current = choice.themeId;
         setThemeIdState(choice.themeId);
         setAppearanceState(choice.appearance);

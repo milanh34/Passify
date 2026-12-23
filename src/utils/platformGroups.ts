@@ -5,8 +5,6 @@ import { toTitleCase } from "./transferParser";
 
 export type PlatformViewMode = "ungrouped" | "grouped";
 
-export const PLATFORM_VIEW_MODE_KEY = "@PM:platform_view_mode";
-
 export type CustomGroup = {
   id: string;
   name: string;

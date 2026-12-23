@@ -6,7 +6,7 @@ import React, { useMemo, useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { useDb } from "../../context/DbContext";
 import { useAppTheme } from "../../themes/hooks/useAppTheme";
-import type { HiddenAccountsMap } from "../../utils/hiddenAccounts";
+import type { HiddenAccountsMap } from "../../utils/preferences";
 import { getPlatformName } from "../../utils/platformGroups";
 import { sortByName } from "../../utils/sortByName";
 import ConfirmModal from "../ConfirmModal";

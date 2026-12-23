@@ -1,10 +1,5 @@
 // src/utils/phoneFormat.ts
 
-import AsyncStorage from "@react-native-async-storage/async-storage";
-import { log } from "./logger";
-
-const PHONE_FORMAT_KEY = "@PM:phone_format";
-
 export type PhoneFormatOption =
   | "PLAIN"
   | "SPACED"
@@ -33,27 +28,6 @@ export const PHONE_FORMAT_OPTIONS: { id: PhoneFormatOption; label: string; examp
   { id: "GROUPED_3_4", label: "Grouped 3-4-3", example: "123 4567 890" },
   { id: "INDIAN", label: "Indian format", example: "+91 12345 67890" },
 ];
-
-export async function getPhoneFormat(): Promise<PhoneFormatOption> {
-  try {
-    const stored = await AsyncStorage.getItem(PHONE_FORMAT_KEY);
-    if (stored && PHONE_FORMAT_OPTIONS.some((o) => o.id === stored)) {
-      return stored as PhoneFormatOption;
-    }
-    return "PLAIN";
-  } catch (error) {
-    log.error("Failed to get phone format:", error);
-    return "PLAIN";
-  }
-}
-
-export async function setPhoneFormat(format: PhoneFormatOption): Promise<void> {
-  try {
-    await AsyncStorage.setItem(PHONE_FORMAT_KEY, format);
-  } catch (error) {
-    log.error("Failed to set phone format:", error);
-  }
-}
 
 function parsePhone(phone: string): { countryCode: string; digits: string } {
   const trimmed = phone.trim();
