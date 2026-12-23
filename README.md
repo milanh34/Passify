@@ -110,7 +110,8 @@ Every login is scrambled with AES-256, and the key stays on your phone.
 </p>
 
 <p align="center">
-Different colours, shapes, lettering, sounds and movement. Pick the one that feels like you.
+Eight themes, each in light and dark: Midnight, Harbor, Pop, Duelist, Papercut, Cobalt, Dusk and Sharp.<br>
+You choose how pages move and which taps make a sound, too.
 </p>
 
 <br>
