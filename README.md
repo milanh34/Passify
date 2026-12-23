@@ -130,101 +130,44 @@ Different colours, shapes, lettering, sounds and movement. Pick the one that fee
 
 <h2 align="center">Good questions</h2>
 
-<p align="center">Tap one to open it.</p>
-
 <details>
-<summary><picture><img src="docs/readme/q-free.webp" width="90%" align="middle" alt="What does it cost?"></picture></summary>
+<summary><b>Can you see my passwords?</b></summary>
 <br>
 
-**Nothing.** No ads, no trial, no paid version. The code is open, so anyone can read it, change it or build it.
+No. Passify has no server to send them to. The app's own code makes no network requests, and there are no analytics or crash reports.
 
-<br>
 </details>
 
 <details>
-<summary><picture><img src="docs/readme/q-see.webp" width="90%" align="middle" alt="Can you see my passwords?"></picture></summary>
+<summary><b>What if I lose my phone?</b></summary>
 <br>
 
-**No.** There is no Passify server for them to go to. The app's own code makes no network requests, and has no analytics or crash reporting.
+Open your backup on a new one with the same backup password. So make a backup early, and keep it somewhere other than your phone.
 
-Screenshots and screen recording are blocked too, unless you allow them.
+Nobody can recover a forgotten backup password. If you hid the backup in a photo, keep the original PNG, because apps that shrink pictures destroy it.
 
-<br>
 </details>
 
 <details>
-<summary><picture><img src="docs/readme/q-lost.webp" width="90%" align="middle" alt="What if I lose my phone?"></picture></summary>
+<summary><b>What if I forget my PIN?</b></summary>
 <br>
 
-**Open your backup on a new one.** That only works if you made a backup first, so make one early and keep it somewhere other than your phone.
+Your face or fingerprint still opens the app, if you turned it on. A forgotten PIN can't be reset.
 
-1. Choose a password in the Encoder tab.
-2. Save a colour picture, a photo with your vault hidden inside, or a `.passify` file.
-3. On the new phone, open it in the Decoder tab and type the same password.
+After 5 wrong tries in a row you wait 30 seconds, and the wait grows to 24 hours by the 20th. After 30, the vault is erased.
 
-> **Important:** nobody can recover a forgotten backup password. Keep a hidden photo as the original PNG, because editing it or sending it through an app that shrinks pictures destroys the backup.
-
-<br>
 </details>
 
 <details>
-<summary><picture><img src="docs/readme/q-forgot.webp" width="90%" align="middle" alt="What if I forget my PIN?"></picture></summary>
+<summary><b>How is everything locked?</b></summary>
 <br>
 
-**Your face or fingerprint still opens the app,** if you turned it on. There is no way to reset a forgotten PIN, so a backup is your safety net.
+Logins are encrypted with AES-256, using a random key kept in the phone's Keychain or Keystore. Backups are encrypted with your backup password. The PIN itself is never saved, only a scrambled version for checking it.
 
-Wrong guesses make you wait longer each time:
+Not encrypted by Passify: photos attached to accounts (backups do encrypt them), group names, the list of hidden accounts, settings and text exports.
 
-| Wrong tries in a row | What happens |
-| :-- | :-- |
-| 5 | Wait 30 seconds |
-| 8 | Wait 2 minutes |
-| 10 | Wait 5 minutes |
-| 12 | Wait 15 minutes |
-| 15 | Wait 1 hour |
-| 20 | Wait 24 hours |
-| 25 | A warning that the vault will be erased |
-| 30 | The vault is erased, with its key, photos and groups |
+Passify has not had an independent security audit.
 
-Unlocking correctly starts the count again.
-
-<br>
-</details>
-
-<details>
-<summary><picture><img src="docs/readme/q-switch.webp" width="90%" align="middle" alt="Can I bring my old passwords?"></picture></summary>
-<br>
-
-**Yes, as text.** Paste CSV, JSON or YAML into the Transfer tab, or design your own format there.
-
-A CSV needs a first row of headings, with one column called `platform`:
-
-```csv
-platform,name,email,password
-Google,Personal,me@example.com,my-password
-```
-
-<br>
-</details>
-
-<details>
-<summary><picture><img src="docs/readme/q-safe.webp" width="90%" align="middle" alt="How is everything locked?"></picture></summary>
-<br>
-
-| What | How it is kept |
-| :-- | :-- |
-| Platforms and accounts | AES-256-CTR with HMAC-SHA256. The key is random and lives in the phone's Keychain or Keystore |
-| PIN | Never saved, only a salted PBKDF2 hash (210,000 rounds) |
-| Backups | AES-256-CTR with HMAC-SHA256, locked with your password (PBKDF2, 600,000 rounds) |
-| Attached photos | In the app's private folder, **not encrypted by Passify**. Encrypted inside backups |
-| Group names, hidden list, settings | In the app's private storage, not encrypted by Passify |
-| Text exports | **Plain text**, so use a backup when it needs to be safe |
-
-The PIN and fingerprint lock the app. The vault's key does not depend on them.
-
-> **Good to know:** Passify has not had an independent security audit.
-
-<br>
 </details>
 
 <br>
@@ -243,7 +186,7 @@ Passify isn't in the app stores yet. For now, you build it yourself with a free 
 </p>
 
 <details>
-<summary><picture><img src="docs/readme/q-get.webp" width="90%" align="middle" alt="Show me the steps"></picture></summary>
+<summary><b>Show me the steps</b></summary>
 <br>
 
 You need [Node.js](https://nodejs.org), [Git](https://git-scm.com) and an [Expo account](https://expo.dev/signup).
@@ -290,7 +233,7 @@ npm run format
 </details>
 
 <details>
-<summary><picture><img src="docs/readme/q-legal.webp" width="90%" align="middle" alt="Licence and small print"></picture></summary>
+<summary><b>Licence and small print</b></summary>
 <br>
 
 [MIT](LICENSE). Do whatever you want, just don't sue me if you forget your password.
@@ -308,10 +251,19 @@ Company names and logos belong to their owners. Passify isn't connected to any o
 <img src="docs/readme/end.webp" width="100%" alt="One less thing to remember">
 </p>
 
+<br>
+
+<h2 align="center">Built by Milan Haria</h2>
+
 <p align="center">
 <a href="https://github.com/milanh34/Passify/graphs/contributors"><img src="https://contrib.rocks/image?repo=milanh34/Passify" height="56" alt="People who have worked on Passify"></a>
 </p>
 
 <p align="center">
-Made by <a href="https://github.com/milanh34">Milan Haria</a> (<a href="https://linkedin.com/in/milan-haria04">LinkedIn</a>), who wanted a password manager that doesn't phone home.
+Clicked "Forgot password?" one time too many, has trust issues with the cloud,<br>
+and somehow turned both into an app.
+</p>
+
+<p align="center">
+<a href="https://linkedin.com/in/milan-haria04"><img src="docs/readme/b-in.webp" width="240" alt="Say hi to Milan on LinkedIn"></a>
 </p>
