@@ -90,6 +90,7 @@
 | 🙈  | **Privacy mode**       | Hides names and counts on demand; chosen accounts can be hidden completely   |
 | 🔄  | **Import and export**  | Passify format, JSON, CSV, YAML, or a format you make yourself               |
 | 🎨  | **8 themes**           | Each with its own type, shapes and layout, in light and dark                 |
+| 🎬  | **Animations**         | Choose how pages, tabs and lists move, and how fast, or turn it all off      |
 | 🔊  | **Sounds**             | Soft taps, with a volume slider and a switch for each kind                   |
 | 📱  | **270+ icons**         | Picked automatically from the platform's name, or use your own picture       |
 
