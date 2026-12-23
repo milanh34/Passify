@@ -1,5 +1,7 @@
 // src/utils/fieldOrder.ts
 
+import { compareNames } from "./sortByName";
+
 const FIELD_ORDER: Record<string, number> = {
   name: 1,
   fullname: 1,
@@ -49,7 +51,7 @@ export function sortFieldsByOrder(fields: string[]): string[] {
     const orderA = getFieldOrder(a);
     const orderB = getFieldOrder(b);
     if (orderA !== orderB) return orderA - orderB;
-    return a.localeCompare(b);
+    return compareNames(a, b);
   });
 }
 

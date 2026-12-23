@@ -1,5 +1,7 @@
 // src/utils/sortAccounts.ts
 
+import { sortByName } from "./sortByName";
+
 export interface Account {
   id: string;
   name: string;
@@ -49,17 +51,9 @@ export function sortAccounts(
 
   switch (sortOption) {
     case "name_asc":
-      return sorted.sort((a, b) => {
-        const aId = getIdentifier(a, displayField).toLowerCase();
-        const bId = getIdentifier(b, displayField).toLowerCase();
-        return aId.localeCompare(bId);
-      });
+      return sortByName(sorted, (account) => getIdentifier(account, displayField));
     case "name_desc":
-      return sorted.sort((a, b) => {
-        const aId = getIdentifier(a, displayField).toLowerCase();
-        const bId = getIdentifier(b, displayField).toLowerCase();
-        return bId.localeCompare(aId);
-      });
+      return sortByName(sorted, (account) => getIdentifier(account, displayField), "desc");
     case "recent_added":
       return sorted.sort((a, b) => {
         const aTime = a.createdAt || 0;

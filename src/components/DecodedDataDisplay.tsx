@@ -15,6 +15,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { MotiView, AnimatePresence } from "../lib/moti";
 import { useAppTheme } from "../themes/hooks/useAppTheme";
 import { toTitleCase } from "../utils/transferParser";
+import { sortByName } from "../utils/sortByName";
 import { copySensitive } from "../utils/secureClipboard";
 import { isImageField, getImageDataUri, StoredImage } from "../utils/imageFields";
 
@@ -123,11 +124,9 @@ export default function DecodedDataDisplay({
     }));
   };
 
-  const sortedPlatforms = Object.keys(decodedData.database).sort((a, b) => {
-    const nameA = toTitleCase(a.replace(/_/g, " "));
-    const nameB = toTitleCase(b.replace(/_/g, " "));
-    return nameA.localeCompare(nameB);
-  });
+  const sortedPlatforms = sortByName(Object.keys(decodedData.database), (key) =>
+    key.replace(/_/g, " ")
+  );
 
   return (
     <View style={styles.container}>

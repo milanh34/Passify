@@ -18,6 +18,7 @@ import { inputStyle } from "../themes/layouts";
 import { useDb } from "../context/DbContext";
 import DeleteModal from "./DeleteModal";
 import { DEFAULT_GROUP_LABELS, getPlatformName } from "../utils/platformGroups";
+import { sortByName } from "../utils/sortByName";
 
 interface ManageGroupsModalProps {
   visible: boolean;
@@ -45,9 +46,10 @@ export default function ManageGroupsModal({ visible, onClose }: ManageGroupsModa
 
   const allPlatforms = useMemo(
     () =>
-      Object.keys(database)
-        .map((key) => ({ key, name: getPlatformName(key, database[key]) }))
-        .sort((a, b) => a.name.localeCompare(b.name)),
+      sortByName(
+        Object.keys(database).map((key) => ({ key, name: getPlatformName(key, database[key]) })),
+        (platform) => platform.name
+      ),
     [database]
   );
   const membersGroup = customGroups.find((g) => g.id === membersGroupId) ?? null;

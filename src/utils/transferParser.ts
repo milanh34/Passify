@@ -1,6 +1,7 @@
 // src/utils/transferParser.ts
 
 import { isImageField } from "./imageFields";
+import { sortByName } from "./sortByName";
 
 export const toTitleCase = (str: string): string => {
   return str
@@ -134,7 +135,7 @@ export const generateExportText = (
   data: Record<string, any[]>,
   schemas: Record<string, string[]>
 ): string => {
-  const platforms = Object.keys(data).sort((a, b) => a.localeCompare(b));
+  const platforms = sortByName(Object.keys(data), (name) => name);
   const platformTexts: string[] = [];
 
   for (const platformName of platforms) {

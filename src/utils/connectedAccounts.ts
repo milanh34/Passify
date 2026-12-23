@@ -1,5 +1,7 @@
 // src/utils/connectedAccounts.ts
 
+import { compareNames } from "./sortByName";
+
 export interface ConnectedAccount {
   platformKey: string;
   platformName: string;
@@ -151,7 +153,7 @@ export function findConnectedAccounts(
       if (a.platformKey === currentPlatformKey) return -1;
       if (b.platformKey === currentPlatformKey) return 1;
     }
-    return a.platformName.localeCompare(b.platformName);
+    return compareNames(a.platformName, b.platformName);
   });
 
   return result;

@@ -1,5 +1,7 @@
 // src/utils/sortPlatforms.ts
 
+import { sortByName } from "./sortByName";
+
 export interface Platform {
   key: string;
   name: string;
@@ -48,10 +50,10 @@ export function sortPlatforms(
 
   switch (sortOption) {
     case "name_asc":
-      return sorted.sort((a, b) => a.name.localeCompare(b.name));
+      return sortByName(sorted, (platform) => platform.name);
 
     case "name_desc":
-      return sorted.sort((a, b) => b.name.localeCompare(a.name));
+      return sortByName(sorted, (platform) => platform.name, "desc");
 
     case "count_asc":
       return sorted.sort((a, b) => a.count - b.count);
