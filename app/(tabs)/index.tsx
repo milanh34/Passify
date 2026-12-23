@@ -1,6 +1,6 @@
 // app/(tabs)/index.tsx
 
-import React, { useState, useCallback, useMemo } from "react";
+import React, { useState, useCallback, useMemo, useRef } from "react";
 import {
   View,
   Text,
@@ -11,7 +11,7 @@ import {
   RefreshControl,
   Platform,
 } from "react-native";
-import { useRouter, useFocusEffect } from "expo-router";
+import { useRouter, useFocusEffect, useScrollToTop } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import RowEntrance from "../../src/components/ui/RowEntrance";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -63,6 +63,7 @@ import {
   getPlatformGroupLabel,
   getPlatformGroupLabels,
 } from "../../src/utils/platformGroups";
+import { useBackToLeave } from "../../src/utils/useBackToLeave";
 
 type PlatformRow =
   | { type: "group"; group: string; count: number }
@@ -102,6 +103,8 @@ function toTileRows(rows: PlatformRow[], withWide: boolean): PlatformRow[] {
 }
 
 export default function ManageScreen() {
+  const listRef = useRef<FlatList<PlatformRow>>(null);
+  useScrollToTop(listRef);
   const { fontsLoaded } = useTheme();
   const theme = useAppTheme();
   const bar = useHeaderTheme();
@@ -472,6 +475,7 @@ export default function ManageScreen() {
       updateActivity();
     }
   }, [isAuthEnabled, updateActivity]);
+  useBackToLeave(isSelectionMode, exitSelectionMode);
 
   const openPlatformEditor = (platform: SortablePlatform) => {
     setPlatformModal({ visible: true, editing: platform });
@@ -726,6 +730,7 @@ export default function ManageScreen() {
         )}
 
         <FlatList
+          ref={listRef}
           data={listRows}
           keyboardShouldPersistTaps="handled"
           keyboardDismissMode="on-drag"

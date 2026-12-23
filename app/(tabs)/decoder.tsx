@@ -10,7 +10,7 @@ import {
   type ScrollViewInstance,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { useRouter, useFocusEffect } from "expo-router";
+import { useRouter, useFocusEffect, useScrollToTop } from "expo-router";
 import { useDb } from "../../src/context/DbContext";
 import { useAuth } from "../../src/context/AuthContext";
 import { useInactivityTracker, withSystemUI } from "../../src/utils/inactivityTracker";
@@ -141,6 +141,8 @@ function hasSameDetails(a: any, b: any): boolean {
 }
 
 export default function DecoderScreen() {
+  const scrollRef = useRef<ScrollViewInstance>(null);
+  useScrollToTop(scrollRef);
   const theme = useAppTheme();
   const {
     database,
@@ -701,6 +703,7 @@ export default function DecoderScreen() {
     <View style={styles.container}>
       <>
         <ScrollView
+          ref={scrollRef}
           keyboardShouldPersistTaps="handled"
           contentContainerStyle={[
             {

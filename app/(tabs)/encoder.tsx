@@ -13,7 +13,7 @@ import {
   type ScrollViewInstance,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { useFocusEffect } from "expo-router";
+import { useFocusEffect, useScrollToTop } from "expo-router";
 import { useDb } from "../../src/context/DbContext";
 import { useAuth } from "../../src/context/AuthContext";
 import { useInactivityTracker, withSystemUI } from "../../src/utils/inactivityTracker";
@@ -51,6 +51,8 @@ import {
 import * as ImagePicker from "expo-image-picker";
 
 export default function EncoderScreen() {
+  const scrollRef = useRef<ScrollViewInstance>(null);
+  useScrollToTop(scrollRef);
   const theme = useAppTheme();
   const { database, schemas, platformsMetadata, customGroups } = useDb();
   const choice = useAccountSelection("all");
@@ -414,6 +416,7 @@ export default function EncoderScreen() {
     <View style={styles.container}>
       <>
         <ScrollView
+          ref={scrollRef}
           keyboardShouldPersistTaps="handled"
           contentContainerStyle={[
             {

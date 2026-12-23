@@ -71,6 +71,7 @@ import {
 import { playSound } from "../src/sound/sfx";
 import RowEntrance from "../src/components/ui/RowEntrance";
 import AppModal from "../src/components/ui/AppModal";
+import { useBackToLeave } from "../src/utils/useBackToLeave";
 
 // Shared so the add-account form keeps what was typed when this screen re-renders.
 const EMPTY_ACCOUNT = {};
@@ -425,6 +426,7 @@ export default function AccountsScreen() {
       updateActivity();
     }
   }, [isAuthEnabled, updateActivity]);
+  useBackToLeave(isSelectionMode, exitSelectionMode);
 
   const handleDeleteSelected = () => {
     setDeleteModal({
