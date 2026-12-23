@@ -12,7 +12,7 @@ import {
   Platform,
 } from "react-native";
 import { useRouter, useFocusEffect, useScrollToTop } from "expo-router";
-import { Ionicons } from "@expo/vector-icons";
+import Ionicons from "@expo/vector-icons/Ionicons";
 import RowEntrance from "../../src/components/ui/RowEntrance";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTheme } from "../../src/context/ThemeContext";
@@ -713,7 +713,7 @@ export default function ManageScreen() {
           </TourTarget>
         )}
 
-        {!isSelectionMode && debouncedQuery.trim() && (
+        {!isSelectionMode && debouncedQuery.trim() !== "" && (
           <Text
             style={[
               styles.resultCount,

@@ -6,7 +6,7 @@
 import React from "react";
 import { StyleSheet, View, type ViewStyle } from "react-native";
 import Svg, { Circle, Path } from "react-native-svg";
-import { Ionicons } from "@expo/vector-icons";
+import Ionicons from "@expo/vector-icons/Ionicons";
 import { useAppTheme } from "../../../themes/hooks/useAppTheme";
 import { HARBOR_CORAL, HARBOR_CREAM, HARBOR_NAVY } from "../../../themes/harbor";
 

@@ -27,7 +27,7 @@ import AccountsStep from "../../src/components/tool/AccountsStep";
 import ProgressBar from "../../src/components/ProgressBar";
 import Toast from "../../src/components/Toast";
 import { useTabBarSpace } from "../../src/components/tabBarLayout";
-import { Ionicons } from "@expo/vector-icons";
+import Ionicons from "@expo/vector-icons/Ionicons";
 import { MotiView } from "../../src/lib/moti";
 import { WaterStrip } from "../../src/components/ui/PageTop";
 import { encryptData } from "../../src/utils/crypto";

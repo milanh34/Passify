@@ -13,13 +13,11 @@ import {
   KeyboardAvoidingView,
   Platform,
 } from "react-native";
-import {
-  Ionicons,
-  MaterialCommunityIcons,
-  FontAwesome5,
-  Entypo,
-  MaterialIcons,
-} from "@expo/vector-icons";
+import Ionicons from "@expo/vector-icons/Ionicons";
+import MaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons";
+import FontAwesome5 from "@expo/vector-icons/FontAwesome5";
+import Entypo from "@expo/vector-icons/Entypo";
+import MaterialIcons from "@expo/vector-icons/MaterialIcons";
 import * as ImagePicker from "expo-image-picker";
 import { useAppTheme } from "../themes/hooks/useAppTheme";
 import { choiceBox, choiceInk, inputStyle } from "../themes/layouts";

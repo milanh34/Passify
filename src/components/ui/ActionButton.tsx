@@ -4,7 +4,7 @@
 
 import React from "react";
 import { StyleSheet, Text, View, type ViewStyle } from "react-native";
-import { Ionicons } from "@expo/vector-icons";
+import Ionicons from "@expo/vector-icons/Ionicons";
 import { useAppTheme, type AppThemeValues } from "../../themes/hooks/useAppTheme";
 import { textColorOn } from "../../themes/contrast";
 import { headingText } from "../../themes/layouts";

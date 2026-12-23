@@ -22,7 +22,7 @@ import ToolButton from "../../src/components/tool/ToolButton";
 import ToolLink from "../../src/components/tool/ToolLink";
 import FileDrop from "../../src/components/tool/FileDrop";
 import PasswordField from "../../src/components/tool/PasswordField";
-import { Ionicons } from "@expo/vector-icons";
+import Ionicons from "@expo/vector-icons/Ionicons";
 import { MotiView } from "../../src/lib/moti";
 import { WaterStrip } from "../../src/components/ui/PageTop";
 import Toast from "../../src/components/Toast";

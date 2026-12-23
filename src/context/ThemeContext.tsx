@@ -7,6 +7,7 @@ import React, { createContext, useCallback, useContext, useEffect, useMemo, useS
 import { useColorScheme } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { loadAsync } from "expo-font";
+import Ionicons from "@expo/vector-icons/Ionicons";
 import * as SystemUI from "expo-system-ui";
 import {
   ALL_THEME_FONTS,
@@ -111,9 +112,10 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
       }
       setLoaded(true);
 
-      // The theme in use first, so the app opens without waiting for the others' fonts.
+      // The theme in use and the icons first, so the app opens without waiting for the
+      // other themes' fonts.
       try {
-        await loadAsync(THEMES[current].fontFiles);
+        await loadAsync({ ...THEMES[current].fontFiles, ...Ionicons.font });
       } catch (error) {
         log.error("Failed to load fonts:", error);
       }

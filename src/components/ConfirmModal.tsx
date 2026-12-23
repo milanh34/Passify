@@ -3,7 +3,7 @@
 import React from "react";
 import { View, Text, StyleSheet, Pressable, Platform } from "react-native";
 import { BlurView } from "expo-blur";
-import { Ionicons } from "@expo/vector-icons";
+import Ionicons from "@expo/vector-icons/Ionicons";
 import { MotiView } from "../lib/moti";
 import { useAppTheme } from "../themes/hooks/useAppTheme";
 import { headingText } from "../themes/layouts";

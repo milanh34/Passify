@@ -8,7 +8,7 @@ import React, { memo, useMemo, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { FlashList } from "@shopify/flash-list";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { Ionicons } from "@expo/vector-icons";
+import Ionicons from "@expo/vector-icons/Ionicons";
 import { MotiView } from "../../lib/moti";
 import { useDb } from "../../context/DbContext";
 import { useAppTheme } from "../../themes/hooks/useAppTheme";

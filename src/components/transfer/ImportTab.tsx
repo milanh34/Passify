@@ -22,7 +22,7 @@ import FormatPicker from "../tool/FormatPicker";
 import ToolLink from "../tool/ToolLink";
 import ScreenHeader from "../ui/ScreenHeader";
 import IconButton from "../IconButton";
-import { Ionicons } from "@expo/vector-icons";
+import Ionicons from "@expo/vector-icons/Ionicons";
 import Toast from "../Toast";
 import { useTabBarSpace } from "../tabBarLayout";
 import ConflictModal, { ConflictResolution } from "./ConflictModal";

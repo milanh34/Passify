@@ -5,7 +5,7 @@
 
 import React from "react";
 import { StyleSheet, Text, View } from "react-native";
-import { Ionicons } from "@expo/vector-icons";
+import Ionicons from "@expo/vector-icons/Ionicons";
 import { useAppTheme } from "../../../themes/hooks/useAppTheme";
 import { KEY_HOT, KEY_INK, keySide } from "../../../themes/cobalt";
 import type { HeroProps } from "../themedHeroes";

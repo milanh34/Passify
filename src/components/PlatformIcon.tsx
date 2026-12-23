@@ -2,16 +2,14 @@
 
 import React from "react";
 import { View, Text, StyleSheet, ViewStyle, Image } from "react-native";
-import {
-  MaterialIcons,
-  MaterialCommunityIcons,
-  FontAwesome,
-  FontAwesome5,
-  Ionicons,
-  AntDesign,
-  Entypo,
-  Feather,
-} from "@expo/vector-icons";
+import MaterialIcons from "@expo/vector-icons/MaterialIcons";
+import MaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons";
+import FontAwesome from "@expo/vector-icons/FontAwesome";
+import FontAwesome5 from "@expo/vector-icons/FontAwesome5";
+import Ionicons from "@expo/vector-icons/Ionicons";
+import AntDesign from "@expo/vector-icons/AntDesign";
+import Entypo from "@expo/vector-icons/Entypo";
+import Feather from "@expo/vector-icons/Feather";
 import { getPlatformIcon, getPlatformInitials, getContrastColor } from "../utils/iconLibrary";
 import { useAppTheme } from "../themes/hooks/useAppTheme";
 import type { SurfaceVariant } from "../themes/types";

@@ -6,7 +6,7 @@
 
 import React from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
-import { Ionicons } from "@expo/vector-icons";
+import Ionicons from "@expo/vector-icons/Ionicons";
 import { useAppTheme } from "../themes/hooks/useAppTheme";
 import { choiceBox, choiceInk, headingText } from "../themes/layouts";
 import type { CustomGroup } from "../utils/platformGroups";

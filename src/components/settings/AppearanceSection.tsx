@@ -6,7 +6,7 @@
 
 import React, { useEffect, useState } from "react";
 import { View, Text, StyleSheet, Pressable } from "react-native";
-import { Ionicons } from "@expo/vector-icons";
+import Ionicons from "@expo/vector-icons/Ionicons";
 import { useTheme } from "../../context/ThemeContext";
 import { THEME_LIST, type AppearancePreference, type ThemeDefinition } from "../../themes";
 import { HARBOR_CREAM, HARBOR_NAVY } from "../../themes/harbor";

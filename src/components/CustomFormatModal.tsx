@@ -11,7 +11,7 @@ import {
   Platform,
   KeyboardAvoidingView,
 } from "react-native";
-import { Ionicons } from "@expo/vector-icons";
+import Ionicons from "@expo/vector-icons/Ionicons";
 import { useAppTheme } from "../themes/hooks/useAppTheme";
 import { inputStyle } from "../themes/layouts";
 import { CustomFormat } from "../utils/formats/types";

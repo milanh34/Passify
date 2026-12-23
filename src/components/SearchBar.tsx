@@ -3,7 +3,7 @@
 import React, { useState, useMemo, useRef } from "react";
 import { View, TextInput, Pressable, StyleSheet, Keyboard } from "react-native";
 import type { TextInputInstance } from "react-native";
-import { Ionicons } from "@expo/vector-icons";
+import Ionicons from "@expo/vector-icons/Ionicons";
 import { useAppTheme } from "../themes/hooks/useAppTheme";
 import { inputStyle } from "../themes/layouts";
 import SearchSuggestionsDropdown from "./SearchSuggestionsDropdown";

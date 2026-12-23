@@ -4,7 +4,7 @@
 
 import React, { useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
-import { Ionicons } from "@expo/vector-icons";
+import Ionicons from "@expo/vector-icons/Ionicons";
 import { useAppTheme } from "../../themes/hooks/useAppTheme";
 import { headingText, inputStyle } from "../../themes/layouts";
 import type { CustomFormat, Format } from "../../utils/formats/types";

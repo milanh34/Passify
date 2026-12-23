@@ -2,7 +2,7 @@
 
 import React from "react";
 import { Pressable, StyleSheet, ViewStyle } from "react-native";
-import { Ionicons } from "@expo/vector-icons";
+import Ionicons from "@expo/vector-icons/Ionicons";
 import { cutCorner } from "../themes/duelist";
 import { useAppTheme } from "../themes/hooks/useAppTheme";
 import { textColorOn } from "../themes/contrast";

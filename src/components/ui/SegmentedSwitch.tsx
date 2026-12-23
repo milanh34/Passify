@@ -5,7 +5,7 @@
 
 import React from "react";
 import { Pressable, StyleSheet, Text, View, type ViewStyle } from "react-native";
-import { Ionicons } from "@expo/vector-icons";
+import Ionicons from "@expo/vector-icons/Ionicons";
 import { useAppTheme, type AppThemeValues } from "../../themes/hooks/useAppTheme";
 import { cutCorner } from "../../themes/duelist";
 import { KEY_HOT, KEY_INK } from "../../themes/cobalt";

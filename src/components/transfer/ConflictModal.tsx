@@ -3,7 +3,7 @@
 import React from "react";
 import { View, Text, StyleSheet, Pressable } from "react-native";
 import { MotiView } from "../../lib/moti";
-import { Ionicons } from "@expo/vector-icons";
+import Ionicons from "@expo/vector-icons/Ionicons";
 import { useAppTheme } from "../../themes/hooks/useAppTheme";
 import AppModal from "../ui/AppModal";
 

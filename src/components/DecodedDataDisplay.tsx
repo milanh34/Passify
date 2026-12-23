@@ -10,7 +10,7 @@ import {
   Image,
   useWindowDimensions,
 } from "react-native";
-import { Ionicons } from "@expo/vector-icons";
+import Ionicons from "@expo/vector-icons/Ionicons";
 import { MotiView, AnimatePresence } from "../lib/moti";
 import { useAppTheme } from "../themes/hooks/useAppTheme";
 import { toTitleCase } from "../utils/transferParser";

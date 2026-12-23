@@ -12,7 +12,7 @@ import {
   Dimensions,
 } from "react-native";
 import { useLocalSearchParams, useNavigation, useFocusEffect, useRouter } from "expo-router";
-import { Ionicons } from "@expo/vector-icons";
+import Ionicons from "@expo/vector-icons/Ionicons";
 import { MotiView, AnimatePresence, ScrollView } from "../src/lib/moti";
 import { copySensitive } from "../src/utils/secureClipboard";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -728,7 +728,7 @@ export default function AccountsScreen() {
               />
             </View>
 
-            {debouncedQuery.trim() && (
+            {debouncedQuery.trim() !== "" && (
               <Text
                 style={[
                   styles.resultCount,

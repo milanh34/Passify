@@ -7,7 +7,7 @@ import React, { useEffect, useState } from "react";
 import { View, Text, StyleSheet, Pressable, ActivityIndicator } from "react-native";
 import { useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { Ionicons } from "@expo/vector-icons";
+import Ionicons from "@expo/vector-icons/Ionicons";
 import { useReduceMotion } from "../src/utils/useReduceMotion";
 import { MotiView } from "../src/lib/moti";
 import { completeOnboarding } from "../src/utils/onboardingState";

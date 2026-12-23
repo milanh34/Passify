@@ -4,7 +4,7 @@
 
 import React from "react";
 import { StyleSheet, Text, View } from "react-native";
-import type { Ionicons } from "@expo/vector-icons";
+import type Ionicons from "@expo/vector-icons/Ionicons";
 import { useAppTheme } from "../../themes/hooks/useAppTheme";
 import { DUEL_INK, DUEL_RED } from "../../themes/duelist";
 import Ticker from "../art/Ticker";

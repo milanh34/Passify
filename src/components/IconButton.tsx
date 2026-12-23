@@ -5,7 +5,7 @@
 
 import React from "react";
 import { Pressable, StyleSheet, type ViewStyle } from "react-native";
-import { Ionicons } from "@expo/vector-icons";
+import Ionicons from "@expo/vector-icons/Ionicons";
 import { useAppTheme } from "../themes/hooks/useAppTheme";
 import { KEY, KEY_HOT, KEY_INK } from "../themes/cobalt";
 import PressSlab from "./ui/PressSlab";

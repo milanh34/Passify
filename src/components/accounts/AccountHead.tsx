@@ -7,7 +7,7 @@
 
 import React from "react";
 import { StyleSheet, Text, View } from "react-native";
-import { Ionicons } from "@expo/vector-icons";
+import Ionicons from "@expo/vector-icons/Ionicons";
 import Svg, { Path } from "react-native-svg";
 import { useAppTheme, type AppThemeValues } from "../../themes/hooks/useAppTheme";
 import { POP_INK, popColor } from "../../themes/pop";

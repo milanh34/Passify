@@ -2,7 +2,7 @@
 //
 // What Manage hands to a theme that draws its platforms its own way.
 
-import { Ionicons } from "@expo/vector-icons";
+import Ionicons from "@expo/vector-icons/Ionicons";
 import { withSound } from "../../sound/sfx";
 
 export type PlatformEntryProps = {

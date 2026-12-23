@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useCallback, useEffectEvent } from "react";
 import { View, Text, StyleSheet, Pressable, StatusBar, Alert } from "react-native";
-import { Ionicons } from "@expo/vector-icons";
+import Ionicons from "@expo/vector-icons/Ionicons";
 import { NavigationBar } from "expo-navigation-bar";
 import { MotiView } from "../../src/lib/moti";
 import { useSafeAreaInsets } from "react-native-safe-area-context";

@@ -12,7 +12,7 @@ import {
   Platform,
 } from "react-native";
 import { MotiView } from "../lib/moti";
-import { Ionicons } from "@expo/vector-icons";
+import Ionicons from "@expo/vector-icons/Ionicons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useAppTheme } from "../themes/hooks/useAppTheme";
 import { groupBox, choiceBox, choiceInk } from "../themes/layouts";

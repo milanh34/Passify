@@ -3,7 +3,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { View, Text, StyleSheet, FlatList, Pressable, RefreshControl } from "react-native";
 import { useLocalSearchParams, useRouter, Stack } from "expo-router";
-import { Ionicons } from "@expo/vector-icons";
+import Ionicons from "@expo/vector-icons/Ionicons";
 import { MotiView, AnimatePresence } from "../src/lib/moti";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useDb } from "../src/context/DbContext";

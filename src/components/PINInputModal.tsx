@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useRef, useCallback } from "react";
 import { View, Text, StyleSheet, Pressable, ActivityIndicator, type ViewStyle } from "react-native";
-import { Ionicons } from "@expo/vector-icons";
+import Ionicons from "@expo/vector-icons/Ionicons";
 import { MotiView, AnimatePresence } from "../lib/moti";
 import { KEY, KEY_INK, KEY_SIDE } from "../themes/cobalt";
 import { useAppTheme, type AppThemeValues } from "../themes/hooks/useAppTheme";

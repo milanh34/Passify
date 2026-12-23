@@ -2,7 +2,7 @@
 
 import { useWindowDimensions } from "react-native";
 import { Tabs } from "expo-router";
-import { Ionicons } from "@expo/vector-icons";
+import Ionicons from "@expo/vector-icons/Ionicons";
 import { useAppTheme } from "../../src/themes/hooks/useAppTheme";
 import { tabMove } from "../../src/utils/motion";
 import { motionSettings, usePreference } from "../../src/utils/preferences";
