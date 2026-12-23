@@ -2,7 +2,6 @@
 
 import React, { useState, useEffect, useCallback, useRef, useEffectEvent } from "react";
 import {
-  Modal,
   View,
   Text,
   StyleSheet,
@@ -26,6 +25,7 @@ import {
 } from "../utils/passwordGenerator";
 import PasswordStrengthIndicator from "./PasswordStrengthIndicator";
 import { log } from "../utils/logger";
+import AppModal from "./ui/AppModal";
 
 interface PasswordGeneratorModalProps {
   visible: boolean;
@@ -177,7 +177,7 @@ export default function PasswordGeneratorModal({
   if (!visible) return null;
 
   return (
-    <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
+    <AppModal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
       <View style={[styles.overlay, { backgroundColor: theme.colors.overlay }]}>
         <View
           style={[
@@ -758,7 +758,7 @@ export default function PasswordGeneratorModal({
           </View>
         </View>
       </View>
-    </Modal>
+    </AppModal>
   );
 }
 

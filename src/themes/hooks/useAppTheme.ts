@@ -136,7 +136,8 @@ function shadow(isDark: boolean, y: number, blur: number, opacity: number, eleva
 /** Rounded corners never exceed half the control's height (pill shapes). */
 const pill = (radius: number, height: number) => Math.min(radius, height / 2);
 
-export function buildAppTheme(def: ThemeDefinition, mode: ColorMode): AppThemeValues {
+/** `pace` multiplies how long everything takes to move. */
+export function buildAppTheme(def: ThemeDefinition, mode: ColorMode, pace = 1): AppThemeValues {
   const p = def[mode];
   const isDark = mode === "dark";
   const onAccent = textColorOn(p.accent, [isDark ? p.background : "#FFFFFF", "#FFFFFF", "#0B0F14"]);
@@ -218,12 +219,12 @@ export function buildAppTheme(def: ThemeDefinition, mode: ColorMode): AppThemeVa
       toast: { radius: shape.lg, padding: 16, position: "bottom", offset: 32 },
     },
     animations: {
-      durationFast: motion.fast,
-      durationNormal: motion.normal,
-      durationSlow: motion.slow,
-      springDamping: motion.springDamping,
-      springStiffness: motion.springStiffness,
-      listItemStagger: motion.stagger,
+      durationFast: motion.fast * pace,
+      durationNormal: motion.normal * pace,
+      durationSlow: motion.slow * pace,
+      springDamping: motion.springDamping / pace,
+      springStiffness: motion.springStiffness / (pace * pace),
+      listItemStagger: motion.stagger * pace,
       buttonPressScale: motion.pressScale,
       fabPressScale: motion.pressScale - 0.03,
     },

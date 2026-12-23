@@ -1,12 +1,13 @@
 // src/components/DatePickerModal.tsx
 
 import React, { useState } from "react";
-import { Modal, View, Text, StyleSheet, Pressable, ScrollView } from "react-native";
+import { View, Text, StyleSheet, Pressable, ScrollView } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { MotiView } from "../lib/moti";
 import { useAppTheme } from "../themes/hooks/useAppTheme";
 import { DateFormatOption } from "../utils/dateFormat";
 import { depsChanged } from "../utils/depsChanged";
+import AppModal from "./ui/AppModal";
 
 interface DatePickerModalProps {
   visible: boolean;
@@ -142,7 +143,7 @@ export default function DatePickerModal({
   };
 
   return (
-    <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
+    <AppModal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
       <Pressable style={styles.overlay} onPress={onClose}>
         <MotiView
           from={{ opacity: 0, scale: 0.9, translateY: 50 }}
@@ -318,7 +319,7 @@ export default function DatePickerModal({
           </View>
         </MotiView>
       </Pressable>
-    </Modal>
+    </AppModal>
   );
 }
 

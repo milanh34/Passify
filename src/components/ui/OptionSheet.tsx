@@ -4,13 +4,14 @@
 // dialog in the middle of the screen in the others.
 
 import React from "react";
-import { Modal, Pressable, ScrollView, StyleSheet, Text, View, type ViewStyle } from "react-native";
+import { Pressable, ScrollView, StyleSheet, Text, View, type ViewStyle } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useAppTheme } from "../../themes/hooks/useAppTheme";
 import { headingText } from "../../themes/layouts";
 import { playSound, withSound } from "../../sound/sfx";
 import { CornerBrackets } from "../art/duel/DuelKit";
+import AppModal from "./AppModal";
 
 type Option<T extends string> = {
   id: T;
@@ -61,7 +62,7 @@ export default function OptionSheet<T extends string>({
     : { borderRadius: components.modal.radius, margin: 24, paddingBottom: 12 };
 
   return (
-    <Modal
+    <AppModal
       visible={visible}
       transparent
       animationType={fromBottom ? "slide" : "fade"}
@@ -156,7 +157,7 @@ export default function OptionSheet<T extends string>({
           </ScrollView>
         </View>
       </Pressable>
-    </Modal>
+    </AppModal>
   );
 }
 

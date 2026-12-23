@@ -5,11 +5,10 @@
 // question decoding in heavy capitals and the two answers on cut-corner plates.
 
 import React, { useEffect } from "react";
-import { Modal, Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, Text, View } from "react-native";
 import Animated, {
   Easing,
   useAnimatedStyle,
-  useReducedMotion,
   useSharedValue,
   withTiming,
 } from "react-native-reanimated";
@@ -18,6 +17,8 @@ import { DUEL_RED, cutCorner } from "../../../themes/duelist";
 import { textColorOn } from "../../../themes/contrast";
 import { playSound } from "../../../sound/sfx";
 import { ScrambleText, TickRule } from "./DuelKit";
+import { useReduceMotion } from "../../../utils/useReduceMotion";
+import AppModal from "../../ui/AppModal";
 
 type DuelDialogProps = {
   visible: boolean;
@@ -41,7 +42,7 @@ export default function DuelDialog({
   danger = false,
 }: DuelDialogProps) {
   const { colors, typography } = useAppTheme();
-  const reduceMotion = useReducedMotion();
+  const reduceMotion = useReduceMotion();
   const open = useSharedValue(reduceMotion ? 1 : 0);
 
   useEffect(() => {
@@ -58,7 +59,7 @@ export default function DuelDialog({
   const confirmFill = danger ? DUEL_RED : colors.textPrimary;
 
   return (
-    <Modal
+    <AppModal
       visible={visible}
       transparent
       animationType="fade"
@@ -156,7 +157,7 @@ export default function DuelDialog({
           </Animated.View>
         </Animated.View>
       </View>
-    </Modal>
+    </AppModal>
   );
 }
 

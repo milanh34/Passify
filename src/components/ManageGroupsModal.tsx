@@ -2,7 +2,6 @@
 
 import React, { useState, useMemo } from "react";
 import {
-  Modal,
   View,
   Text,
   TextInput,
@@ -19,6 +18,7 @@ import { useDb } from "../context/DbContext";
 import DeleteModal from "./DeleteModal";
 import { DEFAULT_GROUP_LABELS, getPlatformName } from "../utils/platformGroups";
 import { sortByName } from "../utils/sortByName";
+import AppModal from "./ui/AppModal";
 
 interface ManageGroupsModalProps {
   visible: boolean;
@@ -126,7 +126,7 @@ export default function ManageGroupsModal({ visible, onClose }: ManageGroupsModa
   };
 
   return (
-    <Modal visible={visible} transparent animationType="fade" onRequestClose={handleClose}>
+    <AppModal visible={visible} transparent animationType="fade" onRequestClose={handleClose}>
       <KeyboardAvoidingView
         behavior={Platform.OS === "ios" ? "padding" : "height"}
         style={styles.overlay}
@@ -413,7 +413,7 @@ export default function ManageGroupsModal({ visible, onClose }: ManageGroupsModa
         title="Delete Group?"
         description={`Delete the group "${deleteTarget?.name}"? Its platforms and accounts stay; they just leave this group.`}
       />
-    </Modal>
+    </AppModal>
   );
 }
 

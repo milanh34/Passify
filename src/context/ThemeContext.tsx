@@ -19,7 +19,8 @@ import {
 } from "../themes";
 import { buildAppTheme, type AppThemeValues } from "../themes/hooks/useAppTheme";
 import { log } from "../utils/logger";
-import { loadPreferences } from "../utils/preferences";
+import { SPEED_FACTOR } from "../utils/motion";
+import { loadPreferences, motionSettings, usePreference } from "../utils/preferences";
 import { loadSoundSettings } from "../sound/sfx";
 
 const THEME_KEY = "@Passify:theme";
@@ -141,7 +142,11 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const colorMode: ColorMode =
     appearance === "system" ? (systemScheme === "dark" ? "dark" : "light") : appearance;
 
-  const theme = useMemo(() => buildAppTheme(THEMES[themeId], colorMode), [themeId, colorMode]);
+  const pace = SPEED_FACTOR[usePreference(motionSettings).speed];
+  const theme = useMemo(
+    () => buildAppTheme(THEMES[themeId], colorMode, pace),
+    [themeId, colorMode, pace]
+  );
 
   // The window behind the app (seen during screen transitions and the keyboard).
   useEffect(() => {

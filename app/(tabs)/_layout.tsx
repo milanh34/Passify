@@ -1,19 +1,29 @@
 // app/(tabs)/_layout.tsx
 
+import { useWindowDimensions } from "react-native";
 import { Tabs } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
-import { useReducedMotion } from "react-native-reanimated";
+import { useAppTheme } from "../../src/themes/hooks/useAppTheme";
+import { tabMove } from "../../src/utils/motion";
+import { motionSettings, usePreference } from "../../src/utils/preferences";
+import { useReduceMotion } from "../../src/utils/useReduceMotion";
+import { tabTransition } from "../../src/utils/tabTransition";
 import AppTabBar from "../../src/components/AppTabBar";
 
 export default function TabsLayout() {
-  const reduceMotion = useReducedMotion();
+  const reduceMotion = useReduceMotion();
+  const { tabs } = usePreference(motionSettings);
+  const { width, height } = useWindowDimensions();
+  const { animations } = useAppTheme();
 
   return (
     <Tabs
       tabBar={(props) => <AppTabBar {...props} />}
       screenOptions={{
         headerShown: false,
-        animation: reduceMotion ? "none" : "shift",
+        ...(reduceMotion || tabs === "none"
+          ? { animation: "none" }
+          : tabTransition(tabMove(tabs), width, height, animations.durationNormal)),
         sceneStyle: { backgroundColor: "transparent" },
       }}
     >

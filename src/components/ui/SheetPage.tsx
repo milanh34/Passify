@@ -5,10 +5,11 @@
 // mode options and the hidden accounts list.
 
 import React, { useDeferredValue } from "react";
-import { Modal, ScrollView, StyleSheet, View } from "react-native";
+import { ScrollView, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useAppTheme } from "../../themes/hooks/useAppTheme";
 import ScreenHeader from "./ScreenHeader";
+import AppModal from "./AppModal";
 
 type SheetPageProps = {
   visible: boolean;
@@ -31,7 +32,7 @@ export default function SheetPage({
   const theme = useAppTheme();
   const insets = useSafeAreaInsets();
   return (
-    <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
+    <AppModal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
       <View style={[styles.root, theme.surfaces.screen]}>
         <ScreenHeader title={title} subtitle={subtitle} onBack={onClose} backIcon="close" />
         {fill ? (
@@ -51,7 +52,7 @@ export default function SheetPage({
           </ScrollView>
         )}
       </View>
-    </Modal>
+    </AppModal>
   );
 }
 

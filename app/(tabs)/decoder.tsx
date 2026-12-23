@@ -1,7 +1,14 @@
 // app/(tabs)/decoder.tsx
 
 import React, { useState, useRef, useEffect } from "react";
-import { View, Text, StyleSheet, ScrollView, RefreshControl } from "react-native";
+import {
+  View,
+  Text,
+  StyleSheet,
+  ScrollView,
+  RefreshControl,
+  type ScrollViewInstance,
+} from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useRouter, useFocusEffect } from "expo-router";
 import { useDb } from "../../src/context/DbContext";
@@ -18,7 +25,6 @@ import PasswordField from "../../src/components/tool/PasswordField";
 import { Ionicons } from "@expo/vector-icons";
 import { MotiView } from "../../src/lib/moti";
 import { WaterStrip } from "../../src/components/ui/PageTop";
-import ScreenFade from "../../src/components/ui/ScreenFade";
 import Toast from "../../src/components/Toast";
 import { useTabBarSpace } from "../../src/components/tabBarLayout";
 import ProgressBar from "../../src/components/ProgressBar";
@@ -693,7 +699,7 @@ export default function DecoderScreen() {
 
   return (
     <View style={styles.container}>
-      <ScreenFade>
+      <>
         <ScrollView
           keyboardShouldPersistTaps="handled"
           contentContainerStyle={[
@@ -894,7 +900,7 @@ export default function DecoderScreen() {
             </MotiView>
           )}
         </ScrollView>
-      </ScreenFade>
+      </>
       {/* Keeps the clock readable once the page has scrolled. */}
       <WaterStrip height={insets.top + 8} fade />
 

@@ -2,7 +2,6 @@
 
 import React, { useState, useCallback } from "react";
 import {
-  Modal,
   View,
   Text,
   TextInput,
@@ -24,6 +23,7 @@ import IconButton from "./IconButton";
 import { useDb } from "../context/DbContext";
 import { fuzzySearchStrings } from "../utils/fuzzySearch";
 import { depsChanged } from "../utils/depsChanged";
+import AppModal from "./ui/AppModal";
 
 type SchemaField = {
   id: string;
@@ -226,7 +226,7 @@ export default function SchemaModal({
   ];
 
   return (
-    <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
+    <AppModal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
       <View style={[styles.modalContainer, theme.surfaces.screen]}>
         <KeyboardAvoidingView
           behavior={Platform.OS === "ios" ? "padding" : "height"}
@@ -589,7 +589,7 @@ export default function SchemaModal({
           <FormFooter onCancel={onClose} onSave={handleSave} saveLabel="Save Fields" />
         </KeyboardAvoidingView>
       </View>
-    </Modal>
+    </AppModal>
   );
 }
 

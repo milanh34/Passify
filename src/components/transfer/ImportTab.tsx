@@ -8,7 +8,6 @@ import {
   TextInput,
   ScrollView,
   Pressable,
-  Modal,
   KeyboardAvoidingView,
   Platform,
 } from "react-native";
@@ -43,6 +42,7 @@ import {
 import { CustomFormat } from "../../utils/formats/types";
 import { log } from "@/src/utils/logger";
 import type { ScrollViewInstance } from "react-native";
+import AppModal from "../ui/AppModal";
 
 interface ConflictDecision {
   platformId: string;
@@ -517,7 +517,7 @@ export default function ImportTab() {
         </View>
       </ScrollView>
 
-      <Modal
+      <AppModal
         visible={expandModalVisible}
         animationType="slide"
         onRequestClose={handleCloseExpandModal}
@@ -633,7 +633,7 @@ export default function ImportTab() {
             </Pressable>
           </View>
         </View>
-      </Modal>
+      </AppModal>
 
       <ConflictModal
         visible={conflictModalVisible}

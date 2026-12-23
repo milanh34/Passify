@@ -1,7 +1,7 @@
 // src/components/ConfirmModal.tsx
 
 import React from "react";
-import { View, Text, StyleSheet, Modal, Pressable, Platform } from "react-native";
+import { View, Text, StyleSheet, Pressable, Platform } from "react-native";
 import { BlurView } from "expo-blur";
 import { Ionicons } from "@expo/vector-icons";
 import { MotiView } from "../lib/moti";
@@ -9,6 +9,7 @@ import { useAppTheme } from "../themes/hooks/useAppTheme";
 import { headingText } from "../themes/layouts";
 import { textColorOn } from "../themes/contrast";
 import DuelDialog from "./art/duel/DuelDialog";
+import AppModal from "./ui/AppModal";
 
 interface ConfirmModalProps {
   visible: boolean;
@@ -62,7 +63,7 @@ export default function ConfirmModal({
   const centered = variant === "solid";
 
   return (
-    <Modal
+    <AppModal
       visible={visible}
       transparent
       animationType="fade"
@@ -173,7 +174,7 @@ export default function ConfirmModal({
           </MotiView>
         </BlurView>
       </View>
-    </Modal>
+    </AppModal>
   );
 }
 

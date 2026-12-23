@@ -7,7 +7,6 @@ import { MotiView } from "../../src/lib/moti";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useAppTheme } from "../../src/themes/hooks/useAppTheme";
 import HeaderTone from "../../src/components/ui/HeaderTone";
-import ScreenFade from "../../src/components/ui/ScreenFade";
 import { WaterStrip } from "../../src/components/ui/PageTop";
 import SegmentedSwitch from "../../src/components/ui/SegmentedSwitch";
 import { TourTarget } from "../../src/tour/TourContext";
@@ -47,7 +46,7 @@ export default function TransferScreen() {
   return (
     <View style={styles.root}>
       <WaterStrip height={insets.top + theme.spacing.xl * 2 + SWITCH_HEIGHT} />
-      <ScreenFade>
+      <View style={styles.root}>
         <View
           style={[
             styles.container,
@@ -74,7 +73,7 @@ export default function TransferScreen() {
             </Pane>
           )}
         </View>
-      </ScreenFade>
+      </View>
     </View>
   );
 }

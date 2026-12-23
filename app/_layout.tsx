@@ -1,13 +1,15 @@
 // app/_layout.tsx
 
 import { ThemeProvider } from "../src/context/ThemeContext";
-import { AnimationProvider } from "../src/context/AnimationContext";
 import { DbProvider, useDb } from "../src/context/DbContext";
 import { AuthProvider, useAuth } from "../src/context/AuthContext";
 import { StatusBar } from "expo-status-bar";
 import { NavigationBar } from "expo-navigation-bar";
-import { View, LogBox, ActivityIndicator, Text, Platform } from "react-native";
-import { useReducedMotion } from "react-native-reanimated";
+import { View, LogBox, ActivityIndicator, Text } from "react-native";
+import { pagePush } from "../src/utils/motion";
+import { motionSettings, usePreference } from "../src/utils/preferences";
+import { useReduceMotion } from "../src/utils/useReduceMotion";
+import { ReducedMotionConfig, ReduceMotion } from "react-native-reanimated";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import ErrorBoundary from "../src/components/ErrorBoundary";
 import DatabaseErrorScreen from "../src/components/DatabaseErrorScreen";
@@ -140,16 +142,13 @@ function DatabaseGate({ children }: { children: React.ReactNode }) {
 
 function RootStack() {
   const theme = useAppTheme();
-  const reduceMotion = useReducedMotion();
+  const reduceMotion = useReduceMotion();
 
-  // Screens pushed on top of the tabs: the native push on iOS (with swipe back), and the
-  // same parallax slide on Android. No animation when the system asks for reduced motion.
+  // Pages opened on top of the tabs come in the way Settings says.
+  const { pages } = usePreference(motionSettings);
   const pushOptions = {
-    animation: reduceMotion
-      ? ("none" as const)
-      : Platform.OS === "ios"
-        ? ("default" as const)
-        : ("ios_from_right" as const),
+    animation: reduceMotion ? ("none" as const) : pagePush(pages),
+    animationDuration: theme.animations.durationSlow,
   };
 
   return (
@@ -188,6 +187,12 @@ function RootStack() {
   );
 }
 
+/** Stops every animation while they're turned off in Settings. */
+function StillnessSetting() {
+  const { speed } = usePreference(motionSettings);
+  return speed === "off" ? <ReducedMotionConfig mode={ReduceMotion.Always} /> : null;
+}
+
 /** Status and navigation bar icons that stay readable on the current theme. */
 function SystemBars() {
   const theme = useAppTheme();
@@ -210,18 +215,17 @@ export default function RootLayout() {
       <GestureHandlerRootView style={{ flex: 1 }}>
         <DemoModeProvider>
           <ThemeProvider>
-            <AnimationProvider>
-              <AuthProvider>
-                <DbProvider>
-                  <TourProvider>
-                    <SystemBars />
-                    <RootStack />
-                    <DemoModeBanner />
-                    <TourOverlay />
-                  </TourProvider>
-                </DbProvider>
-              </AuthProvider>
-            </AnimationProvider>
+            <StillnessSetting />
+            <AuthProvider>
+              <DbProvider>
+                <TourProvider>
+                  <SystemBars />
+                  <RootStack />
+                  <DemoModeBanner />
+                  <TourOverlay />
+                </TourProvider>
+              </DbProvider>
+            </AuthProvider>
           </ThemeProvider>
         </DemoModeProvider>
       </GestureHandlerRootView>

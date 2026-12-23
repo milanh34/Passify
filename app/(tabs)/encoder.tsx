@@ -10,6 +10,7 @@ import {
   Image,
   RefreshControl,
   Platform,
+  type ScrollViewInstance,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useFocusEffect } from "expo-router";
@@ -29,7 +30,6 @@ import { useTabBarSpace } from "../../src/components/tabBarLayout";
 import { Ionicons } from "@expo/vector-icons";
 import { MotiView } from "../../src/lib/moti";
 import { WaterStrip } from "../../src/components/ui/PageTop";
-import ScreenFade from "../../src/components/ui/ScreenFade";
 import { encryptData } from "../../src/utils/crypto";
 import { bundleImagesForExport } from "../../src/utils/imageFields";
 import { saveFilesWithSAF, shareFile } from "../../src/utils/safFileManager";
@@ -412,7 +412,7 @@ export default function EncoderScreen() {
 
   return (
     <View style={styles.container}>
-      <ScreenFade>
+      <>
         <ScrollView
           keyboardShouldPersistTaps="handled"
           contentContainerStyle={[
@@ -669,7 +669,7 @@ export default function EncoderScreen() {
             </MotiView>
           )}
         </ScrollView>
-      </ScreenFade>
+      </>
       {/* Keeps the clock readable once the page has scrolled. */}
       <WaterStrip height={insets.top + 8} fade />
 

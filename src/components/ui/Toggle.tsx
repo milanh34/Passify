@@ -4,15 +4,11 @@
 
 import React, { useEffect } from "react";
 import { Pressable, StyleSheet, type ViewStyle } from "react-native";
-import Animated, {
-  useAnimatedStyle,
-  useReducedMotion,
-  useSharedValue,
-  withTiming,
-} from "react-native-reanimated";
+import Animated, { useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
 import { useAppTheme } from "../../themes/hooks/useAppTheme";
 import { KEY_HOT, KEY_INK } from "../../themes/cobalt";
 import { withSound } from "../../sound/sfx";
+import { useReduceMotion } from "../../utils/useReduceMotion";
 
 type ToggleProps = {
   value: boolean;
@@ -31,7 +27,7 @@ export default function Toggle({
   accessibilityLabel,
 }: ToggleProps) {
   const { colors, look } = useAppTheme();
-  const reduceMotion = useReducedMotion();
+  const reduceMotion = useReduceMotion();
   const variant = look.surface;
   const square = variant === "notched" || variant === "cut";
   const sticker = variant === "sticker";

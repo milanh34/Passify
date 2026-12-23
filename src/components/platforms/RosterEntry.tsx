@@ -8,7 +8,6 @@ import { Pressable, StyleSheet, Text, View, useWindowDimensions } from "react-na
 import Animated, {
   Easing,
   useAnimatedStyle,
-  useReducedMotion,
   useSharedValue,
   withSequence,
   withTiming,
@@ -19,8 +18,9 @@ import { DUEL_INK, DUEL_RED, cutCorner } from "../../themes/duelist";
 import PlatformIcon from "../PlatformIcon";
 import { fitFontSize } from "../../utils/fitText";
 import EntryActions from "./EntryActions";
-import { WipeIn } from "../art/duel/DuelKit";
+import { RowWipe } from "../art/duel/DuelKit";
 import { entryPress, type PlatformEntryProps } from "./types";
+import { useReduceMotion } from "../../utils/useReduceMotion";
 
 const HEIGHT = 84;
 const PANEL = 104;
@@ -31,7 +31,7 @@ const LETTER_WIDTH = 0.56;
 export default function RosterEntry(props: PlatformEntryProps) {
   const { name, platformName, iconKey, iconColor, detail, selected } = props;
   const { colors, typography, spacing, isDark } = useAppTheme();
-  const reduceMotion = useReducedMotion();
+  const reduceMotion = useReduceMotion();
   // What the panel, the buttons and the padding leave for the name.
   const nameWidth = useWindowDimensions().width - spacing.screenPadding * 2 - PANEL - 86;
   const nameSize = fitFontSize(name, typography.sizeXl + 2, nameWidth, LETTER_WIDTH, 0.6);
@@ -55,7 +55,7 @@ export default function RosterEntry(props: PlatformEntryProps) {
   const panel = selected || isDark ? DUEL_RED : DUEL_INK;
 
   return (
-    <WipeIn index={props.index} style={styles.wipe}>
+    <RowWipe index={props.index} style={styles.wipe}>
       <Pressable
         {...entryPress(props)}
         onPressIn={strike}
@@ -104,7 +104,7 @@ export default function RosterEntry(props: PlatformEntryProps) {
         </View>
         <Animated.View pointerEvents="none" style={[styles.slash, slash]} />
       </Pressable>
-    </WipeIn>
+    </RowWipe>
   );
 }
 

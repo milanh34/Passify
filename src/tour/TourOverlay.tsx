@@ -10,7 +10,6 @@ import { Ionicons } from "@expo/vector-icons";
 import Svg, { Path } from "react-native-svg";
 import Animated, {
   useAnimatedProps,
-  useReducedMotion,
   useSharedValue,
   withTiming,
   Easing,
@@ -23,6 +22,7 @@ import { useAppTheme } from "../themes/hooks/useAppTheme";
 import { headingText } from "../themes/layouts";
 import { useTour, TourRect } from "./TourContext";
 import TourHint from "./TourHint";
+import { useReduceMotion } from "../utils/useReduceMotion";
 
 const AnimatedPath = Animated.createAnimatedComponent(Path);
 
@@ -39,7 +39,7 @@ export default function TourOverlay() {
   // one is black in Midnight, for example.
   const accent = THEMES[useTheme().themeId].dark.accent;
   const corner = Math.min(18, theme.shapes.radiusMd + 4);
-  const reduceMotion = useReducedMotion();
+  const reduceMotion = useReduceMotion();
   const insets = useSafeAreaInsets();
   const { width: screenW, height: screenH } = useWindowDimensions();
   const [timedOutIndex, setTimedOutIndex] = useState(-1);

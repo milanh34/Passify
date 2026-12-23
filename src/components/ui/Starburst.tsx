@@ -9,7 +9,6 @@ import Animated, {
   Easing,
   cancelAnimation,
   useAnimatedStyle,
-  useReducedMotion,
   useSharedValue,
   withRepeat,
   withTiming,
@@ -17,6 +16,7 @@ import Animated, {
 import Svg, { Path } from "react-native-svg";
 import { useAppTheme } from "../../themes/hooks/useAppTheme";
 import { POP_INK } from "../../themes/pop";
+import { useReduceMotion } from "../../utils/useReduceMotion";
 
 const POINTS = 12;
 
@@ -39,7 +39,7 @@ type StarburstProps = {
 
 export default function Starburst({ icon, size, color, still = false }: StarburstProps) {
   const { colors } = useAppTheme();
-  const reduceMotion = useReducedMotion();
+  const reduceMotion = useReduceMotion();
   const turn = useSharedValue(0);
 
   useEffect(() => {

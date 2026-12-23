@@ -10,18 +10,18 @@ import Animated, {
   Easing,
   cancelAnimation,
   useAnimatedStyle,
-  useReducedMotion,
   useSharedValue,
   withRepeat,
   withTiming,
 } from "react-native-reanimated";
+import { useReduceMotion } from "../../utils/useReduceMotion";
 
 type TickerProps = { text: string; color: string; textStyle: TextStyle };
 
 const COPIES = 4;
 
 export default function Ticker({ text, color, textStyle }: TickerProps) {
-  const reduceMotion = useReducedMotion();
+  const reduceMotion = useReduceMotion();
   const showing = useIsFocused();
   const [width, setWidth] = useState(0);
   const moved = useSharedValue(0);

@@ -2,7 +2,6 @@
 
 import React, { useState, useMemo } from "react";
 import {
-  Modal,
   View,
   Text,
   TextInput,
@@ -37,6 +36,7 @@ import {
   StoredImage,
 } from "../utils/imageFields";
 import { depsChanged } from "../utils/depsChanged";
+import AppModal from "./ui/AppModal";
 
 type Field = { name: string; label: string; secure?: boolean };
 
@@ -523,7 +523,7 @@ export default function FormModal({
 
   return (
     <>
-      <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
+      <AppModal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
         <View style={[styles.modalContainer, theme.surfaces.screen]}>
           <KeyboardAvoidingView
             behavior={Platform.OS === "ios" ? "padding" : "height"}
@@ -573,7 +573,7 @@ export default function FormModal({
             <FormFooter onCancel={onClose} onSave={handleSave} saveLabel="Save Account" />
           </KeyboardAvoidingView>
         </View>
-      </Modal>
+      </AppModal>
 
       <PasswordGeneratorModal
         visible={showPasswordGenerator}
@@ -596,7 +596,7 @@ export default function FormModal({
         format={currentDateFormat}
       />
 
-      <Modal visible={resizePrompt.visible} transparent animationType="fade">
+      <AppModal visible={resizePrompt.visible} transparent animationType="fade">
         <View style={styles.darkOverlay}>
           <BlurView
             intensity={Platform.OS === "ios" ? 30 : 10}
@@ -793,7 +793,7 @@ export default function FormModal({
             </MotiView>
           </BlurView>
         </View>
-      </Modal>
+      </AppModal>
     </>
   );
 }

@@ -11,7 +11,6 @@ import Animated, {
   Easing,
   cancelAnimation,
   useAnimatedStyle,
-  useReducedMotion,
   useSharedValue,
   withRepeat,
   withTiming,
@@ -19,6 +18,7 @@ import Animated, {
 import { withAlpha } from "../themes/surfaces";
 import type { TourRect } from "./TourContext";
 import type { TourHintKind } from "./steps";
+import { useReduceMotion } from "../utils/useReduceMotion";
 
 const HAND_SIZE = 30;
 const CYCLE_MS = 1600;
@@ -37,7 +37,7 @@ export default function TourHint({
   accent: string;
   ink: string;
 }) {
-  const reduceMotion = useReducedMotion();
+  const reduceMotion = useReduceMotion();
   // 0 → 1 once per cycle; each hint maps it to its own motion.
   const t = useSharedValue(0);
 

@@ -1,10 +1,11 @@
 // src/components/transfer/ConflictModal.tsx
 
 import React from "react";
-import { Modal, View, Text, StyleSheet, Pressable } from "react-native";
+import { View, Text, StyleSheet, Pressable } from "react-native";
 import { MotiView } from "../../lib/moti";
 import { Ionicons } from "@expo/vector-icons";
 import { useAppTheme } from "../../themes/hooks/useAppTheme";
+import AppModal from "../ui/AppModal";
 
 /** update: overwrite the existing account; skip: keep it; add: keep both as separate accounts. */
 export type ConflictResolution = "update" | "skip" | "add";
@@ -36,7 +37,7 @@ export default function ConflictModal({ visible, conflict, onDecision }: Conflic
   const isSameEntry = conflict.identifierField === "id";
 
   return (
-    <Modal visible={visible} transparent animationType="fade" onRequestClose={() => {}}>
+    <AppModal visible={visible} transparent animationType="fade" onRequestClose={() => {}}>
       <View style={styles.modalBackdrop}>
         <MotiView
           from={{ opacity: 0, scale: 0.9 }}
@@ -251,7 +252,7 @@ export default function ConflictModal({ visible, conflict, onDecision }: Conflic
           </View>
         </MotiView>
       </View>
-    </Modal>
+    </AppModal>
   );
 }
 

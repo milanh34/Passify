@@ -21,6 +21,7 @@ import {
   ConnectedPlatform,
   toTitleCase,
 } from "../src/utils/connectedAccounts";
+import RowEntrance from "../src/components/ui/RowEntrance";
 
 export default function ConnectedAccountsScreen() {
   const { email, sourcePlatform, sourceAccountId, sourceAccountName } = useLocalSearchParams<{
@@ -119,7 +120,8 @@ export default function ConnectedAccountsScreen() {
     const isExpanded = expandedPlatforms.has(item.platformKey);
 
     return (
-      <MotiView
+      <RowEntrance
+        index={index}
         from={{ opacity: 0, translateY: 30 }}
         animate={{ opacity: 1, translateY: 0 }}
         transition={{
@@ -320,7 +322,7 @@ export default function ConnectedAccountsScreen() {
             )}
           </AnimatePresence>
         </View>
-      </MotiView>
+      </RowEntrance>
     );
   };
 

@@ -3,11 +3,12 @@
 // Choose a text format for import or export, or add, edit and delete custom ones.
 
 import React, { useState } from "react";
-import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useAppTheme } from "../../themes/hooks/useAppTheme";
 import { headingText, inputStyle } from "../../themes/layouts";
 import type { CustomFormat, Format } from "../../utils/formats/types";
+import AppModal from "../ui/AppModal";
 
 type FormatPickerProps = {
   formats: readonly Format[];
@@ -114,7 +115,12 @@ export default function FormatPicker({
         <Ionicons name="chevron-down" size={20} color={colors.accent} />
       </Pressable>
 
-      <Modal visible={open} transparent animationType="fade" onRequestClose={() => setOpen(false)}>
+      <AppModal
+        visible={open}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setOpen(false)}
+      >
         <Pressable
           accessibilityLabel="Close"
           onPress={() => setOpen(false)}
@@ -166,7 +172,7 @@ export default function FormatPicker({
             </ScrollView>
           </View>
         </Pressable>
-      </Modal>
+      </AppModal>
     </>
   );
 }

@@ -17,7 +17,6 @@ import {
 import Animated, {
   Easing,
   useAnimatedStyle,
-  useReducedMotion,
   useSharedValue,
   withDelay,
   withSequence,
@@ -25,6 +24,8 @@ import Animated, {
 } from "react-native-reanimated";
 import { DUEL_RED } from "../../../themes/duelist";
 import { animatesIn } from "../../../utils/entrance";
+import { motionSettings } from "../../../utils/preferences";
+import { useReduceMotion } from "../../../utils/useReduceMotion";
 
 const GLYPHS = "ABCDEFGHJKLMNPQRSTUVWXYZ0123456789#/<>";
 /** Frames of pure noise before the first letter settles. */
@@ -53,7 +54,7 @@ export function ScrambleText({
   numberOfLines?: number;
   delay?: number;
 }) {
-  const reduceMotion = useReducedMotion();
+  const reduceMotion = useReduceMotion();
   const [shown, setShown] = useState(() => scramble(text, 0));
   const [startedFor, setStartedFor] = useState(text);
 
@@ -109,7 +110,7 @@ export function WipeIn({
   children: React.ReactNode;
 }) {
   // Rows further down a list, or recreated while scrolling, are shown as they are.
-  const still = useReducedMotion() || !animatesIn(index);
+  const still = useReduceMotion() || !animatesIn(index);
   const progress = useSharedValue(still ? 2 : 0);
 
   useEffect(() => {
@@ -152,17 +153,31 @@ export function WipeIn({
   );
 }
 
-/** WipeIn when `on`, otherwise the content as it is. */
-export function MaybeWipeIn({
-  on,
+/**
+ * WipeIn for a list row, when `on` and Settings leaves rows to the theme; otherwise the
+ * row as it is.
+ */
+export function RowWipe({
+  on = true,
   index,
+  style,
   children,
 }: {
-  on: boolean;
+  on?: boolean;
   index?: number;
+  style?: StyleProp<ViewStyle>;
   children: React.ReactNode;
 }) {
-  return on ? <WipeIn index={index}>{children}</WipeIn> : <>{children}</>;
+  // Decided once: picking another animation must not rebuild the rows already there.
+  const [wipes] = useState(() => on && motionSettings.get().rows === "theme");
+  if (wipes) {
+    return (
+      <WipeIn index={index} style={style}>
+        {children}
+      </WipeIn>
+    );
+  }
+  return style ? <View style={style}>{children}</View> : <>{children}</>;
 }
 
 /** Four corner marks that close in on their box, like a target being locked. */
@@ -176,7 +191,7 @@ export function CornerBrackets({
   /** How far outside the box the corners sit; negative is outside. */
   inset?: number;
 }) {
-  const reduceMotion = useReducedMotion();
+  const reduceMotion = useReduceMotion();
   const lock = useSharedValue(reduceMotion ? 1 : 0);
 
   useEffect(() => {
@@ -211,7 +226,7 @@ export function CornerBrackets({
 
 /** A thin rule with tick marks, longer every fifth, drawing itself across. */
 export function TickRule({ color, accent = DUEL_RED }: { color: string; accent?: string }) {
-  const reduceMotion = useReducedMotion();
+  const reduceMotion = useReduceMotion();
   const draw = useSharedValue(reduceMotion ? 1 : 0);
 
   useEffect(() => {

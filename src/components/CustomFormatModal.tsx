@@ -2,7 +2,6 @@
 
 import React, { useState, useMemo } from "react";
 import {
-  Modal,
   View,
   Text,
   TextInput,
@@ -17,6 +16,7 @@ import { useAppTheme } from "../themes/hooks/useAppTheme";
 import { inputStyle } from "../themes/layouts";
 import { CustomFormat } from "../utils/formats/types";
 import { depsChanged } from "../utils/depsChanged";
+import AppModal from "./ui/AppModal";
 
 interface CustomFormatModalProps {
   visible: boolean;
@@ -103,7 +103,7 @@ export default function CustomFormatModal({
   };
 
   return (
-    <Modal visible={visible} animationType="slide" transparent>
+    <AppModal visible={visible} animationType="slide" transparent>
       <KeyboardAvoidingView
         behavior={Platform.OS === "ios" ? "padding" : "height"}
         style={styles.modalContainer}
@@ -328,7 +328,7 @@ export default function CustomFormatModal({
           </View>
         </View>
       </KeyboardAvoidingView>
-    </Modal>
+    </AppModal>
   );
 }
 

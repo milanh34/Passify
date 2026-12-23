@@ -1,15 +1,7 @@
 // src/components/PINInputModal.tsx
 
 import React, { useState, useEffect, useRef, useCallback } from "react";
-import {
-  View,
-  Text,
-  StyleSheet,
-  Pressable,
-  Modal,
-  ActivityIndicator,
-  type ViewStyle,
-} from "react-native";
+import { View, Text, StyleSheet, Pressable, ActivityIndicator, type ViewStyle } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { MotiView, AnimatePresence } from "../lib/moti";
 import { KEY, KEY_INK, KEY_SIDE } from "../themes/cobalt";
@@ -26,6 +18,7 @@ import {
   DATA_WIPE_WARNING_THRESHOLD,
 } from "../utils/pinAttemptTracker";
 import { log } from "../utils/logger";
+import AppModal from "./ui/AppModal";
 
 interface PINInputModalProps {
   visible: boolean;
@@ -489,7 +482,7 @@ function PINPad({
   };
 
   return (
-    <Modal visible={visible} animationType="fade" transparent onRequestClose={onCancel}>
+    <AppModal visible={visible} animationType="fade" transparent onRequestClose={onCancel}>
       <View style={[styles.modalOverlay, theme.surfaces.screen]}>
         <PageWater />
         <MotiView
@@ -633,7 +626,7 @@ function PINPad({
           {renderLoadingOverlay()}
         </MotiView>
       </View>
-    </Modal>
+    </AppModal>
   );
 }
 

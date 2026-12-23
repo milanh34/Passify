@@ -13,7 +13,6 @@ import { View, Text, Pressable, StyleSheet, LayoutChangeEvent, ViewStyle } from 
 import type { BottomTabBarProps } from "expo-router/tabs";
 import Animated, {
   useAnimatedStyle,
-  useReducedMotion,
   useSharedValue,
   withSpring,
   type SharedValue,
@@ -30,6 +29,7 @@ import { PaperEdge } from "./art/paper/PaperKit";
 import TabFlourish from "./TabFlourish";
 import { FLOATING_BAR_HEIGHT, TAB_HOP, floatingBarBottom, isFloatingBar } from "./tabBarLayout";
 import { playSound } from "../sound/sfx";
+import { useReduceMotion } from "../utils/useReduceMotion";
 
 /** Space between a floating bar's edge and its active-tab highlight, on every side. */
 const HIGHLIGHT_INSET = 5;
@@ -46,7 +46,7 @@ export default function AppTabBar({
 }: BottomTabBarProps) {
   const theme = useAppTheme();
   const variant = theme.look.tabBar;
-  const reduceMotion = useReducedMotion();
+  const reduceMotion = useReduceMotion();
   const [rowWidth, setRowWidth] = useState(0);
   const tabCount = state.routes.length;
   const tabWidth = rowWidth / Math.max(tabCount, 1);
@@ -324,7 +324,7 @@ function HopBlock({
 
 /** Harbor's tab icon: the open one floats up through the edge of the bar on a buoy. */
 function Buoy({ up, children }: { up: boolean; children: React.ReactNode }) {
-  const reduceMotion = useReducedMotion();
+  const reduceMotion = useReduceMotion();
   const afloat = useSharedValue(up ? 1 : 0);
   useEffect(() => {
     const target = up ? 1 : 0;

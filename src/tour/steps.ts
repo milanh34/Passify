@@ -173,7 +173,7 @@ export const TOUR_STEPS: TourStep[] = [
     target: "settings-appearance",
     route: "/settings",
     title: "Make it yours",
-    body: "Pick from eight themes, each with a light and a dark version. Sounds and screen animation are here too.",
+    body: "Pick from eight themes, each with a light and a dark version. Sounds and animations are here too.",
     action: "info",
   },
   {

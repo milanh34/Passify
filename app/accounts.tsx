@@ -9,7 +9,6 @@ import {
   Pressable,
   RefreshControl,
   Image,
-  Modal,
   Dimensions,
 } from "react-native";
 import { useLocalSearchParams, useNavigation, useFocusEffect, useRouter } from "expo-router";
@@ -40,7 +39,7 @@ import Toast from "../src/components/Toast";
 import SearchBar from "../src/components/SearchBar";
 import AccountSortModal from "../src/components/AccountSortModal";
 import AccountHead from "../src/components/accounts/AccountHead";
-import { CornerBrackets, MaybeWipeIn } from "../src/components/art/duel/DuelKit";
+import { CornerBrackets, RowWipe } from "../src/components/art/duel/DuelKit";
 import PlatformIcon from "../src/components/PlatformIcon";
 import { searchAccounts, debounceSearch } from "../src/utils/searchAccounts";
 import { sortAccounts, AccountSortOption } from "../src/utils/sortAccounts";
@@ -70,7 +69,8 @@ import {
   usePreference,
 } from "../src/utils/preferences";
 import { playSound } from "../src/sound/sfx";
-import { animatesIn } from "../src/utils/entrance";
+import RowEntrance from "../src/components/ui/RowEntrance";
+import AppModal from "../src/components/ui/AppModal";
 
 // Shared so the add-account form keeps what was typed when this screen re-renders.
 const EMPTY_ACCOUNT = {};
@@ -773,9 +773,9 @@ export default function AccountsScreen() {
               : item[displayField] || item.name || "Unnamed Account";
 
             return (
-              <MotiView
-                key={item.id}
-                from={animatesIn(index) ? { opacity: 0, translateY: 50 } : undefined}
+              <RowEntrance
+                index={index}
+                from={{ opacity: 0, translateY: 50 }}
                 animate={{ opacity: 1, translateY: 0 }}
                 transition={{
                   type: "timing",
@@ -787,7 +787,7 @@ export default function AccountsScreen() {
                   id={index === 0 ? "accounts-card" : `account-${item.id}`}
                   onActivate={() => handleCardPress(item.id)}
                 >
-                  <MaybeWipeIn on={duel} index={index}>
+                  <RowWipe on={duel} index={index}>
                     <Pressable
                       onPress={() => handleCardPress(item.id)}
                       onLongPress={() => handleLongPress(item.id)}
@@ -1034,9 +1034,9 @@ export default function AccountsScreen() {
                         )}
                       </AnimatePresence>
                     </Pressable>
-                  </MaybeWipeIn>
+                  </RowWipe>
                 </TourTarget>
-              </MotiView>
+              </RowEntrance>
             );
           }}
           ListEmptyComponent={
@@ -1059,7 +1059,7 @@ export default function AccountsScreen() {
             </View>
           }
         />
-        <Modal visible={viewingImages !== null} transparent animationType="fade">
+        <AppModal visible={viewingImages !== null} transparent animationType="fade">
           <View style={{ flex: 1, backgroundColor: "rgba(0,0,0,0.95)" }}>
             <View
               style={{
@@ -1136,7 +1136,7 @@ export default function AccountsScreen() {
               )}
             />
           </View>
-        </Modal>
+        </AppModal>
       </View>
 
       {isSelectionMode && selectedAccounts.size > 0 ? (

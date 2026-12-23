@@ -2,7 +2,6 @@
 
 import React, { useState, useMemo } from "react";
 import {
-  Modal,
   View,
   Text,
   TextInput,
@@ -33,6 +32,7 @@ import { useDb } from "../context/DbContext";
 import { DEFAULT_GROUP_LABELS } from "../utils/platformGroups";
 import { withSystemUI } from "../utils/inactivityTracker";
 import { depsChanged } from "../utils/depsChanged";
+import AppModal from "./ui/AppModal";
 
 const NO_GROUPS: string[] = [];
 
@@ -248,7 +248,7 @@ export default function PlatformFormModal({
   ];
 
   return (
-    <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
+    <AppModal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
       <View style={[styles.page, theme.surfaces.screen]}>
         <KeyboardAvoidingView
           behavior={Platform.OS === "ios" ? "padding" : "height"}
@@ -452,7 +452,7 @@ export default function PlatformFormModal({
           <FormFooter onCancel={onClose} onSave={handleSave} saveLabel="Save Platform" />
         </KeyboardAvoidingView>
       </View>
-    </Modal>
+    </AppModal>
   );
 }
 

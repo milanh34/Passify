@@ -8,7 +8,7 @@ import { View, Text, StyleSheet, Pressable, ActivityIndicator } from "react-nati
 import { useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
-import { useReducedMotion } from "react-native-reanimated";
+import { useReduceMotion } from "../src/utils/useReduceMotion";
 import { MotiView } from "../src/lib/moti";
 import { completeOnboarding } from "../src/utils/onboardingState";
 import { useAppTheme } from "../src/themes/hooks/useAppTheme";
@@ -41,7 +41,7 @@ function Welcome() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const theme = useAppTheme();
-  const reduceMotion = useReducedMotion();
+  const reduceMotion = useReduceMotion();
   const tour = useTour();
   const { setDemoModeEnabled } = useDemoMode();
   const { refreshDatabase } = useDb();

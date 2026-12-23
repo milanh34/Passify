@@ -13,7 +13,6 @@ import {
 } from "react-native";
 import { useRouter, useFocusEffect } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
-import ScreenFade from "../../src/components/ui/ScreenFade";
 import RowEntrance from "../../src/components/ui/RowEntrance";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTheme } from "../../src/context/ThemeContext";
@@ -466,13 +465,13 @@ export default function ManageScreen() {
     }
   };
 
-  const exitSelectionMode = () => {
+  const exitSelectionMode = useCallback(() => {
     setIsSelectionMode(false);
     setSelectedPlatforms(new Set());
     if (isAuthEnabled) {
       updateActivity();
     }
-  };
+  }, [isAuthEnabled, updateActivity]);
 
   const openPlatformEditor = (platform: SortablePlatform) => {
     setPlatformModal({ visible: true, editing: platform });
@@ -548,7 +547,7 @@ export default function ManageScreen() {
       ]}
     >
       <PageTop height={insets.top + theme.spacing.lg + 50} />
-      <ScreenFade>
+      <View style={styles.root}>
         <View
           style={[
             styles.headerRow,
@@ -728,6 +727,8 @@ export default function ManageScreen() {
 
         <FlatList
           data={listRows}
+          keyboardShouldPersistTaps="handled"
+          keyboardDismissMode="on-drag"
           keyExtractor={(i) =>
             i.type === "group"
               ? `group-${i.group}`
@@ -871,7 +872,7 @@ export default function ManageScreen() {
               return (
                 <RowEntrance
                   index={index}
-                  off={theme.look.list === "roster"}
+                  drawsOwn={theme.look.list === "roster"}
                   from={{ opacity: 0, translateY: 26 }}
                   animate={{ opacity: 1, translateY: 0 }}
                   transition={{
@@ -1081,7 +1082,7 @@ export default function ManageScreen() {
             </View>
           }
         />
-      </ScreenFade>
+      </View>
 
       {isSelectionMode && selectedPlatforms.size > 0 && (
         <View

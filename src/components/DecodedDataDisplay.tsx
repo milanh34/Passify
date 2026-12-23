@@ -7,7 +7,6 @@ import {
   StyleSheet,
   Pressable,
   ScrollView,
-  Modal,
   Image,
   useWindowDimensions,
 } from "react-native";
@@ -18,6 +17,7 @@ import { toTitleCase } from "../utils/transferParser";
 import { sortByName } from "../utils/sortByName";
 import { copySensitive } from "../utils/secureClipboard";
 import { isImageField, getImageDataUri, StoredImage } from "../utils/imageFields";
+import AppModal from "./ui/AppModal";
 
 export type DecodeSelection = {
   [platformId: string]: {
@@ -438,7 +438,7 @@ export default function DecodedDataDisplay({
         );
       })}
 
-      <Modal visible={viewingImages !== null} transparent animationType="slide">
+      <AppModal visible={viewingImages !== null} transparent animationType="slide">
         <View style={{ flex: 1, backgroundColor: "rgba(0,0,0,0.95)", justifyContent: "center" }}>
           <Pressable
             onPress={() => setViewingImages(null)}
@@ -479,7 +479,7 @@ export default function DecodedDataDisplay({
             ))}
           </ScrollView>
         </View>
-      </Modal>
+      </AppModal>
     </View>
   );
 }

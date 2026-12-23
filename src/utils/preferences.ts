@@ -8,6 +8,7 @@ import { useSyncExternalStore } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { DATE_FORMAT_OPTIONS, type DateFormatOption } from "./dateFormat";
 import { PHONE_FORMAT_OPTIONS, type PhoneFormatOption } from "./phoneFormat";
+import { DEFAULT_MOTION, type MotionSettings } from "./motion";
 import type { PlatformViewMode } from "./platformGroups";
 import { ACCOUNT_SORT_OPTIONS, type AccountSortOption } from "./sortAccounts";
 import { SORT_OPTIONS, type SortOption } from "./sortPlatforms";
@@ -130,6 +131,13 @@ export const platformView = preference<PlatformViewMode>(
   oneOf<PlatformViewMode>([{ id: "grouped" }, { id: "ungrouped" }])
 );
 
+export const motionSettings = preference<MotionSettings>(
+  "@PM:motion",
+  DEFAULT_MOTION,
+  (stored) => ({ ...DEFAULT_MOTION, ...JSON.parse(stored) }),
+  JSON.stringify
+);
+
 const ALL: readonly Pick<Preference<unknown>, "key" | "restore">[] = [
   hiddenAccounts,
   privacyMode,
@@ -138,6 +146,7 @@ const ALL: readonly Pick<Preference<unknown>, "key" | "restore">[] = [
   platformSort,
   accountSort,
   platformView,
+  motionSettings,
 ];
 
 /** Reads every preference in one go. Called once, before the first screen is drawn. */
