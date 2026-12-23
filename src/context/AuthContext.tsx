@@ -50,6 +50,16 @@ const DEFAULT_PREFERENCES: AuthPreferences = {
   lastUnlockMethod: "none",
 };
 
+async function readAuthPreferences(): Promise<AuthPreferences> {
+  try {
+    const stored = await AsyncStorage.getItem(AUTH_PREFERENCES_KEY);
+    return { ...DEFAULT_PREFERENCES, ...(stored ? JSON.parse(stored) : null) };
+  } catch (error) {
+    log.error("Load auth preferences error:", error);
+    return DEFAULT_PREFERENCES;
+  }
+}
+
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [isLocked, setIsLocked] = useState(true);
   const [isInitialized, setIsInitialized] = useState(false);
@@ -58,18 +68,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [isPINConfigured, setIsPINConfigured] = useState(false);
 
   const appState = useRef(AppState.currentState);
-
-  const loadPreferences = useCallback(async () => {
-    try {
-      const stored = await AsyncStorage.getItem(AUTH_PREFERENCES_KEY);
-      if (stored) {
-        const parsed = JSON.parse(stored);
-        setPreferences({ ...DEFAULT_PREFERENCES, ...parsed });
-      }
-    } catch (error) {
-      log.error("Load auth preferences error:", error);
-    }
-  }, []);
 
   const savePreferences = useCallback(async (newPrefs: AuthPreferences) => {
     try {
@@ -87,20 +85,17 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     const initialize = async () => {
       log.info("🔐 Initializing AuthContext...");
 
-      await loadPreferences();
-
-      const capability = await checkBiometricCapability();
-      setBiometricCapability(capability);
-
-      const hasPIN = await isPINSet();
-      setIsPINConfigured(hasPIN);
-
-      const stored = await AsyncStorage.getItem(AUTH_PREFERENCES_KEY);
-      const savedPrefs = stored ? JSON.parse(stored) : DEFAULT_PREFERENCES;
-
+      const [savedPrefs, capability, hasPIN] = await Promise.all([
+        readAuthPreferences(),
+        checkBiometricCapability(),
+        isPINSet(),
+      ]);
       const locked = (savedPrefs.biometricEnabled && capability.isAvailable) || hasPIN;
-      setIsLocked(locked);
 
+      setPreferences(savedPrefs);
+      setBiometricCapability(capability);
+      setIsPINConfigured(hasPIN);
+      setIsLocked(locked);
       setIsInitialized(true);
       log.info("✅ AuthContext initialized:", {
         biometric: capability.isAvailable,
@@ -110,7 +105,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     };
 
     initialize();
-  }, [loadPreferences]);
+  }, []);
 
   // Whether the app really reached the background since it was last active. iOS also
   // reports a brief "inactive" for things like Face ID prompts and Control Centre,
