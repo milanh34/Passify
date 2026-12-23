@@ -1,0 +1,114 @@
+# What is left out of the upload to EAS Build. EAS reads this instead of .gitignore,
+# so it repeats everything from there.
+
+# Learn more https://docs.github.com/en/get-started/getting-started-with-git/ignoring-files
+
+# vscode
+.vscode/
+
+# dependencies
+node_modules/
+
+# Expo
+.expo/
+dist/
+web-build/
+expo-env.d.ts
+
+# Native
+.kotlin/
+*.orig.*
+*.jks
+*.p8
+*.p12
+*.key
+*.mobileprovision
+
+# Metro
+.metro-health-check*
+
+# debug
+npm-debug.*
+yarn-debug.*
+yarn-error.*
+
+# macOS
+.DS_Store
+*.pem
+
+# local env files
+.env*.local
+
+# typescript
+*.tsbuildinfo
+
+app-example
+
+# generated native folders
+/ios
+/android
+
+# python
+*.py
+
+# Text
+*.txt
+
+# Expo
+expo-env.d.ts
+.expo/
+
+# Development files
+assets/database.json
+
+# Build outputs
+dist/
+android/
+ios/
+
+# IDE
+.idea/
+.vscode/
+
+# Test
+coverage/
+__tests__/
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Environment
+.env
+.env.local
+.env.*.local
+
+# Misc
+.DS_Store
+*.pem
+
+# Not needed to build the app
+.git/
+/docs/
+/screenshots/
+*.md
+LICENSE
+.prettierrc
+.prettierignore
+eslint.config.js
+
+# Old README pictures the app does not use
+/assets/images/platforms.png
+/assets/images/accounts.png
+/assets/images/connected.png
+/assets/images/settings.png
+/assets/images/encoder.png
+/assets/images/decoder.png
+/assets/images/generator.png
+/assets/images/biometric.png
+/assets/images/themes.png
+/assets/images/fonts.png
+/assets/images/animations.png
+/assets/images/display.png
