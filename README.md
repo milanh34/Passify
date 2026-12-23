@@ -136,9 +136,9 @@
 ### Eight themes
 
 <p>
-<img src="docs/screenshots/theme-harbor.png" width="180" alt="The Harbor theme in dark"/>
+<img src="docs/screenshots/theme-midnight.png" width="180" alt="The Midnight theme in light"/>
 &nbsp;&nbsp;
-<img src="docs/screenshots/theme-midnight.png" width="180" alt="The Midnight theme"/>
+<img src="docs/screenshots/theme-harbor.png" width="180" alt="The Harbor theme"/>
 &nbsp;&nbsp;
 <img src="docs/screenshots/theme-pop.png" width="180" alt="The Pop theme"/>
 &nbsp;&nbsp;
@@ -161,8 +161,8 @@
 
 | Theme        | What it's like                                              |
 | :----------- | :---------------------------------------------------------- |
-| **Harbor**   | Navy water, a cream shore and a coral light. The default    |
-| **Midnight** | Black and white, no borders, true black at night            |
+| **Midnight** | Black and white, true black at night. The default           |
+| **Harbor**   | Navy water, a cream shore and a coral light                 |
 | **Pop**      | Chunky stickers that slam when you press them               |
 | **Duelist**  | Bold red with sharp cut corners                             |
 | **Papercut** | Layers of coloured paper, cut and stacked                   |
@@ -273,7 +273,7 @@ graph TB
         AUTH["AuthContext<br/>(Biometric/PIN)"]
         DB["DbContext<br/>(CRUD Ops)"]
         THEME["ThemeContext<br/>(8 Themes)"]
-        ANIM["AnimationContext<br/>(Screen animations)"]
+        PREFS["Preferences<br/>(Animations, privacy, formats)"]
     end
 
     subgraph SERVICES["🔧 Service Layer"]
@@ -289,7 +289,7 @@ graph TB
     end
 
     TABS --> SCREENS --> COMPONENTS
-    COMPONENTS --> AUTH & DB & THEME & ANIM
+    COMPONENTS --> AUTH & DB & THEME & PREFS
     AUTH --> CRYPTO
     DB --> CRYPTO & STORAGE & SEARCH & CONN
     CRYPTO --> SECURE
