@@ -1,17 +1,20 @@
 // src/components/transfer/ExportTab.tsx
 
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import { View, Text, StyleSheet, ScrollView } from "react-native";
+import { useFocusEffect } from "expo-router";
 import { useDb } from "../../context/DbContext";
 import { useAppTheme } from "../../themes/hooks/useAppTheme";
 import ToolHero from "../tool/ToolHero";
 import ToolStep from "../tool/ToolStep";
 import ToolButton from "../tool/ToolButton";
 import FormatPicker from "../tool/FormatPicker";
-import AccountPicker from "../tool/AccountPicker";
+import AccountsStep from "../tool/AccountsStep";
 import ToolLink from "../tool/ToolLink";
 import { MotiView } from "../../lib/moti";
-import { toTitleCase } from "../../utils/transferParser";
+import { getPlatformName } from "../../utils/platformGroups";
+import { sortByName } from "../../utils/sortByName";
+import { useAccountSelection } from "../../utils/useAccountSelection";
 import Toast from "../Toast";
 import { useTabBarSpace } from "../tabBarLayout";
 import { copySensitive, CLIPBOARD_CLEAR_BULK_MS } from "../../utils/secureClipboard";
@@ -25,14 +28,6 @@ import {
 } from "../../utils/formats/custom";
 import { CustomFormat } from "../../utils/formats/types";
 import { log } from "@/src/utils/logger";
-import type { CustomGroup } from "../../utils/platformGroups";
-
-type Selection = {
-  [platformId: string]: {
-    selected: boolean;
-    accounts: { [accountId: string]: boolean };
-  };
-};
 
 type ExportTabProps = {
   /** A group to select straight away, sent from Manage's group bar. */
@@ -42,10 +37,9 @@ type ExportTabProps = {
 export default function ExportTab({ groupRequest }: ExportTabProps) {
   const theme = useAppTheme();
   const tabBarSpace = useTabBarSpace();
-  const { database, schemas, platformsMetadata, customGroups } = useDb();
-  const [activeGroupId, setActiveGroupId] = useState<string | null>(null);
-
-  const [selection, setSelection] = useState<Selection>({});
+  const { database, schemas, platformsMetadata } = useDb();
+  const choice = useAccountSelection("none");
+  const { platformIds, selection, count: selectedCount } = choice;
   const [showToast, setShowToast] = useState(false);
   const [toastMessage, setToastMessage] = useState("");
   const [toastType, setToastType] = useState<"success" | "error" | "info" | "warning">("success");
@@ -55,15 +49,12 @@ export default function ExportTab({ groupRequest }: ExportTabProps) {
   const [showCustomModal, setShowCustomModal] = useState(false);
   const [editingCustom, setEditingCustom] = useState<CustomFormat | null>(null);
 
-  const platformIds = Object.keys(database).sort((a, b) => {
-    const nameA = (database[a]?.[0]?.platform || toTitleCase(a.replace(/_/g, " "))).toLowerCase();
-    const nameB = (database[b]?.[0]?.platform || toTitleCase(b.replace(/_/g, " "))).toLowerCase();
-    return nameA.localeCompare(nameB);
-  });
-
   useEffect(() => {
     getCustomFormats().then(setCustomFormats);
   }, []);
+
+  // Plain-text passwords shouldn't still be on screen on coming back to this tab.
+  useFocusEffect(useCallback(() => () => setExportedText(""), []));
 
   const loadCustomFormats = async () => {
     setCustomFormats(await getCustomFormats());
@@ -79,129 +70,27 @@ export default function ExportTab({ groupRequest }: ExportTabProps) {
     setTimeout(() => setShowToast(false), 3000);
   };
 
-  const togglePlatform = (platformId: string) => {
-    setSelection((prev) => {
-      const newSelection = { ...prev };
-      const isSelected = prev[platformId]?.selected || false;
-
-      if (!newSelection[platformId]) {
-        newSelection[platformId] = { selected: false, accounts: {} };
-      }
-
-      newSelection[platformId].selected = !isSelected;
-
-      const accounts = database[platformId] || [];
-      accounts.forEach((acc: any) => {
-        newSelection[platformId].accounts[acc.id] = !isSelected;
-      });
-
-      return newSelection;
-    });
-  };
-
-  const toggleAccount = (platformId: string, accountId: string) => {
-    setSelection((prev) => {
-      const newSelection = { ...prev };
-
-      if (!newSelection[platformId]) {
-        newSelection[platformId] = { selected: false, accounts: {} };
-      }
-
-      const isSelected = prev[platformId]?.accounts[accountId] || false;
-      newSelection[platformId].accounts[accountId] = !isSelected;
-
-      const accounts = database[platformId] || [];
-      const allSelected = accounts.every((acc: any) => newSelection[platformId].accounts[acc.id]);
-      newSelection[platformId].selected = allSelected;
-
-      return newSelection;
-    });
-  };
-
-  const getDisplayField = (platformId: string): string => {
-    return platformsMetadata[platformId]?.displayField || "name";
-  };
-
-  const getSortedAccounts = (accounts: any[], platformId: string): any[] => {
-    const displayField = getDisplayField(platformId);
-    return [...accounts].sort((a, b) => {
-      const valueA = (a[displayField] || a.name || "").toLowerCase();
-      const valueB = (b[displayField] || b.name || "").toLowerCase();
-      return valueA.localeCompare(valueB);
-    });
-  };
-
-  const selectGroup = (group: CustomGroup) => {
-    const members = new Set(group.assignedPlatforms);
-    const newSelection: Selection = {};
-    platformIds.forEach((platformId) => {
-      if (!members.has(platformId)) return;
-      const accountSelection: { [key: string]: boolean } = {};
-      (database[platformId] || []).forEach((acc: any) => {
-        accountSelection[acc.id] = true;
-      });
-      newSelection[platformId] = { selected: true, accounts: accountSelection };
-    });
-    setSelection(newSelection);
-    setExportedText("");
-    setActiveGroupId(group.id);
-  };
-
   // Each request is applied once; a later one for the same group still applies.
   const [handledRequestAt, setHandledRequestAt] = useState(0);
   if (groupRequest && groupRequest.at !== handledRequestAt) {
     setHandledRequestAt(groupRequest.at);
-    const group = customGroups.find((g) => g.id === groupRequest.groupId);
-    if (group) selectGroup(group);
-  }
-
-  const selectAll = () => {
-    setActiveGroupId(null);
-    const newSelection: Selection = {};
-    platformIds.forEach((platformId) => {
-      const accounts = database[platformId] || [];
-      const accountSelection: { [key: string]: boolean } = {};
-      accounts.forEach((acc: any) => {
-        accountSelection[acc.id] = true;
-      });
-      newSelection[platformId] = {
-        selected: true,
-        accounts: accountSelection,
-      };
-    });
-    setSelection(newSelection);
-  };
-
-  const deselectAll = () => {
-    setActiveGroupId(null);
-    setSelection({});
+    choice.selectGroup(groupRequest.groupId);
     setExportedText("");
-  };
+  }
 
   const handleExport = async () => {
     const selectedData: any = {};
 
-    const sortedPlatformIds = [...platformIds].sort((a, b) => {
-      const nameA = (database[a]?.[0]?.platform || toTitleCase(a.replace(/_/g, " "))).toLowerCase();
-      const nameB = (database[b]?.[0]?.platform || toTitleCase(b.replace(/_/g, " "))).toLowerCase();
-      return nameA.localeCompare(nameB);
-    });
-
-    for (const platformId of sortedPlatformIds) {
-      const platformSelection = selection[platformId];
-      if (!platformSelection) continue;
-
-      const rawAccounts = (database[platformId] || []).filter(
-        (acc: any) => platformSelection.accounts[acc.id]
+    for (const platformId of platformIds) {
+      const accounts = (database[platformId] || []).filter((account) =>
+        selection[platformId]?.has(account.id)
       );
+      if (accounts.length === 0) continue;
 
-      const selectedAccounts = getSortedAccounts(rawAccounts, platformId);
-
-      if (selectedAccounts.length > 0) {
-        const platformName =
-          selectedAccounts[0]?.platform || toTitleCase(platformId.replace(/_/g, " "));
-        selectedData[platformName] = selectedAccounts;
-      }
+      const displayField = platformsMetadata[platformId]?.displayField || "name";
+      selectedData[getPlatformName(platformId, accounts)] = sortByName(accounts, (account) =>
+        String(account[displayField] || account.name || "")
+      );
     }
 
     if (Object.keys(selectedData).length === 0) {
@@ -239,16 +128,6 @@ export default function ExportTab({ groupRequest }: ExportTabProps) {
       showToastMessage("Copied to clipboard! (clears in 60s)", "info");
     }
   };
-
-  const countSelected = () => {
-    let count = 0;
-    Object.values(selection).forEach((platform) => {
-      count += Object.values(platform.accounts).filter(Boolean).length;
-    });
-    return count;
-  };
-
-  const selectedCount = countSelected();
 
   const handleSaveCustomFormat = async (format: CustomFormat) => {
     await saveCustomFormat(format);
@@ -324,18 +203,7 @@ export default function ExportTab({ groupRequest }: ExportTabProps) {
           </ToolStep>
         ) : null}
 
-        <ToolStep step={exportedText ? 3 : 2} title="Accounts">
-          <AccountPicker
-            platformIds={platformIds}
-            selection={selection}
-            activeGroupId={activeGroupId}
-            onSelectGroup={selectGroup}
-            onTogglePlatform={togglePlatform}
-            onToggleAccount={toggleAccount}
-            onSelectAll={selectAll}
-            onDeselectAll={deselectAll}
-          />
-        </ToolStep>
+        <AccountsStep step={exportedText ? 3 : 2} choice={choice} />
       </ScrollView>
 
       {selectedCount > 0 && (

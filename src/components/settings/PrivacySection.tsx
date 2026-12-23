@@ -5,7 +5,11 @@
 
 import React, { useState, useEffect } from "react";
 import { getScreenshotAllowed, setScreenshotAllowed } from "../../utils/screenSecurity";
-import { getHiddenAccounts } from "../../utils/hiddenAccounts";
+import {
+  getHiddenAccounts,
+  setHiddenAccounts,
+  type HiddenAccountsMap,
+} from "../../utils/hiddenAccounts";
 import {
   getPrivacyModeSettings,
   PrivacyModeSettings,
@@ -13,7 +17,7 @@ import {
 } from "../../utils/privacyMode";
 import SheetPage from "../ui/SheetPage";
 import { SettingsGroup, SettingRow } from "./SettingRows";
-import HiddenAccountsSection from "./HiddenAccountsSection";
+import HiddenAccountsPage from "./HiddenAccountsPage";
 
 interface PrivacySectionProps {
   showToast: (message: string, type: "success" | "error" | "info" | "warning") => void;
@@ -50,18 +54,13 @@ const HIDES = [
 export default function PrivacySection({ showToast }: PrivacySectionProps) {
   const [screenshotAllowed, setScreenshotAllowedState] = useState(false);
   const [privacyMode, setPrivacyMode] = useState<PrivacyModeSettings | null>(null);
-  const [hiddenCount, setHiddenCount] = useState(0);
+  const [hidden, setHidden] = useState<HiddenAccountsMap>({});
   const [page, setPage] = useState<"hides" | "hidden" | null>(null);
-
-  const countHidden = () =>
-    getHiddenAccounts().then((map) =>
-      setHiddenCount(Object.values(map).reduce((sum, ids) => sum + ids.length, 0))
-    );
 
   useEffect(() => {
     getScreenshotAllowed().then(setScreenshotAllowedState);
     getPrivacyModeSettings().then(setPrivacyMode);
-    countHidden();
+    getHiddenAccounts().then(setHidden);
   }, []);
 
   const handleScreenshotToggle = async (block: boolean) => {
@@ -74,6 +73,12 @@ export default function PrivacySection({ showToast }: PrivacySectionProps) {
     setPrivacyMode(await updatePrivacyModeSettings(patch));
   };
 
+  const changeHidden = (next: HiddenAccountsMap) => {
+    setHidden(next);
+    setHiddenAccounts(next);
+  };
+
+  const hiddenCount = Object.values(hidden).reduce((sum, ids) => sum + ids.length, 0);
   const hiddenWhileOn = HIDES.filter(({ key }) => privacyMode?.[key]).length;
 
   return (
@@ -132,17 +137,12 @@ export default function PrivacySection({ showToast }: PrivacySectionProps) {
         </SettingsGroup>
       </SheetPage>
 
-      <SheetPage
+      <HiddenAccountsPage
         visible={page === "hidden"}
-        title="Hidden accounts"
-        subtitle="Never shown, even with privacy mode off"
-        onClose={() => {
-          setPage(null);
-          countHidden();
-        }}
-      >
-        <HiddenAccountsSection showToast={showToast} />
-      </SheetPage>
+        hidden={hidden}
+        onChange={changeHidden}
+        onClose={() => setPage(null)}
+      />
     </SettingsGroup>
   );
 }

@@ -18,9 +18,16 @@ const RADIUS = {
   keys: 6,
 };
 
-export default function CheckMark({ checked }: { checked: boolean }) {
+type CheckMarkProps = {
+  checked: boolean;
+  /** Some, but not all, of what this box stands for is ticked. */
+  partly?: boolean;
+};
+
+export default function CheckMark({ checked, partly = false }: CheckMarkProps) {
   const { colors, look } = useAppTheme();
   const variant = look.surface;
+  const filled = checked || partly;
   const outline = variant === "sticker" ? colors.surfaceBorder : colors.textMuted;
 
   return (
@@ -30,12 +37,14 @@ export default function CheckMark({ checked }: { checked: boolean }) {
         {
           borderRadius: RADIUS[variant],
           borderWidth: 2,
-          borderColor: checked && variant !== "sticker" ? colors.accent : outline,
-          backgroundColor: checked ? colors.accent : "transparent",
+          borderColor: filled && variant !== "sticker" ? colors.accent : outline,
+          backgroundColor: filled ? colors.accent : "transparent",
         },
       ]}
     >
-      {checked && <Ionicons name="checkmark" size={15} color={colors.onAccent} />}
+      {filled && (
+        <Ionicons name={checked ? "checkmark" : "remove"} size={15} color={colors.onAccent} />
+      )}
     </View>
   );
 }

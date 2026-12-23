@@ -1,6 +1,6 @@
 // app/(tabs)/encoder.tsx
 
-import React, { useState, useRef, useEffect, useMemo } from "react";
+import React, { useState, useRef, useEffect } from "react";
 import {
   View,
   Text,
@@ -20,10 +20,9 @@ import { useAppTheme } from "../../src/themes/hooks/useAppTheme";
 import ToolHero from "../../src/components/tool/ToolHero";
 import ToolStep from "../../src/components/tool/ToolStep";
 import ToolButton from "../../src/components/tool/ToolButton";
-import ToolLink from "../../src/components/tool/ToolLink";
 import ChoiceList, { type Choice } from "../../src/components/tool/ChoiceList";
 import PasswordField from "../../src/components/tool/PasswordField";
-import AccountPicker from "../../src/components/tool/AccountPicker";
+import AccountsStep from "../../src/components/tool/AccountsStep";
 import ProgressBar from "../../src/components/ProgressBar";
 import Toast from "../../src/components/Toast";
 import { useTabBarSpace } from "../../src/components/tabBarLayout";
@@ -36,9 +35,8 @@ import { bundleImagesForExport } from "../../src/utils/imageFields";
 import { saveFilesWithSAF, shareFile } from "../../src/utils/safFileManager";
 import { ProgressUpdate } from "../../src/types/progress";
 import { log } from "@/src/utils/logger";
-import { toTitleCase } from "../../src/utils/transferParser";
 import { TourTarget } from "../../src/tour/TourContext";
-import type { CustomGroup } from "../../src/utils/platformGroups";
+import { useAccountSelection } from "../../src/utils/useAccountSelection";
 import { takeGroupRequest } from "../../src/utils/pendingGroup";
 import { groupsForBackup } from "../../src/utils/backupGroups";
 import { pickKeys } from "../../src/utils/pickKeys";
@@ -52,18 +50,11 @@ import {
 } from "../../src/utils/backupImages";
 import * as ImagePicker from "expo-image-picker";
 
-type Selection = {
-  [platformId: string]: {
-    selected: boolean;
-    accounts: { [accountId: string]: boolean };
-  };
-};
-
 export default function EncoderScreen() {
   const theme = useAppTheme();
   const { database, schemas, platformsMetadata, customGroups } = useDb();
-  // The group picked in the group row; the backup then carries just that group.
-  const [activeGroupId, setActiveGroupId] = useState<string | null>(null);
+  const choice = useAccountSelection("all");
+  const { platformIds, selection, count: selectedCount } = choice;
   // A group sent here from Manage's group bar, applied once the screen is in view.
   const [requestedGroupId, setRequestedGroupId] = useState<string | null>(null);
   const insets = useSafeAreaInsets();
@@ -92,9 +83,6 @@ export default function EncoderScreen() {
   });
   const [showProgress, setShowProgress] = useState(false);
 
-  const [selection, setSelection] = useState<Selection>({});
-  const [isChoosingAccounts, setIsChoosingAccounts] = useState(false);
-
   const isMountedRef = useRef(true);
   const isProcessingRef = useRef(false);
 
@@ -104,33 +92,6 @@ export default function EncoderScreen() {
       isProcessingRef.current = false;
     };
   }, []);
-
-  const platformIds = useMemo(() => {
-    return Object.keys(database).sort((a, b) => {
-      const nameA = (database[a]?.[0]?.platform || toTitleCase(a.replace(/_/g, " "))).toLowerCase();
-      const nameB = (database[b]?.[0]?.platform || toTitleCase(b.replace(/_/g, " "))).toLowerCase();
-      return nameA.localeCompare(nameB);
-    });
-  }, [database]);
-
-  // Select everything again whenever the data changes.
-  const [selectionFor, setSelectionFor] = useState<typeof database | null>(null);
-  if (selectionFor !== database) {
-    setSelectionFor(database);
-    const newSelection: Selection = {};
-    platformIds.forEach((platformId) => {
-      const accounts = database[platformId] || [];
-      const accountSelection: { [key: string]: boolean } = {};
-      accounts.forEach((acc: any) => {
-        accountSelection[acc.id] = true;
-      });
-      newSelection[platformId] = {
-        selected: true,
-        accounts: accountSelection,
-      };
-    });
-    setSelection(newSelection);
-  }
 
   useFocusEffect(
     React.useCallback(() => {
@@ -206,109 +167,11 @@ export default function EncoderScreen() {
     }
   };
 
-  const togglePlatform = (platformId: string) => {
-    setSelection((prev) => {
-      const newSelection = { ...prev };
-      const isSelected = prev[platformId]?.selected || false;
-
-      if (!newSelection[platformId]) {
-        newSelection[platformId] = { selected: false, accounts: {} };
-      }
-
-      newSelection[platformId].selected = !isSelected;
-
-      const accounts = database[platformId] || [];
-      accounts.forEach((acc: any) => {
-        newSelection[platformId].accounts[acc.id] = !isSelected;
-      });
-
-      return newSelection;
-    });
-  };
-
-  const toggleAccount = (platformId: string, accountId: string) => {
-    setSelection((prev) => {
-      const newSelection = { ...prev };
-
-      if (!newSelection[platformId]) {
-        newSelection[platformId] = { selected: false, accounts: {} };
-      }
-
-      const isSelected = prev[platformId]?.accounts[accountId] || false;
-      newSelection[platformId].accounts[accountId] = !isSelected;
-
-      const accounts = database[platformId] || [];
-      const allSelected = accounts.every((acc: any) => newSelection[platformId].accounts[acc.id]);
-      newSelection[platformId].selected = allSelected;
-
-      return newSelection;
-    });
-  };
-
-  const selectGroup = (group: CustomGroup) => {
-    const members = new Set(group.assignedPlatforms);
-    const newSelection: Selection = {};
-    platformIds.forEach((platformId) => {
-      const inGroup = members.has(platformId);
-      const accountSelection: { [key: string]: boolean } = {};
-      (database[platformId] || []).forEach((acc: any) => {
-        accountSelection[acc.id] = inGroup;
-      });
-      newSelection[platformId] = { selected: inGroup, accounts: accountSelection };
-    });
-    setSelection(newSelection);
-    setActiveGroupId(group.id);
-  };
-
   if (requestedGroupId) {
     setRequestedGroupId(null);
-    const group = customGroups.find((g) => g.id === requestedGroupId);
-    if (group) selectGroup(group);
+    choice.selectGroup(requestedGroupId);
   }
 
-  const selectAll = () => {
-    setActiveGroupId(null);
-    const newSelection: Selection = {};
-    platformIds.forEach((platformId) => {
-      const accounts = database[platformId] || [];
-      const accountSelection: { [key: string]: boolean } = {};
-      accounts.forEach((acc: any) => {
-        accountSelection[acc.id] = true;
-      });
-      newSelection[platformId] = {
-        selected: true,
-        accounts: accountSelection,
-      };
-    });
-    setSelection(newSelection);
-  };
-
-  const deselectAll = () => {
-    setActiveGroupId(null);
-    const newSelection: Selection = {};
-    platformIds.forEach((platformId) => {
-      const accounts = database[platformId] || [];
-      const accountSelection: { [key: string]: boolean } = {};
-      accounts.forEach((acc: any) => {
-        accountSelection[acc.id] = false;
-      });
-      newSelection[platformId] = {
-        selected: false,
-        accounts: accountSelection,
-      };
-    });
-    setSelection(newSelection);
-  };
-
-  const countSelected = () => {
-    let count = 0;
-    Object.values(selection).forEach((platform) => {
-      count += Object.values(platform.accounts).filter(Boolean).length;
-    });
-    return count;
-  };
-
-  const selectedCount = countSelected();
   const encodeDisabled = loading || !password.trim() || selectedCount === 0;
 
   const handleEncode = async () => {
@@ -352,11 +215,8 @@ export default function EncoderScreen() {
 
         const filteredDatabase: Record<string, any[]> = {};
         for (const platformId of platformIds) {
-          const platformSelection = selection[platformId];
-          if (!platformSelection) continue;
-
-          const selectedAccounts = (database[platformId] || []).filter(
-            (acc: any) => platformSelection.accounts[acc.id]
+          const selectedAccounts = (database[platformId] || []).filter((account) =>
+            selection[platformId]?.has(account.id)
           );
 
           if (selectedAccounts.length > 0) {
@@ -390,7 +250,7 @@ export default function EncoderScreen() {
             database: filteredDatabase,
             schemas: pickKeys(schemas, exportedKeys),
             platformsMetadata: pickKeys(platformsMetadata, exportedKeys),
-            groups: groupsForBackup(customGroups, exportedKeys, activeGroupId),
+            groups: groupsForBackup(customGroups, exportedKeys, choice.activeGroupId),
           },
           imageBytes
         );
@@ -665,39 +525,7 @@ export default function EncoderScreen() {
             </ToolStep>
           )}
 
-          <ToolStep
-            step={format === "image" ? 4 : 3}
-            title="Accounts"
-            aside={
-              <ToolLink
-                label={isChoosingAccounts ? "Done" : "Change"}
-                onPress={() => setIsChoosingAccounts(!isChoosingAccounts)}
-              />
-            }
-          >
-            {isChoosingAccounts ? (
-              <AccountPicker
-                platformIds={platformIds}
-                selection={selection}
-                activeGroupId={activeGroupId}
-                onSelectGroup={selectGroup}
-                onTogglePlatform={togglePlatform}
-                onToggleAccount={toggleAccount}
-                onSelectAll={selectAll}
-                onDeselectAll={deselectAll}
-              />
-            ) : (
-              <Text
-                style={{
-                  color: theme.colors.textPrimary,
-                  fontFamily: theme.typography.fontRegular,
-                  fontSize: theme.typography.sizeLg,
-                }}
-              >
-                {selectedCount} account{selectedCount !== 1 ? "s" : ""} in this backup
-              </Text>
-            )}
-          </ToolStep>
+          <AccountsStep step={format === "image" ? 4 : 3} choice={choice} />
 
           {showProgress && (
             <View style={styles.progress}>
@@ -720,7 +548,7 @@ export default function EncoderScreen() {
             style={styles.mainButton}
           />
 
-          {imageUri && !loading && (
+          {imageUri !== "" && !loading && (
             <MotiView
               from={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
