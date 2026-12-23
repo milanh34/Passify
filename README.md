@@ -162,8 +162,7 @@ Screenshots and screen recording are blocked too, unless you allow them.
 2. Save a colour picture, a photo with your vault hidden inside, or a `.passify` file.
 3. On the new phone, open it in the Decoder tab and type the same password.
 
-> [!IMPORTANT]
-> Nobody can recover a forgotten backup password. Keep a hidden photo as the original PNG, because editing it or sending it through an app that shrinks pictures destroys the backup.
+> **Important:** nobody can recover a forgotten backup password. Keep a hidden photo as the original PNG, because editing it or sending it through an app that shrinks pictures destroys the backup.
 
 <br>
 </details>
@@ -223,8 +222,7 @@ Google,Personal,me@example.com,my-password
 
 The PIN and fingerprint lock the app. The vault's key does not depend on them.
 
-> [!NOTE]
-> Passify has not had an independent security audit.
+> **Good to know:** Passify has not had an independent security audit.
 
 <br>
 </details>
