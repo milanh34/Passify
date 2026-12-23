@@ -230,8 +230,7 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 - React Native Screens
 - React Native Safe Area Context
 - React Native SVG
-- React Native Skia
-- React Native QRCode SVG
+- FlashList
 - Moti
 - @react-native-community/slider
 
@@ -246,15 +245,13 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 ## Expo modules (MIT)
 
 - asset, audio, blur, clipboard, constants, crypto, dev-client, document-picker
-- file-system, font, image-manipulator, image-picker, linear-gradient, linking
+- file-system, font, image-manipulator, image-picker, linking
 - local-authentication, navigation-bar, screen-capture, secure-store, sharing
 - splash-screen, status-bar, symbols, system-ui, web-browser
 
 ## Other licences
 
-- lottie-react-native: Apache License 2.0
 - OpenSSL, used by react-native-quick-crypto: Apache License 2.0
-- Skia graphics library, used by React Native Skia: BSD 3-Clause License
 
 The Apache License 2.0 is at https://www.apache.org/licenses/LICENSE-2.0
 
