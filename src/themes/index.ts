@@ -14,12 +14,12 @@ export * from "./types";
 export { useAppTheme } from "./hooks/useAppTheme";
 export type { AppThemeValues } from "./hooks/useAppTheme";
 
-export const DEFAULT_THEME_ID: ThemeId = "harbor";
+export const DEFAULT_THEME_ID: ThemeId = "midnight";
 
 /** In the order Settings lists them. */
 export const THEME_LIST: ThemeDefinition[] = [
-  harbor,
   midnight,
+  harbor,
   pop,
   duelist,
   papercut,
