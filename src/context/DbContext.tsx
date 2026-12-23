@@ -255,10 +255,22 @@ export function DbProvider({ children }: { children: React.ReactNode }) {
     return () => subscription.remove();
   }, [flush]);
 
+  // What is on disk (or on its way there), so opening the app doesn't encrypt and write
+  // the whole vault again when nothing in it has changed.
+  const storedRef = React.useRef<Omit<PendingSave, "resolvers"> | null>(null);
+
   useEffect(() => {
-    if (isInitialized && !isDbLoading && loadSucceeded) {
-      debouncedSave(database, schemas, platformsMetadata);
+    if (!isInitialized || isDbLoading || !loadSucceeded) return;
+    const stored = storedRef.current;
+    if (
+      stored?.database === database &&
+      stored.schemas === schemas &&
+      stored.metadata === platformsMetadata
+    ) {
+      return;
     }
+    storedRef.current = { database, schemas, metadata: platformsMetadata };
+    debouncedSave(database, schemas, platformsMetadata);
   }, [
     database,
     schemas,
@@ -274,6 +286,7 @@ export function DbProvider({ children }: { children: React.ReactNode }) {
     setIsDbLoading(true);
     setDbError(null);
     setLoadSucceeded(false);
+    storedRef.current = null;
 
     try {
       try {
@@ -410,6 +423,11 @@ export function DbProvider({ children }: { children: React.ReactNode }) {
       if (needsMetaUpdate || needsDbUpdate) {
         await writeAllEncryptedData(dbVal, scVal, updatedMeta);
         log.info("💾 Updated database saved");
+      }
+
+      // A vault in an older format, or none at all yet, is still written once.
+      if (status.isUpToDate) {
+        storedRef.current = { database: dbVal, schemas: scVal, metadata: updatedMeta };
       }
 
       setLoadSucceeded(true);

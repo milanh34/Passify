@@ -27,6 +27,8 @@ export interface EncryptedStorageStatus {
   isEncrypted: boolean;
   hasLegacyData: boolean;
   isInitialized: boolean;
+  /** The whole vault is stored in the current format, so it needn\'t be written again. */
+  isUpToDate: boolean;
 }
 
 async function getDemoPrefix(): Promise<string> {
@@ -197,11 +199,13 @@ async function decryptData(stored: string): Promise<string> {
 
 export async function checkEncryptionStatus(): Promise<EncryptedStorageStatus> {
   try {
-    const { DB_KEY, FLAG_KEY } = await getKeys();
-    const [encryptedFlag, legacyDb, encryptedDb] = await AsyncStorage.multiGet([
+    const { DB_KEY, SCHEMA_KEY, METADATA_KEY, FLAG_KEY } = await getKeys();
+    const [encryptedFlag, legacyDb, encryptedDb, schemas, metadata] = await AsyncStorage.multiGet([
       FLAG_KEY,
       LEGACY_DB_KEY,
       DB_KEY,
+      SCHEMA_KEY,
+      METADATA_KEY,
     ]);
 
     const isEncrypted = encryptedFlag[1] === "true";
@@ -212,6 +216,11 @@ export async function checkEncryptionStatus(): Promise<EncryptedStorageStatus> {
       isEncrypted,
       hasLegacyData,
       isInitialized: hasEncryptedData || hasLegacyData,
+      isUpToDate:
+        isEncrypted &&
+        [encryptedDb, schemas, metadata].every(([, stored]) =>
+          stored?.startsWith(FORMAT_V2_PREFIX)
+        ),
     };
   } catch (error) {
     log.error("❌ Failed to check encryption status:", error);
@@ -219,6 +228,7 @@ export async function checkEncryptionStatus(): Promise<EncryptedStorageStatus> {
       isEncrypted: false,
       hasLegacyData: false,
       isInitialized: false,
+      isUpToDate: false,
     };
   }
 }
